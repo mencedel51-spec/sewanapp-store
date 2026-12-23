@@ -3,8 +3,8 @@
 <title>Kasir Warung + Utang — SewanApp Store</title>
 <style>
 :root{--e:#006B4F;--m:#20BD91;--d:#172A35;--bg:#eef7f3}*{box-sizing:border-box}body{font-family:system-ui,sans-serif;margin:0;background:var(--bg);color:var(--d)}
-header{background:var(--e);color:#fff;padding:18px}header h1{margin:0;font-size:22px}header p{margin:4px 0 0;opacity:.9}
-main{max-width:720px;margin:auto;padding:14px}.card{background:#fff;border-radius:14px;padding:14px;margin:12px 0;box-shadow:0 1px 5px #0001}
+header{background:linear-gradient(135deg,#006B4F,#20BD91);color:#fff;padding:22px 18px;border-radius:0 0 24px 24px}header h1{margin:0;font-size:22px}header p{margin:4px 0 0;opacity:.9}
+main{max-width:720px;margin:auto;padding:14px}.card{background:#fff;border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 4px 16px #006b4f14}.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.stat{background:linear-gradient(135deg,#e7f8f1,#fff);border:1px solid #cdeee0;border-radius:14px;padding:10px;text-align:center}.stat b{display:block;color:var(--e);font-size:17px}.stat span{font-size:12px;color:#5b6b72}.warn{background:#fdecea;color:#b42318;padding:2px 8px;border-radius:99px;font-size:13px}.quick{display:flex;gap:6px;flex-wrap:wrap}.quick button{background:#e7f8f1;color:var(--e);border:1px solid var(--m);padding:8px 12px}
 input,select{width:100%;padding:11px;margin:5px 0;border:1px solid #cbd5d1;border-radius:10px;font-size:16px}
 button{background:var(--e);color:#fff;border:0;padding:11px 14px;border-radius:10px;font-weight:600;margin:4px 2px}button.alt{background:#fff;color:var(--e);border:1px solid var(--e)}button.danger{background:#b42318}
 .row{display:flex;gap:8px}.row>*{flex:1}.item{display:flex;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid #eee}
@@ -12,17 +12,17 @@ button{background:var(--e);color:#fff;border:0;padding:11px 14px;border-radius:1
 </style></head><body>
 <header><h1>Kasir Warung + Utang</h1><p>SewanApp Store · Trial 7 hari · Rp29.000/bulan</p></header>
 <main>
-<section class="card"><h2>Penjualan hari ini</h2><div class="big" id="rekap">Rp0</div><p class="muted" id="rekapDetail"></p></section>
+<section class="card"><h2>Ringkasan hari ini</h2><div class="stats"><div class="stat"><b id="rekap">Rp0</b><span>Penjualan tunai</span></div><div class="stat"><b id="statTransaksi">0</b><span>Transaksi</span></div><div class="stat"><b id="statUtang">Rp0</b><span>Utang belum lunas</span></div></div><p class="muted" id="rekapDetail"></p></section>
 
 <section class="card"><h2>1. Barang &amp; stok</h2>
 <div class="row"><input id="namaBarang" placeholder="Nama barang"><input id="hargaBarang" type="number" inputmode="numeric" placeholder="Harga jual"></div>
 <div class="row"><input id="stokBarang" type="number" inputmode="numeric" placeholder="Stok"><button onclick="tambahBarang()">Tambah barang</button></div>
-<div id="daftarBarang"></div></section>
+<input id="cariBarang" placeholder="Cari barang..." oninput="render()"><div id="daftarBarang"></div></section>
 
 <section class="card"><h2>2. Keranjang</h2><div id="keranjang"></div>
 <p>Total belanja: <span class="big" id="totalBelanja">Rp0</span></p>
 <input id="uangBayar" type="number" inputmode="numeric" placeholder="Uang dibayar pelanggan" oninput="hitungKembalian()">
-<p>Kembalian: <b id="kembalian">Rp0</b></p>
+<div class="quick"><button onclick="uangCepat(5000)">5rb</button><button onclick="uangCepat(10000)">10rb</button><button onclick="uangCepat(20000)">20rb</button><button onclick="uangCepat(50000)">50rb</button><button onclick="uangCepat(100000)">100rb</button><button onclick="uangPas()">Uang pas</button></div><p>Kembalian: <b id="kembalian">Rp0</b></p>
 <input id="namaPelanggan" placeholder="Nama pelanggan (wajib bila utang)">
 <div class="row"><button onclick="selesaikan(false)">Bayar tunai</button><button class="alt" onclick="selesaikan(true)">Catat sebagai utang</button></div>
 </section>
@@ -30,7 +30,7 @@ button{background:var(--e);color:#fff;border:0;padding:11px 14px;border-radius:1
 <section class="card"><h2>3. Catatan utang</h2><div id="daftarUtang"></div></section>
 <section class="card"><h2>Riwayat penjualan</h2><div id="riwayat"></div>
 <button class="danger" onclick="resetData()">Hapus semua data contoh</button>
-<p class="muted">Data tersimpan di browser HP ini saja. Belum APK dan belum sinkron antar HP.</p></section>
+<p class="muted">Login email supaya data tersinkron antar HP. Belum APK, dibuka dari browser.</p></section>
 </main>
 <script>
 const KEY='sewanapp-kasir-v1';
@@ -42,7 +42,7 @@ function tambahBarang(){const nama=namaBarang.value.trim(),harga=+hargaBarang.va
 function masukKeranjang(id){const b=db.barang.find(x=>x.id===id);if(!b||b.stok<=0)return alert('Stok habis.');const k=db.keranjang.find(x=>x.id===id);if(k){if(k.qty>=b.stok)return alert('Stok tidak cukup.');k.qty++}else db.keranjang.push({id,qty:1});simpan()}
 function ubahQty(id,d){const k=db.keranjang.find(x=>x.id===id);if(!k)return;k.qty+=d;if(k.qty<=0)db.keranjang=db.keranjang.filter(x=>x.id!==id);simpan()}
 function total(){return db.keranjang.reduce((s,k)=>{const b=db.barang.find(x=>x.id===k.id);return s+(b?b.harga*k.qty:0)},0)}
-function hitungKembalian(){kembalian.textContent=rp(Math.max(0,(+uangBayar.value||0)-total()))}
+function uangCepat(n){uangBayar.value=n;hitungKembalian()}function uangPas(){uangBayar.value=total();hitungKembalian()}function ingatkan(nama,jumlah){const t=encodeURIComponent('Assalamualaikum '+nama+', mengingatkan utang di warung sebesar '+rp(jumlah)+'. Terima kasih.');window.open('https://wa.me/?text='+t,'_blank')}function hitungKembalian(){kembalian.textContent=rp(Math.max(0,(+uangBayar.value||0)-total()))}
 function selesaikan(utang){if(!db.keranjang.length)return alert('Keranjang masih kosong.');const t=total(),nama=namaPelanggan.value.trim();if(utang&&!nama)return alert('Isi nama pelanggan untuk utang.');if(!utang&&(+uangBayar.value||0)<t)return alert('Uang bayar kurang dari total.');
  db.keranjang.forEach(k=>{const b=db.barang.find(x=>x.id===k.id);if(b)b.stok-=k.qty});
  const isi=db.keranjang.map(k=>{const b=db.barang.find(x=>x.id===k.id);return b?b.nama+' x'+k.qty:''}).join(', ');
@@ -52,13 +52,13 @@ function selesaikan(utang){if(!db.keranjang.length)return alert('Keranjang masih
 function lunas(id){db.utang=db.utang.filter(u=>u.id!==id);simpan()}
 function resetData(){if(confirm('Hapus semua data Kasir di HP ini?')){localStorage.removeItem(KEY);location.reload()}}
 function render(){
- daftarBarang.innerHTML=db.barang.map(b=>`<div class="item"><span><b>${esc(b.nama)}</b><br><span class="muted">${rp(b.harga)} · stok ${b.stok}</span></span><button onclick="masukKeranjang(${b.id})">+ Keranjang</button></div>`).join('')||'<p class="muted">Belum ada barang.</p>';
+ const q=(document.getElementById('cariBarang')?.value||'').toLowerCase();daftarBarang.innerHTML=db.barang.filter(b=>b.nama.toLowerCase().includes(q)).map(b=>`<div class="item"><span><b>${esc(b.nama)}</b><br><span class="muted">${rp(b.harga)} · stok ${b.stok} ${b.stok<=5?'<span class="warn">stok menipis</span>':''}</span></span><button onclick="masukKeranjang(${b.id})">+ Keranjang</button></div>`).join('')||'<p class="muted">Belum ada barang.</p>';
  keranjang.innerHTML=db.keranjang.map(k=>{const b=db.barang.find(x=>x.id===k.id);return b?`<div class="item"><span>${esc(b.nama)}<br><span class="muted">${rp(b.harga)} x ${k.qty}</span></span><span><button class="alt" onclick="ubahQty(${k.id},-1)">−</button><b>${k.qty}</b><button class="alt" onclick="ubahQty(${k.id},1)">+</button></span></div>`:''}).join('')||'<p class="muted">Keranjang kosong.</p>';
  totalBelanja.textContent=rp(total());hitungKembalian();
- daftarUtang.innerHTML=db.utang.map(u=>`<div class="item"><span><b>${esc(u.nama)}</b> <span class="badge">${esc(u.tanggal)}</span><br><span class="muted">${esc(u.isi)}</span></span><span><b>${rp(u.jumlah)}</b><br><button class="alt" onclick="lunas(${u.id})">Lunas</button></span></div>`).join('')||'<p class="muted">Tidak ada utang tercatat.</p>';
+ daftarUtang.innerHTML=db.utang.map(u=>`<div class="item"><span><b>${esc(u.nama)}</b> <span class="badge">${esc(u.tanggal)}</span><br><span class="muted">${esc(u.isi)}</span></span><span><b>${rp(u.jumlah)}</b><br><button class="alt" onclick="ingatkan('${esc(u.nama).replace(/'/g,'')}','${u.jumlah}')">Ingatkan WA</button><button class="alt" onclick="lunas(${u.id})">Lunas</button></span></div>`).join('')||'<p class="muted">Tidak ada utang tercatat.</p>';
  const hariIni=new Date().toDateString(),r=db.riwayat.filter(x=>new Date(x.waktu).toDateString()===hariIni);
  rekap.textContent=rp(r.filter(x=>!x.utang).reduce((s,x)=>s+x.total,0));
- rekapDetail.textContent=r.length+' transaksi hari ini · utang baru '+rp(r.filter(x=>x.utang).reduce((s,x)=>s+x.total,0))+' · total utang belum lunas '+rp(db.utang.reduce((s,u)=>s+u.jumlah,0));
+ statTransaksi.textContent=r.length;statUtang.textContent=rp(db.utang.reduce((s,u)=>s+u.jumlah,0));rekapDetail.textContent=r.length+' transaksi hari ini · utang baru '+rp(r.filter(x=>x.utang).reduce((s,x)=>s+x.total,0))+' · total utang belum lunas '+rp(db.utang.reduce((s,u)=>s+u.jumlah,0));
  riwayat.innerHTML=db.riwayat.slice(0,20).map(x=>`<div class="item"><span>${esc(x.nama)} ${x.utang?'<span class="badge">utang</span>':''}<br><span class="muted">${esc(x.isi)}</span></span><b>${rp(x.total)}</b></div>`).join('')||'<p class="muted">Belum ada penjualan.</p>';
 }
 render();
