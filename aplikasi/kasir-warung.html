@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kasir Warung + Utang — SewanApp Store</title>
+<style>
+:root{--e:#006B4F;--m:#20BD91;--d:#172A35;--bg:#eef7f3}*{box-sizing:border-box}body{font-family:system-ui,sans-serif;margin:0;background:var(--bg);color:var(--d)}
+header{background:var(--e);color:#fff;padding:18px}header h1{margin:0;font-size:22px}header p{margin:4px 0 0;opacity:.9}
+main{max-width:720px;margin:auto;padding:14px}.card{background:#fff;border-radius:14px;padding:14px;margin:12px 0;box-shadow:0 1px 5px #0001}
+input,select{width:100%;padding:11px;margin:5px 0;border:1px solid #cbd5d1;border-radius:10px;font-size:16px}
+button{background:var(--e);color:#fff;border:0;padding:11px 14px;border-radius:10px;font-weight:600;margin:4px 2px}button.alt{background:#fff;color:var(--e);border:1px solid var(--e)}button.danger{background:#b42318}
+.row{display:flex;gap:8px}.row>*{flex:1}.item{display:flex;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid #eee}
+.big{font-size:22px;font-weight:800;color:var(--e)}.muted{color:#5b6b72;font-size:14px}.badge{background:#d9f5ea;color:var(--e);padding:2px 8px;border-radius:99px;font-size:13px}
+</style></head><body>
+<header><h1>Kasir Warung + Utang</h1><p>SewanApp Store · Trial 7 hari · Rp29.000/bulan</p></header>
+<main>
+<section class="card"><h2>Penjualan hari ini</h2><div class="big" id="rekap">Rp0</div><p class="muted" id="rekapDetail"></p></section>
+
+<section class="card"><h2>1. Barang &amp; stok</h2>
+<div class="row"><input id="namaBarang" placeholder="Nama barang"><input id="hargaBarang" type="number" inputmode="numeric" placeholder="Harga jual"></div>
+<div class="row"><input id="stokBarang" type="number" inputmode="numeric" placeholder="Stok"><button onclick="tambahBarang()">Tambah barang</button></div>
+<div id="daftarBarang"></div></section>
+
+<section class="card"><h2>2. Keranjang</h2><div id="keranjang"></div>
+<p>Total belanja: <span class="big" id="totalBelanja">Rp0</span></p>
+<input id="uangBayar" type="number" inputmode="numeric" placeholder="Uang dibayar pelanggan" oninput="hitungKembalian()">
+<p>Kembalian: <b id="kembalian">Rp0</b></p>
+<input id="namaPelanggan" placeholder="Nama pelanggan (wajib bila utang)">
+<div class="row"><button onclick="selesaikan(false)">Bayar tunai</button><button class="alt" onclick="selesaikan(true)">Catat sebagai utang</button></div>
+</section>
+
+<section class="card"><h2>3. Catatan utang</h2><div id="daftarUtang"></div></section>
+<section class="card"><h2>Riwayat penjualan</h2><div id="riwayat"></div>
+<button class="danger" onclick="resetData()">Hapus semua data contoh</button>
+<p class="muted">Data tersimpan di browser HP ini saja. Belum APK dan belum sinkron antar HP.</p></section>
+</main>
+<script>
+const KEY='sewanapp-kasir-v1';
+let db=JSON.parse(localStorage.getItem(KEY)||'null')||{barang:[{id:1,nama:'Contoh: Indomie Goreng',harga:3500,stok:20},{id:2,nama:'Contoh: Kopi sachet',harga:2000,stok:30},{id:3,nama:'Contoh: Gula 1 kg',harga:18000,stok:10}],keranjang:[],utang:[],riwayat:[]};
+const rp=n=>'Rp'+Math.round(n||0).toLocaleString('id-ID');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function simpan(){localStorage.setItem(KEY,JSON.stringify(db));render();if(window.SewanSync)SewanSync.push()}
+function tambahBarang(){const nama=namaBarang.value.trim(),harga=+hargaBarang.value,stok=+stokBarang.value;if(!nama||harga<=0||stok<0)return alert('Isi nama, harga, dan stok dulu.');db.barang.push({id:Date.now(),nama,harga,stok});namaBarang.value=hargaBarang.value=stokBarang.value='';simpan()}
+function masukKeranjang(id){const b=db.barang.find(x=>x.id===id);if(!b||b.stok<=0)return alert('Stok habis.');const k=db.keranjang.find(x=>x.id===id);if(k){if(k.qty>=b.stok)return alert('Stok tidak cukup.');k.qty++}else db.keranjang.push({id,qty:1});simpan()}
+function ubahQty(id,d){const k=db.keranjang.find(x=>x.id===id);if(!k)return;k.qty+=d;if(k.qty<=0)db.keranjang=db.keranjang.filter(x=>x.id!==id);simpan()}
+function total(){return db.keranjang.reduce((s,k)=>{const b=db.barang.find(x=>x.id===k.id);return s+(b?b.harga*k.qty:0)},0)}
+function hitungKembalian(){kembalian.textContent=rp(Math.max(0,(+uangBayar.value||0)-total()))}
+function selesaikan(utang){if(!db.keranjang.length)return alert('Keranjang masih kosong.');const t=total(),nama=namaPelanggan.value.trim();if(utang&&!nama)return alert('Isi nama pelanggan untuk utang.');if(!utang&&(+uangBayar.value||0)<t)return alert('Uang bayar kurang dari total.');
+ db.keranjang.forEach(k=>{const b=db.barang.find(x=>x.id===k.id);if(b)b.stok-=k.qty});
+ const isi=db.keranjang.map(k=>{const b=db.barang.find(x=>x.id===k.id);return b?b.nama+' x'+k.qty:''}).join(', ');
+ db.riwayat.unshift({waktu:new Date().toISOString(),total:t,utang,nama:nama||'Tunai',isi});
+ if(utang)db.utang.unshift({id:Date.now(),nama,jumlah:t,isi,tanggal:new Date().toLocaleDateString('id-ID')});
+ const kembali=kembalian.textContent;db.keranjang=[];uangBayar.value='';namaPelanggan.value='';simpan();alert(utang?'Utang tercatat.':'Penjualan selesai. Kembalian '+kembali)}
+function lunas(id){db.utang=db.utang.filter(u=>u.id!==id);simpan()}
+function resetData(){if(confirm('Hapus semua data Kasir di HP ini?')){localStorage.removeItem(KEY);location.reload()}}
+function render(){
+ daftarBarang.innerHTML=db.barang.map(b=>`<div class="item"><span><b>${esc(b.nama)}</b><br><span class="muted">${rp(b.harga)} · stok ${b.stok}</span></span><button onclick="masukKeranjang(${b.id})">+ Keranjang</button></div>`).join('')||'<p class="muted">Belum ada barang.</p>';
+ keranjang.innerHTML=db.keranjang.map(k=>{const b=db.barang.find(x=>x.id===k.id);return b?`<div class="item"><span>${esc(b.nama)}<br><span class="muted">${rp(b.harga)} x ${k.qty}</span></span><span><button class="alt" onclick="ubahQty(${k.id},-1)">−</button><b>${k.qty}</b><button class="alt" onclick="ubahQty(${k.id},1)">+</button></span></div>`:''}).join('')||'<p class="muted">Keranjang kosong.</p>';
+ totalBelanja.textContent=rp(total());hitungKembalian();
+ daftarUtang.innerHTML=db.utang.map(u=>`<div class="item"><span><b>${esc(u.nama)}</b> <span class="badge">${esc(u.tanggal)}</span><br><span class="muted">${esc(u.isi)}</span></span><span><b>${rp(u.jumlah)}</b><br><button class="alt" onclick="lunas(${u.id})">Lunas</button></span></div>`).join('')||'<p class="muted">Tidak ada utang tercatat.</p>';
+ const hariIni=new Date().toDateString(),r=db.riwayat.filter(x=>new Date(x.waktu).toDateString()===hariIni);
+ rekap.textContent=rp(r.filter(x=>!x.utang).reduce((s,x)=>s+x.total,0));
+ rekapDetail.textContent=r.length+' transaksi hari ini · utang baru '+rp(r.filter(x=>x.utang).reduce((s,x)=>s+x.total,0))+' · total utang belum lunas '+rp(db.utang.reduce((s,u)=>s+u.jumlah,0));
+ riwayat.innerHTML=db.riwayat.slice(0,20).map(x=>`<div class="item"><span>${esc(x.nama)} ${x.utang?'<span class="badge">utang</span>':''}<br><span class="muted">${esc(x.isi)}</span></span><b>${rp(x.total)}</b></div>`).join('')||'<p class="muted">Belum ada penjualan.</p>';
+}
+render();
+</script><script src="../server-sinkron/config.js"></script><script src="../server-sinkron/sinkron.js"></script>
+<script>SewanSync.init({app:'kasir-warung',storageKey:KEY,get:function(){return db},set:function(d){db=d;localStorage.setItem(KEY,JSON.stringify(db));render()}});</script>
+</body></html>

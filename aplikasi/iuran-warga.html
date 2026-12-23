@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Iuran Warga — SewanApp Store</title>
+<style>
+:root{--e:#006B4F;--d:#172A35;--bg:#eef7f3}*{box-sizing:border-box}body{font-family:system-ui,sans-serif;margin:0;background:var(--bg);color:var(--d)}
+header{background:var(--e);color:#fff;padding:18px}header h1{margin:0;font-size:22px}header p{margin:4px 0 0;opacity:.9}
+main{max-width:720px;margin:auto;padding:14px}.card{background:#fff;border-radius:14px;padding:14px;margin:12px 0;box-shadow:0 1px 5px #0001}
+input,select{width:100%;padding:11px;margin:5px 0;border:1px solid #cbd5d1;border-radius:10px;font-size:16px}
+button{background:var(--e);color:#fff;border:0;padding:10px 13px;border-radius:10px;font-weight:600;margin:3px}button.alt{background:#fff;color:var(--e);border:1px solid var(--e)}button.danger{background:#b42318}
+.row{display:flex;gap:8px}.row>*{flex:1}.item{display:flex;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid #eee}
+.big{font-size:22px;font-weight:800;color:var(--e)}.muted{color:#5b6b72;font-size:14px}.lunas{background:#d9f5ea;color:var(--e);padding:2px 8px;border-radius:99px}.belum{background:#ffe4e0;color:#b42318;padding:2px 8px;border-radius:99px}
+</style></head><body>
+<header><h1>Iuran Warga</h1><p>SewanApp Store · Trial 7 hari · Rp29.000/bulan</p></header>
+<main>
+<section class="card"><h2>Rekap bulan ini</h2><div class="big" id="rekap">Rp0</div><p class="muted" id="detail"></p>
+<label>Bulan <input id="bulan" type="month" onchange="render()"></label></section>
+<section class="card"><h2>Tambah warga</h2>
+<input id="nama" placeholder="Nama warga"><div class="row"><input id="nominal" type="number" inputmode="numeric" placeholder="Iuran per bulan"><input id="wa" inputmode="tel" placeholder="No. WhatsApp (boleh kosong)"></div>
+<button onclick="tambah()">Tambah warga</button></section>
+<section class="card"><h2>Daftar warga</h2><div id="daftar"></div></section>
+<section class="card"><button class="danger" onclick="resetData()">Hapus semua data contoh</button>
+<p class="muted">Data tersimpan di browser HP ini saja. Belum APK dan belum sinkron antar HP.</p></section>
+</main>
+<script>
+const KEY='sewanapp-iuran-v1';
+let db=JSON.parse(localStorage.getItem(KEY)||'null')||{warga:[{id:1,nama:'Contoh: Pak Budi',nominal:20000,wa:''},{id:2,nama:'Contoh: Bu Sari',nominal:20000,wa:''}],bayar:{}};
+const rp=n=>'Rp'+Math.round(n||0).toLocaleString('id-ID');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+bulan.value=new Date().toISOString().slice(0,7);
+function simpan(){localStorage.setItem(KEY,JSON.stringify(db));render();if(window.SewanSync)SewanSync.push()}
+function tambah(){const n=nama.value.trim(),v=+nominal.value;if(!n||v<=0)return alert('Isi nama dan nominal iuran.');db.warga.push({id:Date.now(),nama:n,nominal:v,wa:wa.value.replace(/\D/g,'')});nama.value=nominal.value=wa.value='';simpan()}
+function kunci(id){return bulan.value+'-'+id}
+function tandai(id){db.bayar[kunci(id)]=!db.bayar[kunci(id)];simpan()}
+function hapus(id){if(confirm('Hapus warga ini?')){db.warga=db.warga.filter(w=>w.id!==id);simpan()}}
+function resetData(){if(confirm('Hapus semua data Iuran di HP ini?')){localStorage.removeItem(KEY);location.reload()}}
+function render(){
+ const lunas=db.warga.filter(w=>db.bayar[kunci(w.id)]),belum=db.warga.filter(w=>!db.bayar[kunci(w.id)]);
+ rekap.textContent=rp(lunas.reduce((s,w)=>s+w.nominal,0))+' terkumpul';
+ detail.textContent=lunas.length+' lunas · '+belum.length+' belum · tunggakan '+rp(belum.reduce((s,w)=>s+w.nominal,0));
+ daftar.innerHTML=db.warga.map(w=>{const ok=!!db.bayar[kunci(w.id)];const pesan=encodeURIComponent('Assalamualaikum '+w.nama+', mengingatkan iuran bulan ini sebesar '+rp(w.nominal)+'. Terima kasih.');
+  return `<div class="item"><span><b>${esc(w.nama)}</b> <span class="${ok?'lunas':'belum'}">${ok?'Lunas':'Belum'}</span><br><span class="muted">${rp(w.nominal)}/bulan</span></span>
+  <span><button class="${ok?'alt':''}" onclick="tandai(${w.id})">${ok?'Batalkan lunas':'Tandai lunas'}</button>
+  ${!ok&&w.wa?`<a href="https://wa.me/${w.wa.startsWith('0')?'62'+w.wa.slice(1):w.wa}?text=${pesan}" target="_blank"><button class="alt">Ingatkan WA</button></a>`:''}
+  <button class="alt" onclick="hapus(${w.id})">Hapus</button></span></div>`}).join('')||'<p class="muted">Belum ada warga.</p>';
+}
+render();
+</script><script src="../server-sinkron/config.js"></script><script src="../server-sinkron/sinkron.js"></script>
+<script>SewanSync.init({app:'iuran-warga',storageKey:KEY,get:function(){return db},set:function(d){db=d;localStorage.setItem(KEY,JSON.stringify(db));render()}});</script>
+</body></html>

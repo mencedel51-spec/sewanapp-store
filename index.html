@@ -1,0 +1,524 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SewanApp Store — Aplikasi untuk Usaha dan Warga</title>
+<meta name="description" content="SewanApp Store: aplikasi sederhana untuk usaha dan warga. Rp29.000 per bulan, trial 7 hari untuk tiap aplikasi.">
+<style>
+:root{--hijau:#006B4F;--mint:#20BD91;--gelap:#172A35;--latar:#f4f7f5;--kartu:#fff;--teks:#172A35;--redup:#5b6b73;--garis:#dce6e0}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--latar);color:var(--teks)}
+header{background:linear-gradient(135deg,var(--hijau),#0a8a68);color:#fff;padding:22px 18px 26px}
+.wrap{max-width:980px;margin:0 auto;padding:0 16px}
+header .wrap{padding:0}
+.badge{display:inline-block;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);padding:4px 10px;border-radius:999px;font-size:12px}
+h1{margin:10px 0 6px;font-size:30px;line-height:1.15}header p{margin:0;opacity:.92;max-width:620px}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}nav button{border:0;border-radius:999px;padding:9px 14px;font-weight:700;cursor:pointer;background:#fff;color:var(--hijau)}
+nav button.ghost{background:rgba(255,255,255,.15);color:#fff}
+main{padding:18px 0 40px}.panel{background:var(--kartu);border:1px solid var(--garis);border-radius:16px;padding:16px;margin:14px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.card{background:var(--kartu);border:1px solid var(--garis);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.icon{width:54px;height:54px;border-radius:14px;background:linear-gradient(135deg,var(--hijau),var(--mint));color:#fff;display:grid;place-items:center;font-size:24px;font-weight:800}
+.card h3{margin:0;font-size:19px}.muted{color:var(--redup);font-size:14px}.status{align-self:flex-start;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:#e8f6f0;color:var(--hijau)}
+.status.uji{background:#fff4d6;color:#8a6100}.status.tidak{background:#fde8e8;color:#9b2226}
+.price{font-weight:800;font-size:17px}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button.primary{background:var(--hijau);color:#fff;border:0;border-radius:10px;padding:11px 14px;font-weight:700;cursor:pointer}
+button.secondary{background:#eef4f1;color:var(--hijau);border:1px solid var(--garis);border-radius:10px;padding:11px 14px;font-weight:700;cursor:pointer}
+button.danger{background:#fde8e8;color:#9b2226;border:0;border-radius:10px;padding:9px 12px;font-weight:700;cursor:pointer}
+input,select,textarea{width:100%;padding:11px;border:1px solid var(--garis);border-radius:10px;font:inherit;background:#fff}
+label{font-size:13px;font-weight:700;display:block;margin:10px 0 4px}
+.filters{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px}@media(max-width:640px){.filters{grid-template-columns:1fr}h1{font-size:25px}}
+dialog{border:0;border-radius:18px;max-width:560px;width:calc(100% - 28px);padding:0}dialog::backdrop{background:rgba(0,0,0,.45)}
+.modal{padding:20px}.modal h2{margin:0 0 6px}ul{padding-left:20px}footer{color:var(--redup);font-size:13px;padding:22px 0 34px}
+.hidden{display:none!important}.note{background:#fff8e1;border:1px solid #f0d98c;border-radius:12px;padding:12px;font-size:14px}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-bottom:1px solid var(--garis);padding:8px;text-align:left;vertical-align:top}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<span class="badge">Trial 7 hari · Rp29.000/bulan</span>
+<h1 id="storeName">SewanApp Store</h1>
+<p id="storeTagline">Aplikasi sederhana untuk usaha dan warga. Coba dulu 7 hari, lanjut Rp29.000 per bulan bila cocok.</p>
+<nav>
+<button onclick="showView('katalog')">Katalog</button>
+<button class="ghost" onclick="showView('faq')">Tanya Jawab</button>
+<button class="ghost" onclick="showView('admin')">Admin (di HP ini)</button>
+</nav>
+</div></header>
+
+<main class="wrap">
+<section id="view-katalog">
+<div class="panel">
+<div class="filters">
+<input id="q" type="search" placeholder="Cari aplikasi…" oninput="render()">
+<select id="catFilter" onchange="render()"></select>
+<select id="priceFilter" onchange="render()">
+<option value="">Semua harga</option><option value="belum">Harga belum ditetapkan</option>
+<option value="ada">Harga sudah ditetapkan</option>
+</select>
+</div>
+<p class="muted" id="count"></p>
+</div>
+<div class="grid" id="grid"></div>
+<div class="panel note"><b>Trial 7 hari untuk tiap aplikasi.</b> Setelah trial, Rp29.000 per bulan per aplikasi. Aktivasi dan pembayaran diverifikasi manual lewat WhatsApp pemilik. Aplikasi berstatus Ide belum bisa dicoba, statusnya ditulis apa adanya.</div>
+</section>
+
+<section id="view-faq" class="hidden">
+<div class="panel"><h2>Tanya Jawab</h2>
+<p><b>Bagaimana cara trial?</b><br>Ketuk tombol trial pada aplikasi yang sudah tersedia, lalu kirim pesan WhatsApp yang terisi otomatis. Pemilik mengaktifkan trial 7 hari secara manual.</p>
+<p><b>Berapa harganya setelah trial?</b><br>Rp29.000 per bulan untuk tiap aplikasi. Bila tidak lanjut, fitur premium terkunci setelah trial atau masa aktif selesai.</p>
+<p><b>Bagaimana cara membayar?</b><br>Pembayaran diverifikasi manual oleh pemilik lewat WhatsApp. Tidak ada pembayaran otomatis di halaman ini.</p>
+<p><b>Kapan aplikasi dikirim?</b><br>Setelah pembayaran diverifikasi, pemilik mengirim berkas APK atau tautan unduhan beserta petunjuk pemasangan.</p>
+<p><b>Apakah semua aplikasi sudah jadi?</b><br>Tidak. Status setiap produk ditulis apa adanya: ide, dalam pengembangan, dalam pengujian, siap dipasarkan, dipublikasikan, diperbarui, atau tidak tersedia.</p>
+</div>
+</section>
+
+<section id="view-admin" class="hidden">
+<div class="panel"><h2>Dashboard Admin Lokal</h2>
+<p class="note">Versi fondasi ini menyimpan data di browser HP ini saja (localStorage). Ini bukan login server dan bukan pengaman sungguhan. Dashboard online dengan akun admin dibuat pada fase berikutnya setelah hosting/database gratis dipilih.</p>
+<label>Nama toko</label><input id="cfgName">
+<label>Kalimat pembuka</label><input id="cfgTagline">
+<label>Nomor WhatsApp pemilik (format internasional tanpa tanda tambah)</label><input id="cfgWa" inputmode="numeric" placeholder="Belum diisi">
+<div class="row" style="margin-top:12px"><button class="primary" onclick="saveConfig()">Simpan pengaturan</button>
+<button class="secondary" onclick="exportData()">Unduh cadangan data</button></div>
+</div>
+
+<div class="panel"><h2>Tambah / Ubah Produk</h2>
+<input type="hidden" id="pId">
+<label>Nama produk</label><input id="pName">
+<label>Kategori</label><input id="pCat" placeholder="Bisnis dan keuangan">
+<label>Status</label><select id="pStatus">
+<option>Ide</option><option>Dalam pengembangan</option><option>Dalam pengujian</option>
+<option>Siap dipasarkan</option><option>Dipublikasikan</option><option>Diperbarui</option><option>Tidak tersedia</option></select>
+<label>Platform</label><input id="pPlatform" placeholder="Web / Android">
+<label>Versi</label><input id="pVersion" placeholder="0.1">
+<label>Harga per bulan (rupiah)</label><input id="pPrice" type="number" min="0">
+<label>Deskripsi singkat</label><textarea id="pDesc" rows="3"></textarea>
+<label>Fitur (satu baris satu fitur)</label><textarea id="pFeatures" rows="4"></textarea>
+<div class="row" style="margin-top:12px"><button class="primary" onclick="saveProduct()">Simpan produk</button>
+<button class="secondary" onclick="clearForm()">Bersihkan formulir</button></div>
+</div>
+
+<div class="panel"><h2>Semua Produk</h2><div id="adminProducts"></div></div>
+<div class="panel"><h2>Pesanan Tercatat di HP Ini</h2><div id="adminOrders"></div></div>
+</section>
+</main>
+
+<footer><div class="wrap">Hanya aplikasi buatan sendiri yang boleh dijual di toko ini. Spesifikasi ditulis dari data sebenarnya, bukan karangan.</div></footer>
+
+<dialog id="detail"><div class="modal" id="detailBody"></div></dialog>
+
+<script>
+const KEY='sewanapp-store-v3';
+const seed={
+ config:{name:'SewanApp Store',tagline:'Aplikasi sederhana untuk usaha dan warga. Coba dulu 7 hari, lanjut Rp29.000 per bulan bila cocok.',wa:'6289675521808'},
+ categories:['Produktivitas','Bisnis dan keuangan','Pendidikan','Administrasi','Multimedia dan desain','Hiburan','Utilitas Android','Otomatisasi','Aplikasi profesional','Aplikasi khusus'],
+ products:[
+ {
+  "id": "REKAPKU-001",
+  "name": "RekapKu UMKM",
+  "cat": "Bisnis dan keuangan",
+  "status": "Dalam pengujian",
+  "platform": "Web (browser HP)",
+  "version": "0.1 contoh",
+  "price": 29000,
+  "desc": "Rekap pesanan WhatsApp: tempel chat, status bayar dan kirim jelas, rekap omzet harian.",
+  "features": [
+   "Tempel chat pesanan, formulir terisi",
+   "Status bayar dan kirim",
+   "Rekap omzet harian",
+   "Unduh CSV, cetak rekap"
+  ],
+  "specs": "Contoh web sudah ada. Belum APK, login dan sinkron antar HP sudah tersambung. Trial 7 hari, lalu Rp29.000 per bulan."
+ },
+ {
+  "id": "KASIR-001",
+  "name": "Kasir Warung + Utang",
+  "cat": "Bisnis dan keuangan",
+  "status": "Dalam pengujian",
+  "platform": "Web (browser HP)",
+  "version": "0.1 contoh",
+  "price": 29000,
+  "desc": "Kasir sederhana plus catatan utang pelanggan, tanpa ribet.",
+  "features": [
+   "Jual barang, hitung kembalian",
+   "Catatan utang per pelanggan",
+   "Stok sederhana",
+   "Rekap penjualan harian"
+  ],
+  "specs": "Contoh web sudah ada dan bisa dicoba. Belum APK, login email dan sinkron antar HP sudah tersambung. Trial 7 hari, lalu Rp29.000 per bulan."
+ },
+ {
+  "id": "CCTV-001",
+  "name": "CCTV Warga",
+  "cat": "Utilitas Android",
+  "status": "Tidak tersedia",
+  "platform": "Android",
+  "version": "Contoh",
+  "price": 29000,
+  "desc": "Pemantau titik CCTV kampung untuk warga.",
+  "features": [
+   "Daftar titik kamera",
+   "Status kamera jujur",
+   "Hanya warga berhak"
+  ],
+  "specs": "Contoh RW 03 sudah ada, kamera belum terhubung. Tidak dijual umum, hanya pesanan khusus RW."
+ },
+ {
+  "id": "RONDA-001",
+  "name": "Jadwal Ronda RT",
+  "cat": "Administrasi",
+  "status": "Ide",
+  "platform": "Belum ditentukan",
+  "version": "-",
+  "price": 29000,
+  "desc": "Jadwal ronda bergilir dan pengingat giliran jaga.",
+  "features": [
+   "Giliran otomatis per warga",
+   "Pengingat hari jaga",
+   "Tukar jadwal",
+   "Absen ronda"
+  ],
+  "specs": "Belum dibuat. Trial 7 hari, lalu Rp29.000 per bulan."
+ },
+ {
+  "id": "IURAN-001",
+  "name": "Iuran Warga",
+  "cat": "Administrasi",
+  "status": "Dalam pengujian",
+  "platform": "Web (browser HP)",
+  "version": "0.1 contoh",
+  "price": 29000,
+  "desc": "Catatan iuran warga: siapa sudah bayar, siapa belum.",
+  "features": [
+   "Daftar warga dan iuran",
+   "Tanda lunas/belum",
+   "Rekap per bulan",
+   "Pengingat tunggakan"
+  ],
+  "specs": "Contoh web sudah ada dan bisa dicoba. Belum APK, login email dan sinkron antar HP sudah tersambung. Trial 7 hari, lalu Rp29.000 per bulan."
+ },
+ {
+  "id": "POSYANDU-001",
+  "name": "Posyandu Anak",
+  "cat": "Administrasi",
+  "status": "Ide",
+  "platform": "Belum ditentukan",
+  "version": "-",
+  "price": 29000,
+  "desc": "Catatan timbang dan imunisasi anak per bulan.",
+  "features": [
+   "Data anak dan orang tua",
+   "Berat/tinggi per bulan",
+   "Jadwal imunisasi",
+   "Rekap kader"
+  ],
+  "specs": "Belum dibuat. Trial 7 hari, lalu Rp29.000 per bulan."
+ },
+ {
+  "id": "PENGAJIAN-001",
+  "name": "Jadwal Pengajian",
+  "cat": "Administrasi",
+  "status": "Ide",
+  "platform": "Belum ditentukan",
+  "version": "-",
+  "price": 29000,
+  "desc": "Jadwal pengajian, penceramah, dan pengingat.",
+  "features": [
+   "Jadwal mingguan/bulanan",
+   "Nama penceramah",
+   "Pengingat",
+   "Daftar hadir sederhana"
+  ],
+  "specs": "Belum dibuat. Trial 7 hari, lalu Rp29.000 per bulan."
+ },
+ {
+  "id": "LAMPU-001",
+  "name": "Lapor Lampu Jalan",
+  "cat": "Administrasi",
+  "status": "Ide",
+  "platform": "Belum ditentukan",
+  "version": "-",
+  "price": 29000,
+  "desc": "Laporan lampu jalan mati/rusak sampai ditindaklanjuti.",
+  "features": [
+   "Lapor titik dan foto",
+   "Status: baru, diteruskan, beres",
+   "Daftar laporan per wilayah"
+  ],
+  "specs": "Belum dibuat. Trial 7 hari, lalu Rp29.000 per bulan."
+ },
+ {
+  "id": "SAMPAH-001",
+  "name": "Bank Sampah",
+  "cat": "Administrasi",
+  "status": "Ide",
+  "platform": "Belum ditentukan",
+  "version": "-",
+  "price": 29000,
+  "desc": "Tabungan sampah warga: setor, timbang, saldo.",
+  "features": [
+   "Setor dan timbang per warga",
+   "Saldo tabungan",
+   "Harga per jenis sampah",
+   "Rekap bulanan"
+  ],
+  "specs": "Belum dibuat. Trial 7 hari, lalu Rp29.000 per bulan."
+ },
+ {
+  "id": "ARISAN-001",
+  "name": "Arisan Warga",
+  "cat": "Administrasi",
+  "status": "Ide",
+  "platform": "Belum ditentukan",
+  "version": "-",
+  "price": 29000,
+  "desc": "Catatan arisan: iuran, giliran dapat, yang belum bayar.",
+  "features": [
+   "Daftar peserta",
+   "Giliran penerima",
+   "Tanda bayar per putaran",
+   "Pengingat"
+  ],
+  "specs": "Belum dibuat. Trial 7 hari, lalu Rp29.000 per bulan."
+ },
+ {
+  "id": "LES-001",
+  "name": "Les Privat Jadwal",
+  "cat": "Pendidikan",
+  "status": "Ide",
+  "platform": "Belum ditentukan",
+  "version": "-",
+  "price": 29000,
+  "desc": "Jadwal les, absen murid, dan iuran bulanan.",
+  "features": [
+   "Jadwal per murid/kelas",
+   "Absen pertemuan",
+   "Iuran lunas/belum",
+   "Pengingat jadwal"
+  ],
+  "specs": "Belum dibuat. Trial 7 hari, lalu Rp29.000 per bulan."
+ },
+ {
+  "id": "LAUNDRY-001",
+  "name": "Laundry Kiloan",
+  "cat": "Bisnis dan keuangan",
+  "status": "Dalam pengujian",
+  "platform": "Web (browser HP)",
+  "version": "0.1 contoh",
+  "price": 29000,
+  "desc": "Order laundry: timbang, status cuci, ambil, bayar.",
+  "features": [
+   "Order per pelanggan, kiloan/satuan",
+   "Status: masuk, dicuci, siap, diambil",
+   "Catatan bayar",
+   "Rekap harian"
+  ],
+  "specs": "Contoh web sudah ada dan bisa dicoba. Belum APK, login email dan sinkron antar HP sudah tersambung. Trial 7 hari, lalu Rp29.000 per bulan."
+ },
+ {
+  "id": "BENGKEL-001",
+  "name": "Bengkel Motor Servis",
+  "cat": "Bisnis dan keuangan",
+  "status": "Ide",
+  "platform": "Belum ditentukan",
+  "version": "-",
+  "price": 29000,
+  "desc": "Antrean servis, riwayat motor, dan nota sederhana.",
+  "features": [
+   "Antrean dan status servis",
+   "Riwayat per motor/nopol",
+   "Nota jasa dan sparepart",
+   "Pengingat servis berikutnya"
+  ],
+  "specs": "Belum dibuat. Trial 7 hari, lalu Rp29.000 per bulan."
+ },
+ {
+  "id": "SALON-001",
+  "name": "Salon Muslimah Booking",
+  "cat": "Bisnis dan keuangan",
+  "status": "Ide",
+  "platform": "Belum ditentukan",
+  "version": "-",
+  "price": 29000,
+  "desc": "Booking perawatan dan jadwal pelanggan.",
+  "features": [
+   "Daftar layanan dan harga",
+   "Booking jam",
+   "Pengingat pelanggan",
+   "Rekap harian"
+  ],
+  "specs": "Belum dibuat. Trial 7 hari, lalu Rp29.000 per bulan."
+ },
+ {
+  "id": "KONTRAKAN-001",
+  "name": "Kontrakan Kos",
+  "cat": "Bisnis dan keuangan",
+  "status": "Ide",
+  "platform": "Belum ditentukan",
+  "version": "-",
+  "price": 29000,
+  "desc": "Data kamar, penyewa, dan jatuh tempo bayar.",
+  "features": [
+   "Kamar kosong/terisi",
+   "Jatuh tempo sewa",
+   "Tanda bayar per bulan",
+   "Catatan kerusakan"
+  ],
+  "specs": "Belum dibuat. Trial 7 hari, lalu Rp29.000 per bulan."
+ },
+ {
+  "id": "ANTAR-001",
+  "name": "Antar Jemput Sekolah",
+  "cat": "Bisnis dan keuangan",
+  "status": "Ide",
+  "platform": "Belum ditentukan",
+  "version": "-",
+  "price": 29000,
+  "desc": "Jadwal antar jemput anak dan iuran bulanan.",
+  "features": [
+   "Daftar anak dan rute",
+   "Jadwal pagi/sore",
+   "Iuran lunas/belum",
+   "Catatan izin/libur"
+  ],
+  "specs": "Belum dibuat. Trial 7 hari, lalu Rp29.000 per bulan."
+ },
+ {
+  "id": "WARMAK-001",
+  "name": "Warung Makan Menu",
+  "cat": "Bisnis dan keuangan",
+  "status": "Ide",
+  "platform": "Belum ditentukan",
+  "version": "-",
+  "price": 29000,
+  "desc": "Menu harian, pesanan, dan rekap jualan.",
+  "features": [
+   "Menu dan harga",
+   "Pesanan bungkus/makan di tempat",
+   "Rekap harian"
+  ],
+  "specs": "Belum dibuat. Trial 7 hari, lalu Rp29.000 per bulan."
+ },
+ {
+  "id": "SEMBAKO-001",
+  "name": "Toko Sembako Stok",
+  "cat": "Bisnis dan keuangan",
+  "status": "Ide",
+  "platform": "Belum ditentukan",
+  "version": "-",
+  "price": 29000,
+  "desc": "Stok barang, harga jual, dan barang hampir habis.",
+  "features": [
+   "Stok masuk/keluar",
+   "Peringatan stok menipis",
+   "Harga modal dan jual",
+   "Rekap"
+  ],
+  "specs": "Belum dibuat. Trial 7 hari, lalu Rp29.000 per bulan."
+ },
+ {
+  "id": "CUCIAC-001",
+  "name": "Jasa Cuci AC",
+  "cat": "Bisnis dan keuangan",
+  "status": "Ide",
+  "platform": "Belum ditentukan",
+  "version": "-",
+  "price": 29000,
+  "desc": "Order cuci AC, jadwal, dan riwayat pelanggan.",
+  "features": [
+   "Order dan jadwal kunjungan",
+   "Riwayat per pelanggan",
+   "Pengingat cuci berikutnya",
+   "Rekap"
+  ],
+  "specs": "Belum dibuat. Trial 7 hari, lalu Rp29.000 per bulan."
+ },
+ {
+  "id": "PENGUMUMAN-001",
+  "name": "Pengumuman RW",
+  "cat": "Administrasi",
+  "status": "Ide",
+  "platform": "Belum ditentukan",
+  "version": "-",
+  "price": 29000,
+  "desc": "Pengumuman warga dan daftar kegiatan kampung.",
+  "features": [
+   "Pengumuman resmi RW",
+   "Jadwal kegiatan",
+   "Arsip pengumuman"
+  ],
+  "specs": "Belum dibuat. Trial 7 hari, lalu Rp29.000 per bulan."
+ }
+],
+ orders:[]
+};
+let db;
+try{db=JSON.parse(localStorage.getItem(KEY))||structuredClone(seed)}catch(e){db=structuredClone(seed)}
+function save(){localStorage.setItem(KEY,JSON.stringify(db))}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function rupiah(n){return n==null||n===''?'Harga belum ditetapkan':'Rp'+Number(n).toLocaleString('id-ID')+'/bulan'}
+function statusClass(s){return s==='Dalam pengujian'?'uji':(s==='Tidak tersedia'||s==='Ide')?'tidak':''}
+function showView(v){['katalog','faq','admin'].forEach(x=>document.getElementById('view-'+x).classList.toggle('hidden',x!==v));window.scrollTo({top:0,behavior:'smooth'});if(v==='admin')renderAdmin()}
+function render(){
+ document.getElementById('storeName').textContent=db.config.name;
+ document.getElementById('storeTagline').textContent=db.config.tagline;
+ const sel=document.getElementById('catFilter');const cur=sel.value;
+ sel.innerHTML='<option value="">Semua kategori</option>'+db.categories.map(c=>`<option ${c===cur?'selected':''}>${esc(c)}</option>`).join('');
+ const q=document.getElementById('q').value.toLowerCase(),cat=sel.value,pf=document.getElementById('priceFilter').value;
+ const list=db.products.filter(p=>(!q||(p.name+' '+p.desc).toLowerCase().includes(q))&&(!cat||p.cat===cat)&&(!pf||(pf==='belum'?p.price==null:p.price!=null)));
+ document.getElementById('count').textContent=list.length+' produk ditampilkan';
+ document.getElementById('grid').innerHTML=list.map(p=>`<article class="card">
+  <div class="icon">${esc(p.name.trim()[0]||'A')}</div>
+  <span class="status ${statusClass(p.status)}">${esc(p.status)}</span>
+  <h3>${esc(p.name)}</h3><div class="muted">${esc(p.cat)} · ${esc(p.platform)} · versi ${esc(p.version)}</div>
+  <p style="margin:0">${esc(p.desc)}</p><div class="price">${rupiah(p.price)}</div><div class="muted">Trial 7 hari</div>
+  <div class="row"><button class="secondary" onclick="detail('${esc(p.id)}')">Lihat detail</button>
+  ${(p.status==='Ide'||p.status==='Tidak tersedia')?'<button class="secondary" disabled>Belum tersedia</button>':`<button class="primary" onclick="orderWa('${esc(p.id)}')">Trial 7 hari via WhatsApp</button>`}</div></article>`).join('')
+  ||'<div class="panel">Tidak ada produk yang cocok.</div>';
+}
+function detail(id){const p=db.products.find(x=>x.id===id);if(!p)return;
+ document.getElementById('detailBody').innerHTML=`<h2>${esc(p.name)}</h2>
+ <p class="muted">${esc(p.id)} · ${esc(p.cat)} · ${esc(p.status)}</p><p>${esc(p.desc)}</p>
+ <b>Fitur</b><ul>${(p.features||[]).map(f=>`<li>${esc(f)}</li>`).join('')}</ul>
+ <b>Spesifikasi sebenarnya</b><p>${esc(p.specs||'-')}</p>
+ <p class="price">${rupiah(p.price)} <span class="muted">· Trial 7 hari</span></p>
+ <div class="row">${(p.status==='Ide'||p.status==='Tidak tersedia')?'<button class="secondary" disabled>Belum tersedia</button>':`<button class="primary" onclick="orderWa('${esc(p.id)}')">Trial 7 hari via WhatsApp</button>`}
+ <button class="secondary" onclick="document.getElementById('detail').close()">Tutup</button></div>`;
+ document.getElementById('detail').showModal();}
+function orderWa(id){const p=db.products.find(x=>x.id===id);if(!p)return;
+ if(p.status==='Tidak tersedia'||p.status==='Ide'){alert('Produk ini belum bisa dibeli. Statusnya: '+p.status);return}
+ if(!db.config.wa){alert('Nomor WhatsApp pemilik belum diisi di Admin. Pembelian belum dibuka.');return}
+ if(p.price==null){alert('Harga belum ditetapkan pemilik. Pembelian belum dibuka.');return}
+ const msg=`Halo, saya ingin trial 7 hari aplikasi ini:%0A%0ANama aplikasi: ${encodeURIComponent(p.name)}%0AID produk: ${encodeURIComponent(p.id)}%0AVersi: ${encodeURIComponent(p.version)}%0AHarga setelah trial: ${encodeURIComponent(rupiah(p.price))}%0APlatform: ${encodeURIComponent(p.platform)}%0ANama pembeli: `;
+ db.orders.unshift({at:new Date().toISOString(),product:p.name,id:p.id,price:p.price,status:'Pesanan masuk'});
+ save();let waNum=db.config.wa.replace(/\D/g,''); if(waNum.startsWith('0'))waNum='62'+waNum.slice(1); window.open('https://wa.me/'+waNum+'?text='+msg,'_blank');}
+function renderAdmin(){
+ cfgName.value=db.config.name;cfgTagline.value=db.config.tagline;cfgWa.value=db.config.wa;
+ adminProducts.innerHTML='<table><tr><th>Produk</th><th>Status</th><th>Harga</th><th></th></tr>'+
+  db.products.map(p=>`<tr><td><b>${esc(p.name)}</b><br><span class="muted">${esc(p.id)}</span></td><td>${esc(p.status)}</td><td>${rupiah(p.price)}</td>
+  <td><div class="row"><button class="secondary" onclick="editProduct('${esc(p.id)}')">Ubah</button>
+  <button class="danger" onclick="deleteProduct('${esc(p.id)}')">Hapus</button></div></td></tr>`).join('')+'</table>';
+ adminOrders.innerHTML=db.orders.length?'<table><tr><th>Waktu</th><th>Produk</th><th>Status</th></tr>'+
+  db.orders.map(o=>`<tr><td>${esc(new Date(o.at).toLocaleString('id-ID'))}</td><td>${esc(o.product)}</td><td>${esc(o.status)}</td></tr>`).join('')+'</table>'
+  :'<p class="muted">Belum ada pesanan tercatat di HP ini.</p>';}
+function saveConfig(){db.config={name:cfgName.value.trim()||seed.config.name,tagline:cfgTagline.value.trim(),wa:cfgWa.value.replace(/\D/g,'')};save();render();alert('Pengaturan tersimpan di HP ini.')}
+function clearForm(){['pId','pName','pCat','pPlatform','pVersion','pPrice','pDesc','pFeatures'].forEach(i=>document.getElementById(i).value='');pStatus.value='Ide'}
+function editProduct(id){const p=db.products.find(x=>x.id===id);if(!p)return;
+ pId.value=p.id;pName.value=p.name;pCat.value=p.cat;pStatus.value=p.status;pPlatform.value=p.platform;
+ pVersion.value=p.version;pPrice.value=p.price??'';pDesc.value=p.desc;pFeatures.value=(p.features||[]).join('\n');window.scrollTo({top:0,behavior:'smooth'})}
+function saveProduct(){if(!pName.value.trim()){alert('Nama produk wajib diisi.');return}
+ const id=pId.value||('PRODUK-'+Date.now());
+ const p={id,name:pName.value.trim(),cat:pCat.value.trim()||'Aplikasi khusus',status:pStatus.value,
+  platform:pPlatform.value.trim()||'-',version:pVersion.value.trim()||'-',
+  price:pPrice.value===''?null:Number(pPrice.value),desc:pDesc.value.trim(),
+  features:pFeatures.value.split('\n').map(s=>s.trim()).filter(Boolean),specs:''};
+ if(!db.categories.includes(p.cat))db.categories.push(p.cat);
+ const i=db.products.findIndex(x=>x.id===id);if(i>=0){p.specs=db.products[i].specs||'';db.products[i]=p}else db.products.unshift(p);
+ save();clearForm();render();renderAdmin();alert('Produk tersimpan di HP ini. Belum dipublikasikan.')}
+function deleteProduct(id){if(!confirm('Hapus produk ini dari HP ini?'))return;db.products=db.products.filter(p=>p.id!==id);save();render();renderAdmin()}
+function exportData(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(db,null,2)],{type:'application/json'}));a.download='cadangan-toko-aplikasi.json';a.click()}
+render();
+</script>
+</body>
+</html>
