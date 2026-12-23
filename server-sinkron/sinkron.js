@@ -3,7 +3,7 @@
    Selama CONFIG kosong, aplikasi tetap jalan lokal di HP ini saja. */
 window.SewanSync = (function () {
   var CONFIG = { url: window.SEWANAPP_SUPABASE_URL || '', anonKey: window.SEWANAPP_SUPABASE_KEY || '' };
-  var sb = null, opts = null, user = null, timer = null, statusEl = null;
+  var sb = null, opts = null, user = null, timer = null, statusEl = null, terkunci = false;
 
   function setStatus(t) { if (statusEl) statusEl.textContent = t; }
   function tsKey() { return opts.storageKey + '-sync-ts'; }
@@ -73,6 +73,30 @@ window.SewanSync = (function () {
     });
   }
 
+
+  function kunci() {
+    terkunci = true;
+    if (document.getElementById('syncLock')) return;
+    var d = document.createElement('div'); d.id = 'syncLock';
+    d.style.cssText = 'position:fixed;inset:0;background:rgba(23,42,53,.82);z-index:99;display:flex;align-items:center;justify-content:center;padding:20px';
+    d.innerHTML = '<div style="background:#fff;border-radius:20px;padding:26px;max-width:420px;text-align:center">' +
+      '<h2 style="margin:0 0 8px;color:#006B4F">Trial 7 hari selesai</h2>' +
+      '<p>Data kamu aman dan tidak dihapus. Untuk lanjut memakai aplikasi ini, aktifkan Rp29.000 per bulan.</p>' +
+      '<a href="https://wa.me/6289675521808?text=' + encodeURIComponent('Halo Kak, saya mau aktivasi aplikasi SewanApp Store Rp29.000/bulan. Email saya: ' + (user ? user.email : '')) + '" style="display:block;background:#006B4F;color:#fff;padding:14px;border-radius:12px;font-weight:700;text-decoration:none;margin:14px 0">Aktivasi via WhatsApp</a>' +
+      '<button id="syncLockLihat" style="background:#fff;color:#006B4F;border:1px solid #006B4F;padding:12px;border-radius:12px;font-weight:700;width:100%">Lihat data saja</button></div>';
+    document.body.appendChild(d);
+    d.querySelector('#syncLockLihat').onclick = function () {
+      d.remove();
+      document.querySelectorAll('main button, main input, main select').forEach(function (el) {
+        if (!el.closest('#syncLock')) el.disabled = true;
+      });
+      var b = document.createElement('div');
+      b.style.cssText = 'background:#b42318;color:#fff;padding:12px;text-align:center;font-weight:700';
+      b.textContent = 'Mode lihat saja — trial habis. Aktivasi Rp29.000/bulan via WhatsApp 089675521808.';
+      document.body.insertBefore(b, document.body.firstChild);
+    };
+  }
+
   function cekLisensi() {
     return sb.from('licenses').select('trial_ends_at,paid_until')
       .eq('user_id', user.id).eq('app_slug', opts.app).single()
@@ -81,8 +105,9 @@ window.SewanSync = (function () {
         var now = Date.now();
         if (r.data.paid_until && Date.parse(r.data.paid_until) > now) return 'Aktif berbayar.';
         var sisa = Math.ceil((Date.parse(r.data.trial_ends_at) - now) / 86400000);
-        return sisa > 0 ? 'Trial gratis sisa ' + sisa + ' hari.'
-          : 'Trial habis. Hubungi SewanApp Store untuk lanjut Rp29.000/bulan.';
+        if (sisa > 0) return 'Trial gratis sisa ' + sisa + ' hari.';
+        kunci();
+        return 'Trial habis. Aplikasi terkunci, aktivasi Rp29.000/bulan.';
       });
   }
 
@@ -130,6 +155,7 @@ window.SewanSync = (function () {
         });
       }).catch(function () { setStatus('Gagal memuat layanan sinkron. Data lokal tetap aman.'); });
     },
-    push: function () { if (sb && user) dorong(false); }
+    push: function () { if (sb && user && !terkunci) dorong(false); },
+    terkunci: function () { return terkunci; }
   };
 })();
