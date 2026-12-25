@@ -50,7 +50,7 @@ p,h1,h2,h3,b,span,label{overflow-wrap:anywhere}
 .stats{grid-template-columns:repeat(auto-fit,minmax(88px,1fr))}
 @media(max-width:420px){main{padding:10px}.card{padding:12px}header{padding:16px 14px}button{padding:10px 8px}}
 </style>
-<script src="dialog.js?v=20261226a"></script><script src="berkas.js?v=20261226a"></script></head>
+<script src="dialog.js?v=20261226c"></script><script src="berkas.js?v=20261226c"></script></head>
 <body>
 <header><div class="wrap">
 <span class="badge">Trial 7 hari · Rp29.000/bulan</span>
@@ -58,6 +58,8 @@ p,h1,h2,h3,b,span,label{overflow-wrap:anywhere}
 <p id="storeTagline">Aplikasi sederhana untuk usaha dan warga. Coba dulu 7 hari, lanjut Rp29.000 per bulan bila cocok.</p>
 <nav>
 <button onclick="showView('katalog')">Katalog</button>
+<a href="tutorial.html" style="text-decoration:none"><button class="ghost" type="button">Tutorial / Bantuan</button></a>
+<button class="ghost" onclick="showView('katalog');document.getElementById('jasa').scrollIntoView({behavior:'smooth'})">Jasa pembuatan</button>
 <button class="ghost" onclick="showView('faq')">Tanya Jawab</button>
 <button class="ghost" onclick="showView('admin')">Admin (di HP ini)</button>
 </nav>
@@ -78,6 +80,33 @@ p,h1,h2,h3,b,span,label{overflow-wrap:anywhere}
 </div>
 <div class="grid" id="grid"></div>
 <div class="panel note"><b>Trial 7 hari untuk tiap aplikasi.</b> Setelah trial, Rp29.000 per bulan per aplikasi. Aktivasi dan pembayaran diverifikasi manual lewat WhatsApp pemilik. Semua aplikasi di katalog ini siap pakai dan bisa dicoba trial 7 hari.</div>
+
+<div class="panel" id="tutorialPanel">
+<h2 style="margin-top:0">Tutorial cara pakai — 13 aplikasi</h2>
+<p class="muted">Panduan bahasa sederhana langkah demi langkah untuk tiap aplikasi: daftar, trial 7 hari, aktivasi, hapus data contoh, laporan, WhatsApp, dan cetak. Tautan ini bisa dibagikan ke siapa pun.</p>
+<div class="row">
+<a href="tutorial.html"><button class="primary" type="button">Buka tutorial</button></a>
+<button class="secondary" type="button" onclick="salinTautanTutorial()">Salin tautan tutorial</button>
+<button class="secondary" type="button" onclick="bagikanTutorialWa()">Bagikan tutorial ke WhatsApp</button>
+</div>
+</div>
+
+<div class="panel" id="jasa">
+<span class="status">Jasa pembuatan</span>
+<h2 style="margin:8px 0 6px">Butuh aplikasi, website, atau landing page sendiri?</h2>
+<p class="muted">Selain 13 aplikasi siap pakai di katalog ini, SewanApp Store juga menerima jasa pembuatan untuk usaha, sekolah, RT/RW, dan komunitas. Ceritakan kebutuhanmu lewat WhatsApp, nanti dibantu dibuatkan yang sederhana dan mudah dipakai di HP.</p>
+<div class="grid">
+<div class="card"><h3>Pembuatan APK Android</h3><p style="margin:0">Aplikasi Android untuk usaha atau warga, seperti aplikasi di katalog ini: absensi, kasir, stok, iuran, dan lain-lain.</p></div>
+<div class="card"><h3>Pembuatan website</h3><p style="margin:0">Website usaha atau komunitas yang ringan dibuka di HP, misalnya katalog produk, profil usaha, dan tombol pesan WhatsApp.</p></div>
+<div class="card"><h3>Pembuatan landing page</h3><p style="margin:0">Satu halaman promosi untuk produk, jasa, atau acara, dengan tombol WhatsApp supaya calon pembeli mudah menghubungi.</p></div>
+</div>
+<p class="muted">Harga jasa dibicarakan dulu lewat WhatsApp sesuai kebutuhan, tidak ada pembayaran otomatis di halaman ini.</p>
+<div class="row">
+<button class="primary" type="button" onclick="jasaWa('APK Android')">Tanya jasa APK via WhatsApp</button>
+<button class="secondary" type="button" onclick="jasaWa('website')">Tanya jasa website</button>
+<button class="secondary" type="button" onclick="jasaWa('landing page')">Tanya jasa landing page</button>
+</div>
+</div>
 </section>
 
 <section id="view-faq" class="hidden">
@@ -87,6 +116,9 @@ p,h1,h2,h3,b,span,label{overflow-wrap:anywhere}
 <p><b>Bagaimana cara membayar?</b><br>Pembayaran diverifikasi manual oleh pemilik lewat WhatsApp. Tidak ada pembayaran otomatis di halaman ini.</p>
 <p><b>Lupa kata sandi atau email sudah terdaftar?</b><br>Buka salah satu aplikasi, isi emailmu di kartu Akun &amp; sinkron antar HP, lalu ketuk Lupa kata sandi?. Tautan reset dikirim ke emailmu; ketuk tautan itu lalu buat kata sandi baru. Jangan bagikan tautan reset ke siapa pun.</p>
 <p><b>Kapan aplikasi bisa dipakai?</b><br>Langsung, ketuk tombol Coba trial 7 hari pada aplikasi pilihanmu lalu daftar dengan email di dalam aplikasi.</p>
+<p><b>Di mana tutorial cara pakainya?</b><br>Buka <a href="tutorial.html">halaman tutorial</a>. Ada panduan langkah demi langkah untuk 13 aplikasi, dan tautannya bisa disalin atau dibagikan ke WhatsApp. Di dalam tiap aplikasi juga ada tombol Tutorial / Bantuan.</p>
+<p><b>Apa yang terjadi di hari ke-8 setelah trial?</b><br>Aplikasi menjadi mode lihat saja: data tetap bisa dilihat, diunduh CSV, dicetak, dan dibagikan ke WhatsApp, tetapi menambah/mengubah/menghapus data menunggu aktivasi Rp29.000 per bulan. Data tidak dihapus.</p>
+<p><b>Bisa pesan aplikasi/website sendiri?</b><br>Bisa. Ada jasa pembuatan APK Android, website, dan landing page. Ketuk tombol Jasa pembuatan di atas, lalu tanya lewat WhatsApp.</p>
 <p><b>Apakah semua aplikasi sudah jadi?</b><br>Ya, semua aplikasi di katalog ini siap pakai, bisa dicoba trial 7 hari lewat web, dan tersedia versi APK Android lewat tombol Unduh APK di tiap kartu.</p>
 </div>
 </section>
@@ -127,6 +159,21 @@ p,h1,h2,h3,b,span,label{overflow-wrap:anywhere}
 
 <script>
 const KEY='sewanapp-store-v3';
+/* Versi katalog/APK satu sumber di berkas.js (SEWAN_VERSI_APK).
+   Parent menaikkan versi cukup di sana; kartu, detail, dan tautan APK ikut. */
+const VERSI_APK=(window.SEWAN_VERSI_APK||'1.0.18');
+function slugProduk(p){return p&&p.url?p.url.split('/').pop().replace('.html',''):''}
+function urlApk(p){return window.sewanUrlApk?sewanUrlApk(slugProduk(p)):'https://github.com/mencedel51-spec/sewanapp-store/releases/download/v'+VERSI_APK+'-apk/'+slugProduk(p)+'.apk'}
+function urlTutorial(p){return 'tutorial.html'+(p&&slugProduk(p)?'#'+slugProduk(p):'')}
+function tautanTutorialPenuh(slug){return window.sewanUrlTutorial?sewanUrlTutorial(slug||''):('https://mencedel51-spec.github.io/sewanapp-store/tutorial.html'+(slug?'#'+slug:''))}
+function salinTautanTutorial(){const t=tautanTutorialPenuh('');
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(()=>sewanAlert('Tautan tutorial sudah disalin:\n\n'+t),()=>sewanAlert('Salin tautan tutorial ini:\n\n'+t));
+ else sewanAlert('Salin tautan tutorial ini:\n\n'+t);}
+function bagikanTutorialWa(){const teks='Tutorial cara pakai 13 aplikasi SewanApp Store (trial 7 hari, lanjut Rp29.000/bulan):\n'+tautanTutorialPenuh('');
+ if(window.sewanBukaWa)sewanBukaWa('',teks);else window.open('https://api.whatsapp.com/send?text='+encodeURIComponent(teks),'_blank');}
+function jasaWa(jenis){let n=String(db.config.wa||'').replace(/\D/g,'');if(n.startsWith('0'))n='62'+n.slice(1);
+ const teks='Halo Kak, saya mau tanya jasa pembuatan '+jenis+' di SewanApp Store. Kebutuhan saya: ';
+ if(window.sewanBukaWa)sewanBukaWa(n,teks);else window.open(n?'https://wa.me/'+n+'?text='+encodeURIComponent(teks):'https://api.whatsapp.com/send?text='+encodeURIComponent(teks),'_blank');}
 if(typeof structuredClone!=='function')window.structuredClone=o=>JSON.parse(JSON.stringify(o));
 const seed={
  config:{name:'SewanApp Store',tagline:'Aplikasi sederhana untuk usaha dan warga. Coba dulu 7 hari, lanjut Rp29.000 per bulan bila cocok.',wa:'6289675521808'},
@@ -138,7 +185,7 @@ const seed={
   "cat": "Administrasi",
   "status": "Siap pakai",
   "platform": "Web + APK Android",
-  "version": "1.0.0",
+  "version": "1.0.18",
   "price": 29000,
   "desc": "Absen masuk dan pulang karyawan, status hadir, terlambat, izin, dan sakit.",
   "features": [
@@ -156,7 +203,7 @@ const seed={
   "cat": "Pendidikan",
   "status": "Siap pakai",
   "platform": "Web + APK Android",
-  "version": "1.0.0",
+  "version": "1.0.18",
   "price": 29000,
   "desc": "Absensi murid per kelas: hadir, izin, sakit, dan alpa.",
   "features": [
@@ -174,7 +221,7 @@ const seed={
   "cat": "Bisnis dan keuangan",
   "status": "Siap pakai",
   "platform": "Web + APK Android",
-  "version": "1.0.0",
+  "version": "1.0.18",
   "price": 29000,
   "desc": "Produk dan harga, pesanan WhatsApp, stok, omzet, dan laba UMKM dalam satu aplikasi.",
   "features": [
@@ -182,7 +229,7 @@ const seed={
    "Tempel chat pesanan, formulir terisi",
    "Status pesanan dan bayar, DP dan sisa otomatis",
    "Omzet, laba, produk terlaris, invoice WA",
-   "POS Plus: scan barcode, varian, diskon/PPN, poin, komisi, shift, laporan & akuntansi"
+   "POS Plus: scan barcode, varian, diskon/PPN, poin, komisi, shift, laporan & akuntansi (di satu HP kasir)"
   ],
   "specs": "Siap pakai di browser HP dan tersedia versi APK Android. Login email untuk trial dan sinkron antar HP. Trial 7 hari, lalu Rp29.000 per bulan.",
   "url": "aplikasi/rekapku.html"
@@ -193,7 +240,7 @@ const seed={
   "cat": "Bisnis dan keuangan",
   "status": "Siap pakai",
   "platform": "Web + APK Android",
-  "version": "1.0.0",
+  "version": "1.0.18",
   "price": 29000,
   "desc": "Kasir sederhana plus catatan utang pelanggan, tanpa ribet.",
   "features": [
@@ -201,7 +248,7 @@ const seed={
    "Catatan utang per pelanggan",
    "Stok sederhana",
    "Rekap penjualan harian",
-   "POS Plus: scan barcode, varian, QRIS/e-wallet manual, piutang, poin, shift, audit log"
+   "POS Plus: scan barcode, varian, QRIS/e-wallet manual, piutang, poin, shift, audit log (di satu HP kasir)"
   ],
   "specs": "Siap pakai di browser HP dan tersedia versi APK Android. Login email untuk trial dan sinkron antar HP. Trial 7 hari, lalu Rp29.000 per bulan.",
   "url": "aplikasi/kasir-warung.html"
@@ -212,7 +259,7 @@ const seed={
   "cat": "Utilitas Android",
   "status": "Siap pakai",
   "platform": "Web + APK Android",
-  "version": "1.0.0",
+  "version": "1.0.18",
   "price": 29000,
   "desc": "Daftar titik CCTV kampung dan status kameranya.",
   "features": [
@@ -229,7 +276,7 @@ const seed={
   "cat": "Administrasi",
   "status": "Siap pakai",
   "platform": "Web + APK Android",
-  "version": "1.0.0",
+  "version": "1.0.18",
   "price": 29000,
   "desc": "Iuran warga per jenis dengan cicilan, tunggakan, QRIS RT/RW, kas, dan laporan otomatis.",
   "features": [
@@ -248,7 +295,7 @@ const seed={
   "cat": "Administrasi",
   "status": "Siap pakai",
   "platform": "Web + APK Android",
-  "version": "1.0.0",
+  "version": "1.0.18",
   "price": 29000,
   "desc": "Posyandu lengkap: nama anak diketuk ke riwayatnya, grafik pertumbuhan, imunisasi, vitamin, ibu hamil, laporan otomatis.",
   "features": [
@@ -267,7 +314,7 @@ const seed={
   "cat": "Administrasi",
   "status": "Siap pakai",
   "platform": "Web + APK Android",
-  "version": "1.0.0",
+  "version": "1.0.18",
   "price": 29000,
   "desc": "Arisan lengkap untuk bendahara: kelompok, undian pemenang, tunggakan, kas, dan laporan otomatis.",
   "features": [
@@ -285,7 +332,7 @@ const seed={
   "cat": "Bisnis dan keuangan",
   "status": "Siap pakai",
   "platform": "Web + APK Android",
-  "version": "1.0.0",
+  "version": "1.0.18",
   "price": 29000,
   "desc": "Laundry lengkap: nomor nota otomatis, status cucian, kilat, antar-jemput, foto cucian, printer nota, laporan otomatis.",
   "features": [
@@ -304,7 +351,7 @@ const seed={
   "cat": "Bisnis dan keuangan",
   "status": "Siap pakai",
   "platform": "Web + APK Android",
-  "version": "1.0.0",
+  "version": "1.0.18",
   "price": 29000,
   "desc": "Kelola stok gudang: barcode, opname, rak, nilai stok, kedaluwarsa, dan kulakan agar barang tidak kehabisan atau selisih.",
   "features": [
@@ -313,7 +360,7 @@ const seed={
    "Masuk-keluar, opname selisih otomatis, lokasi rak",
    "Nilai stok, kedaluwarsa, foto dan supplier",
    "Daftar kulakan WA dan laporan otomatis siap WhatsApp, CSV, cetak",
-   "POS Plus: jualan dari stok, label barcode, pembelian supplier, laporan & akuntansi"
+   "POS Plus: jualan dari stok, label barcode, pembelian supplier, laporan & akuntansi (di satu HP kasir)"
   ],
   "specs": "Siap pakai di browser HP dan tersedia versi APK Android. Login email untuk trial dan sinkron antar HP. Trial 7 hari, lalu Rp29.000 per bulan.",
   "url": "aplikasi/stok-gudang.html"
@@ -324,7 +371,7 @@ const seed={
   "cat": "Bisnis dan keuangan",
   "status": "Siap pakai",
   "platform": "Web + APK Android",
-  "version": "1.0.0",
+  "version": "1.0.18",
   "price": 29000,
   "desc": "Menu, pesanan antrean, status masak, pembayaran, dan laporan otomatis warung makan.",
   "features": [
@@ -342,7 +389,7 @@ const seed={
   "cat": "Bisnis dan keuangan",
   "status": "Siap pakai",
   "platform": "Web + APK Android",
-  "version": "1.0.0",
+  "version": "1.0.18",
   "price": 29000,
   "desc": "Stok sembako lengkap: barcode, satuan dus-renteng-sachet, harga modal/ecer/grosir, laba otomatis, opname, kedaluwarsa, kulakan WA agen, dan laporan otomatis.",
   "features": [
@@ -353,7 +400,7 @@ const seed={
    "Barang masuk-keluar dan opname selisih otomatis",
    "Foto barang, supplier WA, harga terakhir",
    "Kulakan WA agen dan laporan otomatis WA/CSV/cetak",
-   "POS Plus: kasir scan barcode, varian, piutang, poin, shift, laporan & akuntansi"
+   "POS Plus: kasir scan barcode, varian, piutang, poin, shift, laporan & akuntansi (di satu HP kasir)"
   ],
   "specs": "Siap pakai di browser HP dan tersedia versi APK Android. Login email untuk trial dan sinkron antar HP. Trial 7 hari, lalu Rp29.000 per bulan.",
   "url": "aplikasi/toko-sembako-stok.html"
@@ -364,7 +411,7 @@ const seed={
   "cat": "Administrasi",
   "status": "Siap pakai",
   "platform": "Web + APK Android",
-  "version": "1.0.0",
+  "version": "1.0.18",
   "price": 29000,
   "desc": "Pengumuman warga dan kegiatan kampung: kategori, foto, penanda hari ini, bagikan WhatsApp, arsip, dan laporan otomatis.",
   "features": [
@@ -410,9 +457,10 @@ try{db=JSON.parse(localStorage.getItem(KEY))||structuredClone(seed)}catch(e){db=
   if(baru){if(JSON.stringify(p)!==JSON.stringify(baru))berubah=true;return structuredClone(baru)}
   return p});
  seed.products.forEach(p=>{if(!db.products.some(x=>x.id===p.id)){db.products.push(structuredClone(p));berubah=true}});
- const atas=['ABSEN-KARYAWAN-001','ABSEN-MURID-001'];
- const depan=atas.map(id=>db.products.find(p=>p.id===id)).filter(Boolean);
- const urutanBaru=[...depan,...db.products.filter(p=>!atas.includes(p.id))];
+ /* Katalog resmi tepat 13 aplikasi seed; sisa produk lama/lokal lain dibuang
+    dari katalog publik. Urutan mengikuti seed: Absen Karyawan 1, Absen Murid 2. */
+ const urutanBaru=seed.products.map(sp=>db.products.find(p=>p.id===sp.id)).filter(Boolean);
+ if(urutanBaru.length!==db.products.length)berubah=true;
  if(JSON.stringify(urutanBaru.map(p=>p.id))!==JSON.stringify(db.products.map(p=>p.id)))berubah=true;
  db.products=urutanBaru;
  if(berubah)localStorage.setItem(KEY,JSON.stringify(db));})();
@@ -428,32 +476,33 @@ function render(){
  sel.innerHTML='<option value="">Semua kategori</option>'+db.categories.map(c=>`<option ${c===cur?'selected':''}>${esc(c)}</option>`).join('');
  const q=document.getElementById('q').value.toLowerCase(),cat=sel.value,pf=document.getElementById('priceFilter').value;
  const list=db.products.filter(p=>(!q||(p.name+' '+p.desc).toLowerCase().includes(q))&&(!cat||p.cat===cat)&&(!pf||(pf==='belum'?p.price==null:p.price!=null)));
- document.getElementById('count').textContent=list.length+' produk ditampilkan';
+ document.getElementById('count').textContent=list.length+' dari 13 aplikasi ditampilkan · versi katalog/APK '+VERSI_APK;
  document.getElementById('grid').innerHTML=list.map(p=>`<article class="card">
   <div class="icon">${esc(p.name.trim()[0]||'A')}</div>
   <span class="status ${statusClass(p.status)}">${esc(p.status)}</span>
-  <h3>${esc(p.name)}</h3><div class="muted">${esc(p.cat)} · ${esc(p.platform)} · versi ${esc(p.version)}</div>
+  <h3>${esc(p.name)}</h3><div class="muted">${esc(p.cat)} · ${esc(p.platform)} · versi katalog/APK ${esc(VERSI_APK)}</div>
   <p style="margin:0">${esc(p.desc)}</p><div class="price">${rupiah(p.price)}</div><div class="muted">Trial 7 hari</div>
   <div class="row"><button class="secondary" onclick="detail('${esc(p.id)}')">Lihat detail</button>
-  ${p.url?`<a href="${esc(p.url)}"><button class="primary">Coba trial 7 hari</button></a>`:`<button class="primary" onclick="orderWa('${esc(p.id)}')">Trial 7 hari via WhatsApp</button>`}${p.url?`<a href="${'https://github.com/mencedel51-spec/sewanapp-store/releases/download/v1.0.17-apk/'+esc(p.url.split('/').pop().replace('.html','.apk'))}"><button class="secondary">Unduh APK</button></a><button class="secondary" onclick="bagikanProduk('${esc(p.id)}')">↗ Bagikan</button>`:''}</div></article>`).join('')
+  ${p.url?`<a href="${esc(p.url)}"><button class="primary">Coba trial 7 hari</button></a>`:`<button class="primary" onclick="orderWa('${esc(p.id)}')">Trial 7 hari via WhatsApp</button>`}${p.url?`<a href="${esc(urlApk(p))}"><button class="secondary">Unduh APK ${esc(VERSI_APK)}</button></a><a href="${esc(urlTutorial(p))}"><button class="secondary">Tutorial</button></a><button class="secondary" onclick="bagikanProduk('${esc(p.id)}')">↗ Bagikan</button>`:''}</div></article>`).join('')
   ||'<div class="panel">Tidak ada produk yang cocok.</div>';
 }
 function detail(id){const p=db.products.find(x=>x.id===id);if(!p)return;
  document.getElementById('detailBody').innerHTML=`<h2>${esc(p.name)}</h2>
- <p class="muted">${esc(p.id)} · ${esc(p.cat)} · ${esc(p.status)}</p><p>${esc(p.desc)}</p>
+ <p class="muted">${esc(p.id)} · ${esc(p.cat)} · ${esc(p.status)} · versi katalog/APK ${esc(VERSI_APK)}</p><p>${esc(p.desc)}</p>
  <b>Fitur</b><ul>${(p.features||[]).map(f=>`<li>${esc(f)}</li>`).join('')}</ul>
  <b>Spesifikasi sebenarnya</b><p>${esc(p.specs||'-')}</p>
  <p class="price">${rupiah(p.price)} <span class="muted">· Trial 7 hari</span></p>
- <div class="row">${p.url?`<a href="${esc(p.url)}"><button class="primary">Coba trial 7 hari</button></a><button class="secondary" onclick="orderWa('${esc(p.id)}')">Aktivasi via WhatsApp</button>${p.url?`<a href="${'https://github.com/mencedel51-spec/sewanapp-store/releases/download/v1.0.17-apk/'+esc(p.url.split('/').pop().replace('.html','.apk'))}"><button class="secondary">Unduh APK</button></a><button class="secondary" onclick="bagikanProduk('${esc(p.id)}')">↗ Bagikan</button>`:''}`:`<button class="primary" onclick="orderWa('${esc(p.id)}')">Trial 7 hari via WhatsApp</button>`}
+ <div class="row">${p.url?`<a href="${esc(p.url)}"><button class="primary">Coba trial 7 hari</button></a><button class="secondary" onclick="orderWa('${esc(p.id)}')">Aktivasi via WhatsApp</button>${p.url?`<a href="${esc(urlApk(p))}"><button class="secondary">Unduh APK ${esc(VERSI_APK)}</button></a><a href="${esc(urlTutorial(p))}"><button class="secondary">Tutorial</button></a><button class="secondary" onclick="bagikanProduk('${esc(p.id)}')">↗ Bagikan</button>`:''}`:`<button class="primary" onclick="orderWa('${esc(p.id)}')">Trial 7 hari via WhatsApp</button>`}
  <button class="secondary" onclick="document.getElementById('detail').removeAttribute('open')">Tutup</button></div>`;
  const dlg=document.getElementById('detail');if(dlg.showModal)dlg.showModal();else dlg.setAttribute('open','');}
 function bagikanProduk(id){const p=db.products.find(x=>x.id===id);if(!p||!p.url)return;sewanBagikanAplikasi(p.name,p.desc,p.url.split('/').pop().replace('.html',''))}
 function orderWa(id){const p=db.products.find(x=>x.id===id);if(!p)return;
  if(!db.config.wa){sewanAlert('Nomor WhatsApp pemilik belum diisi di Admin. Pembelian belum dibuka.');return}
  if(p.price==null){sewanAlert('Harga belum ditetapkan pemilik. Pembelian belum dibuka.');return}
- const msg=`Halo, saya ingin aktivasi aplikasi ini setelah trial 7 hari:%0A%0ANama aplikasi: ${encodeURIComponent(p.name)}%0AID produk: ${encodeURIComponent(p.id)}%0AVersi: ${encodeURIComponent(p.version)}%0AHarga setelah trial: ${encodeURIComponent(rupiah(p.price))}%0APlatform: ${encodeURIComponent(p.platform)}%0ANama pembeli: `;
+ const msg=`Halo, saya ingin aktivasi aplikasi ini setelah trial 7 hari:%0A%0ANama aplikasi: ${encodeURIComponent(p.name)}%0AID produk: ${encodeURIComponent(p.id)}%0AVersi: ${encodeURIComponent(VERSI_APK)}%0AHarga setelah trial: ${encodeURIComponent(rupiah(p.price))}%0APlatform: ${encodeURIComponent(p.platform)}%0ANama pembeli: `;
  db.orders.unshift({at:new Date().toISOString(),product:p.name,id:p.id,price:p.price,status:'Pesanan masuk'});
- save();let waNum=db.config.wa.replace(/\D/g,''); if(waNum.startsWith('0'))waNum='62'+waNum.slice(1); window.open('https://wa.me/'+waNum+'?text='+msg,'_blank');}
+ save();let waNum=db.config.wa.replace(/\D/g,''); if(waNum.startsWith('0'))waNum='62'+waNum.slice(1);
+ if(window.sewanBukaWa)sewanBukaWa(waNum,decodeURIComponent(msg));else window.open('https://wa.me/'+waNum+'?text='+msg,'_blank');}
 function renderAdmin(){
  cfgName.value=db.config.name;cfgTagline.value=db.config.tagline;cfgWa.value=db.config.wa;
  adminProducts.innerHTML='<table><tr><th>Produk</th><th>Status</th><th>Harga</th><th></th></tr>'+

@@ -35,7 +35,7 @@ button{white-space:normal;overflow-wrap:anywhere}p,h1,h2,h3,b,span,label{overflo
 @media(prefers-color-scheme:dark){:root{--e:#20BD91;--d:#eef7f3;--bg:#101d24;--card:#172A35;--input:#10222b;--line:#33505d;--mut:#b8c7cd;--okbg:#173d33;--warnbg:#4a3a10;--warn:#ffd97a;--badbg:#4a1712;--bad:#ff9d94}
 button{background:#0a8a66}button.danger{background:#b42318}}
 @media(max-width:420px){main{padding:10px}.card{padding:12px}header{padding:16px 14px}button{padding:10px 8px}}
-</style><script src="../dialog.js?v=20261226a"></script><script src="../berkas.js?v=20261226a"></script></head><body>
+</style><script src="../dialog.js?v=20261226c"></script><script src="../berkas.js?v=20261226c"></script></head><body>
 <header><h1>Posyandu Anak</h1><p>SewanApp Store · Trial 7 hari · Rp29.000/bulan</p></header>
 <main>
 
@@ -200,6 +200,7 @@ function migrasi(d){
 let db;
 try{db=migrasi(JSON.parse(localStorage.getItem(KEY)||'null'))}catch(e){db=dataContoh()}
 let editAnakId=null,detailId=null,editIbuId=null,fotoPilihan=null;
+let jadwalFormTerakhir=null; /* tanda jadwal db yang terakhir diterapkan ke form */
 
 function simpan(){
  try{localStorage.setItem(KEY,JSON.stringify(db))}
@@ -207,6 +208,9 @@ function simpan(){
  render();if(window.SewanSync)SewanSync.push();
 }
 const anakById=id=>db.anak.find(a=>a.id===id);
+/* Data contoh hanya untuk mencoba aplikasi: tidak ikut laporan, CSV, dan kabar WA. */
+const isContoh=a=>!!(a&&(a.contoh||/^Contoh:/.test(a.nama||'')));
+const anakAsli=()=>db.anak.filter(a=>!isContoh(a));
 const kunjunganAnak=id=>db.kunjungan.filter(k=>k.anakId===id).sort((a,b)=>String(a.tanggal).localeCompare(String(b.tanggal)));
 const timbanganAnak=id=>kunjunganAnak(id).filter(k=>k.hadir==='Hadir'&&Number(k.berat)>0);
 function statusBerat(anak){
@@ -416,7 +420,7 @@ function salinKabarJadwal(){
 /* ---------- kehadiran ---------- */
 function ingatkanBelumTimbangWa(){
  const bulan=$('bulan').value||bulanIni();
- const belum=db.anak.filter(a=>keadaanBulan(a,bulan)==='Belum ditimbang');
+ const belum=anakAsli().filter(a=>keadaanBulan(a,bulan)==='Belum ditimbang');
  if(!belum.length)return sewanAlert('Semua anak sudah ditimbang bulan '+fmtBulan(bulan)+'. Tidak ada yang perlu diingatkan.');
  const teks='Assalamualaikum Bapak/Ibu, anak yang belum ditimbang di posyandu bulan '+fmtBulan(bulan)+':\n'+
   belum.map(a=>'- '+a.nama+(a.orangtua?' ('+a.orangtua+')':'')).join('\n')+
@@ -494,9 +498,10 @@ function grafikSvg(titik,satuan,warna){
 
 /* ---------- laporan ---------- */
 function dataLaporan(bulan){
- const hadir=db.anak.filter(a=>keadaanBulan(a,bulan)==='Hadir');
- const tidak=db.anak.filter(a=>keadaanBulan(a,bulan)==='Tidak hadir');
- const belum=db.anak.filter(a=>keadaanBulan(a,bulan)==='Belum ditimbang');
+ const daftar=anakAsli();
+ const hadir=daftar.filter(a=>keadaanBulan(a,bulan)==='Hadir');
+ const tidak=daftar.filter(a=>keadaanBulan(a,bulan)==='Tidak hadir');
+ const belum=daftar.filter(a=>keadaanBulan(a,bulan)==='Belum ditimbang');
  const naik=[],tidakNaik=[];
  hadir.forEach(a=>{
   const t=timbanganAnak(a.id).filter(k=>String(k.tanggal).slice(0,7)<=bulan);
@@ -504,8 +509,9 @@ function dataLaporan(bulan){
    if(Number(t[t.length-1].berat)>Number(t[t.length-2].berat))naik.push(a);else tidakNaik.push(a);
   }
  });
- const imunisasiBulan=db.imunisasi.filter(x=>String(x.tanggal).slice(0,7)===bulan);
- const vitaminBulan=db.vitamin.filter(x=>String(x.tanggal).slice(0,7)===bulan);
+ const idAsli=new Set(daftar.map(a=>a.id));
+ const imunisasiBulan=db.imunisasi.filter(x=>idAsli.has(x.anakId)&&String(x.tanggal).slice(0,7)===bulan);
+ const vitaminBulan=db.vitamin.filter(x=>idAsli.has(x.anakId)&&String(x.tanggal).slice(0,7)===bulan);
  return {hadir:hadir,tidak:tidak,belum:belum,naik:naik,tidakNaik:tidakNaik,
   imunisasi:imunisasiBulan,vitamin:vitaminBulan};
 }
@@ -514,7 +520,7 @@ function teksLaporan(){
  const L=dataLaporan(bulan);
  const namaList=list=>list.length?list.map(a=>a.nama).join(', '):'-';
  return '*Laporan Posyandu Anak — '+fmtBulan(bulan)+'*\n'+
-  'Total anak terdaftar: '+db.anak.length+'\n'+
+  'Total anak terdaftar: '+anakAsli().length+'\n'+
   'Ditimbang/hadir: '+L.hadir.length+'\n'+
   'Berat naik: '+L.naik.length+'\n'+
   'Berat tidak naik/turun: '+L.tidakNaik.length+(L.tidakNaik.length?' ('+namaList(L.tidakNaik)+') — perhatikan, bila perlu rujuk ke petugas kesehatan':'')+'\n'+
@@ -523,20 +529,27 @@ function teksLaporan(){
   'Imunisasi diberikan: '+L.imunisasi.length+'\n'+
   'Vitamin A diberikan: '+L.vitamin.filter(x=>x.jenis==='Vitamin A').length+'\n'+
   'Obat cacing diberikan: '+L.vitamin.filter(x=>x.jenis==='Obat cacing').length+'\n'+
-  'Ibu hamil tercatat: '+db.ibu.length+
+  'Ibu hamil tercatat: '+db.ibu.length+(db.anak.some(isContoh)?'\n(Data contoh tidak dihitung dalam laporan ini.)':'')+
   (db.jadwal.tanggal?'\nJadwal posyandu berikutnya: '+fmtTgl(db.jadwal.tanggal)+(db.jadwal.jam?' pukul '+db.jadwal.jam+' WIB':'')+(db.jadwal.tempat?' di '+db.jadwal.tempat:''):'');
 }
 function kirimLaporanWa(){
- if(!db.anak.length&&!db.ibu.length)return sewanAlert('Belum ada data anak atau ibu. Tambahkan data dulu, laporan akan terbentuk otomatis.');
+ if(!anakAsli().length&&!db.ibu.length)return sewanAlert('Laporan masih kosong: belum ada data anak asli atau ibu. Data contoh tidak ikut laporan; tambahkan data dulu.');
  bukaWa('',teksLaporan());
 }
-function salinLaporan(){salinTeks(teksLaporan(),'Laporan bulanan sudah disalin. Tempel di WhatsApp.')}
-function cetakLaporan(){sewanCetak('Laporan Posyandu Anak')}
+function salinLaporan(){
+ if(!anakAsli().length&&!db.ibu.length)return sewanAlert('Laporan masih kosong: belum ada data anak asli atau ibu. Data contoh tidak ikut laporan; tambahkan data dulu.');
+ salinTeks(teksLaporan(),'Laporan bulanan sudah disalin. Tempel di WhatsApp.');
+}
+function cetakLaporan(){
+ if(!anakAsli().length&&!db.ibu.length)return sewanAlert('Laporan masih kosong: belum ada data anak asli atau ibu. Data contoh tidak ikut laporan; tambahkan data dulu.');
+ sewanCetak('Laporan Posyandu Anak');
+}
 function selCsv(v){let t=String(v==null?'':v).replace(/"/g,'""');if(/^[=+\-@]/.test(t))t="'"+t;return '"'+t+'"'}
 function unduhCsvLaporan(){
+ if(!anakAsli().length)return sewanAlert('CSV laporan masih kosong: belum ada data anak asli. Data contoh tidak ikut CSV; tambahkan anak dan catat penimbangannya dulu, lalu unduh lagi.');
  const bulan=$('bulan').value||bulanIni();
  const rows=[['Nama anak','Orang tua','No. WhatsApp','Keadaan bulan '+fmtBulan(bulan),'Berat terakhir (kg)','Tinggi terakhir (cm)','Keterangan berat','Imunisasi berikutnya','Vitamin A terakhir','Obat cacing terakhir']];
- db.anak.forEach(a=>{
+ anakAsli().forEach(a=>{
   const t=timbanganAnak(a.id);
   const akhir=t.length?t[t.length-1]:null;
   const sb=statusBerat(a);
@@ -630,24 +643,32 @@ function render(){
  const bulan=$('bulan').value||bulanIni();
  const L=dataLaporan(bulan);
  $('ringkasan').innerHTML=
-  [['Total anak',db.anak.length],['Hadir bulan ini',L.hadir.length],['Belum ditimbang',L.belum.length],
-   ['Berat tidak naik',db.anak.filter(a=>{const s=statusBerat(a);return s&&s.jenis!=='naik'}).length],
+  [['Total anak',anakAsli().length],['Hadir bulan ini',L.hadir.length],['Belum ditimbang',L.belum.length],
+   ['Berat tidak naik',anakAsli().filter(a=>{const s=statusBerat(a);return s&&s.jenis!=='naik'}).length],
    ['Ibu hamil',db.ibu.length]]
   .map(x=>'<div class="stat"><b>'+esc(x[1])+'</b><span>'+esc(x[0])+'</span></div>').join('');
- const perlu=db.anak.filter(a=>{const s=statusBerat(a);return s&&s.jenis!=='naik'});
+ const perlu=anakAsli().filter(a=>{const s=statusBerat(a);return s&&s.jenis!=='naik'});
  $('peringatanBerat').innerHTML=perlu.length?
   '<div class="peringatan">⚠️ Berat tidak naik/turun, perlu diperhatikan kader: '+
   perlu.map(a=>'<button class="alt" onclick="bukaDetail('+a.id+')">'+esc(a.nama)+'</button>').join(' ')+
   '<div>Bila perlu, rujuk ke petugas kesehatan. Ini bukan diagnosis.</div></div>':'';
- const j=db.jadwal;
+ const j=db.jadwal||{tanggal:'',jam:'',tempat:'',catatan:''};
  $('jadwalInfo').innerHTML=j.tanggal?
   '<p><span class="big">'+fmtTgl(j.tanggal)+(j.jam?' · '+esc(j.jam)+' WIB':'')+'</span>'+
   (j.tempat?'<br>Tempat: <b>'+esc(j.tempat)+'</b>':'')+(j.catatan?'<br><span class="muted">'+esc(j.catatan)+'</span>':'')+'</p>'
   :'<p class="muted">Jadwal belum diisi. Isi tanggal, jam, dan tempat di bawah, lalu simpan.</p>';
- if(document.activeElement!==$('jTanggal')&&!$('jTanggal').value)$('jTanggal').value=j.tanggal||'';
- if(document.activeElement!==$('jJam')&&!$('jJam').value)$('jJam').value=j.jam||'';
- if(document.activeElement!==$('jTempat')&&!$('jTempat').value)$('jTempat').value=j.tempat||'';
- if(document.activeElement!==$('jCatatan')&&!$('jCatatan').value)$('jCatatan').value=j.catatan||'';
+ /* Form jadwal harus segar mengikuti data tersimpan/tersinkron: bila jadwal
+    di db berubah (mis. datang dari sinkron HP lain atau reset), form diisi
+    ulang penuh termasuk mengosongkan isian lama. Bila jadwal db tidak
+    berubah, ketikan kader yang belum disimpan tidak ditimpa render lain. */
+ const tandaJadwal=JSON.stringify([j.tanggal||'',j.jam||'',j.tempat||'',j.catatan||'']);
+ if(tandaJadwal!==jadwalFormTerakhir){
+  jadwalFormTerakhir=tandaJadwal;
+  $('jTanggal').value=j.tanggal||'';
+  $('jJam').value=j.jam||'';
+  $('jTempat').value=j.tempat||'';
+  $('jCatatan').value=j.catatan||'';
+ }
  const q=($('cari').value||'').trim().toLowerCase();
  const daftar=db.anak.filter(a=>!q||a.nama.toLowerCase().includes(q)||String(a.orangtua||'').toLowerCase().includes(q));
  $('daftarAnak').innerHTML=daftar.length?daftar.map(a=>{
@@ -670,15 +691,15 @@ function render(){
   daftarKeadaan('Hadir bulan '+fmtBulan(bulan),L.hadir,'Belum ada anak yang hadir bulan ini.')+
   daftarKeadaan('Tidak hadir',L.tidak,'Tidak ada anak yang tercatat tidak hadir.')+
   daftarKeadaan('Belum ditimbang bulan ini',L.belum,'Semua anak sudah ditimbang bulan ini.');
- const belumVa=db.anak.filter(a=>belumVitamin(a,'Vitamin A'));
- const belumOc=db.anak.filter(a=>belumVitamin(a,'Obat cacing'));
+ const belumVa=anakAsli().filter(a=>belumVitamin(a,'Vitamin A'));
+ const belumOc=anakAsli().filter(a=>belumVitamin(a,'Obat cacing'));
  const daftarVitamin=(judul,list,jenis)=>'<h3>'+judul+' ('+list.length+')</h3>'+
   (list.length?list.map(a=>'<div class="item"><button class="alt" onclick="bukaDetail('+a.id+')">'+esc(a.nama)+'</button>'+
    ' <button class="alt" onclick="ingatkanVitaminWa('+a.id+',\''+jenis+'\')">Ingatkan WA</button></div>').join('')
    :'<p class="muted">Semua anak sudah tercatat menerima '+jenis+' dalam 6 bulan terakhir.</p>');
- $('vitaminBelum').innerHTML=db.anak.length?
+ $('vitaminBelum').innerHTML=anakAsli().length?
   daftarVitamin('Belum Vitamin A',belumVa,'Vitamin A')+daftarVitamin('Belum obat cacing',belumOc,'Obat cacing')
-  :'<p class="muted">Belum ada data anak.</p>';
+  :'<p class="muted">Belum ada data anak asli. Data contoh tidak ikut daftar pengingat ini.</p>';
  $('daftarIbu').innerHTML=db.ibu.length?db.ibu.map(ibu=>{
    let badge='';
    if(ibu.periksa){
@@ -696,12 +717,12 @@ function render(){
     '<button class="danger" onclick="hapusIbu('+ibu.id+')">Hapus</button></div></div>';
   }).join('')
   :'<p class="muted">Belum ada data ibu hamil. Tambahkan di formulir di bawah.</p>';
- $('laporanTeks').textContent=db.anak.length||db.ibu.length?teksLaporan():
-  'Laporan kosong. Tambahkan data anak atau ibu dulu, laporan bulanan akan terbentuk otomatis di sini.';
+ $('laporanTeks').textContent=anakAsli().length||db.ibu.length?teksLaporan():
+  'Laporan kosong. Tambahkan data anak asli atau ibu dulu (data contoh tidak dihitung), laporan bulanan akan terbentuk otomatis di sini.';
 }
 $('bulan').value=bulanIni();
 render();
 </script>
-<script src="../server-sinkron/config.js"></script><script src="../server-sinkron/sinkron.js?v=20261226a"></script>
+<script src="../server-sinkron/config.js"></script><script src="../server-sinkron/sinkron.js?v=20261226c"></script>
 <script>SewanSync.init({app:'posyandu-anak',storageKey:KEY,get:function(){return db},set:function(d){db=migrasi(d);localStorage.setItem(KEY,JSON.stringify(db));render()}});</script>
 </body></html>

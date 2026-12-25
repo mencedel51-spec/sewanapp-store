@@ -35,7 +35,7 @@ input,select,textarea,button{max-width:100%;min-width:0}
 button{white-space:normal;overflow-wrap:anywhere}
 p,h1,h2,h3,b,span,label{overflow-wrap:anywhere}
 @media(max-width:420px){main{padding:10px}.card{padding:12px}header{padding:16px 14px}button{padding:10px 8px}.stats{grid-template-columns:repeat(auto-fit,minmax(88px,1fr))}}
-</style><script src="../dialog.js?v=20261226a"></script><script src="../berkas.js?v=20261226a"></script><script src="pemindai.js?v=20261226a"></script></head><body>
+</style><script src="../dialog.js?v=20261226c"></script><script src="../berkas.js?v=20261226c"></script><script src="pemindai.js?v=20261226c"></script></head><body>
 <header><h1>Stok &amp; Gudang</h1><p>SewanApp Store · Trial 7 hari · Rp29.000/bulan</p></header>
 <main>
 <section class="card"><h2>Ringkasan gudang</h2><div class="stats" id="ringkasan"></div>
@@ -132,8 +132,8 @@ function contohData(){
   {id:1,contoh:true,nama:'Contoh: Kopi sachet',stok:24,satuan:'pcs',batas:10,barcode:'8991234567890',rak:'Rak A1',modal:1500,kedaluwarsa:'',foto:'',supplier:'Agen Sembako Jaya',supplierWa:'',hargaTerakhir:1500},
   {id:2,contoh:true,nama:'Contoh: Gula pasir',stok:3,satuan:'kg',batas:5,barcode:'',rak:'Rak B2',modal:14000,kedaluwarsa:tgl,foto:'',supplier:'Agen Sembako Jaya',supplierWa:'',hargaTerakhir:14000}
  ],mutasi:[
-  {id:11,waktu:new Date().toISOString(),tanggal:hariIni(),barangId:1,nama:'Contoh: Kopi sachet',jenis:'masuk',jumlah:24,sisa:24,satuan:'pcs',keterangan:'Stok awal contoh',asalTujuan:'Agen Sembako Jaya',penanggungJawab:''},
-  {id:12,waktu:new Date().toISOString(),tanggal:hariIni(),barangId:2,nama:'Contoh: Gula pasir',jenis:'masuk',jumlah:3,sisa:3,satuan:'kg',keterangan:'Stok awal contoh',asalTujuan:'Agen Sembako Jaya',penanggungJawab:''}
+  {id:11,waktu:new Date().toISOString(),tanggal:hariIni(),barangId:1,nama:'Contoh: Kopi sachet',jenis:'masuk',jumlah:24,sisa:24,satuan:'pcs',keterangan:'Stok awal contoh',contoh:true,asalTujuan:'Agen Sembako Jaya',penanggungJawab:''},
+  {id:12,waktu:new Date().toISOString(),tanggal:hariIni(),barangId:2,nama:'Contoh: Gula pasir',jenis:'masuk',jumlah:3,sisa:3,satuan:'kg',keterangan:'Stok awal contoh',contoh:true,asalTujuan:'Agen Sembako Jaya',penanggungJawab:''}
  ]};
 }
 function migrasi(d){
@@ -151,11 +151,12 @@ function migrasi(d){
   m.tanggal=m.tanggal||String(m.waktu||'').slice(0,10)||hariIni();
   m.asalTujuan=m.asalTujuan||'';m.penanggungJawab=m.penanggungJawab||'';
   m.jumlah=Number(m.jumlah||0);m.sisa=Number(m.sisa||0);
+  if(m.keterangan==='Stok awal contoh')m.contoh=true;
  });
  return d;
 }
 try{db=migrasi(JSON.parse(localStorage.getItem(KEY)||'null'))}catch(e){db=contohData()}
-function simpan(){localStorage.setItem(KEY,JSON.stringify(db));render();if(window.SewanSync)SewanSync.push()}
+function simpan(){try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){render();if(window.sewanAlert)sewanAlert('Data belum tersimpan di HP ini. Penyimpanan mungkin penuh. Hapus foto atau data lama, kosongkan ruang, lalu coba simpan lagi. Data yang tampil sekarang belum tentu aman bila aplikasi ditutup.');else alert('Data belum tersimpan di HP ini. Penyimpanan mungkin penuh. Hapus foto atau data lama, kosongkan ruang, lalu coba simpan lagi. Data yang tampil sekarang belum tentu aman bila aplikasi ditutup.');return false}render();if(window.SewanSync)SewanSync.push();return true}
 function barangById(id){return db.barang.find(b=>String(b.id)===String(id))}
 function catat(b,jenis,jumlah,extra){
  db.mutasi.unshift(Object.assign({id:uid(),waktu:new Date().toISOString(),tanggal:hariIni(),
@@ -182,6 +183,7 @@ function badgeBarang(b){
 }
 function nilaiStok(b){return Number(b.stok||0)*Number(b.modal||0)}
 function barangAsli(){return db.barang.filter(b=>!b.contoh)}
+function mutasiAsli(){const ids=db.barang.filter(b=>b.contoh).map(b=>String(b.id));return db.mutasi.filter(m=>!m.contoh&&!ids.includes(String(m.barangId)))}
 function totalNilaiStok(){return barangAsli().reduce((s,b)=>s+nilaiStok(b),0)}
 
 /* ---------- formulir barang ---------- */
@@ -298,6 +300,7 @@ function waNomor(nomor){
 }
 function waSupplier(id){
  const b=barangById(id);if(!b)return;
+ if(b.contoh)return sewanAlert('Ini barang contoh, belum bisa dikulak. Edit barang ini agar menjadi barangmu dulu.');
  const perlu=Math.max(0,(b.batas>0?b.batas*2:b.stok)-b.stok);
  const teks='Halo'+(b.supplier?' '+b.supplier:'')+', saya mau kulakan:\n- '+b.nama+
   (perlu>0?' sebanyak '+angka(perlu)+' '+b.satuan:'')+
@@ -321,8 +324,7 @@ function catatMutasi(arah){
   asalTujuan:mAsalTujuan.value.trim(),penanggungJawab:mPenanggung.value.trim(),
   keterangan:mKeterangan.value.trim()});
  mJumlah.value='';mKeterangan.value='';
- simpan();
- sewanAlert('Tercatat. Stok "'+b.nama+'" sekarang '+angka(b.stok)+' '+b.satuan+'.');
+ if(simpan())sewanAlert('Tercatat. Stok "'+b.nama+'" sekarang '+angka(b.stok)+' '+b.satuan+'.');
 }
 function pratinjauOpname(){
  const b=barangById(oBarang.value);
@@ -342,8 +344,8 @@ function simpanOpname(){
  const selisih=Math.round((fisik-catatan)*1000)/1000;
  b.stok=fisik;delete b.contoh;
  catat(b,'opname',Math.abs(selisih),{keterangan:'Opname stok',stokCatatan:catatan,stokFisik:fisik,selisih:selisih});
- oFisik.value='';simpan();
- sewanAlert('Opname tersimpan. Stok "'+b.nama+'" sekarang '+angka(b.stok)+' '+b.satuan+
+ oFisik.value='';
+ if(simpan())sewanAlert('Opname tersimpan. Stok "'+b.nama+'" sekarang '+angka(b.stok)+' '+b.satuan+
   (selisih===0?', cocok dengan catatan.':', selisih '+(selisih>0?'+':'')+angka(selisih)+' '+b.satuan+'.'));
 }
 
@@ -373,7 +375,7 @@ function pindaiBarcode(){
 <script>
 /* ---------- kulakan ---------- */
 function daftarKulakan(){
- return db.barang.filter(b=>statusStok(b)!=='aman').map(b=>{
+ return barangAsli().filter(b=>statusStok(b)!=='aman').map(b=>{
   const target=b.batas>0?b.batas*2:1;
   return {b:b,saran:Math.max(0,Math.round((target-b.stok)*1000)/1000)};
  });
@@ -393,12 +395,13 @@ function kulakanWa(){
    (x.b.supplier?', supplier '+x.b.supplier:'')+
    (x.b.hargaTerakhir?', harga terakhir '+rp(x.b.hargaTerakhir):'')+')');
  });
- window.open('https://wa.me/?text='+encodeURIComponent(baris.join('\n')),'_blank');
+ window.open('https://api.whatsapp.com/send?text='+encodeURIComponent(baris.join('\n')),'_blank');
 }
 function csvDari(rows){
  return rows.map(r=>r.map(x=>{
+  if(typeof x==='number'&&Number.isFinite(x))return '"'+x+'"';
   let t=String(x??'').replace(/"/g,'""');
-  if(/^[=+\-@]/.test(t))t="'"+t;
+  if(/^[\s\t\r]*[=+\-@]/.test(t))t="'"+t;
   return '"'+t+'"';
  }).join(';')).join('\n');
 }
@@ -415,18 +418,18 @@ function kulakanCsv(){
 /* ---------- laporan otomatis ---------- */
 function mutasiBulanIni(){
  const awalan=hariIni().slice(0,7);
- return db.mutasi.filter(m=>String(m.tanggal||'').slice(0,7)===awalan);
+ return mutasiAsli().filter(m=>String(m.tanggal||'').slice(0,7)===awalan);
 }
 function laporanTeks(){
- const menipis=db.barang.filter(b=>statusStok(b)==='menipis');
- const habis=db.barang.filter(b=>statusStok(b)==='habis');
- const kedal=db.barang.filter(b=>{const h=hariKedaluwarsa(b);return h!=null&&h<=30});
+ const menipis=barangAsli().filter(b=>statusStok(b)==='menipis');
+ const habis=barangAsli().filter(b=>statusStok(b)==='habis');
+ const kedal=barangAsli().filter(b=>{const h=hariKedaluwarsa(b);return h!=null&&h<=30});
  const bulan=mutasiBulanIni();
  const masuk=bulan.filter(m=>m.jenis==='masuk');
  const keluar=bulan.filter(m=>m.jenis==='keluar');
  const opname=bulan.filter(m=>m.jenis==='opname');
  const baris=['*Laporan Stok & Gudang — SewanApp Store*',tglIndo(hariIni()),'',
-  'Jenis barang: '+db.barang.length,
+  'Jenis barang: '+barangAsli().length,
   'Nilai stok (modal, tanpa data contoh): '+rp(totalNilaiStok()),
   'Stok menipis: '+menipis.length+' · habis: '+habis.length,
   'Hampir/sudah kedaluwarsa: '+kedal.length,''];
@@ -438,14 +441,15 @@ function laporanTeks(){
  if(opname.length){baris.push('SELISIH OPNAME BULAN INI:');
   opname.slice(0,10).forEach(m=>baris.push('- '+m.nama+': catatan '+angka(m.stokCatatan)+' → fisik '+angka(m.stokFisik)+
    ' (selisih '+(Number(m.selisih)>0?'+':'')+angka(m.selisih)+' '+m.satuan+')'));}
- if(!db.barang.length)baris.push('Belum ada barang tercatat. Tambahkan barang dulu.');
+ if(!barangAsli().length)baris.push('Belum ada barang asli tercatat. Data contoh tidak ikut laporan.');
  return baris.join('\n');
 }
 function laporanWa(){
- if(!db.barang.length)return sewanAlert('Belum ada barang. Tambahkan barang dulu, laporan terbentuk otomatis.');
- window.open('https://wa.me/?text='+encodeURIComponent(laporanTeks()),'_blank');
+ if(!barangAsli().length)return sewanAlert('Belum ada barang asli. Tambahkan barangmu dulu, data contoh tidak ikut laporan.');
+ window.open('https://api.whatsapp.com/send?text='+encodeURIComponent(laporanTeks()),'_blank');
 }
 function salinLaporan(){
+ if(!barangAsli().length)return sewanAlert('Belum ada barang asli. Tambahkan barangmu dulu, data contoh tidak ikut laporan.');
  const teks=laporanTeks();
  if(navigator.clipboard&&navigator.clipboard.writeText){
   navigator.clipboard.writeText(teks).then(
@@ -454,17 +458,17 @@ function salinLaporan(){
  }else sewanAlert('Salin laporan ini:\n\n'+teks);
 }
 function laporanCsv(){
- if(!db.barang.length)return sewanAlert('Belum ada barang. Tambahkan barang dulu, laporan terbentuk otomatis.');
+ if(!barangAsli().length)return sewanAlert('Belum ada barang asli. Tambahkan barangmu dulu, data contoh tidak ikut laporan.');
  const rows=[['barang','barcode','rak','stok','satuan','batas_menipis','status','harga_modal','nilai_stok','kedaluwarsa','supplier','wa_supplier','harga_terakhir']]
-  .concat(db.barang.map(b=>[b.nama,b.barcode,b.rak,b.stok,b.satuan,b.batas,
+  .concat(barangAsli().map(b=>[b.nama,b.barcode,b.rak,b.stok,b.satuan,b.batas,
    statusStok(b)==='habis'?'Habis':statusStok(b)==='menipis'?'Menipis':'Aman',
    b.modal,nilaiStok(b),b.kedaluwarsa,b.supplier,b.supplierWa,b.hargaTerakhir]));
  sewanUnduhCsv(csvDari(rows),'laporan-stok-gudang.csv','Laporan Stok & Gudang');
 }
 function unduhCsv(){
- if(!db.mutasi.length)return sewanAlert('Belum ada riwayat mutasi. Catat barang masuk atau keluar dulu.');
+ if(!mutasiAsli().length)return sewanAlert('Belum ada riwayat mutasi asli. Mutasi contoh tidak ikut laporan.');
  const rows=[['tanggal','barang','jenis','jumlah','sisa_stok','satuan','asal_tujuan','penanggung_jawab','keterangan','stok_catatan','stok_fisik','selisih']]
-  .concat(db.mutasi.map(m=>[m.tanggal,m.nama,m.jenis,m.jumlah,m.sisa,m.satuan,m.asalTujuan,
+  .concat(mutasiAsli().map(m=>[m.tanggal,m.nama,m.jenis,m.jumlah,m.sisa,m.satuan,m.asalTujuan,
    m.penanggungJawab,m.keterangan,m.stokCatatan??'',m.stokFisik??'',m.selisih??'']));
  sewanUnduhCsv(csvDari(rows),'riwayat-stok-gudang.csv','Riwayat Stok & Gudang');
 }
@@ -481,7 +485,7 @@ function barisMutasi(m){
  const jumlah=m.jenis==='opname'
   ?(Number(m.selisih)>0?'+':'')+angka(m.selisih)
   :angka(m.jumlah);
- return '<div class="item"><b>'+esc(m.nama)+'</b> <span class="badge '+(m.jenis==='keluar'?'warn':'')+'">'+
+ return '<div class="item"><b>'+esc(m.nama)+'</b>'+(m.contoh?' <span class="badge warn">Contoh</span>':'')+' <span class="badge '+(m.jenis==='keluar'?'warn':'')+'">'+
   label+jumlah+' '+esc(m.satuan)+'</span><br><span class="muted">'+esc(tglIndo(m.tanggal))+
   ' · sisa '+angka(m.sisa)+' '+esc(m.satuan)+
   (m.jenis==='opname'?' · catatan '+angka(m.stokCatatan)+' → fisik '+angka(m.stokFisik):'')+
@@ -527,16 +531,16 @@ function renderDetail(){
    :'<p class="muted">Belum ada mutasi untuk barang ini.</p>');
 }
 function render(){
- const menipis=db.barang.filter(b=>statusStok(b)==='menipis');
- const habis=db.barang.filter(b=>statusStok(b)==='habis');
- const kedal=db.barang.filter(b=>{const h=hariKedaluwarsa(b);return h!=null&&h<=30});
+ const menipis=barangAsli().filter(b=>statusStok(b)==='menipis');
+ const habis=barangAsli().filter(b=>statusStok(b)==='habis');
+ const kedal=barangAsli().filter(b=>{const h=hariKedaluwarsa(b);return h!=null&&h<=30});
  ringkasan.innerHTML=[
-  ['Jenis barang',db.barang.length],
+  ['Jenis barang',barangAsli().length],
   ['Nilai stok',rp(totalNilaiStok())],
   ['Stok menipis',menipis.length],
   ['Stok habis',habis.length],
   ['Kedaluwarsa dekat',kedal.length],
-  ['Mutasi tercatat',db.mutasi.length]
+  ['Mutasi tercatat',mutasiAsli().length]
  ].map(x=>'<div class="stat"><b>'+esc(x[1])+'</b>'+esc(x[0])+'</div>').join('');
  const pesan=[];
  if(habis.length)pesan.push('Habis: '+habis.map(b=>b.nama).join(', '));
@@ -583,7 +587,7 @@ function render(){
 }
 mTanggal.value=hariIni();
 render();
-</script><script src="../server-sinkron/config.js"></script><script src="../server-sinkron/sinkron.js?v=20261226a"></script>
-<script>SewanSync.init({app:'stok-gudang',storageKey:KEY,get:function(){return db},set:function(d){db=migrasi(d);localStorage.setItem(KEY,JSON.stringify(db));render()}});</script>
-<script>window.POSPLUS={slug:'stok-gudang',title:'Stok & Gudang',mode:'stok',sourceKey:'sewanapp-stok-gudang-v1',sourceType:'stok'};</script><script src="pos-plus.js?v=20261226pos1"></script>
+</script><script src="../server-sinkron/config.js"></script><script src="../server-sinkron/sinkron.js?v=20261226c"></script>
+<script>SewanSync.init({app:'stok-gudang',storageKey:KEY,get:function(){return db},set:function(d){db=migrasi(d);try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){if(window.sewanAlert)sewanAlert('Data belum tersimpan di HP ini. Penyimpanan mungkin penuh. Hapus foto atau data lama, kosongkan ruang, lalu coba simpan lagi. Data yang tampil sekarang belum tentu aman bila aplikasi ditutup.')}render()}});</script>
+<script>window.POSPLUS={slug:'stok-gudang',title:'Stok & Gudang',mode:'stok',sourceKey:'sewanapp-stok-gudang-v1',sourceType:'stok'};</script><script src="pos-plus.js?v=20261226pos2"></script>
 </body></html>

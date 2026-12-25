@@ -41,7 +41,7 @@ textarea{width:100%;padding:11px;margin:5px 0;border:1px solid var(--line);borde
 
 .kabar-teks{width:100%;padding:11px;margin:5px 0;border:1px solid var(--line);border-radius:10px;font-size:15px;background:var(--soft);color:var(--d);font-family:inherit;white-space:pre-wrap;overflow-wrap:anywhere}
 .laporan-kosong{border:1px dashed var(--line);border-radius:12px;padding:14px;text-align:center;color:var(--muted)}
-</style><script src="../dialog.js?v=20261226a"></script><script src="../berkas.js?v=20261226a"></script></head><body>
+</style><script src="../dialog.js?v=20261226c"></script><script src="../berkas.js?v=20261226c"></script></head><body>
 <header><h1>Absen Murid</h1><p id="namaSekolahTampil">SewanApp Store · Trial 7 hari · Rp29.000/bulan</p></header>
 <main>
 <section class="card"><h2>Absensi hari ini</h2>
@@ -77,6 +77,10 @@ textarea{width:100%;padding:11px;margin:5px 0;border:1px solid var(--line);borde
 <section class="card"><h2>Rekap bulanan — ketuk nama</h2>
 <label>Bulan <input id="bulan" type="month" onchange="render()"></label>
 <p class="muted">Ketuk satu nama untuk melihat seluruh riwayat murid itu saja pada bulan terpilih.</p>
+<h3>Rekap per kelas</h3>
+<p class="muted">Jumlah hadir, terlambat, izin, sakit, dan alpa tiap kelas pada bulan terpilih. Data contoh tidak dihitung.</p>
+<div id="rekapPerKelas"></div>
+<h3>Rekap per murid</h3>
 <div id="rekapBulanan"></div>
 <button class="alt" onclick="unduhCsv()">Unduh rekap CSV semua murid</button><button class="alt" onclick="bagikanWaRekap()">Bagikan rekap WA semua murid</button><button class="alt" onclick="cetakRekap()">Cetak rekap</button></section>
 
@@ -108,12 +112,68 @@ const KEY='sewanapp-absen-murid-v1';
 const hariIni=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 let db;
 try{db=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){db=null}
-if(!db||!Array.isArray(db.murid))db={murid:[{id:1,nama:'Contoh: Aisyah Putri',kelas:'4A'},{id:2,nama:'Contoh: Rizki Pratama',kelas:'4A'}],absen:{}};
+if(!db||!Array.isArray(db.murid))db={murid:[{id:1,nama:'Contoh: Aisyah Putri',kelas:'4A',contoh:true},{id:2,nama:'Contoh: Rizki Pratama',kelas:'4A',contoh:true}],absen:{}};
 if(!db.absen)db.absen={};if(!db.foto)db.foto={};if(!Array.isArray(db.kegiatan))db.kegiatan=[];if(typeof db.sekolah!=='string')db.sekolah='';if(typeof db.waKabar!=='string')db.waKabar='';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 tanggal.value=hariIni();bulan.value=hariIni().slice(0,7);kTanggal.value=hariIni();
 function simpan(){localStorage.setItem(KEY,JSON.stringify(db));render();if(window.SewanSync)SewanSync.push()}
 let editId=null,detailId=null,rekapDetailId=null,editKegiatanId=null;
+/* Data contoh hanya untuk mencoba aplikasi: tidak ikut kabar, laporan, rekap, dan CSV. */
+const isContoh=m=>!!(m&&(m.contoh||/^Contoh:/.test(m.nama||'')));
+const muridAsli=()=>db.murid.filter(m=>!isContoh(m));
+/* Nama tidak pernah disisipkan ke string onclick (apostrof seperti O'Brien
+   akan memutus string JS setelah entitas HTML didekode browser). */
+function lihatFotoHadir(id,tgl){const m=db.murid.find(x=>x.id===id);const foto=(db.foto[tgl||tanggal.value]||{})[id];
+ if(foto&&foto.data)AbsenFoto.lihat(foto.data,'Foto hadir'+(m?' '+m.nama:'')+(tgl?' '+tgl:''))}
+function waOrangTua(id){
+ const m=db.murid.find(x=>x.id===id);if(!m)return;
+ let n=String(m.wa||'').replace(/\D/g,'');
+ if(!n)return sewanAlert('Nomor WhatsApp orang tua '+m.nama+' belum diisi. Ketuk Edit, isi nomor WhatsApp orang tua, lalu simpan.');
+ if(n.startsWith('0'))n='62'+n.slice(1);else if(!n.startsWith('62'))n='62'+n;
+ const st=(db.absen[tanggal.value]||{})[m.id]||'belum absen';
+ const teks='Assalamualaikum Bapak/Ibu, kabar absensi '+m.nama+' (Kelas '+m.kelas+') pada '+tanggal.value+': '+st+'.'+(db.sekolah?'\n'+db.sekolah:'');
+ window.open('https://wa.me/'+n+'?text='+encodeURIComponent(teks),'_blank');
+}
+/* Rekap per kelas: agregat bulan terpilih dari murid asli saja. */
+function rekapPerKelasData(){
+ const per={};
+ muridAsli().forEach(m=>{
+  const kelas=m.kelas||'Tanpa kelas';
+  if(!per[kelas])per[kelas]={kelas:kelas,murid:0,hadir:0,terlambat:0,izin:0,sakit:0,alpa:0};
+  const h=hitungBulan(m.id),r=per[kelas];r.murid++;
+  ['hadir','terlambat','izin','sakit','alpa'].forEach(st=>r[st]+=h[st]);
+ });
+ return Object.values(per).sort((a,b)=>a.kelas.localeCompare(b.kelas,'id',{numeric:true}));
+}
+function persenHadirKelas(r){const tot=r.hadir+r.terlambat+r.izin+r.sakit+r.alpa;return tot?Math.round((r.hadir+r.terlambat)/tot*100):0}
+function teksRekapPerKelas(){
+ const baris=['*Rekap per kelas Absen Murid '+bulan.value+'*'+(db.sekolah?'\n'+db.sekolah:'')];
+ const data=rekapPerKelasData();
+ if(!data.length)baris.push('Belum ada murid asli. Data contoh tidak ikut rekap.');
+ data.forEach(r=>baris.push('- Kelas '+r.kelas+' ('+r.murid+' murid): hadir '+r.hadir+', terlambat '+r.terlambat+', izin '+r.izin+', sakit '+r.sakit+', alpa '+r.alpa+', kehadiran '+persenHadirKelas(r)+'%'));
+ return baris.join('\n');
+}
+function bagikanWaRekapPerKelas(){
+ if(!muridAsli().length)return sewanAlert('Belum ada murid asli untuk direkap per kelas. Data contoh tidak ikut rekap; tambah murid dulu.');
+ bagikanWaTeks(teksRekapPerKelas());
+}
+function unduhCsvRekapPerKelas(){
+ if(!muridAsli().length)return sewanAlert('Belum ada murid asli untuk direkap per kelas. Data contoh tidak ikut CSV; tambah murid dulu.');
+ const rows=[['Sekolah',db.sekolah||''],['Bulan',bulan.value],[],
+  ['Kelas','Jumlah murid','Hadir','Terlambat','Izin','Sakit','Alpa','% Hadir']]
+  .concat(rekapPerKelasData().map(r=>[r.kelas,r.murid,r.hadir,r.terlambat,r.izin,r.sakit,r.alpa,persenHadirKelas(r)]));
+ unduhCsvShare(rows.map(r=>r.map(x=>'"'+String(x??'').replace(/"/g,'""')+'"').join(';')).join('\n'),
+  'rekap-per-kelas-absen-murid-'+bulan.value+'.csv','Rekap per Kelas Absen Murid');
+}
+function renderRekapPerKelas(){
+ const el=document.getElementById('rekapPerKelas');if(!el)return;
+ const data=rekapPerKelasData();
+ el.innerHTML=(data.length?data.map(r=>`<div class="rekap-kartu"><b>Kelas ${esc(r.kelas)}</b> <span class="badge">${r.murid} murid</span>
+  <div class="rekap-grid">${[['Hadir',r.hadir],['Terlambat',r.terlambat],['Izin',r.izin],['Sakit',r.sakit],['Alpa',r.alpa],['% Hadir',persenHadirKelas(r)+'%']].map(x=>`<div><b>${x[1]}</b>${x[0]}</div>`).join('')}</div></div>`).join('')
+  :'<p class="muted">Belum ada murid asli. Tambah murid dulu; data contoh tidak ikut rekap per kelas.</p>')
+  +'<div class="row"><button class="alt" onclick="unduhCsvRekapPerKelas()">Unduh CSV rekap per kelas</button>'
+  +'<button class="alt" onclick="bagikanWaRekapPerKelas()">Bagikan WA rekap per kelas</button></div>';
+}
 function tambah(){const n=nama.value.trim(),k=kelas.value.trim();if(!n||!k)return sewanAlert('Isi nama murid dan kelas.');if(editId!=null){const m=db.murid.find(x=>x.id===editId);if(m){m.nama=n;m.kelas=k;m.wa=waOrtu.value.replace(/\D/g,'');delete m.contoh}editId=null;document.querySelector('button[onclick="tambah()"]').textContent='Tambah murid';}else db.murid.push({id:Date.now()+Math.floor(Math.random()*1000),nama:n,kelas:k,wa:waOrtu.value.replace(/\D/g,'')});nama.value=waOrtu.value='';simpan()}
 function editMurid(id){const m=db.murid.find(x=>x.id===id);if(!m)return;editId=id;nama.value=m.nama;kelas.value=m.kelas;waOrtu.value=m.wa||'';document.querySelector('button[onclick="tambah()"]').textContent='Simpan perubahan';nama.scrollIntoView({behavior:'smooth'})}
 function semuaHadir(){const t=tanggal.value;if(!db.absen[t])db.absen[t]={};db.murid.filter(m=>!filterKelas.value||m.kelas===filterKelas.value).forEach(m=>{if(!db.absen[t][m.id])db.absen[t][m.id]='hadir'});simpan()}
@@ -130,16 +190,17 @@ function bukaRekap(id){rekapDetailId=id;render();document.getElementById('rekapB
 function kembaliRekap(){rekapDetailId=null;render()}
 function riwayatBulan(id){return Object.keys(db.absen).filter(t=>t.startsWith(bulan.value)&&(db.absen[t]||{})[id]).sort().map(t=>({tanggal:t,status:db.absen[t][id],foto:(db.foto[t]||{})[id]}))}
 function bagikanWaRekap(idPilihan){
- const daftar=idPilihan!=null?db.murid.filter(m=>m.id===idPilihan):db.murid;
+ const daftar=(idPilihan!=null?db.murid.filter(m=>m.id===idPilihan):muridAsli()).filter(m=>!isContoh(m));
+ if(!daftar.length)return sewanAlert('Belum ada murid asli untuk direkap. Data contoh tidak ikut laporan; tambah murid dulu.');
  const baris=['*Rekap bulanan Absen Murid '+bulan.value+'*'+(db.sekolah?'\n'+db.sekolah:'')];
  daftar.forEach(m=>{const h=hitungBulan(m.id);baris.push('- '+m.nama+' ('+m.kelas+'): hadir '+h.hadir+', terlambat '+h.terlambat+', izin '+h.izin+', sakit '+h.sakit+', alpa '+h.alpa)});
  bagikanWaTeks(baris.join('\n'));
 }
-function cetakRekap(){if(!db.murid.length)return sewanAlert('Belum ada data rekap. Tambahkan murid dan tandai absensinya dulu.');sewanCetak('Rekap Absen Murid '+bulan.value)}
+function cetakRekap(){if(!muridAsli().length)return sewanAlert('Belum ada data rekap. Tambahkan murid dan tandai absensinya dulu.');sewanCetak('Rekap Absen Murid '+bulan.value)}
 function unduhCsv(idPilihan){
- if(!db.murid.length)return sewanAlert('Belum ada data rekap. Tambahkan murid dan tandai absensinya dulu.');
+ if(!muridAsli().length)return sewanAlert('Belum ada data rekap murid asli. Data contoh tidak ikut CSV; tambahkan murid dan tandai absensinya dulu.');
  if(idPilihan!=null){
-  const m=db.murid.find(x=>x.id===idPilihan);if(!m)return sewanAlert('Belum ada data rekap nama ini.');
+  const m=db.murid.find(x=>x.id===idPilihan);if(!m||isContoh(m))return sewanAlert('Belum ada data rekap nama ini. Data contoh tidak ikut CSV.');
   const h=hitungBulan(m.id);const tot=h.hadir+h.terlambat+h.izin+h.sakit+h.alpa;
   const rows=[['Sekolah',db.sekolah||''],['Nama',m.nama],['Kelas',m.kelas],['Bulan',bulan.value],['Hadir',h.hadir],['Terlambat',h.terlambat],['Izin',h.izin],['Sakit',h.sakit],['Alpa',h.alpa],['% Hadir',tot?Math.round((h.hadir+h.terlambat)/tot*100):0],[],
   ['Tanggal','Status','Foto hadir']]
@@ -147,7 +208,7 @@ function unduhCsv(idPilihan){
   unduhCsvShare(rows.map(r=>r.map(x=>'"'+String(x??'').replace(/"/g,'""')+'"').join(';')).join('\n'),'rekap-'+m.nama.replace(/[^A-Za-z0-9]+/g,'-')+'-'+bulan.value+'.csv','Rekap '+m.nama);
   return;
  }
- const rows=[['Sekolah',db.sekolah||''],[],['Nama','Kelas','Hadir','Terlambat','Izin','Sakit','Alpa','% Hadir']].concat(db.murid.map(m=>{const h=hitungBulan(m.id);const tot=h.hadir+h.terlambat+h.izin+h.sakit+h.alpa;return[m.nama,m.kelas,h.hadir,h.terlambat,h.izin,h.sakit,h.alpa,tot?Math.round((h.hadir+h.terlambat)/tot*100):0]}));
+ const rows=[['Sekolah',db.sekolah||''],[],['Nama','Kelas','Hadir','Terlambat','Izin','Sakit','Alpa','% Hadir']].concat(muridAsli().map(m=>{const h=hitungBulan(m.id);const tot=h.hadir+h.terlambat+h.izin+h.sakit+h.alpa;return[m.nama,m.kelas,h.hadir,h.terlambat,h.izin,h.sakit,h.alpa,tot?Math.round((h.hadir+h.terlambat)/tot*100):0]}));
  const csv=rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(';')).join('\n');
  unduhCsvShare(csv,'rekap-absen-murid-'+bulan.value+'.csv','Rekap Absen Murid');
 }
@@ -174,15 +235,15 @@ function ringkasanOrang(m,r){
  const tot=h.hadir+h.terlambat+h.izin+h.sakit+h.alpa;
  h.persenHadir=tot?Math.round((h.hadir+h.terlambat)/tot*100):0;return h;
 }
-function orangLaporan(){const v=laporanOrang.value;return v?db.murid.filter(m=>String(m.id)===v):db.murid}
+function orangLaporan(){const v=laporanOrang.value;return v?muridAsli().filter(m=>String(m.id)===v):muridAsli()}
 function teksKabarAbsensi(){
  const baris=['*Kabar Absensi Murid*'];
  if(db.sekolah)baris.push(db.sekolah);
  baris.push(tanggalIndo(tanggal.value),'');
- if(!db.murid.length){baris.push('Belum ada murid. Tambahkan murid dulu di aplikasi Absen Murid.');return baris.join('\n')}
+ if(!muridAsli().length){baris.push('Belum ada murid asli (data contoh tidak ikut kabar). Tambahkan murid dulu di aplikasi Absen Murid.');return baris.join('\n')}
  const hari=db.absen[tanggal.value]||{};
  const perStatus={};Object.keys(STATUS_LABEL).forEach(st=>perStatus[st]=[]);
- db.murid.forEach(m=>{const st=STATUS_LABEL[hari[m.id]]?hari[m.id]:'belum';
+ muridAsli().forEach(m=>{const st=STATUS_LABEL[hari[m.id]]?hari[m.id]:'belum';
   perStatus[st].push(m.nama+' (Kelas '+m.kelas+')')});
  baris.push('Ringkasan: '+Object.keys(STATUS_LABEL).map(st=>STATUS_LABEL[st]+' '+perStatus[st].length).join(' · '),'');
  Object.keys(STATUS_LABEL).forEach(st=>{baris.push('*'+STATUS_LABEL[st]+' ('+perStatus[st].length+')*');
@@ -236,7 +297,7 @@ function renderKabarLaporan(){
  if(document.activeElement!==waKabar)waKabar.value=db.waKabar||'';
  teksKabar.value=teksKabarAbsensi();
  const pilihan=laporanOrang.value;
- laporanOrang.innerHTML='<option value="">Semua murid</option>'+db.murid.map(m=>`<option value="${m.id}" ${String(m.id)===pilihan?'selected':''}>${esc(m.nama)} (Kelas ${esc(m.kelas)})</option>`).join('');
+ laporanOrang.innerHTML='<option value="">Semua murid</option>'+muridAsli().map(m=>`<option value="${m.id}" ${String(m.id)===pilihan?'selected':''}>${esc(m.nama)} (Kelas ${esc(m.kelas)})</option>`).join('');
  const r=rentangLaporan();const list=orangLaporan();
  isiLaporanOtomatis.innerHTML='<p class="muted"><b>'+esc(r.label)+'</b> · terbentuk otomatis, siap diunduh/dicetak/dikirim.</p>'
   +(list.length?list.map(m=>{const h=ringkasanOrang(m,r);return `<div class="rekap-kartu"><b>${esc(m.nama)}</b> <span class="badge">Kelas ${esc(m.kelas)}</span>
@@ -307,6 +368,7 @@ function renderKegiatan(){
  }).join(''):'<p class="muted">Belum ada kegiatan yang cocok. Tambahkan rencana kegiatan sekolah di atas.</p>';
 }
 function render(){
+ renderRekapPerKelas();
  renderKegiatan();
  renderKabarLaporan();
  const hari=db.absen[tanggal.value]||{};
@@ -326,8 +388,9 @@ function render(){
   daftar.innerHTML=`<button class="alt" onclick="kembaliDaftar()">← Kembali ke daftar nama</button>
   <div class="item"><b style="font-size:19px">${esc(m.nama)}</b> <span class="badge">Kelas ${esc(m.kelas)}</span> ${st?`<span class="badge">${esc(st)}</span>`:''}<br><span class="muted">${esc(tanggal.value)}</span>
   <div class="row">${['hadir','terlambat','izin','sakit','alpa'].map(x=>`<button class="${st===x?'pilih':''}" onclick="tandai(${m.id},'${x}')">${x[0].toUpperCase()+x.slice(1)}</button>`).join('')}</div>
-  <div class="row"><button onclick="fotoHadir(${m.id})">📷 Foto absen hadir</button></div>
-  ${foto&&foto.data?`<div><img class="foto-thumb" src="${foto.data}" alt="Foto absen hadir" onclick="AbsenFoto.lihat(db.foto[tanggal.value][${m.id}].data,'Foto hadir ${esc(m.nama)}')"><div class="foto-tersimpan">✓ Foto absen hadir ${statusFotoTeks()}<br><span class="muted">${esc(foto.label||'')}</span></div><div class="row"><button class="alt" onclick="simpanFotoHp(${m.id})">Simpan foto ke HP</button><button class="alt" onclick="fotoHadir(${m.id})">Ganti foto</button><button class="alt" onclick="hapusFoto(${m.id})">Hapus foto</button></div></div>`:''}
+  <div class="row"><button onclick="fotoHadir(${m.id})">📷 Foto absen hadir</button><button class="alt" onclick="waOrangTua(${m.id})">WhatsApp orang tua${m.wa?' '+esc(m.wa):''}</button></div>
+  ${m.wa?'':'<p class="muted">Nomor WhatsApp orang tua belum diisi. Ketuk Edit untuk mengisinya, tombol di atas akan membuka WhatsApp orang tua.</p>'}
+  ${foto&&foto.data?`<div><img class="foto-thumb" src="${foto.data}" alt="Foto absen hadir" onclick="lihatFotoHadir(${m.id})"><div class="foto-tersimpan">✓ Foto absen hadir ${statusFotoTeks()}<br><span class="muted">${esc(foto.label||'')}</span></div><div class="row"><button class="alt" onclick="simpanFotoHp(${m.id})">Simpan foto ke HP</button><button class="alt" onclick="fotoHadir(${m.id})">Ganti foto</button><button class="alt" onclick="hapusFoto(${m.id})">Hapus foto</button></div></div>`:''}
   <h3>Rekap bulan ini — ${esc(m.nama)}</h3>
   <div class="rekap-grid">${[['Hadir',h.hadir],['Terlambat',h.terlambat],['Izin',h.izin],['Sakit',h.sakit],['Alpa',h.alpa]].map(x=>`<div><b>${x[1]}</b>${x[0]}</div>`).join('')}</div>
   <div class="row"><button class="alt" onclick="editMurid(${m.id})">Edit</button><button class="alt" onclick="hapus(${m.id})">Hapus murid</button></div></div>`;
@@ -344,19 +407,19 @@ function render(){
   <div class="rekap-grid">${[['Hadir',h.hadir],['Terlambat',h.terlambat],['Izin',h.izin],['Sakit',h.sakit],['Alpa',h.alpa]].map(x=>`<div><b>${x[1]}</b>${x[0]}</div>`).join('')}</div>
   <h3>Seluruh riwayat ${esc(m.nama)} — ${esc(bulan.value)}</h3>
   ${riwayat.length?riwayat.map(r=>`<div class="rekap-kartu"><b>${esc(r.tanggal)}</b> <span class="badge">${esc(r.status||'belum absen')}</span>
-   ${r.foto&&r.foto.data?`<div><img class="foto-thumb" src="${r.foto.data}" alt="Foto hadir ${esc(r.tanggal)}" onclick="AbsenFoto.lihat(db.foto['${r.tanggal}'][${m.id}].data,'Foto hadir ${esc(m.nama)} ${esc(r.tanggal)}')"><br><span class="muted">Foto hadir ✓ ${esc(r.foto.label||'')}</span></div>`:''}
+   ${r.foto&&r.foto.data?`<div><img class="foto-thumb" src="${r.foto.data}" alt="Foto hadir ${esc(r.tanggal)}" onclick="lihatFotoHadir(${m.id},'${r.tanggal}')"><br><span class="muted">Foto hadir ✓ ${esc(r.foto.label||'')}</span></div>`:''}
    </div>`).join(''):'<p class="muted">Belum ada riwayat absensi nama ini pada bulan terpilih.</p>'}
-  <div class="row"><button class="alt" onclick="unduhCsv(${m.id})">Unduh CSV ${esc(m.nama)}</button><button class="alt" onclick="bagikanWaRekap(${m.id})">Bagikan WA ${esc(m.nama)}</button><button class="alt" onclick="cetakRekap()">Cetak rekap</button></div></div>`;
+  <div class="row"><button class="alt" onclick="unduhCsv(${m.id})">Unduh CSV ${esc(m.nama)}</button><button class="alt" onclick="bagikanWaRekap(${m.id})">Bagikan WA ${esc(m.nama)}</button><button class="alt" onclick="waOrangTua(${m.id})">WhatsApp orang tua</button><button class="alt" onclick="cetakRekap()">Cetak rekap</button></div></div>`;
  }else{
-  rekapBulanan.innerHTML=db.murid.length?db.murid.map(m=>`<button class="nama-kartu" onclick="bukaRekap(${m.id})"><span><b>${esc(m.nama)}</b><br><span class="muted">Kelas ${esc(m.kelas)}</span></span><span class="panah">›</span></button>`).join('')
-   :'<p class="muted">Belum ada murid.</p>';
+  rekapBulanan.innerHTML=muridAsli().length?muridAsli().map(m=>`<button class="nama-kartu" onclick="bukaRekap(${m.id})"><span><b>${esc(m.nama)}</b><br><span class="muted">Kelas ${esc(m.kelas)}</span></span><span class="panah">›</span></button>`).join('')
+   :'<p class="muted">Belum ada murid asli. Data contoh tidak ikut rekap.</p>';
  }
 }
 
 function unduhCsvShare(csv,namaFile,judul){sewanUnduhCsv(csv,namaFile,judul)}
-function bagikanWaTeks(teks){window.open('https://wa.me/?text='+encodeURIComponent(teks),'_blank')}
-function bagikanWa(){const hari=db.absen[tanggal.value]||{};const baris=['*Absen Murid '+tanggal.value+'*'];['hadir','terlambat','izin','sakit','alpa'].forEach(s=>{const daftar=db.murid.filter(m=>hari[m.id]===s);baris.push(s[0].toUpperCase()+s.slice(1)+' ('+daftar.length+'): '+(daftar.map(m=>m.nama+' ('+m.kelas+')').join(', ')||'-'))});const belum=db.murid.filter(m=>!hari[m.id]);baris.push('Belum absen ('+belum.length+'): '+(belum.map(m=>m.nama).join(', ')||'-'));bagikanWaTeks(baris.join('\n'))}
+function bagikanWaTeks(teks){window.open('https://api.whatsapp.com/send?text='+encodeURIComponent(teks),'_blank')}
+function bagikanWa(){const hari=db.absen[tanggal.value]||{};const baris=['*Absen Murid '+tanggal.value+'*'];['hadir','terlambat','izin','sakit','alpa'].forEach(s=>{const daftar=muridAsli().filter(m=>hari[m.id]===s);baris.push(s[0].toUpperCase()+s.slice(1)+' ('+daftar.length+'): '+(daftar.map(m=>m.nama+' ('+m.kelas+')').join(', ')||'-'))});const belum=muridAsli().filter(m=>!hari[m.id]);baris.push('Belum absen ('+belum.length+'): '+(belum.map(m=>m.nama).join(', ')||'-'));bagikanWaTeks(baris.join('\n'))}
 render();
-</script><script src="foto-absen.js"></script><script src="../server-sinkron/config.js"></script><script src="../server-sinkron/sinkron.js?v=20261226a"></script>
+</script><script src="foto-absen.js"></script><script src="../server-sinkron/config.js"></script><script src="../server-sinkron/sinkron.js?v=20261226c"></script>
 <script>SewanSync.init({app:'absen-murid',storageKey:KEY,get:function(){return db},set:function(d){db=d&&Array.isArray(d.murid)?d:db;if(!db.absen)db.absen={};if(!db.foto)db.foto={};if(!Array.isArray(db.kegiatan))db.kegiatan=[];if(typeof db.sekolah!=='string')db.sekolah='';if(typeof db.waKabar!=='string')db.waKabar='';localStorage.setItem(KEY,JSON.stringify(db));render()}});</script>
 </body></html>

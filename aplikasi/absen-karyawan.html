@@ -47,7 +47,7 @@ p,h1,h2,h3,b,span,label{overflow-wrap:anywhere}
 
 .kabar-teks{width:100%;padding:11px;margin:5px 0;border:1px solid var(--line);border-radius:10px;font-size:15px;background:var(--soft);color:var(--d);font-family:inherit;white-space:pre-wrap;overflow-wrap:anywhere}
 .laporan-kosong{border:1px dashed var(--line);border-radius:12px;padding:14px;text-align:center;color:var(--muted)}
-</style><script src="../dialog.js?v=20261226a"></script><script src="../berkas.js?v=20261226a"></script></head><body>
+</style><script src="../dialog.js?v=20261226c"></script><script src="../berkas.js?v=20261226c"></script></head><body>
 <header><h1>Absen Karyawan</h1><p id="namaPerusahaanHeader">SewanApp Store · Trial 7 hari · Rp29.000/bulan</p></header>
 <main>
 <section class="card"><h2>Absensi hari ini</h2>
@@ -112,10 +112,10 @@ p,h1,h2,h3,b,span,label{overflow-wrap:anywhere}
 <script>
 const KEY='sewanapp-absen-karyawan-v1';
 const hariIni=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
-const rp=n=>'Rp'+Math.round(Number(n)||0).toLocaleString('id-ID');
+const rp=n=>{const v=Math.round(Number(n)||0);return (v<0?'-Rp':'Rp')+Math.abs(v).toLocaleString('id-ID')};
 let db;
 try{db=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){db=null}
-if(!db||!Array.isArray(db.karyawan))db={karyawan:[{id:1,nama:'Contoh: Budi Santoso',jabatan:'Kasir',bergabung:hariIni()},{id:2,nama:'Contoh: Sari Wulandari',jabatan:'Admin',bergabung:hariIni()}],absen:{},pengaturan:{perusahaan:'',jamPulangNormal:'17:00',tarifLembur:15000}};
+if(!db||!Array.isArray(db.karyawan))db={karyawan:[{id:1,nama:'Contoh: Budi Santoso',jabatan:'Kasir',bergabung:hariIni(),contoh:true},{id:2,nama:'Contoh: Sari Wulandari',jabatan:'Admin',bergabung:hariIni(),contoh:true}],absen:{},pengaturan:{perusahaan:'',jamPulangNormal:'17:00',tarifLembur:15000}};
 function lengkapiDb(){if(!db.absen)db.absen={};if(!db.pengaturan)db.pengaturan={perusahaan:'',jamPulangNormal:'17:00',tarifLembur:15000};if(db.pengaturan.tarifLembur==null)db.pengaturan.tarifLembur=15000;if(!db.pengaturan.jamPulangNormal)db.pengaturan.jamPulangNormal='17:00';if(db.pengaturan.perusahaan==null)db.pengaturan.perusahaan='';if(db.pengaturan.waKabar==null)db.pengaturan.waKabar=''}
 lengkapiDb();
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -123,6 +123,13 @@ tanggal.value=hariIni();bulan.value=hariIni().slice(0,7);bergabung.value=hariIni
 let editId=null,detailId=null,rekapDetailId=null,lihatResign=false,fotoProfilTmp=null;
 function simpan(){localStorage.setItem(KEY,JSON.stringify(db));render();if(window.SewanSync)SewanSync.push()}
 function aktif(){return db.karyawan.filter(k=>!k.resign)}
+/* Data contoh hanya untuk mencoba aplikasi: tidak ikut kabar, laporan, CSV, dan rekap WA. */
+const isContoh=k=>!!(k&&(k.contoh||/^Contoh:/.test(k.nama||'')));
+const karyawanAsli=()=>db.karyawan.filter(k=>!isContoh(k));
+const aktifAsli=()=>karyawanAsli().filter(k=>!k.resign);
+/* Nama tidak pernah disisipkan ke string onclick (apostrof seperti O'Brien
+   akan memutus string JS setelah entitas HTML didekode browser). */
+function lihatFotoAbsen(id,jenis,tgl){const k=db.karyawan.find(x=>x.id===id);const a=(db.absen[tgl||tanggal.value]||{})[id];const foto=a&&(jenis==='masuk'?a.fotoMasuk:a.fotoPulang);if(foto&&foto.data)AbsenFoto.lihat(foto.data,'Foto '+jenis+(k?' '+k.nama:'')+(tgl?' '+tgl:''))}
 function catatan(id){if(!tanggal.value)tanggal.value=hariIni();const t=tanggal.value;if(!db.absen[t])db.absen[t]={};if(!db.absen[t][id])db.absen[t][id]={status:'',masuk:'',pulang:''};return db.absen[t][id]}
 function lihat(id){return (db.absen[tanggal.value]||{})[id]||{status:'',masuk:'',pulang:''}}
 function menit(jam){if(!jam)return null;const p=String(jam).split(':');return (+p[0])*60+(+p[1]||0)}
@@ -156,7 +163,7 @@ function fotoAbsen(id,jenis){const k=db.karyawan.find(x=>x.id===id);if(!k)return
 function hapusFoto(id,jenis){sewanConfirm('Hapus foto absen '+jenis+' ini?',()=>{delete catatan(id)[jenis==='masuk'?'fotoMasuk':'fotoPulang'];simpan()})}
 function statusFotoTeks(){return window.SewanSync&&SewanSync.sudahLogin()?(SewanSync.statusSinkron()==='tersinkron'?'tersimpan dan tersinkron':SewanSync.statusSinkron()==='gagal'?'tersimpan di HP ini, belum tersinkron':'tersimpan, sedang menyinkronkan…'):'tersimpan di HP ini'}
 function simpanFotoHp(id,jenis){const a=lihat(id);const foto=jenis==='masuk'?a.fotoMasuk:a.fotoPulang;const k=db.karyawan.find(x=>x.id===id);if(foto&&foto.data)sewanSimpanFoto(foto.data,'absen-'+jenis+'-'+(k?k.nama:'karyawan').replace(/[^A-Za-z0-9]+/g,'-')+'-'+tanggal.value+'.jpg')}
-function blokFoto(id,jenis,foto){return foto&&foto.data?`<div><img class="foto-thumb" src="${foto.data}" alt="Foto absen ${jenis}" onclick="AbsenFoto.lihat(db.absen[tanggal.value][${id}].${jenis==='masuk'?'fotoMasuk':'fotoPulang'}.data,'Foto ${jenis}')"><div class="foto-tersimpan">✓ Foto absen ${jenis} ${statusFotoTeks()}<br><span class="muted">${esc(foto.label||'')}</span></div><div class="row"><button class="alt" onclick="simpanFotoHp(${id},'${jenis}')">Simpan foto ke HP</button><button class="alt" onclick="fotoAbsen(${id},'${jenis}')">Ganti foto ${jenis}</button><button class="alt" onclick="hapusFoto(${id},'${jenis}')">Hapus foto</button></div></div>`:''}
+function blokFoto(id,jenis,foto){return foto&&foto.data?`<div><img class="foto-thumb" src="${foto.data}" alt="Foto absen ${jenis}" onclick="lihatFotoAbsen(${id},'${jenis}')"><div class="foto-tersimpan">✓ Foto absen ${jenis} ${statusFotoTeks()}<br><span class="muted">${esc(foto.label||'')}</span></div><div class="row"><button class="alt" onclick="simpanFotoHp(${id},'${jenis}')">Simpan foto ke HP</button><button class="alt" onclick="fotoAbsen(${id},'${jenis}')">Ganti foto ${jenis}</button><button class="alt" onclick="hapusFoto(${id},'${jenis}')">Hapus foto</button></div></div>`:''}
 function ubah(id,field,value){catatan(id)[field]=value;simpan()}
 function hapus(id){sewanConfirm('Hapus karyawan ini? Riwayat absensinya tetap tersimpan.',()=>{db.karyawan=db.karyawan.filter(k=>k.id!==id);if(detailId===id)detailId=null;if(rekapDetailId===id)rekapDetailId=null;simpan()})}
 function resetData(){sewanConfirm('Hapus SEMUA data Absen Karyawan? Bila sudah login, data kosong ini juga tersinkron ke akunmu.',()=>{db={karyawan:[],absen:{},pengaturan:{perusahaan:'',jamPulangNormal:'17:00',tarifLembur:15000}};detailId=null;rekapDetailId=null;simpan()})}
@@ -165,17 +172,18 @@ function bukaRekap(id){rekapDetailId=id;render();document.getElementById('rekapB
 function kembaliRekap(){rekapDetailId=null;render()}
 function riwayatBulan(id){return Object.keys(db.absen).filter(t=>t.startsWith(bulan.value)&&(db.absen[t]||{})[id]).sort().map(t=>({tanggal:t,a:db.absen[t][id]}))}
 function bagikanWaRekap(idPilihan){
- const daftar=idPilihan!=null?db.karyawan.filter(k=>k.id===idPilihan):db.karyawan;
+ const daftar=(idPilihan!=null?db.karyawan.filter(k=>k.id===idPilihan):karyawanAsli()).filter(k=>!isContoh(k));
+ if(!daftar.length)return sewanAlert('Belum ada karyawan asli untuk direkap. Data contoh tidak ikut laporan; tambah karyawan dulu.');
  const baris=['*Rekap bulanan Absen Karyawan '+bulan.value+'*'];if(db.pengaturan.perusahaan)baris.push(db.pengaturan.perusahaan);
  daftar.forEach(k=>{const h=hitungBulan(k.id);baris.push('- '+k.nama+': hadir '+h.hadir+', terlambat '+h.terlambat+', izin '+h.izin+', sakit '+h.sakit+', alpa '+h.alpa+', cuti '+h.cuti+', jam kerja '+h.jam+', lembur '+h.lemburJam+' jam ('+rp(h.lemburNominal)+')')});
  bagikanWaTeks(baris.join('\n'));
 }
 function barisCsv(rows){return rows.map(r=>r.map(x=>'"'+String(x??'').replace(/"/g,'""')+'"').join(';')).join('\n')}
-function cetakRekap(){if(!db.karyawan.length)return sewanAlert('Belum ada data rekap. Tambahkan karyawan dan tandai absensinya dulu.');sewanCetak('Rekap Absen Karyawan '+bulan.value)}
+function cetakRekap(){if(!karyawanAsli().length)return sewanAlert('Belum ada data rekap. Tambahkan karyawan dan tandai absensinya dulu.');sewanCetak('Rekap Absen Karyawan '+bulan.value)}
 function unduhCsv(idPilihan){
- if(!db.karyawan.length)return sewanAlert('Belum ada data rekap. Tambahkan karyawan dan tandai absensinya dulu.');
+ if(!karyawanAsli().length)return sewanAlert('Belum ada data rekap karyawan asli. Data contoh tidak ikut CSV; tambahkan karyawan dan tandai absensinya dulu.');
  if(idPilihan!=null){
-  const k=db.karyawan.find(x=>x.id===idPilihan);if(!k)return sewanAlert('Belum ada data rekap nama ini.');
+  const k=db.karyawan.find(x=>x.id===idPilihan);if(!k||isContoh(k))return sewanAlert('Belum ada data rekap nama ini. Data contoh tidak ikut CSV.');
   const h=hitungBulan(k.id);
   const rows=[['Perusahaan',db.pengaturan.perusahaan||''],['Nama',k.nama],['Jabatan',k.jabatan||''],['Nomor telepon',k.telepon||''],['Bulan',bulan.value],
   ['Hadir',h.hadir],['Terlambat',h.terlambat],['Izin',h.izin],['Sakit',h.sakit],['Alpa',h.alpa],['Cuti',h.cuti],['Total jam kerja',h.jam],['Lembur (jam)',h.lemburJam],['Uang lembur',h.lemburNominal],[],
@@ -186,18 +194,18 @@ function unduhCsv(idPilihan){
  }
  const rows=[['Perusahaan',db.pengaturan.perusahaan||''],['Bulan',bulan.value],['Tarif lembur per jam',db.pengaturan.tarifLembur],[],
  ['Nama','Jabatan','Nomor telepon','Tanggal bergabung','Karyawan baru','Status karyawan','Hadir','Terlambat','Izin','Sakit','Alpa','Cuti','Total jam kerja','Lembur (jam)','Uang lembur']]
- .concat(db.karyawan.map(k=>{const h=hitungBulan(k.id);return[k.nama,k.jabatan||'',k.telepon||'',k.bergabung||'',karyawanBaru(k)?'Ya':'Tidak',k.resign?'Resign '+k.resign.tanggal:'Aktif',h.hadir,h.terlambat,h.izin,h.sakit,h.alpa,h.cuti,h.jam,h.lemburJam,h.lemburNominal]}));
+ .concat(karyawanAsli().map(k=>{const h=hitungBulan(k.id);return[k.nama,k.jabatan||'',k.telepon||'',k.bergabung||'',karyawanBaru(k)?'Ya':'Tidak',k.resign?'Resign '+k.resign.tanggal:'Aktif',h.hadir,h.terlambat,h.izin,h.sakit,h.alpa,h.cuti,h.jam,h.lemburJam,h.lemburNominal]}));
  sewanUnduhCsv(barisCsv(rows),'rekap-absen-karyawan-'+bulan.value+'.csv','Rekap Absen Karyawan');
 }
 function unduhCsvPantau(){
- if(!aktif().length)return sewanAlert('Belum ada data rekap. Tambahkan karyawan dan tandai absensinya dulu.');
+ if(!aktifAsli().length)return sewanAlert('Belum ada data pantauan karyawan asli. Data contoh tidak ikut CSV; tambahkan karyawan dan tandai absensinya dulu.');
  const rows=[['Perusahaan',db.pengaturan.perusahaan||''],['Tanggal',tanggal.value],[],
  ['Nama','Jabatan','Nomor telepon','Karyawan baru','Status','Jam masuk','Jam pulang','Lembur (jam)','Uang lembur','Foto masuk','Foto pulang']]
- .concat(aktif().map(k=>{const a=lihat(k.id);return[k.nama,k.jabatan||'',k.telepon||'',karyawanBaru(k)?'Ya':'Tidak',a.status||'belum absen',a.masuk||'',a.pulang||'',jamLembur(a),Math.round(nominalLembur(a)),a.fotoMasuk?'Ada':'',a.fotoPulang?'Ada':'']}));
+ .concat(aktifAsli().map(k=>{const a=lihat(k.id);return[k.nama,k.jabatan||'',k.telepon||'',karyawanBaru(k)?'Ya':'Tidak',a.status||'belum absen',a.masuk||'',a.pulang||'',jamLembur(a),Math.round(nominalLembur(a)),a.fotoMasuk?'Ada':'',a.fotoPulang?'Ada':'']}));
  sewanUnduhCsv(barisCsv(rows),'pantau-absensi-'+tanggal.value+'.csv','Pantau Absensi Hari Ini');
 }
-function bagikanWaTeks(teks){window.open('https://wa.me/?text='+encodeURIComponent(teks),'_blank')}
-function bagikanWa(){const baris=['*Absen Karyawan '+tanggal.value+'*'];if(db.pengaturan.perusahaan)baris.push(db.pengaturan.perusahaan);aktif().forEach(k=>{const a=lihat(k.id);baris.push('- '+k.nama+': '+(a.status||'belum absen')+(a.masuk?' masuk '+a.masuk:'')+(a.pulang?' pulang '+a.pulang:'')+(jamLembur(a)?' lembur '+jamLembur(a)+' jam ('+rp(nominalLembur(a))+')':''))});bagikanWaTeks(baris.join('\n'))}
+function bagikanWaTeks(teks){window.open('https://api.whatsapp.com/send?text='+encodeURIComponent(teks),'_blank')}
+function bagikanWa(){const baris=['*Absen Karyawan '+tanggal.value+'*'];if(db.pengaturan.perusahaan)baris.push(db.pengaturan.perusahaan);aktifAsli().forEach(k=>{const a=lihat(k.id);baris.push('- '+k.nama+': '+(a.status||'belum absen')+(a.masuk?' masuk '+a.masuk:'')+(a.pulang?' pulang '+a.pulang:'')+(jamLembur(a)?' lembur '+jamLembur(a)+' jam ('+rp(nominalLembur(a))+')':''))});bagikanWaTeks(baris.join('\n'))}
 
 /* ===== Kabar absensi WhatsApp + laporan otomatis ===== */
 const STATUS_LABEL={hadir:'Hadir',terlambat:'Terlambat',izin:'Izin',sakit:'Sakit',alpa:'Alpa',cuti:'Cuti',belum:'Belum absen'};
@@ -220,13 +228,13 @@ function ringkasanOrang(k,r){
   if(a){h.lemburJam+=jamLembur(a);h.lemburNominal+=nominalLembur(a)}});
  h.jam=Math.round(h.jam*10)/10;h.lemburJam=Math.round(h.lemburJam*100)/100;h.lemburNominal=Math.round(h.lemburNominal);return h;
 }
-function orangLaporan(){const v=laporanOrang.value;return v?db.karyawan.filter(k=>String(k.id)===v):aktif()}
+function orangLaporan(){const v=laporanOrang.value;return v?karyawanAsli().filter(k=>String(k.id)===v):aktifAsli()}
 function teksKabarAbsensi(){
  const baris=['*Kabar Absensi Karyawan*'];
  if(db.pengaturan.perusahaan)baris.push(db.pengaturan.perusahaan);
  baris.push(tanggalIndo(tanggal.value),'');
- const list=aktif();
- if(!list.length){baris.push('Belum ada karyawan aktif. Tambahkan karyawan dulu di aplikasi Absen Karyawan.');return baris.join('\n')}
+ const list=aktifAsli();
+ if(!list.length){baris.push('Belum ada karyawan aktif asli (data contoh tidak ikut kabar). Tambahkan karyawan dulu di aplikasi Absen Karyawan.');return baris.join('\n')}
  const perStatus={};Object.keys(STATUS_LABEL).forEach(st=>perStatus[st]=[]);
  list.forEach(k=>{const a=lihat(k.id);const st=STATUS_LABEL[a.status]?a.status:'belum';
   let ket=k.nama+(k.jabatan?' ('+k.jabatan+')':'');
@@ -285,7 +293,7 @@ function renderKabarLaporan(){
  if(document.activeElement!==waKabar)waKabar.value=db.pengaturan.waKabar||'';
  teksKabar.value=teksKabarAbsensi();
  const pilihan=laporanOrang.value;
- laporanOrang.innerHTML='<option value="">Semua karyawan aktif</option>'+db.karyawan.map(k=>`<option value="${k.id}" ${String(k.id)===pilihan?'selected':''}>${esc(k.nama)}${k.resign?' (resign)':''}</option>`).join('');
+ laporanOrang.innerHTML='<option value="">Semua karyawan aktif</option>'+karyawanAsli().map(k=>`<option value="${k.id}" ${String(k.id)===pilihan?'selected':''}>${esc(k.nama)}${k.resign?' (resign)':''}</option>`).join('');
  const r=rentangLaporan();const list=orangLaporan();
  isiLaporanOtomatis.innerHTML='<p class="muted"><b>'+esc(r.label)+'</b> · terbentuk otomatis, siap diunduh/dicetak/dikirim.</p>'
   +(list.length?list.map(k=>{const h=ringkasanOrang(k,r);return `<div class="rekap-kartu"><b>${esc(k.nama)}</b>${labelBaru(k)}${k.resign?' <span class="badge">Resign</span>':''}<br><span class="muted">${esc(k.jabatan||'Tanpa jabatan')}</span>
@@ -300,8 +308,8 @@ function renderPantau(){
  pantau.innerHTML=list.map(k=>{const a=lihat(k.id);return `<div class="pantau-kartu">
   <button class="pantau-atas" onclick="bukaDetail(${k.id})">${fotoProfilHtml(k)}<span><b>${esc(k.nama)}</b>${labelBaru(k)}<br><span class="muted">${esc(k.jabatan||'Tanpa jabatan')}${k.telepon?' · '+esc(k.telepon):''}</span><br><span class="badge">${esc(a.status||'belum absen')}</span> <span class="muted">masuk ${esc(a.masuk||'-')} · pulang ${esc(a.pulang||'-')}${jamLembur(a)?' · lembur '+jamLembur(a)+' jam ('+rp(nominalLembur(a))+')':''}</span></span><span class="panah">›</span></button>
   <div class="row">
-  ${a.fotoMasuk&&a.fotoMasuk.data?`<span><img class="foto-kecil" src="${a.fotoMasuk.data}" alt="Foto masuk ${esc(k.nama)}" onclick="AbsenFoto.lihat(db.absen[tanggal.value][${k.id}].fotoMasuk.data,'Foto masuk ${esc(k.nama)}')"><br><span class="muted">Foto masuk ✓</span></span>`:''}
-  ${a.fotoPulang&&a.fotoPulang.data?`<span><img class="foto-kecil" src="${a.fotoPulang.data}" alt="Foto pulang ${esc(k.nama)}" onclick="AbsenFoto.lihat(db.absen[tanggal.value][${k.id}].fotoPulang.data,'Foto pulang ${esc(k.nama)}')"><br><span class="muted">Foto pulang ✓</span></span>`:''}
+  ${a.fotoMasuk&&a.fotoMasuk.data?`<span><img class="foto-kecil" src="${a.fotoMasuk.data}" alt="Foto masuk ${esc(k.nama)}" onclick="lihatFotoAbsen(${k.id},'masuk')"><br><span class="muted">Foto masuk ✓</span></span>`:''}
+  ${a.fotoPulang&&a.fotoPulang.data?`<span><img class="foto-kecil" src="${a.fotoPulang.data}" alt="Foto pulang ${esc(k.nama)}" onclick="lihatFotoAbsen(${k.id},'pulang')"><br><span class="muted">Foto pulang ✓</span></span>`:''}
   </div></div>`}).join('')||'<p class="muted">Tidak ada karyawan aktif yang cocok.</p>';
 }
 function render(){
@@ -356,16 +364,16 @@ function render(){
   <h3>Seluruh riwayat ${esc(k.nama)} — ${esc(bulan.value)}</h3>
   ${riwayat.length?riwayat.map(r=>`<div class="rekap-kartu"><b>${esc(r.tanggal)}</b> <span class="badge">${esc(r.a.status||'belum absen')}</span><br><span class="muted">masuk ${esc(r.a.masuk||'-')} · pulang ${esc(r.a.pulang||'-')}${jamLembur(r.a)?' · lembur '+jamLembur(r.a)+' jam ('+rp(nominalLembur(r.a))+')':''}</span>
    <div class="row">
-   ${r.a.fotoMasuk&&r.a.fotoMasuk.data?`<span><img class="foto-kecil" src="${r.a.fotoMasuk.data}" alt="Foto masuk ${esc(r.tanggal)}" onclick="AbsenFoto.lihat(db.absen['${r.tanggal}'][${k.id}].fotoMasuk.data,'Foto masuk ${esc(k.nama)} ${esc(r.tanggal)}')"><br><span class="muted">Foto masuk ✓</span></span>`:''}
-   ${r.a.fotoPulang&&r.a.fotoPulang.data?`<span><img class="foto-kecil" src="${r.a.fotoPulang.data}" alt="Foto pulang ${esc(r.tanggal)}" onclick="AbsenFoto.lihat(db.absen['${r.tanggal}'][${k.id}].fotoPulang.data,'Foto pulang ${esc(k.nama)} ${esc(r.tanggal)}')"><br><span class="muted">Foto pulang ✓</span></span>`:''}
+   ${r.a.fotoMasuk&&r.a.fotoMasuk.data?`<span><img class="foto-kecil" src="${r.a.fotoMasuk.data}" alt="Foto masuk ${esc(r.tanggal)}" onclick="lihatFotoAbsen(${k.id},'masuk','${r.tanggal}')"><br><span class="muted">Foto masuk ✓</span></span>`:''}
+   ${r.a.fotoPulang&&r.a.fotoPulang.data?`<span><img class="foto-kecil" src="${r.a.fotoPulang.data}" alt="Foto pulang ${esc(r.tanggal)}" onclick="lihatFotoAbsen(${k.id},'pulang','${r.tanggal}')"><br><span class="muted">Foto pulang ✓</span></span>`:''}
    </div></div>`).join(''):'<p class="muted">Belum ada riwayat absensi nama ini pada bulan terpilih.</p>'}
   <div class="row"><button class="alt" onclick="unduhCsv(${k.id})">Unduh CSV ${esc(k.nama)}</button><button class="alt" onclick="bagikanWaRekap(${k.id})">Bagikan WA ${esc(k.nama)}</button><button class="alt" onclick="cetakRekap()">Cetak rekap</button></div></div>`;
  }else{
-  rekapBulanan.innerHTML=db.karyawan.length?db.karyawan.map(k=>`<button class="nama-kartu" onclick="bukaRekap(${k.id})">${fotoProfilHtml(k)}<span><b>${esc(k.nama)}</b>${labelBaru(k)}${k.resign?' <span class="badge">Resign</span>':''}<br><span class="muted">${esc(k.jabatan||'Tanpa jabatan')}</span></span><span class="panah">›</span></button>`).join('')
-   :'<p class="muted">Belum ada karyawan.</p>';
+  rekapBulanan.innerHTML=karyawanAsli().length?karyawanAsli().map(k=>`<button class="nama-kartu" onclick="bukaRekap(${k.id})">${fotoProfilHtml(k)}<span><b>${esc(k.nama)}</b>${labelBaru(k)}${k.resign?' <span class="badge">Resign</span>':''}<br><span class="muted">${esc(k.jabatan||'Tanpa jabatan')}</span></span><span class="panah">›</span></button>`).join('')
+   :'<p class="muted">Belum ada karyawan asli. Data contoh tidak ikut rekap.</p>';
  }
 }
 render();
-</script><script src="foto-absen.js"></script><script src="../server-sinkron/config.js"></script><script src="../server-sinkron/sinkron.js?v=20261226a"></script>
+</script><script src="foto-absen.js"></script><script src="../server-sinkron/config.js"></script><script src="../server-sinkron/sinkron.js?v=20261226c"></script>
 <script>SewanSync.init({app:'absen-karyawan',storageKey:KEY,get:function(){return db},set:function(d){db=d&&Array.isArray(d.karyawan)?d:db;lengkapiDb();localStorage.setItem(KEY,JSON.stringify(db));render()}});</script>
 </body></html>

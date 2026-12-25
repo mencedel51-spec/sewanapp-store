@@ -216,26 +216,88 @@ window.SewanSync = (function () {
   }
 
 
+  /* Mode lihat saja hari ke-8 (trial habis, belum aktivasi):
+     BOLEH: ketuk nama/detail, kembali, cari/saring/urut, pilih periode laporan,
+     unduh CSV, cetak struk/laporan/nota, kirim/bagikan/salin WhatsApp,
+     simpan foto/bukti ke HP, telepon, tutorial/bantuan, aktivasi, Keluar akun.
+     DIBLOKIR (dialog, bukan tombol mati diam-diam): tambah, edit, hapus,
+     simpan, bayar/lunas, tandai, absen, undi, konfirmasi, dan ubah status.
+     Tombol TIDAK di-disable semua: detail/CSV/cetak/WA/Keluar harus tetap jalan. */
+  var lihatSajaAktif = false;
+  function pesanLihatSaja() {
+    var pesan = 'Mode lihat saja — trial 7 hari sudah selesai.\n\n' +
+      'Data tetap bisa dilihat, diunduh CSV, dicetak, dan dibagikan ke WhatsApp. ' +
+      'Untuk menambah, mengubah, atau menghapus data, aktifkan Rp29.000/bulan lewat WhatsApp pemilik.';
+    if (typeof window.sewanAlert === 'function') window.sewanAlert(pesan);
+    else setStatus(pesan);
+  }
+  function pasangPenjagaLihatSaja() {
+    if (lihatSajaAktif) return;
+    lihatSajaAktif = true;
+    document.body.setAttribute('data-sewan-lihat-saja', '1');
+    var BOLEH = /csv|cetak|print|whatsapp|bagikan|salin|keluar|kembali|detail|lihat|tutup|telepon|unduh|tutorial|bantuan|aktivasi|hubungi pemilik|simpan foto|simpan bukti|simpan gambar|tes cetak|hubungkan printer|putuskan|perbarui daftar|pindah|kebagian|tampilnota|tampilqris|struk wa|kirim.*wa|ingatkan|kwitansi|invoice/i;
+    var BLOKIR = /tambah|edit|hapus|simpan|reset|bayar|lunas|tandai|absen masuk|absen pulang|foto absen|ambil foto|pilih foto|ganti foto|undi|konfirmasi|tolak|aktifkan kembali|nonaktifkan|resign|catat|buat pesanan|keranjang|selesai.*transaksi|mulai shift|selesaikan shift|opname|stok masuk|stok keluar|barang masuk|barang keluar|maju|mundur|habis|tersedia|impor|backdate|absenmasuk|absenpulang|fotoabsen|fotohadir|atur|bataltransaksi|batalkan|qty|arsipkan|aktifkan|masukkan ke|checkout/i;
+    document.addEventListener('click', function (e) {
+      if (!terkunci) return;
+      var el = e.target && e.target.closest ? e.target.closest('button,a,[onclick],input[type=file]') : null;
+      if (!el || el.closest('#syncLock, #syncBannerLihatSaja')) return;
+      if (el.id === 'syncKeluar' || el.id === 'sewan-tutorial-aplikasi' || el.id === 'sewan-bagikan-aplikasi') return;
+      var href = el.getAttribute && (el.getAttribute('href') || '');
+      if (/^(https:\/\/(wa\.me|api\.whatsapp\.com)|tel:|\.\.\/tutorial\.html|tutorial\.html)/.test(href)) return;
+      if (el.type === 'file') { e.preventDefault(); e.stopPropagation(); pesanLihatSaja(); return; }
+      var teks = (el.textContent || '') + ' ' + (el.getAttribute && (el.getAttribute('onclick') || ''));
+      if (BOLEH.test(teks)) return;
+      if (BLOKIR.test(teks)) { e.preventDefault(); e.stopPropagation(); pesanLihatSaja(); }
+      /* Selain itu (nama orang/barang, tab, navigasi) tetap boleh: itu detail. */
+    }, true);
+    /* Ubah status lewat <select> juga edit data: blokir dan kembalikan nilai.
+       Cari/saring/urut/periode/bulan laporan tetap boleh. */
+    var nilaiLama = new WeakMap();
+    document.addEventListener('focusin', function (e) {
+      if (e.target && 'value' in e.target) nilaiLama.set(e.target, e.target.value);
+    }, true);
+    document.addEventListener('change', function (e) {
+      if (!terkunci) return;
+      var el = e.target;
+      if (!el || !/^(SELECT|INPUT|TEXTAREA)$/.test(el.tagName || '')) return;
+      var id = (el.id || '') + ' ' + (el.getAttribute && (el.getAttribute('onchange') || ''));
+      if (/cari|saring|sortir|periode|bulan|filter|tanggal.*laporan|laporan.*tanggal|rentang/i.test(id)) return;
+      if (/ubah\(|status/i.test(id) || el.tagName === 'SELECT') {
+        e.preventDefault(); e.stopPropagation();
+        if (nilaiLama.has(el)) el.value = nilaiLama.get(el);
+        pesanLihatSaja();
+      }
+    }, true);
+    document.addEventListener('submit', function (e) {
+      if (terkunci) { e.preventDefault(); pesanLihatSaja(); }
+    }, true);
+  }
+
   function kunci() {
     terkunci = true;
     if (document.getElementById('syncLock')) return;
     var d = document.createElement('div'); d.id = 'syncLock';
-    d.style.cssText = 'position:fixed;inset:0;background:rgba(23,42,53,.82);z-index:99;display:flex;align-items:center;justify-content:center;padding:20px';
+    d.style.cssText = 'position:fixed;inset:0;background:rgba(23,42,53,.82);z-index:99;display:flex;align-items:center;justify-content:center;padding:20px;box-sizing:border-box';
     d.innerHTML = '<div style="background:var(--card,#fff);color:var(--d,#172A35);border-radius:20px;padding:26px;width:100%;max-width:420px;box-sizing:border-box;text-align:center">' +
       '<h2 style="margin:0 0 8px;color:var(--e,#006B4F)">Trial 7 hari selesai</h2>' +
-      '<p>Data kamu aman dan tidak dihapus. Untuk lanjut memakai aplikasi ini, aktifkan Rp29.000 per bulan.</p>' +
+      '<p>Data kamu aman dan tidak dihapus. Kamu masih bisa melihat detail, mengunduh CSV, mencetak, dan membagikan ke WhatsApp. Untuk lanjut menambah/mengubah data, aktifkan Rp29.000 per bulan.</p>' +
       '<a href="https://wa.me/6289675521808?text=' + encodeURIComponent('Halo Kak, saya mau aktivasi aplikasi SewanApp Store Rp29.000/bulan. Email saya: ' + (user ? user.email : '')) + '" style="display:block;background:#006B4F;color:#fff;padding:14px;border-radius:12px;font-weight:700;text-decoration:none;margin:14px 0">Aktivasi via WhatsApp</a>' +
       '<button id="syncLockLihat" style="background:var(--card,#fff);color:var(--e,#006B4F);border:1px solid var(--e,#006B4F);padding:12px;border-radius:12px;font-weight:700;width:100%">Lihat data saja</button></div>';
     document.body.appendChild(d);
     d.querySelector('#syncLockLihat').onclick = function () {
       d.remove();
-      document.querySelectorAll('main button, main input, main select').forEach(function (el) {
-        if (!el.closest('#syncLock')) el.disabled = true;
-      });
-      var b = document.createElement('div');
-      b.style.cssText = 'background:#b42318;color:#fff;padding:12px;text-align:center;font-weight:700';
-      b.textContent = 'Mode lihat saja — trial habis. Aktivasi Rp29.000/bulan via WhatsApp 089675521808.';
-      document.body.insertBefore(b, document.body.firstChild);
+      pasangPenjagaLihatSaja();
+      if (!document.getElementById('syncBannerLihatSaja')) {
+        var b = document.createElement('div');
+        b.id = 'syncBannerLihatSaja';
+        b.style.cssText = 'background:#b42318;color:#fff;padding:12px;text-align:center;font-weight:700;line-height:1.5';
+        b.innerHTML = 'Mode lihat saja — trial habis. Detail, CSV, cetak, dan WhatsApp tetap bisa. ' +
+          '<a href="https://wa.me/6289675521808?text=' + encodeURIComponent('Halo Kak, saya mau aktivasi aplikasi SewanApp Store Rp29.000/bulan. Email saya: ' + (user ? user.email : '')) + '" style="color:#fff;text-decoration:underline">Aktivasi Rp29.000/bulan via WhatsApp</a>';
+        document.body.insertBefore(b, document.body.firstChild);
+      }
+      /* Keluar akun harus tetap bisa diketuk. */
+      var keluar = document.getElementById('syncKeluar');
+      if (keluar) keluar.disabled = false;
     };
   }
 
@@ -351,6 +413,7 @@ window.SewanSync = (function () {
     push: function () { if (sb && user && !terkunci) dorong(false); },
     sudahLogin: function () { return !!user; },
     statusSinkron: function () { return user ? statusSinkron : 'lokal'; },
-    terkunci: function () { return terkunci; }
+    terkunci: function () { return terkunci; },
+    modeLihatSaja: function () { return terkunci; }
   };
 })();

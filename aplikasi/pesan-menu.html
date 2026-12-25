@@ -8,19 +8,22 @@ main{max-width:640px;margin:0 auto;padding:16px}
 .card{background:#fff;border:1px solid #d7e3dd;border-radius:16px;padding:16px;margin:12px 0}
 button{min-height:48px;padding:12px 16px;border:0;border-radius:12px;background:#006B4F;color:#fff;font-size:16px;font-weight:700;cursor:pointer;width:100%}
 button.alt{background:#fff;color:#006B4F;border:1px solid #006B4F;width:auto;min-height:44px;padding:8px 14px}
+button:disabled{opacity:.5;cursor:not-allowed}
 input,textarea{width:100%;box-sizing:border-box;padding:12px;border:1px solid #d7e3dd;border-radius:11px;font-size:16px;margin:6px 0 12px}
 .item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #e3eee9}
 .muted{color:#5a6d66}.qty{display:flex;align-items:center;gap:8px}
-@media(prefers-color-scheme:dark){body{background:#10201a;color:#eef7f3}.card{background:#172A35;border-color:#2a4438}input,textarea{background:#10201a;color:#eef7f3;border-color:#2a4438}.muted{color:#a9c4b8}}
+.galat{color:#b3261e;font-weight:700}
+@media(prefers-color-scheme:dark){body{background:#10201a;color:#eef7f3}.card{background:#172A35;border-color:#2a4438}input,textarea{background:#10201a;color:#eef7f3;border-color:#2a4438}.muted{color:#a9c4b8}.galat{color:#ffb4ab}}
 </style></head><body><main>
 <div class="card"><h1 id="judul">Pesan Menu</h1><p class="muted" id="sub">Pilih menu, lalu kirim pesanan ke WhatsApp warung. Tanpa aplikasi.</p></div>
 <div class="card" id="daftar"></div>
 <div class="card">
-<label>Nama kamu</label><input id="nama" placeholder="Nama pemesan">
+<label>Nama kamu (wajib)</label><input id="nama" placeholder="Nama pemesan" autocomplete="name">
 <label>Catatan (pedas/tidak, dll)</label><textarea id="catatan" rows="2"></textarea>
 <p><b>Total: <span id="total">Rp0</span></b></p>
-<button onclick="kirim()">Kirim pesanan ke WhatsApp warung</button>
-<p class="muted">Pesanan terkirim sebagai pesan WhatsApp. Warung akan membalas untuk konfirmasi dan pembayaran.</p>
+<p class="galat" id="galat" role="alert"></p>
+<button id="kirim" onclick="kirim()">Kirim pesanan ke WhatsApp warung</button>
+<p class="muted">Pesanan terkirim sebagai pesan WhatsApp. Harga di halaman ini adalah harga saat QR dibuat; warung akan memverifikasi harga dan ketersediaan, lalu membalas untuk konfirmasi dan pembayaran. Jangan bayar sebelum warung mengonfirmasi.</p>
 </div>
 </main>
 <script>
@@ -28,33 +31,61 @@ var data=null,qty={};
 try{data=JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(1)))))}catch(e){data=null}
 function rp(n){return 'Rp'+Math.round(n||0).toLocaleString('id-ID')}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function nomorWa(n){
+ n=String(n||'').replace(/\D/g,'');
+ if(n.indexOf('0')===0)n='62'+n.slice(1);
+ else if(n.indexOf('8')===0)n='62'+n;
+ return n;
+}
+function waValid(n){return /^628\d{8,12}$/.test(nomorWa(n))}
+/* Saring menu dari tautan: hanya nama teks dan harga angka wajar. */
+if(data&&Array.isArray(data.menu)){
+ data.menu=data.menu.filter(function(m){
+  return m&&typeof m.nama==='string'&&m.nama.trim()&&isFinite(+m.harga)&&+m.harga>=0;
+ }).map(function(m){return{nama:m.nama.trim().slice(0,80),harga:Math.round(+m.harga)}});
+}else data=null;
 function total(){if(!data)return 0;return data.menu.reduce(function(s,m,i){return s+m.harga*(qty[i]||0)},0)}
 function render(){
- if(!data||!Array.isArray(data.menu)||!data.menu.length){
-  document.getElementById('daftar').innerHTML='<p>Menu tidak ditemukan. Minta QR/tautan terbaru ke warung.</p>';return}
- document.getElementById('judul').textContent=data.warung||'Pesan Menu';
- document.getElementById('sub').textContent=(data.meja?data.meja+' · ':'')+'Pilih menu, lalu kirim pesanan ke WhatsApp warung. Tanpa aplikasi.';
+ var tombol=document.getElementById('kirim'),galat=document.getElementById('galat');
+ if(!data||!data.menu.length){
+  document.getElementById('daftar').innerHTML='<p>Menu tidak ditemukan. Minta QR/tautan terbaru ke warung.</p>';
+  tombol.disabled=true;return;
+ }
+ if(!waValid(data.wa)){
+  document.getElementById('daftar').innerHTML='<p class="galat">Nomor WhatsApp warung pada QR ini kosong/tidak valid, pesanan tidak bisa dikirim. Beri tahu warung supaya membuat QR baru dengan nomor WhatsApp yang benar.</p>';
+  tombol.disabled=true;return;
+ }
+ document.getElementById('judul').textContent=String(data.warung||'Pesan Menu').slice(0,80);
+ document.getElementById('sub').textContent=(data.meja?String(data.meja).slice(0,40)+' · ':'')+
+  'Pilih menu, isi nama, lalu kirim pesanan ke WhatsApp warung. Tanpa aplikasi. Harga diverifikasi warung sebelum pembayaran.';
  document.getElementById('daftar').innerHTML=data.menu.map(function(m,i){
   return '<div class="item"><span><b>'+esc(m.nama)+'</b><br><span class="muted">'+rp(m.harga)+'</span></span>'+
-  '<span class="qty"><button class="alt" onclick="ubah('+i+',-1)">−</button><b>'+(qty[i]||0)+'</b>'+
-  '<button class="alt" onclick="ubah('+i+',1)">+</button></span></div>'}).join('');
+  '<span class="qty"><button class="alt" aria-label="Kurangi '+esc(m.nama)+'" onclick="ubah('+i+',-1)">−</button><b>'+(qty[i]||0)+'</b>'+
+  '<button class="alt" aria-label="Tambah '+esc(m.nama)+'" onclick="ubah('+i+',1)">+</button></span></div>'}).join('');
  document.getElementById('total').textContent=rp(total());
+ galat.textContent='';
 }
-function ubah(i,d){qty[i]=Math.max(0,(qty[i]||0)+d);render()}
+function ubah(i,d){qty[i]=Math.min(99,Math.max(0,(qty[i]||0)+d));render()}
 function kirim(){
- if(!data)return;
- var dipilih=data.menu.map(function(m,i){return{nama:m.nama,harga:m.harga,qty:qty[i]||0}}).filter(function(x){return x.qty>0});
- if(!dipilih.length){alert('Pilih menu dulu.');return}
+ var galat=document.getElementById('galat');
+ if(!data||!data.menu.length){galat.textContent='Menu tidak ditemukan. Minta QR/tautan terbaru ke warung.';return}
+ if(!waValid(data.wa)){galat.textContent='Nomor WhatsApp warung tidak valid. Beri tahu warung untuk membuat QR baru.';return}
  var nama=document.getElementById('nama').value.trim();
- var baris=['Halo '+(data.warung||'warung')+', saya mau pesan'+(data.meja?' ('+data.meja+')':'')+':'];
+ if(!nama){
+  galat.textContent='Isi nama kamu dulu, supaya warung tahu pesanan ini untuk siapa.';
+  document.getElementById('nama').focus();return;
+ }
+ var dipilih=data.menu.map(function(m,i){return{nama:m.nama,harga:m.harga,qty:qty[i]||0}})
+  .filter(function(x){return x.qty>0});
+ if(!dipilih.length){galat.textContent='Pilih menu dulu (ketuk tombol +).';return}
+ var baris=['Halo '+(data.warung||'warung')+', saya '+nama+' mau pesan'+(data.meja?' ('+data.meja+')':'')+':'];
  dipilih.forEach(function(x){baris.push('- '+x.nama+' x'+x.qty+' = '+rp(x.harga*x.qty))});
- baris.push('Total: '+rp(total()));
- if(nama)baris.push('Nama: '+nama);
+ baris.push('Total menurut menu QR: '+rp(total()));
+ baris.push('Nama: '+nama);
  var catatan=document.getElementById('catatan').value.trim();
  if(catatan)baris.push('Catatan: '+catatan);
- var nomor=String(data.wa||'').replace(/\D/g,'');
- if(nomor.startsWith('0'))nomor='62'+nomor.slice(1);
- window.open('https://wa.me/'+nomor+'?text='+encodeURIComponent(baris.join('\n')),'_blank');
+ baris.push('Mohon warung verifikasi harga dan ketersediaan sebelum saya bayar. Terima kasih.');
+ window.open('https://wa.me/'+nomorWa(data.wa)+'?text='+encodeURIComponent(baris.join('\n')),'_blank');
 }
 render();
 </script></body></html>

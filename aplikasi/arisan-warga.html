@@ -36,7 +36,7 @@ button{white-space:normal;overflow-wrap:anywhere}p,h1,h2,h3,b,span,label{overflo
 @media(prefers-color-scheme:dark){:root{--e:#20BD91;--d:#eef7f3;--bg:#101d24;--card:#172A35;--input:#10222b;--line:#33505d;--mut:#b8c7cd;--okbg:#173d33;--warnbg:#4a3a10;--warn:#ffd97a;--badbg:#4a1712;--bad:#ff9d94}
 button{background:#0a8a66}button.danger{background:#b42318}}
 @media(max-width:420px){main{padding:10px}.card{padding:12px}header{padding:16px 14px}button{padding:10px 8px}}
-</style><script src="../dialog.js?v=20261226a"></script><script src="../berkas.js?v=20261226a"></script></head><body>
+</style><script src="../dialog.js?v=20261226c"></script><script src="../berkas.js?v=20261226c"></script></head><body>
 <header><h1>Arisan Warga</h1><p>SewanApp Store · Trial 7 hari · Rp29.000/bulan</p></header>
 <main>
 
@@ -126,8 +126,10 @@ button{background:#0a8a66}button.danger{background:#b42318}}
 
 <section class="card" id="undianCard"><h2>Undian &amp; giliran</h2>
 <div id="infoPutaran"></div>
-<button onclick="undiPemenang()">🎲 Undi pemenang putaran ini</button>
-<button class="alt" onclick="batalkanUndianTerakhir()">Batalkan undian terakhir</button>
+<div id="undianTerkunci"></div>
+<p class="muted">Sekali diundi, hasil langsung <b>terkunci</b>: tidak bisa dibatalkan atau diundi ulang untuk memilih nama lain. Hasil terkunci wajib dicatat dulu sebelum undian berikutnya. Tombol batal hanya untuk undian terakhir yang <b>sudah tercatat</b>.</p>
+<button id="btnUndi" onclick="undiPemenang()">🎲 Undi pemenang putaran ini</button>
+<button class="alt" id="btnBatalUndian" onclick="batalkanUndianTerakhir()">Batalkan undian tercatat terakhir</button>
 <button class="alt" onclick="kabarPemenangWa()">Kabar pemenang ke WhatsApp</button>
 <h3>Riwayat pemenang</h3>
 <div id="riwayatUndian"></div>
@@ -161,7 +163,8 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 let uid=Date.now();
 const idBaru=()=>++uid;
 const pad=n=>String(n).padStart(2,'0');
-const rp=n=>'Rp'+Number(n||0).toLocaleString('id-ID');
+/* Kas minus tampil -Rp10.000, bukan Rp-10.000. */
+const rp=n=>{const v=Math.round(Number(n||0));return (v<0?'-Rp':'Rp')+Math.abs(v).toLocaleString('id-ID')};
 function hariIni(){const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
 function fmtTgl(t){if(!t)return '-';const d=new Date(t+'T00:00:00');return isNaN(d)?t:d.toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'})}
 function waLink(nomor,teks){let n=String(nomor||'').replace(/\D/g,'');if(n.startsWith('0'))n='62'+n.slice(1);else if(n&&!n.startsWith('62'))n='62'+n;return 'https://wa.me/'+n+'?text='+encodeURIComponent(teks)}
@@ -184,14 +187,19 @@ function dataContoh(){
    {id:idBaru(),kelompokId:g,pesertaId:p1,putaran:1,jumlah:50000,tanggal:hariIni(),metode:'Tunai',status:'terkonfirmasi',bukti:''},
    {id:idBaru(),kelompokId:g,pesertaId:p2,putaran:1,jumlah:50000,tanggal:hariIni(),metode:'Tunai',status:'terkonfirmasi',bukti:''},
    {id:idBaru(),kelompokId:g,pesertaId:p3,putaran:1,jumlah:25000,tanggal:hariIni(),metode:'Tunai',status:'terkonfirmasi',bukti:''}],
-  undian:[],qris:{nama:'',gambar:''},aktifId:g};
+  undian:[],undianPending:null,qris:{nama:'',gambar:''},aktifId:g};
 }
-function kosongDb(){return {kelompok:[],peserta:[],pembayaran:[],undian:[],qris:{nama:'',gambar:''},aktifId:null}}
+function kosongDb(){return {kelompok:[],peserta:[],pembayaran:[],undian:[],undianPending:null,qris:{nama:'',gambar:''},aktifId:null}}
 function migrasi(d){
  if(d&&Array.isArray(d.kelompok)){
   d.peserta=Array.isArray(d.peserta)?d.peserta:[];
   d.pembayaran=Array.isArray(d.pembayaran)?d.pembayaran:[];
   d.undian=Array.isArray(d.undian)?d.undian:[];
+  /* Hasil undian terkunci yang belum tercatat ikut tersimpan/tersinkron,
+     supaya menutup aplikasi tidak membuka celah undi ulang. */
+  if(!d.undianPending||typeof d.undianPending!=='object'
+     ||!d.kelompok.some(k=>k.id===d.undianPending.kelompokId)
+     ||!d.peserta.some(p=>p.id===d.undianPending.pesertaId))d.undianPending=null;
   d.qris=d.qris||{nama:'',gambar:''};
   if(!d.kelompok.some(k=>k.id===d.aktifId))d.aktifId=d.kelompok.length?d.kelompok[0].id:null;
   return d;
@@ -276,6 +284,25 @@ function kasKelompok(k){
  const diserahkan=undianKelompok(k.id).filter(u=>u.diserahkan).reduce((s,u)=>s+Number(u.jumlah||0),0);
  const menunggu=bayarKelompok(k.id).filter(b=>b.status==='menunggu').reduce((s,b)=>s+Number(b.jumlah||0),0);
  return {terkumpul:terkumpul,diserahkan:diserahkan,sisa:terkumpul-diserahkan,menunggu:menunggu};
+}
+/* Data contoh hanya untuk mencoba aplikasi: tidak ikut laporan, CSV, dan kabar WA. */
+const isContohPeserta=p=>!!(p&&(p.contoh||/^Contoh:/.test(p.nama||'')));
+const pesertaAsliKelompok=gid=>pesertaKelompok(gid).filter(p=>!isContohPeserta(p));
+function kasLaporan(k){
+ const idAsli=new Set(pesertaAsliKelompok(k.id).map(p=>p.id));
+ const terkumpul=bayarKelompok(k.id).filter(b=>idAsli.has(b.pesertaId)&&b.status==='terkonfirmasi').reduce((s,b)=>s+Number(b.jumlah||0),0);
+ const diserahkan=undianKelompok(k.id).filter(u=>idAsli.has(u.pesertaId)&&u.diserahkan).reduce((s,u)=>s+Number(u.jumlah||0),0);
+ const menunggu=bayarKelompok(k.id).filter(b=>idAsli.has(b.pesertaId)&&b.status==='menunggu').reduce((s,b)=>s+Number(b.jumlah||0),0);
+ return {terkumpul:terkumpul,diserahkan:diserahkan,sisa:terkumpul-diserahkan,menunggu:menunggu};
+}
+function peringatanKasMinus(sisa){
+ return sisa<0?'\n⚠ PERINGATAN: kas arisan MINUS '+rp(sisa)+'. Uang yang diserahkan melebihi iuran terkumpul; periksa pembayaran peserta dan catatan penyerahan.':'';
+}
+function undianTerkunci(){
+ const u=db.undianPending;
+ if(!u)return null;
+ if(!db.kelompok.some(k=>k.id===u.kelompokId)||!pesertaById(u.pesertaId))return null;
+ return u;
 }
 function fotoHtml(p,besar){
  if(p.foto)return '<img class="'+(besar?'fotoBesar':'fotoPeserta')+'" src="'+esc(p.foto)+'" alt="Foto '+esc(p.nama)+'">';
@@ -362,6 +389,9 @@ function batalEditKelompok(){
 }
 function hapusKelompok(id){
  const k=db.kelompok.find(x=>x.id===id);if(!k)return;
+ const terkunci=undianTerkunci();
+ if(terkunci&&terkunci.kelompokId===id)
+  return sewanAlert('Kelompok ini punya hasil undian terkunci yang belum tercatat. Catat hasil undian itu dulu di bagian Undian & giliran, baru kelompok bisa dihapus.');
  sewanConfirm('Hapus kelompok "'+k.nama+'" beserta peserta, pembayaran, dan undiannya?',()=>{
   db.kelompok=db.kelompok.filter(x=>x.id!==id);
   db.peserta=db.peserta.filter(x=>x.kelompokId!==id);
@@ -410,6 +440,9 @@ function batalEditPeserta(){
 }
 function hapusPeserta(id){
  const p=pesertaById(id);if(!p)return;
+ const terkunci=undianTerkunci();
+ if(terkunci&&terkunci.pesertaId===id)
+  return sewanAlert(p.nama+' adalah pemenang undian terkunci yang belum tercatat. Catat hasil undian itu dulu di bagian Undian & giliran; peserta pemenang tidak bisa dihapus untuk membatalkan undian.');
  sewanConfirm('Hapus peserta "'+p.nama+'" beserta riwayat pembayarannya?',()=>{
   db.peserta=db.peserta.filter(x=>x.id!==id);
   db.pembayaran=db.pembayaran.filter(x=>x.pesertaId!==id);
@@ -442,7 +475,7 @@ function simpanPembayaran(){
  const kas=kasKelompok(k);
  sewanAlert(metode==='QRIS'
   ?'Pembayaran QRIS '+p.nama+' tercatat menunggu konfirmasi bendahara. Belum dihitung lunas sampai uang benar-benar masuk dan dikonfirmasi.'
-  :'Pembayaran '+p.nama+' '+rp(jumlah)+' tersimpan. Sisa di bendahara sekarang '+rp(kas.sisa)+'.');
+  :'Pembayaran '+p.nama+' '+rp(jumlah)+' tersimpan. Sisa di bendahara sekarang '+rp(kas.sisa)+'.'+peringatanKasMinus(kas.sisa));
 }
 function konfirmasiPembayaran(id){
  const b=db.pembayaran.find(x=>x.id===id);if(!b)return;
@@ -450,7 +483,7 @@ function konfirmasiPembayaran(id){
  sewanConfirm('Uang '+rp(b.jumlah)+' dari '+(p?p.nama:'peserta')+' sudah benar-benar masuk?',()=>{
   b.status='terkonfirmasi';simpan();
   const k=kelompokAktif();
-  sewanAlert('Pembayaran terkonfirmasi.'+(k?' Sisa di bendahara sekarang '+rp(kasKelompok(k).sisa)+'.':''));
+  sewanAlert('Pembayaran terkonfirmasi.'+(k?' Sisa di bendahara sekarang '+rp(kasKelompok(k).sisa)+'.'+peringatanKasMinus(kasKelompok(k).sisa):''));
  });
 }
 function tolakPembayaran(id){
@@ -514,44 +547,85 @@ function simpanFotoQris(){
  sewanSimpanFoto(db.qris.gambar,'qris-bendahara-arisan.jpg');
 }
 function hapusQris(){
- if(!db.qris.gambar&&!db.qris.nama)return sewanAlert('QRIS memang belum ada.');
- sewanConfirm('Hapus gambar QRIS bendahara?',()=>{db.qris={nama:'',gambar:''};$('qrisNama').value='';$('qrisBesar').innerHTML='';simpan()});
+ if(!db.qris.gambar&&!db.qris.nama&&!gambarQris)return sewanAlert('QRIS memang belum ada.');
+ sewanConfirm('Hapus gambar QRIS bendahara?',()=>{
+  db.qris={nama:'',gambar:''};gambarQris='';
+  $('qrisNama').value='';$('qrisFile').value='';
+  $('pratinjauQris').innerHTML='';$('qrisBesar').innerHTML='';
+  $('btnQrisFile').textContent='Pilih gambar QRIS';
+  simpan()});
 }
 
 /* ---------- undian ---------- */
 function undiPemenang(){
+ const terkunci=undianTerkunci();
+ if(terkunci){
+  const p=pesertaById(terkunci.pesertaId);
+  return sewanAlert('Undian terkunci: hasil putaran '+terkunci.putaran+' adalah '+(p?p.nama:'peserta')+
+   ' dan belum tercatat. Catat hasil itu dulu dengan tombol Catat hasil undian ini. Undian tidak bisa dibatalkan atau diundi ulang untuk memilih nama lain.');
+ }
  const k=kelompokAktif();
  if(!k)return sewanAlert('Tambah kelompok arisan dulu di bagian Kelompok arisan.');
  const peserta=pesertaKelompok(k.id);
  if(!peserta.length)return sewanAlert('Belum ada peserta. Tambah peserta dulu sebelum mengundi.');
  if(arisanSelesai(k))return sewanAlert('Semua peserta '+k.nama+' sudah dapat. Arisan selesai, buat kelompok baru untuk periode berikutnya.');
  const belum=peserta.filter(p=>!undianPeserta(p));
- const pemenang=belum[Math.floor(Math.random()*belum.length)];
+ if(!belum.length)return sewanAlert('Semua peserta '+k.nama+' sudah dapat.');
  const putaran=undianKelompok(k.id).length+1;
  const jumlah=Number(k.nominal||0)*peserta.length;
- sewanConfirm('Hasil undian putaran '+putaran+': '+pemenang.nama+' mendapat '+rp(jumlah)+'. Catat hasil undian ini?',()=>{
-  db.undian.push({id:idBaru(),kelompokId:k.id,pesertaId:pemenang.id,putaran:putaran,
-   tanggal:hariIni(),jumlah:jumlah,diserahkan:false,tanggalSerah:''});
+ /* Konfirmasi HANYA sebelum nama terlihat. Begitu Ya, nama diundi dan
+    langsung terkunci tersimpan; tidak ada tombol Batal sesudah nama tampil. */
+ sewanConfirm('Undi pemenang putaran '+putaran+' '+k.nama+' sekarang? Hasilnya langsung terkunci dan tidak bisa dibatalkan atau diundi ulang untuk memilih nama lain; hasil terkunci wajib dicatat.',()=>{
+  if(undianTerkunci())return; /* ketukan ganda / dialog antre */
+  const pemenang=belum[Math.floor(Math.random()*belum.length)];
+  db.undianPending={kelompokId:k.id,pesertaId:pemenang.id,putaran:putaran,
+   tanggal:hariIni(),jumlah:jumlah};
   simpan();
-  sewanAlert('Selamat, '+pemenang.nama+' pemenang putaran '+putaran+'. Ketuk Kabar pemenang ke WhatsApp untuk mengabari peserta, dan tandai diserahkan di riwayat pemenang setelah uang diberikan.');
+  sewanAlert('Hasil undian putaran '+putaran+' terkunci: '+pemenang.nama+' mendapat '+rp(jumlah)+
+   '. Ketuk Catat hasil undian ini untuk mencatatnya. Selama belum tercatat, undian berikutnya terkunci dan hasil ini tidak bisa dibatalkan.');
  });
 }
+function catatUndianTerkunci(){
+ const u=undianTerkunci();
+ if(!u)return sewanAlert('Tidak ada hasil undian terkunci yang menunggu dicatat.');
+ const k=db.kelompok.find(x=>x.id===u.kelompokId);
+ const p=pesertaById(u.pesertaId);
+ if(!k||!p)return sewanAlert('Kelompok atau peserta hasil undian terkunci tidak ditemukan.');
+ if(undianPeserta(p)){db.undianPending=null;simpan();
+  return sewanAlert(p.nama+' ternyata sudah tercatat sebagai pemenang, jadi kunci undian dilepas.');}
+ db.undian.push({id:idBaru(),kelompokId:k.id,pesertaId:p.id,putaran:u.putaran,
+  tanggal:u.tanggal||hariIni(),jumlah:Number(u.jumlah||0),diserahkan:false,tanggalSerah:''});
+ db.undianPending=null;
+ simpan();
+ sewanAlert('Selamat, '+p.nama+' pemenang putaran '+u.putaran+' sudah tercatat. Ketuk Kabar pemenang ke WhatsApp untuk mengabari peserta, dan tandai diserahkan di riwayat pemenang setelah uang diberikan.');
+}
 function batalkanUndianTerakhir(){
+ /* Tombol batal HANYA untuk undian tercatat terakhir. Hasil terkunci yang
+    belum tercatat tidak bisa dibatalkan dari sini maupun diundi ulang. */
+ const terkunci=undianTerkunci();
+ if(terkunci){
+  const p=pesertaById(terkunci.pesertaId);
+  return sewanAlert('Hasil undian putaran '+terkunci.putaran+' ('+(p?p.nama:'peserta')+') masih terkunci dan belum tercatat, jadi tidak bisa dibatalkan. Catat hasil itu dulu; sesudah tercatat, barulah undian tercatat terakhir bisa dibatalkan bila memang salah catat.');
+ }
  const k=kelompokAktif();
  if(!k)return sewanAlert('Belum ada kelompok arisan.');
  const list=undianKelompok(k.id);
- if(!list.length)return sewanAlert('Belum ada undian yang bisa dibatalkan.');
+ if(!list.length)return sewanAlert('Belum ada undian tercatat yang bisa dibatalkan.');
  const terakhir=list[list.length-1];
  const p=pesertaById(terakhir.pesertaId);
- sewanConfirm('Batalkan undian terakhir putaran '+terakhir.putaran+' ('+(p?p.nama:'peserta')+')? Peserta itu kembali berstatus belum dapat.',()=>{
+ sewanConfirm('Batalkan undian TERCATAT terakhir putaran '+terakhir.putaran+' ('+(p?p.nama:'peserta')+')? Peserta itu kembali berstatus belum dapat.',()=>{
   db.undian=db.undian.filter(u=>u.id!==terakhir.id);simpan();
  });
 }
 function tandaiDiserahkan(id){
  const u=db.undian.find(x=>x.id===id);if(!u)return;
  const p=pesertaById(u.pesertaId);
- sewanConfirm('Uang '+rp(u.jumlah)+' sudah diserahkan ke '+(p?p.nama:'pemenang')+'?',()=>{
+ const k=db.kelompok.find(x=>x.id===u.kelompokId);
+ const sisaSesudah=k?kasKelompok(k).sisa-Number(u.jumlah||0):0;
+ sewanConfirm('Uang '+rp(u.jumlah)+' sudah diserahkan ke '+(p?p.nama:'pemenang')+'?'+
+  (k&&sisaSesudah<0?'\n⚠ Sesudah penyerahan ini kas akan MINUS '+rp(sisaSesudah)+' karena iuran terkumpul belum cukup. Periksa pembayaran peserta dulu.':''),()=>{
   u.diserahkan=true;u.tanggalSerah=hariIni();simpan();
+  if(k&&kasKelompok(k).sisa<0)sewanAlert('Penyerahan tercatat.'+peringatanKasMinus(kasKelompok(k).sisa));
  });
 }
 function teksKabarPemenang(k){
@@ -563,9 +637,12 @@ function teksKabarPemenang(k){
   '. Sisa peserta belum dapat: '+pesertaKelompok(k.id).filter(x=>!undianPeserta(x)).length+' orang. Terima kasih.';
 }
 function kabarPemenangWa(){
+ const terkunci=undianTerkunci();
+ if(terkunci)return sewanAlert('Hasil undian masih terkunci dan belum tercatat. Catat hasil undian itu dulu, baru kabar pemenang bisa dikirim.');
  const k=kelompokAktif();
  if(!k)return sewanAlert('Belum ada kelompok arisan.');
- if(!undianKelompok(k.id).length)return sewanAlert('Belum ada pemenang. Ketuk Undi pemenang putaran ini dulu.');
+ if(k.contoh)return sewanAlert('Ini kelompok contoh, kabar pemenangnya tidak dikirim. Buat kelompok arisan asli dulu.');
+ if(!undianKelompok(k.id).length)return sewanAlert('Belum ada pemenang tercatat. Ketuk Undi pemenang putaran ini dulu, lalu catat hasilnya.');
  bukaWa('',teksKabarPemenang(k));
 }
 
@@ -573,7 +650,9 @@ function kabarPemenangWa(){
 function teksLaporan(){
  const k=kelompokAktif();
  if(!k)return 'Laporan kosong. Tambah kelompok arisan dulu, laporan akan terbentuk otomatis di sini.';
- const peserta=pesertaKelompok(k.id),kas=kasKelompok(k);
+ if(k.contoh||!pesertaAsliKelompok(k.id).length)
+  return 'Laporan kosong. Kelompok/peserta contoh tidak ikut laporan; buat kelompok arisan asli dan tambah peserta asli dulu.';
+ const peserta=pesertaAsliKelompok(k.id),kas=kasLaporan(k);
  const lunas=peserta.filter(p=>statusBayarPeserta(k,p)==='Lunas');
  const sebagian=peserta.filter(p=>statusBayarPeserta(k,p)==='Bayar sebagian');
  const belum=peserta.filter(p=>statusBayarPeserta(k,p)==='Belum bayar');
@@ -591,7 +670,9 @@ function teksLaporan(){
   'Menunggu konfirmasi QRIS: '+rp(kas.menunggu),
   'Sudah dapat: '+(sudahDapat.map(p=>p.nama+' (putaran '+undianPeserta(p).putaran+')').join(', ')||'-'),
   'Belum dapat: '+(belumDapat.map(p=>p.nama).join(', ')||'-'),
-  'Sisa putaran: '+Math.max(0,totalPutaran(k)-undianKelompok(k.id).length)];
+  'Sisa putaran: '+Math.max(0,peserta.length-sudahDapat.length)];
+ if(kas.sisa<0)baris.push('⚠ PERINGATAN: kas arisan MINUS '+rp(kas.sisa)+'. Uang yang diserahkan melebihi iuran terkumpul; periksa pembayaran peserta.');
+ if(pesertaKelompok(k.id).some(isContohPeserta))baris.push('(Peserta contoh tidak dihitung dalam laporan ini.)');
  const nunggak=peserta.filter(p=>tunggakanPeserta(k,p)>0);
  if(nunggak.length){
   baris.push('','Tunggakan per peserta:');
@@ -600,17 +681,22 @@ function teksLaporan(){
  return baris.join('\n');
 }
 function kirimLaporanWa(){
- if(!kelompokAktif())return sewanAlert('Belum ada kelompok arisan. Tambah kelompok dulu, laporan terbentuk otomatis.');
+ const k=kelompokAktif();
+ if(!k)return sewanAlert('Belum ada kelompok arisan. Tambah kelompok dulu, laporan terbentuk otomatis.');
+ if(k.contoh||!pesertaAsliKelompok(k.id).length)return sewanAlert('Laporan masih kosong: kelompok/peserta contoh tidak ikut laporan. Buat kelompok dan peserta asli dulu.');
  bukaWa('',teksLaporan());
 }
 function salinLaporan(){
- if(!kelompokAktif())return sewanAlert('Belum ada kelompok arisan. Tambah kelompok dulu, laporan terbentuk otomatis.');
+ const k=kelompokAktif();
+ if(!k)return sewanAlert('Belum ada kelompok arisan. Tambah kelompok dulu, laporan terbentuk otomatis.');
+ if(k.contoh||!pesertaAsliKelompok(k.id).length)return sewanAlert('Laporan masih kosong: kelompok/peserta contoh tidak ikut laporan. Buat kelompok dan peserta asli dulu.');
  salinTeks(teksLaporan(),'Laporan arisan tersalin. Tempel di WhatsApp atau aplikasi lain.');
 }
 function unduhCsvLaporan(){
  const k=kelompokAktif();
  if(!k)return sewanAlert('Belum ada kelompok arisan. Tambah kelompok dulu, laporan terbentuk otomatis.');
- const peserta=pesertaKelompok(k.id);
+ if(k.contoh||!pesertaAsliKelompok(k.id).length)return sewanAlert('CSV laporan masih kosong: kelompok/peserta contoh tidak ikut CSV. Buat kelompok dan peserta asli dulu.');
+ const peserta=pesertaAsliKelompok(k.id);
  const rows=[['Kelompok','Peserta','No WhatsApp','Putaran sekarang','Iuran per putaran','Kewajiban','Dibayar','Tunggakan','Status bayar','Sudah dapat','Putaran dapat']];
  peserta.forEach(p=>{
   const u=undianPeserta(p);
@@ -624,7 +710,9 @@ function unduhCsvLaporan(){
  sewanUnduhCsv(csv,'laporan-arisan.csv','Laporan Arisan '+k.nama);
 }
 function cetakLaporan(){
- if(!kelompokAktif())return sewanAlert('Belum ada kelompok arisan. Tambah kelompok dulu, laporan terbentuk otomatis.');
+ const k=kelompokAktif();
+ if(!k)return sewanAlert('Belum ada kelompok arisan. Tambah kelompok dulu, laporan terbentuk otomatis.');
+ if(k.contoh||!pesertaAsliKelompok(k.id).length)return sewanAlert('Laporan masih kosong: kelompok/peserta contoh tidak ikut laporan. Buat kelompok dan peserta asli dulu.');
  sewanCetak('Laporan Arisan Warga');
 }
 
@@ -638,6 +726,7 @@ function hapusContoh(){
   db.peserta=db.peserta.filter(p=>!p.contoh&&!gidContoh.includes(p.kelompokId));
   db.pembayaran=db.pembayaran.filter(b=>!gidContoh.includes(b.kelompokId));
   db.undian=db.undian.filter(u=>!gidContoh.includes(u.kelompokId));
+  if(db.undianPending&&gidContoh.includes(db.undianPending.kelompokId))db.undianPending=null;
   if(!db.kelompok.some(k=>k.id===db.aktifId))db.aktifId=db.kelompok.length?db.kelompok[0].id:null;
   detailId=null;simpan();
  });
@@ -664,6 +753,8 @@ function render(){
   $('menungguKonfirmasi').innerHTML='<p class="muted">Tidak ada pembayaran menunggu konfirmasi.</p>';
   $('pembayaranTerakhir').innerHTML='<p class="muted">Belum ada pembayaran tercatat.</p>';
   $('infoPutaran').innerHTML='<p class="muted">Belum ada kelompok arisan.</p>';
+  $('undianTerkunci').innerHTML='';
+  $('btnUndi').disabled=true;$('btnBatalUndian').disabled=true;
   $('riwayatUndian').innerHTML='<p class="muted">Belum ada pemenang.</p>';
   $('kasStats').innerHTML='<div class="stat"><b>Rp0</b><span>Sisa di bendahara</span></div>';
   $('kasInfo').innerHTML='<p class="muted">Masih Rp0 karena belum ada kelompok dan pembayaran tercatat.</p>';
@@ -684,6 +775,7 @@ function render(){
   ['Menunggu konfirmasi',menunggu.length]
  ].map(x=>'<div class="stat"><b>'+esc(x[1])+'</b><span>'+esc(x[0])+'</span></div>').join('');
  let peringatan='';
+ if(kas.sisa<0)peringatan+='<div class="peringatan">⚠ Kas arisan MINUS '+rp(kas.sisa)+'. Uang yang diserahkan ke pemenang melebihi iuran terkumpul. Periksa pembayaran peserta dan catatan penyerahan sebelum menyerahkan uang lagi.</div>';
  if(arisanSelesai(k))peringatan+='<div class="peringatan">Arisan '+esc(k.nama)+' sudah selesai, semua peserta sudah dapat.</div>';
  if(menunggu.length)peringatan+='<div class="peringatan">'+menunggu.length+' pembayaran QRIS menunggu konfirmasi bendahara ('+rp(kas.menunggu)+'). Periksa uang masuk, lalu konfirmasi di bagian Catat pembayaran.</div>';
  const nunggak=peserta.filter(p=>tunggakanPeserta(k,p)>0);
@@ -776,6 +868,7 @@ function render(){
 
  if(document.activeElement!==$('qrisNama'))$('qrisNama').value=db.qris.nama||'';
  if(db.qris.gambar&&!gambarQris)$('pratinjauQris').innerHTML='<img class="bukti" src="'+db.qris.gambar+'" alt="Gambar QRIS tersimpan"><p class="muted">QRIS tersimpan'+(db.qris.nama?' atas nama '+esc(db.qris.nama):'')+'.</p>';
+ else if(!db.qris.gambar&&!gambarQris){$('pratinjauQris').innerHTML='';$('qrisBesar').innerHTML=''}
 
  const belumDapat=peserta.filter(p=>!undianPeserta(p));
  $('infoPutaran').innerHTML='<div class="stats">'+
@@ -787,6 +880,17 @@ function render(){
   (perkiraanSelesai(k)?', perkiraan selesai '+fmtTgl(perkiraanSelesai(k)):'')+'.</p>'+
   (belumDapat.length?'<p class="muted">Ikut undian berikutnya: '+belumDapat.map(p=>esc(p.nama)).join(', ')+'.</p>'
    :'<p class="muted">Semua peserta sudah dapat.</p>');
+ const terkunci=undianTerkunci();
+ if(terkunci){
+  const pTerkunci=pesertaById(terkunci.pesertaId);
+  const kTerkunci=db.kelompok.find(x=>x.id===terkunci.kelompokId);
+  $('undianTerkunci').innerHTML='<div class="peringatan">🔒 Hasil undian putaran '+terkunci.putaran+
+   (kTerkunci?' '+esc(kTerkunci.nama):'')+' terkunci: <b>'+esc(pTerkunci?pTerkunci.nama:'Peserta')+'</b> mendapat '+rp(terkunci.jumlah)+
+   '. Hasil ini belum tercatat, tidak bisa dibatalkan atau diundi ulang. Catat dulu sebelum undian berikutnya.'+
+   '<div class="row"><button onclick="catatUndianTerkunci()">Catat hasil undian ini</button></div></div>';
+ }else $('undianTerkunci').innerHTML='';
+ $('btnUndi').disabled=!!terkunci||arisanSelesai(k)||!peserta.length;
+ $('btnBatalUndian').disabled=!!terkunci||!undianKelompok(k.id).length;
  const riwayatUndian=undianKelompok(k.id);
  $('riwayatUndian').innerHTML=riwayatUndian.length?[...riwayatUndian].reverse().map(u=>{
   const p=pesertaById(u.pesertaId);
@@ -804,16 +908,17 @@ function render(){
   ['Menunggu konfirmasi',rp(kas.menunggu)]
  ].map(x=>'<div class="stat"><b>'+esc(x[1])+'</b><span>'+esc(x[0])+'</span></div>').join('');
  $('kasInfo').innerHTML=kas.terkumpul||kas.diserahkan
-  ?'<p class="muted">Saldo '+rp(kas.sisa)+' = iuran terkumpul '+rp(kas.terkumpul)+' − diserahkan ke pemenang '+rp(kas.diserahkan)+'.</p>'
+  ?(kas.sisa<0?'<div class="peringatan">⚠ Kas arisan MINUS '+rp(kas.sisa)+'. Penyerahan ke pemenang melebihi iuran terkumpul.</div>':'')
+   +'<p class="muted">Saldo '+rp(kas.sisa)+' = iuran terkumpul '+rp(kas.terkumpul)+' − diserahkan ke pemenang '+rp(kas.diserahkan)+'.</p>'
   :'<p class="muted">Masih Rp0 karena belum ada pembayaran terkonfirmasi tercatat. Catat pembayaran peserta di atas, angka ini berubah otomatis.</p>';
 
- $('laporanTeks').textContent=peserta.length||db.kelompok.length?teksLaporan():
+ $('laporanTeks').textContent=db.kelompok.length?teksLaporan():
   'Laporan kosong. Tambah kelompok dan peserta dulu, laporan akan terbentuk otomatis di sini.';
 }
 $('kMulai').value=hariIni();
 $('bTanggal').value=hariIni();
 render();
 </script>
-<script src="../server-sinkron/config.js"></script><script src="../server-sinkron/sinkron.js?v=20261226a"></script>
+<script src="../server-sinkron/config.js"></script><script src="../server-sinkron/sinkron.js?v=20261226c"></script>
 <script>SewanSync.init({app:'arisan-warga',storageKey:KEY,get:function(){return db},set:function(d){db=migrasi(d);localStorage.setItem(KEY,JSON.stringify(db));render()}});</script>
 </body></html>

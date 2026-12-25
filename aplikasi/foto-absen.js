@@ -4,9 +4,21 @@
 window.AbsenFoto = (function () {
   var stream = null, overlay = null;
 
+  function tombolEscape(e) {
+    if (e.key === 'Escape' || e.key === 'Esc') { e.preventDefault(); tutup(); }
+  }
+
   function tutup() {
+    document.removeEventListener('keydown', tombolEscape, true);
     if (stream) { stream.getTracks().forEach(function (t) { t.stop(); }); stream = null; }
     if (overlay) { overlay.remove(); overlay = null; }
+  }
+
+  /* Overlay foto selalu bisa ditutup: tombol Tutup/Batal, ketuk area gelap
+     di luar kartu, atau tombol Escape. */
+  function pasangPenutup(el) {
+    el.addEventListener('click', function (e) { if (e.target === el) tutup(); });
+    document.addEventListener('keydown', tombolEscape, true);
   }
 
   function capWaktu() {
@@ -41,10 +53,17 @@ window.AbsenFoto = (function () {
     tutup();
     overlay = document.createElement('div');
     overlay.style.cssText = 'position:fixed;inset:0;background:rgba(10,25,20,.94);z-index:200;display:flex;align-items:center;justify-content:center;padding:14px;box-sizing:border-box';
+    /* Tanda kurung pada ternary WAJIB: tanpa itu, '+' mengikat lebih kuat
+       daripada '?:' sehingga seluruh isi overlay hilang dan hanya paragraf
+       profil yang tampil (tombol kamera/galeri/batal tidak pernah muncul). */
     overlay.innerHTML =
       '<div style="background:var(--card,#fff);color:var(--d,#172A35);border-radius:16px;padding:16px;width:100%;max-width:460px;max-height:94vh;overflow:auto;box-sizing:border-box">' +
-      '<h2 style="margin:0 0 6px;font-size:19px"></h2>' +
-      profil ? '<p class="muted" style="margin:0 0 10px">Foto profil tampil di daftar nama, detail, dan pantauan bos. Foto hanya tersinkron ke akun yang login.</p>' : '<p class="muted" style="margin:0 0 10px">Foto diberi cap tanggal dan jam saat diambil, lalu tersimpan bersama catatan absensi. Foto hanya tersinkron ke akun yang login.</p>' +
+      '<div style="display:flex;align-items:flex-start;gap:8px">' +
+      '<h2 style="margin:0 0 6px;font-size:19px;flex:1"></h2>' +
+      '<button id="fotoTutup" class="alt" type="button" aria-label="Tutup" style="flex:0 0 auto">✕ Tutup</button></div>' +
+      (profil
+        ? '<p class="muted" style="margin:0 0 10px">Foto profil tampil di daftar nama, detail, dan pantauan bos. Foto hanya tersinkron ke akun yang login.</p>'
+        : '<p class="muted" style="margin:0 0 10px">Foto diberi cap tanggal dan jam saat diambil, lalu tersimpan bersama catatan absensi. Foto hanya tersinkron ke akun yang login.</p>') +
       '<video playsinline autoplay muted style="width:100%;border-radius:12px;background:#000;display:none"></video>' +
       '<p id="fotoPesan" class="muted">Meminta izin kamera…</p>' +
       '<div class="row" style="display:flex;gap:8px;flex-wrap:wrap">' +
@@ -62,6 +81,8 @@ window.AbsenFoto = (function () {
     var file = overlay.querySelector('#fotoFile');
 
     overlay.querySelector('#fotoBatal').onclick = tutup;
+    overlay.querySelector('#fotoTutup').onclick = tutup;
+    pasangPenutup(overlay);
     overlay.querySelector('#fotoGaleri').onclick = function () { file.click(); };
     file.onchange = function () {
       var f = file.files && file.files[0]; if (!f) return;
@@ -95,14 +116,18 @@ window.AbsenFoto = (function () {
     overlay = document.createElement('div');
     overlay.style.cssText = 'position:fixed;inset:0;background:rgba(10,25,20,.94);z-index:200;display:flex;align-items:center;justify-content:center;padding:14px;box-sizing:border-box';
     overlay.innerHTML = '<div style="width:100%;max-width:560px;text-align:center">' +
-      '<p style="color:#fff;font-weight:700"></p>' +
+      '<div style="display:flex;align-items:center;gap:8px">' +
+      '<p style="color:#fff;font-weight:700;flex:1;margin:8px 0"></p>' +
+      '<button id="fotoTutupAtas" class="alt" type="button" aria-label="Tutup foto" style="flex:0 0 auto">✕ Tutup</button></div>' +
       '<img alt="Foto absensi" style="width:100%;border-radius:14px">' +
-      '<div style="margin-top:12px"><button id="fotoTutup">Tutup</button></div></div>';
+      '<div style="margin-top:12px"><button id="fotoTutup">Tutup</button></div>' +
+      '<p style="color:#fff;opacity:.85;font-size:13px">Ketuk area gelap di luar foto atau tekan Escape untuk menutup.</p></div>';
     overlay.querySelector('p').textContent = judul || 'Foto absensi';
     overlay.querySelector('img').src = data;
     document.body.appendChild(overlay);
     overlay.querySelector('#fotoTutup').onclick = tutup;
-    overlay.onclick = function (e) { if (e.target === overlay) tutup(); };
+    overlay.querySelector('#fotoTutupAtas').onclick = tutup;
+    pasangPenutup(overlay);
   }
 
   return { ambil: ambil, lihat: lihat, tutup: tutup };

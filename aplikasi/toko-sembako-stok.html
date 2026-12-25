@@ -34,7 +34,7 @@ input,select,textarea,button{max-width:100%;min-width:0}
 button{white-space:normal;overflow-wrap:anywhere}
 p,h1,h2,h3,b,span,label{overflow-wrap:anywhere}
 @media(max-width:420px){main{padding:10px}.card{padding:12px}header{padding:16px 14px}button{padding:10px 8px}.stats{grid-template-columns:repeat(auto-fit,minmax(88px,1fr))}}
-</style><script src="../dialog.js?v=20261226a"></script><script src="../berkas.js?v=20261226b"></script><script src="pemindai.js?v=20261226a"></script></head><body>
+</style><script src="../dialog.js?v=20261226c"></script><script src="../berkas.js?v=20261226c"></script><script src="pemindai.js?v=20261226c"></script></head><body>
 <header><h1>Toko Sembako Stok</h1><p>SewanApp Store · Trial 7 hari · Rp29.000/bulan</p></header>
 <main>
 <section class="card"><h2>Ringkasan toko</h2><div class="stats" id="ringkasan"></div>
@@ -149,8 +149,8 @@ function contohData(){
   {id:2,contoh:true,nama:'Contoh: Gula pasir',barcode:'',stok:3,satuanKecil:'kg',satuanBesar:'',isiBesar:0,batas:5,modal:14000,ecer:16000,grosir:0,kedaluwarsa:'',foto:'',supplier:'Agen Sembako Jaya',supplierWa:'',hargaTerakhir:14000},
   {id:3,contoh:true,nama:'Contoh: Minyak goreng 1 liter',barcode:'',stok:0,satuanKecil:'botol',satuanBesar:'dus',isiBesar:12,batas:6,modal:17000,ecer:19000,grosir:198000,kedaluwarsa:'',foto:'',supplier:'Agen Sembako Jaya',supplierWa:'',hargaTerakhir:17000}
  ],mutasi:[
-  {id:11,waktu:new Date().toISOString(),tanggal:hariIni(),barangId:1,nama:'Contoh: Kopi sachet',jenis:'masuk',jumlah:35,jumlahInput:35,satuanInput:'sachet',sisa:35,satuan:'sachet',keterangan:'Stok awal contoh',asalTujuan:'Agen Sembako Jaya',hargaBeli:1200},
-  {id:12,waktu:new Date().toISOString(),tanggal:hariIni(),barangId:2,nama:'Contoh: Gula pasir',jenis:'masuk',jumlah:3,jumlahInput:3,satuanInput:'kg',sisa:3,satuan:'kg',keterangan:'Stok awal contoh',asalTujuan:'Agen Sembako Jaya',hargaBeli:14000}
+  {id:11,waktu:new Date().toISOString(),tanggal:hariIni(),barangId:1,nama:'Contoh: Kopi sachet',jenis:'masuk',jumlah:35,jumlahInput:35,satuanInput:'sachet',sisa:35,satuan:'sachet',keterangan:'Stok awal contoh',contoh:true,asalTujuan:'Agen Sembako Jaya',hargaBeli:1200},
+  {id:12,waktu:new Date().toISOString(),tanggal:hariIni(),barangId:2,nama:'Contoh: Gula pasir',jenis:'masuk',jumlah:3,jumlahInput:3,satuanInput:'kg',sisa:3,satuan:'kg',keterangan:'Stok awal contoh',contoh:true,asalTujuan:'Agen Sembako Jaya',hargaBeli:14000}
  ],agenNama:'',agenWa:''};
 }
 function normalBarang(b){
@@ -190,13 +190,14 @@ function migrasi(d){
   m.jumlahInput=m.jumlahInput==null?m.jumlah:Number(m.jumlahInput);
   m.satuanInput=m.satuanInput||m.satuan||'';
   m.asalTujuan=m.asalTujuan||'';m.keterangan=m.keterangan||'';
+  if(m.keterangan==='Stok awal contoh')m.contoh=true;
  });
  d.agenNama=d.agenNama||'';d.agenWa=d.agenWa||'';
  return d;
 }
 try{const mentah=localStorage.getItem(KEY);db=mentah?migrasi(JSON.parse(mentah)):contohData()}catch(e){db=contohData()}
-function simpan(){localStorage.setItem(KEY,JSON.stringify(db));render();if(window.SewanSync)SewanSync.push()}
-function simpanTanpaRender(){localStorage.setItem(KEY,JSON.stringify(db));if(window.SewanSync)SewanSync.push()}
+function simpan(){try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){render();if(window.sewanAlert)sewanAlert('Data belum tersimpan di HP ini. Penyimpanan mungkin penuh. Hapus foto atau data lama, kosongkan ruang, lalu coba simpan lagi. Data yang tampil sekarang belum tentu aman bila aplikasi ditutup.');else alert('Data belum tersimpan di HP ini. Penyimpanan mungkin penuh. Hapus foto atau data lama, kosongkan ruang, lalu coba simpan lagi. Data yang tampil sekarang belum tentu aman bila aplikasi ditutup.');return false}render();if(window.SewanSync)SewanSync.push();return true}
+function simpanTanpaRender(){try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){if(window.sewanAlert)sewanAlert('Data belum tersimpan di HP ini. Penyimpanan mungkin penuh. Hapus foto atau data lama, kosongkan ruang, lalu coba simpan lagi. Data yang tampil sekarang belum tentu aman bila aplikasi ditutup.');return false}if(window.SewanSync)SewanSync.push();return true}
 function barangById(id){return db.barang.find(b=>String(b.id)===String(id))}
 function adaBesar(b){return !!(b.satuanBesar&&Number(b.isiBesar)>1)}
 function stokTeks(b){
@@ -234,6 +235,7 @@ function badgeBarang(b){
 }
 function nilaiStok(b){return Number(b.stok||0)*Number(b.modal||0)}
 function barangAsli(){return db.barang.filter(b=>!b.contoh)}
+function mutasiAsli(){const ids=db.barang.filter(b=>b.contoh).map(b=>String(b.id));return db.mutasi.filter(m=>!m.contoh&&!ids.includes(String(m.barangId)))}
 function totalNilaiStok(){return barangAsli().reduce((s,b)=>s+nilaiStok(b),0)}
 function catat(b,jenis,jumlahKecil,extra){
  db.mutasi.unshift(Object.assign({id:uid(),waktu:new Date().toISOString(),tanggal:hariIni(),
@@ -319,8 +321,8 @@ function tambah(){
  const b=Object.assign(data,{id:uid(),stok:stokBaru});
  db.barang.push(b);
  if(stokBaru>0)catat(b,'masuk',stokBaru,{keterangan:'Stok awal',asalTujuan:b.supplier,hargaBeli:b.modal});
- kosongkanForm();simpan();
- sewanAlert('Barang "'+b.nama+'" tersimpan. Stok '+stokTeks(b)+'.');
+ kosongkanForm();
+ if(simpan())sewanAlert('Barang "'+b.nama+'" tersimpan. Stok '+stokTeks(b)+'.');
 }
 function editBarang(id){
  const b=barangById(id);if(!b)return;
@@ -393,6 +395,7 @@ function saranKulak(b){
 }
 function waSupplier(id){
  const b=barangById(id);if(!b)return;
+ if(b.contoh)return sewanAlert('Ini barang contoh, belum bisa dikulak. Edit barang ini agar menjadi barangmu dulu.');
  const s=saranKulak(b);
  const teks='Halo'+(b.supplier?' '+b.supplier:'')+', saya mau kulakan:\n- '+b.nama+
   ' sebanyak '+angka(s.qty)+' '+s.satuan+
@@ -431,8 +434,7 @@ function catatMutasi(arah){
   jumlahInput:jumlah,satuanInput:labelSatuanPilihan(b,mSatuan.value),
   asalTujuan:mAsalTujuan.value.trim(),keterangan:mKeterangan.value.trim(),hargaBeli:hargaBeli});
  mJumlah.value='';mKeterangan.value='';mHargaBeli.value='';
- simpan();
- sewanAlert('Tercatat. Stok "'+b.nama+'" sekarang '+stokTeks(b)+'.'+
+ if(simpan())sewanAlert('Tercatat. Stok "'+b.nama+'" sekarang '+stokTeks(b)+'.'+
   (hargaBeli>0?' Harga modal diperbarui jadi '+rp(hargaBeli)+' per '+b.satuanKecil+'.':''));
 }
 function pratinjauOpname(){
@@ -456,8 +458,8 @@ function simpanOpname(){
  catat(b,'opname',Math.abs(selisih),{keterangan:'Opname stok',
   jumlahInput:+oFisik.value||0,satuanInput:labelSatuanPilihan(b,oSatuan.value),
   stokCatatan:catatan,stokFisik:fisik,selisih:selisih});
- oFisik.value='';simpan();
- sewanAlert('Opname tersimpan. Stok "'+b.nama+'" sekarang '+stokTeks(b)+
+ oFisik.value='';
+ if(simpan())sewanAlert('Opname tersimpan. Stok "'+b.nama+'" sekarang '+stokTeks(b)+
   (selisih===0?', cocok dengan catatan.':', selisih '+(selisih>0?'+':'')+angka(selisih)+' '+b.satuanKecil+'.'));
 }
 
@@ -487,7 +489,7 @@ function pindaiBarcode(){
 
 /* ---------- kulakan ke agen ---------- */
 function daftarKulakan(){
- return db.barang.filter(b=>statusStok(b)!=='aman').map(b=>({b:b,saran:saranKulak(b)}));
+ return barangAsli().filter(b=>statusStok(b)!=='aman').map(b=>({b:b,saran:saranKulak(b)}));
 }
 function jumlahKulak(id,saran){
  const el=document.getElementById('kulak-'+id);
@@ -522,8 +524,9 @@ function kulakanWa(){
 }
 function csvDari(rows){
  return rows.map(r=>r.map(x=>{
+  if(typeof x==='number'&&Number.isFinite(x))return '"'+x+'"';
   let t=String(x??'').replace(/"/g,'""');
-  if(/^[=+\-@]/.test(t))t="'"+t;
+  if(/^[\s\t\r]*[=+\-@]/.test(t))t="'"+t;
   return '"'+t+'"';
  }).join(';')).join('\n');
 }
@@ -544,13 +547,13 @@ function kulakanCsv(){
 /* ---------- laporan otomatis ---------- */
 function mutasiBulanIni(){
  const awalan=hariIni().slice(0,7);
- return db.mutasi.filter(m=>String(m.tanggal||'').slice(0,7)===awalan);
+ return mutasiAsli().filter(m=>String(m.tanggal||'').slice(0,7)===awalan);
 }
 function laporanTeks(){
- const aman=db.barang.filter(b=>statusStok(b)==='aman');
- const menipis=db.barang.filter(b=>statusStok(b)==='menipis');
- const habis=db.barang.filter(b=>statusStok(b)==='habis');
- const kedal=db.barang.filter(b=>{const h=hariKedaluwarsa(b);return h!=null&&h<=30});
+ const aman=barangAsli().filter(b=>statusStok(b)==='aman');
+ const menipis=barangAsli().filter(b=>statusStok(b)==='menipis');
+ const habis=barangAsli().filter(b=>statusStok(b)==='habis');
+ const kedal=barangAsli().filter(b=>{const h=hariKedaluwarsa(b);return h!=null&&h<=30});
  const bulan=mutasiBulanIni();
  const masuk=bulan.filter(m=>m.jenis==='masuk');
  const keluar=bulan.filter(m=>m.jenis==='keluar');
@@ -558,7 +561,7 @@ function laporanTeks(){
  const nilaiEcer=barangAsli().reduce((s,b)=>s+b.stok*(b.ecer||0),0);
  const kulak=daftarKulakan();
  const baris=['*Laporan Toko Sembako Stok — SewanApp Store*',tglIndo(hariIni()),'',
-  'Jenis barang: '+db.barang.length+' (aman '+aman.length+' · menipis '+menipis.length+' · habis '+habis.length+')',
+  'Jenis barang: '+barangAsli().length+' (aman '+aman.length+' · menipis '+menipis.length+' · habis '+habis.length+')',
   'Nilai stok harga modal (tanpa data contoh): '+rp(totalNilaiStok()),
   'Nilai stok bila terjual ecer: '+rp(nilaiEcer)+' (potensi laba '+rp(nilaiEcer-totalNilaiStok())+')',
   'Hampir/sudah kedaluwarsa: '+kedal.length,''];
@@ -574,13 +577,13 @@ function laporanTeks(){
    ' (selisih '+(Number(m.selisih)>0?'+':'')+angka(m.selisih)+' '+m.satuan+')'));}
  if(kulak.length){baris.push('','DAFTAR KULAKAN:');
   kulak.forEach(x=>baris.push('- '+x.b.nama+': kulak '+angka(x.saran.qty)+' '+x.saran.satuan+' (sisa '+stokTeks(x.b)+')'));}
- if(!db.barang.length)baris.push('Belum ada barang tercatat. Tambahkan barang dulu.');
+ if(!barangAsli().length)baris.push('Belum ada barang asli tercatat. Data contoh tidak ikut kulakan dan laporan.');
  return baris.join('\n');
 }
-function laporanKosong(){return !db.barang.length}
+function laporanKosong(){return !barangAsli().length}
 function laporanWa(){
  if(laporanKosong())return sewanAlert('Belum ada barang. Tambahkan barang dulu, laporan terbentuk otomatis.');
- window.open('https://wa.me/?text='+encodeURIComponent(laporanTeks()),'_blank');
+ window.open('https://api.whatsapp.com/send?text='+encodeURIComponent(laporanTeks()),'_blank');
 }
 function salinLaporan(){
  if(laporanKosong())return sewanAlert('Belum ada barang. Tambahkan barang dulu, laporan terbentuk otomatis.');
@@ -594,7 +597,7 @@ function salinLaporan(){
 function laporanCsv(){
  if(laporanKosong())return sewanAlert('Belum ada barang. Tambahkan barang dulu, laporan terbentuk otomatis.');
  const rows=[['barang','barcode','stok','satuan_kecil','satuan_besar','isi_satuan_besar','stok_konversi','batas_menipis','status','harga_modal_per_kecil','harga_ecer_per_kecil','laba_ecer','harga_grosir','satuan_grosir','laba_grosir','nilai_stok_modal','kedaluwarsa','supplier','wa_supplier','harga_terakhir_per_kecil']]
-  .concat(db.barang.map(b=>[b.nama,b.barcode,b.stok,b.satuanKecil,b.satuanBesar,b.isiBesar||'',stokTeks(b),b.batas,
+  .concat(barangAsli().map(b=>[b.nama,b.barcode,b.stok,b.satuanKecil,b.satuanBesar,b.isiBesar||'',stokTeks(b),b.batas,
    statusStok(b)==='habis'?'Habis':statusStok(b)==='menipis'?'Menipis':'Aman',
    b.modal,b.ecer,labaEcer(b),b.grosir||'',b.grosir?satuanGrosir(b):'',b.grosir?labaGrosir(b):'',
    nilaiStok(b),b.kedaluwarsa,b.supplier,b.supplierWa,b.hargaTerakhir]));
@@ -605,14 +608,14 @@ function cetakLaporan(){
  sewanCetak('Laporan Toko Sembako Stok');
 }
 function unduhCsv(){
- if(!db.mutasi.length)return sewanAlert('Belum ada riwayat barang masuk-keluar. Catat barang masuk atau keluar dulu.');
+ if(!mutasiAsli().length)return sewanAlert('Belum ada riwayat barang masuk-keluar asli. Mutasi contoh tidak ikut laporan.');
  const rows=[['tanggal','barang','jenis','jumlah_satuan_kecil','jumlah_diisi','satuan_diisi','sisa_stok','satuan_kecil','asal_tujuan','harga_beli_per_kecil','keterangan','stok_catatan','stok_fisik','selisih']]
-  .concat(db.mutasi.map(m=>[m.tanggal,m.nama,m.jenis,m.jumlah,m.jumlahInput,m.satuanInput,m.sisa,m.satuan,
+  .concat(mutasiAsli().map(m=>[m.tanggal,m.nama,m.jenis,m.jumlah,m.jumlahInput,m.satuanInput,m.sisa,m.satuan,
    m.asalTujuan,m.hargaBeli||'',m.keterangan,m.stokCatatan??'',m.stokFisik??'',m.selisih??'']));
  sewanUnduhCsv(csvDari(rows),'riwayat-toko-sembako.csv','Riwayat Toko Sembako Stok');
 }
 function cetakRiwayat(){
- if(!db.mutasi.length)return sewanAlert('Belum ada riwayat untuk dicetak. Catat barang masuk atau keluar dulu.');
+ if(!mutasiAsli().length)return sewanAlert('Belum ada riwayat asli untuk dicetak. Mutasi contoh tidak ikut laporan.');
  sewanCetak('Riwayat Toko Sembako Stok');
 }
 
@@ -637,7 +640,7 @@ function barisMutasi(m){
   :angka(m.jumlah);
  const diisi=(m.jumlahInput!=null&&String(m.satuanInput||'')!==String(m.satuan||''))
   ?' (diisi '+angka(m.jumlahInput)+' '+esc(m.satuanInput)+')':'';
- return '<div class="item"><b>'+esc(m.nama)+'</b> <span class="badge '+(m.jenis==='keluar'?'warn':'')+'">'+
+ return '<div class="item"><b>'+esc(m.nama)+'</b>'+(m.contoh?' <span class="badge warn">Contoh</span>':'')+' <span class="badge '+(m.jenis==='keluar'?'warn':'')+'">'+
   label+jumlah+' '+esc(m.satuan)+'</span>'+diisi+'<br><span class="muted">'+esc(tglIndo(m.tanggal))+
   ' · sisa '+angka(m.sisa)+' '+esc(m.satuan)+
   (m.jenis==='opname'?' · catatan '+angka(m.stokCatatan)+' → fisik '+angka(m.stokFisik):'')+
@@ -686,12 +689,12 @@ function renderDetail(){
    :'<p class="muted">Belum ada barang masuk-keluar untuk barang ini.</p>');
 }
 function render(){
- const aman=db.barang.filter(b=>statusStok(b)==='aman');
- const menipis=db.barang.filter(b=>statusStok(b)==='menipis');
- const habis=db.barang.filter(b=>statusStok(b)==='habis');
- const kedal=db.barang.filter(b=>{const h=hariKedaluwarsa(b);return h!=null&&h<=30});
+ const aman=barangAsli().filter(b=>statusStok(b)==='aman');
+ const menipis=barangAsli().filter(b=>statusStok(b)==='menipis');
+ const habis=barangAsli().filter(b=>statusStok(b)==='habis');
+ const kedal=barangAsli().filter(b=>{const h=hariKedaluwarsa(b);return h!=null&&h<=30});
  ringkasan.innerHTML=[
-  ['Jenis barang',db.barang.length],
+  ['Jenis barang',barangAsli().length],
   ['Nilai stok',rp(totalNilaiStok())],
   ['Stok aman',aman.length],
   ['Stok menipis',menipis.length],
@@ -756,7 +759,7 @@ function render(){
 mTanggal.value=hariIni();
 pratinjauLaba();
 render();
-</script><script src="../server-sinkron/config.js"></script><script src="../server-sinkron/sinkron.js?v=20261226a"></script>
-<script>SewanSync.init({app:'toko-sembako-stok',storageKey:KEY,get:function(){return db},set:function(d){if(!d)return;db=migrasi(d);localStorage.setItem(KEY,JSON.stringify(db));render()}});</script>
-<script>window.POSPLUS={slug:'toko-sembako-stok',title:'Toko Sembako Stok',mode:'pos',sourceKey:'sewanapp-toko-sembako-stok-v1',sourceType:'sembako'};</script><script src="pos-plus.js?v=20261226pos1"></script>
+</script><script src="../server-sinkron/config.js"></script><script src="../server-sinkron/sinkron.js?v=20261226c"></script>
+<script>SewanSync.init({app:'toko-sembako-stok',storageKey:KEY,get:function(){return db},set:function(d){if(!d)return;db=migrasi(d);try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){if(window.sewanAlert)sewanAlert('Data belum tersimpan di HP ini. Penyimpanan mungkin penuh. Hapus foto atau data lama, kosongkan ruang, lalu coba simpan lagi. Data yang tampil sekarang belum tentu aman bila aplikasi ditutup.')}render()}});</script>
+<script>window.POSPLUS={slug:'toko-sembako-stok',title:'Toko Sembako Stok',mode:'pos',sourceKey:'sewanapp-toko-sembako-stok-v1',sourceType:'sembako'};</script><script src="pos-plus.js?v=20261226pos2"></script>
 </body></html>

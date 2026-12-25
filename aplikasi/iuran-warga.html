@@ -31,7 +31,7 @@ button{white-space:normal;overflow-wrap:anywhere}p,h1,h2,h3,b,span,label{overflo
 @media(prefers-color-scheme:dark){:root{--e:#20BD91;--d:#eef7f3;--bg:#101d24;--card:#172A35;--input:#10222b;--line:#33505d;--mut:#b8c7cd;--okbg:#173d33;--warnbg:#4a3a10;--warn:#ffd97a;--badbg:#4a1712;--bad:#ff9d94}
 button{background:#0a8a66}button.danger{background:#b42318}}
 @media(max-width:420px){main{padding:10px}.card{padding:12px}header{padding:16px 14px}button{padding:10px 8px}}
-</style><script src="../dialog.js?v=20261226a"></script><script src="../berkas.js?v=20261226a"></script></head><body>
+</style><script src="../dialog.js?v=20261226c"></script><script src="../berkas.js?v=20261226c"></script></head><body>
 <header><h1>Iuran Warga</h1><p>SewanApp Store · Trial 7 hari · Rp29.000/bulan</p></header>
 <main>
 <section class="card" id="bendaharaCard"><h2>🧾 Bendahara</h2>
@@ -140,7 +140,8 @@ button{background:#0a8a66}button.danger{background:#b42318}}
 <script>
 const KEY='sewanapp-iuran-v1';
 const $=id=>document.getElementById(id);
-const rp=n=>'Rp'+Math.round(n||0).toLocaleString('id-ID');
+/* Saldo negatif tampil -Rp10.000, bukan Rp-10.000. */
+const rp=n=>{const v=Math.round(Number(n)||0);return (v<0?'-Rp':'Rp')+Math.abs(v).toLocaleString('id-ID')};
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const bulanIni=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
 const hariIni=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -208,6 +209,17 @@ function tunggakan(w,sampai){
 }
 function totalIuranTerkumpul(){return db.pembayaran.filter(p=>p.status==='terkonfirmasi').reduce((s,p)=>s+(+p.jumlah||0),0)}
 function saldoKas(){return totalIuranTerkumpul()+db.kas.reduce((s,k)=>s+(k.jenis==='masuk'?1:-1)*(+k.jumlah||0),0)}
+/* Data contoh hanya untuk mencoba aplikasi: tidak ikut laporan, CSV, dan kiriman WA. */
+const isContoh=w=>!!(w&&(w.contoh||/^Contoh:/.test(w.nama||'')));
+const wargaAsli=()=>db.warga.filter(w=>!isContoh(w));
+const pembayaranAsli=()=>db.pembayaran.filter(p=>{const w=wargaById(p.wargaId);return !w||!isContoh(w)});
+function saldoKasLaporan(){
+ const terkumpul=pembayaranAsli().filter(p=>p.status==='terkonfirmasi').reduce((s,p)=>s+(+p.jumlah||0),0);
+ return terkumpul+db.kas.reduce((s,k)=>s+(k.jenis==='masuk'?1:-1)*(+k.jumlah||0),0);
+}
+function peringatanSaldoNegatif(saldo){
+ return saldo<0?'\n⚠ PERINGATAN: saldo kas NEGATIF '+rp(saldo)+'. Pengeluaran melebihi iuran terkumpul dan pemasukan lain; periksa catatan kas dan pembayaran warga.':'';
+}
 function keBagian(id){const el=$(id);if(el)el.scrollIntoView({behavior:'smooth',block:'start'})}
 function badge(status){const t={lunas:'Lunas',sebagian:'Bayar sebagian',belum:'Belum bayar',bebas:'Dibebaskan'};return '<span class="badge '+status+'">'+t[status]+'</span>'}
 
@@ -277,7 +289,7 @@ function hapusContoh(){
  if(!db.warga.some(w=>w.contoh||/^Contoh:/.test(w.nama)))return sewanAlert('Data contoh sudah tidak ada.');
  sewanConfirm('Hapus data contoh saja?',()=>{const ids=db.warga.filter(w=>w.contoh||/^Contoh:/.test(w.nama)).map(w=>w.id);db.warga=db.warga.filter(w=>!ids.includes(w.id));db.pembayaran=db.pembayaran.filter(p=>!ids.includes(p.wargaId));simpan()});
 }
-function resetData(){sewanConfirm('Hapus SEMUA data Iuran Warga? Bila sudah login, data kosong ini juga tersinkron ke akunmu.',()=>{db={warga:[],jenis:jenisBawaan(),pembayaran:[],kas:[],qris:{nama:'',gambar:''},bayar:{},migrasiBayarLama:true};detailId=null;kwitansiId=null;bangunTarifForm(true);simpan()})}
+function resetData(){sewanConfirm('Hapus SEMUA data Iuran Warga? Bila sudah login, data kosong ini juga tersinkron ke akunmu.',()=>{db={warga:[],jenis:jenisBawaan(),pembayaran:[],kas:[],qris:{nama:'',gambar:''},bayar:{},migrasiBayarLama:true};detailId=null;kwitansiId=null;gambarQris='';$('qrisFile').value='';$('qrisNama').value='';$('pratinjauQris').innerHTML='';$('qrisBesar').innerHTML='';$('btnQrisFile').textContent='Pilih gambar QRIS';bangunTarifForm(true);simpan()})}
 
 /* ---------- Detail warga ---------- */
 function bukaDetail(id){detailId=id;render();$('detailCard').scrollIntoView({behavior:'smooth'})}
@@ -424,8 +436,13 @@ function simpanFotoQris(){
  sewanSimpanFoto(db.qris.gambar,'qris-rt-rw.jpg');
 }
 function hapusQris(){
- if(!db.qris.gambar&&!db.qris.nama)return sewanAlert('QRIS memang belum ada.');
- sewanConfirm('Hapus gambar QRIS RT/RW?',()=>{db.qris={nama:'',gambar:''};$('qrisNama').value='';$('qrisBesar').innerHTML='';simpan()});
+ if(!db.qris.gambar&&!db.qris.nama&&!gambarQris)return sewanAlert('QRIS memang belum ada.');
+ sewanConfirm('Hapus gambar QRIS RT/RW?',()=>{
+  db.qris={nama:'',gambar:''};gambarQris='';
+  $('qrisNama').value='';$('qrisFile').value='';
+  $('pratinjauQris').innerHTML='';$('qrisBesar').innerHTML='';
+  $('btnQrisFile').textContent='Pilih gambar QRIS';
+  simpan()});
 }
 
 /* ---------- Kas ---------- */
@@ -435,7 +452,7 @@ function catatKas(){
  if(!(jumlah>0))return sewanAlert('Isi jumlah kas lebih dari Rp0.');
  db.kas.push({id:idBaru(),jenis:$('kasJenis').value,tanggal:$('kasTanggal').value||hariIni(),keterangan:ket,jumlah:jumlah,bukti:buktiKas});
  buktiKas='';$('kasBukti').value='';$('pratinjauKas').innerHTML='';$('btnKasBukti').textContent='Pilih foto bukti kas';$('kasKeterangan').value=$('kasJumlah').value='';
- simpan();sewanAlert('Kas tersimpan. Saldo kas sekarang '+rp(saldoKas())+'.');
+ simpan();sewanAlert('Kas tersimpan. Saldo kas sekarang '+rp(saldoKas())+'.'+peringatanSaldoNegatif(saldoKas()));
 }
 function hapusKas(id){
  const k=db.kas.find(x=>String(x.id)===String(id));if(!k)return sewanAlert('Catatan kas tidak ditemukan.');
@@ -447,16 +464,16 @@ function dataLaporan(){
  const bln=$('bulan').value||bulanIni();
  let terkumpul=0,tunggakanBulan=0,lunas=0,sebagian=0,belum=0,bebas=0;
  const perJenis=db.jenis.map(j=>({nama:j.nama,terkumpul:0,tunggakan:0}));
- db.warga.forEach(w=>{const r=ringkasWarga(w,bln);terkumpul+=r.dibayar;tunggakanBulan+=r.sisa;
+ wargaAsli().forEach(w=>{const r=ringkasWarga(w,bln);terkumpul+=r.dibayar;tunggakanBulan+=r.sisa;
   if(r.status==='lunas')lunas++;else if(r.status==='sebagian')sebagian++;else if(r.status==='belum')belum++;else bebas++;
   r.rincian.forEach((x,i)=>{perJenis[i].terkumpul+=Math.min(x.dibayar,x.kewajiban);perJenis[i].tunggakan+=x.sisa})});
  const kasBulan=db.kas.filter(k=>String(k.tanggal).slice(0,7)===bln);
  const masukLain=kasBulan.filter(k=>k.jenis==='masuk').reduce((s,k)=>s+(+k.jumlah||0),0);
  const keluar=kasBulan.filter(k=>k.jenis==='keluar').reduce((s,k)=>s+(+k.jumlah||0),0);
- const menunggakLama=db.warga.map(w=>({w:w,t:tunggakan(w,bln)})).filter(x=>x.t.bulan>=2).sort((a,b)=>b.t.total-a.t.total);
+ const menunggakLama=wargaAsli().map(w=>({w:w,t:tunggakan(w,bln)})).filter(x=>x.t.bulan>=2).sort((a,b)=>b.t.total-a.t.total);
  return{bln:bln,terkumpul:terkumpul,tunggakanBulan:tunggakanBulan,lunas:lunas,sebagian:sebagian,belum:belum,bebas:bebas,
-  perJenis:perJenis,masukLain:masukLain,keluar:keluar,saldo:saldoKas(),menunggakLama:menunggakLama,
-  menunggu:db.pembayaran.filter(p=>p.status!=='terkonfirmasi').length};
+  perJenis:perJenis,masukLain:masukLain,keluar:keluar,saldo:saldoKasLaporan(),menunggakLama:menunggakLama,
+  menunggu:pembayaranAsli().filter(p=>p.status!=='terkonfirmasi').length};
 }
 function teksLaporan(){
  const d=dataLaporan();
@@ -466,26 +483,29 @@ function teksLaporan(){
   '','Per jenis iuran:'];
  d.perJenis.forEach(j=>baris.push('- '+j.nama+': terkumpul '+rp(j.terkumpul)+', tunggakan '+rp(j.tunggakan)));
  baris.push('','Pemasukan lain bulan ini: '+rp(d.masukLain),'Pengeluaran bulan ini: '+rp(d.keluar),'Saldo kas: '+rp(d.saldo));
+ if(d.saldo<0)baris.push('⚠ PERINGATAN: saldo kas NEGATIF '+rp(d.saldo)+'. Pengeluaran melebihi iuran terkumpul dan pemasukan lain; periksa catatan kas.');
+ if(db.warga.some(isContoh))baris.push('(Data contoh tidak dihitung dalam laporan ini.)');
  if(d.menunggu)baris.push('Pembayaran menunggu konfirmasi bendahara: '+d.menunggu);
  if(d.menunggakLama.length){baris.push('','Menunggak 2 bulan atau lebih:');
   d.menunggakLama.forEach(x=>baris.push('- '+x.w.nama+': '+rp(x.t.total)+' ('+x.t.bulan+' bulan)'))}
  return baris.join('\n');
 }
 function kirimLaporanWa(){
- if(!db.warga.length)return sewanAlert('Belum ada data warga, laporan masih kosong. Tambah warga dulu.');
+ if(!wargaAsli().length)return sewanAlert('Belum ada data warga asli, laporan masih kosong. Data contoh tidak ikut laporan; tambah warga dulu.');
  window.open(waLink('',teksLaporan()),'_blank');
 }
 function salinLaporan(){
+ if(!wargaAsli().length)return sewanAlert('Belum ada data warga asli, laporan masih kosong. Data contoh tidak ikut laporan; tambah warga dulu.');
  const teks=teksLaporan();
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(teks).then(()=>sewanAlert('Laporan sudah disalin. Tempel di WhatsApp atau aplikasi lain.'),()=>sewanAlert(teks));
  else sewanAlert(teks);
 }
 function unduhCsv(){
- if(!db.warga.length)return sewanAlert('Belum ada data warga, CSV masih kosong. Tambah warga dulu.');
+ if(!wargaAsli().length)return sewanAlert('Belum ada data warga asli, CSV masih kosong. Data contoh tidak ikut CSV; tambah warga dulu.');
  const bln=$('bulan').value||bulanIni();
  const kepala=['Nama','WhatsApp','Status '+labelBulan(bln),'Kewajiban','Dibayar','Sisa bulan ini','Total tunggakan','Bulan menunggak']
   .concat(db.jenis.flatMap(j=>[j.nama+' kewajiban',j.nama+' dibayar',j.nama+' sisa']));
- const rows=[kepala].concat(db.warga.map(w=>{const r=ringkasWarga(w,bln),t=tunggakan(w,bln);
+ const rows=[kepala].concat(wargaAsli().map(w=>{const r=ringkasWarga(w,bln),t=tunggakan(w,bln);
   return[w.nama,w.wa||'',r.status,r.wajib,r.dibayar,r.sisa,t.total,t.bulan]
    .concat(r.rincian.flatMap(x=>[x.kewajiban,x.dibayar,x.sisa]))}));
  const d=dataLaporan();
@@ -499,9 +519,11 @@ function render(){
  const bln=$('bulan').value||bulanIni();const d=dataLaporan();
  $('stTerkumpul').textContent=rp(d.terkumpul);$('stTunggakan').textContent=rp(d.tunggakanBulan);
  $('stSaldo').textContent=rp(d.saldo);$('bSaldo').textContent=rp(d.saldo);$('bMenunggu').textContent=db.pembayaran.filter(p=>p.status==='menunggu').length;$('bTunggakan').textContent=rp(d.tunggakanBulan);$('stBelum').textContent=d.belum+d.sebagian;
- $('peringatan').innerHTML=d.menunggakLama.length
+ $('peringatan').innerHTML=(saldoKas()<0
+  ?'<div class="peringatan">⚠ Saldo kas NEGATIF '+rp(saldoKas())+'. Pengeluaran melebihi iuran terkumpul dan pemasukan lain. Periksa catatan kas dan pembayaran warga sebelum mengeluarkan uang lagi.</div>':'')
+  +(d.menunggakLama.length
   ?'<div class="peringatan">⚠ '+d.menunggakLama.length+' warga menunggak 2 bulan atau lebih: '
-   +d.menunggakLama.map(x=>esc(x.w.nama)+' '+rp(x.t.total)+' ('+x.t.bulan+' bulan)').join(' · ')+'</div>':'';
+   +d.menunggakLama.map(x=>esc(x.w.nama)+' '+rp(x.t.total)+' ('+x.t.bulan+' bulan)').join(' · ')+'</div>':'');
  // Daftar warga
  const q=($('cari').value||'').toLowerCase(),sf=$('saring').value;
  $('daftar').innerHTML=db.warga.filter(w=>{const r=ringkasWarga(w,bln);
@@ -532,13 +554,14 @@ function render(){
   .join('')||'<p class="muted">Tidak ada pembayaran menunggu konfirmasi.</p>';
  // Jenis iuran
  $('daftarJenis').innerHTML=db.jenis.map(j=>'<div class="item"><b>'+esc(j.nama)+'</b> <span class="muted">'+rp(j.nominal)+'/bulan (umum)</span>'
-   +'<div class="row"><button class="alt" onclick="editJenis(\''+esc(j.id)+'\')">Edit</button>'
-   +'<button class="alt" onclick="hapusJenis(\''+esc(j.id)+'\')">Hapus</button></div></div>')
+   +'<div class="row"><button class="alt" data-id="'+esc(j.id)+'" onclick="editJenis(this.dataset.id)">Edit</button>'
+   +'<button class="alt" data-id="'+esc(j.id)+'" onclick="hapusJenis(this.dataset.id)">Hapus</button></div></div>')
   .join('')||'<p class="muted">Belum ada jenis iuran. Tambah jenis iuran di bawah.</p>';
  bangunTarifForm(false);
  // QRIS
  if(document.activeElement!==$('qrisNama'))$('qrisNama').value=db.qris.nama||'';
  if(db.qris.gambar&&!gambarQris)$('pratinjauQris').innerHTML='<img class="bukti" src="'+db.qris.gambar+'" alt="Gambar QRIS tersimpan"><p class="muted">QRIS tersimpan'+(db.qris.nama?' atas nama '+esc(db.qris.nama):'')+'.</p>';
+ else if(!db.qris.gambar&&!gambarQris){$('pratinjauQris').innerHTML='';$('qrisBesar').innerHTML=''}
  // Kas
  $('kasIuran').textContent=rp(totalIuranTerkumpul());
  $('kasMasuk').textContent=rp(db.kas.filter(k=>k.jenis==='masuk').reduce((s,k)=>s+(+k.jumlah||0),0));
@@ -547,7 +570,7 @@ function render(){
  const adaBayar=db.pembayaran.some(p=>p.status==='terkonfirmasi');
  $('kasPenjelasan').textContent=(!adaBayar&&!db.kas.length)
   ?'Masih Rp0 karena belum ada pembayaran iuran tercatat. Catat pembayaran warga di atas, angka ini berubah otomatis.'
-  :'Saldo '+rp(saldoKas())+' = iuran terkumpul '+rp(totalIuranTerkumpul())+' + pemasukan lain '+rp(db.kas.filter(k=>k.jenis==='masuk').reduce((s,k)=>s+(+k.jumlah||0),0))+' - pengeluaran '+rp(db.kas.filter(k=>k.jenis==='keluar').reduce((s,k)=>s+(+k.jumlah||0),0))+'.';
+  :(saldoKas()<0?'⚠ Saldo kas NEGATIF. ':'')+'Saldo '+rp(saldoKas())+' = iuran terkumpul '+rp(totalIuranTerkumpul())+' + pemasukan lain '+rp(db.kas.filter(k=>k.jenis==='masuk').reduce((s,k)=>s+(+k.jumlah||0),0))+' - pengeluaran '+rp(db.kas.filter(k=>k.jenis==='keluar').reduce((s,k)=>s+(+k.jumlah||0),0))+'.';
  $('daftarKas').innerHTML=db.kas.slice().sort((a,b)=>String(b.tanggal).localeCompare(String(a.tanggal)))
   .map(k=>'<div class="item"><b>'+(k.jenis==='masuk'?'+':'−')+rp(k.jumlah)+'</b> · '+esc(k.keterangan)
    +'<br><span class="muted">'+esc(k.tanggal)+' · '+(k.jenis==='masuk'?'Pemasukan lain':'Pengeluaran')+'</span>'
@@ -561,6 +584,6 @@ function render(){
 $('bulan').value=bulanIni();$('mulai').value=bulanIni();
 $('bayarBulan').value=bulanIni();$('bayarTanggal').value=hariIni();$('kasTanggal').value=hariIni();
 render();isiSisaBayar();
-</script><script src="../server-sinkron/config.js"></script><script src="../server-sinkron/sinkron.js?v=20261226a"></script>
+</script><script src="../server-sinkron/config.js"></script><script src="../server-sinkron/sinkron.js?v=20261226c"></script>
 <script>SewanSync.init({app:'iuran-warga',storageKey:KEY,get:function(){return db},set:function(d){db=migrasi(d);localStorage.setItem(KEY,JSON.stringify(db));bangunTarifForm(true);render()}});</script>
 </body></html>

@@ -18,6 +18,15 @@ function tampil(item,f){
  return v;
 }
 function simpan(){localStorage.setItem(KEY,JSON.stringify(db));render();if(window.SewanSync)SewanSync.push()}
+/* Mode lihat saja (trial habis hari ke-8): tambah/edit/hapus/simpan diblokir
+   dengan dialog. Detail, cari/saring, CSV, cetak, WA, dan Keluar tetap bisa. */
+function bolehUbah(){
+ if(window.SewanSync&&SewanSync.terkunci&&SewanSync.terkunci()){
+  sewanAlert('Mode lihat saja — trial 7 hari sudah selesai.\n\nData tetap bisa dilihat, diunduh CSV, dicetak, dan dibagikan ke WhatsApp. Untuk menambah, mengubah, atau menghapus data, aktifkan Rp29.000/bulan lewat WhatsApp pemilik.');
+  return false;
+ }
+ return true;
+}
 function bacaForm(){
  const item={};
  for(const f of C.fields){
@@ -35,6 +44,7 @@ function kosongkanForm(){
   if(f.type==='date')el.value=hariIni();else if(f.type==='select')el.value=f.default||(f.options?f.options[0]:'');else el.value='';});
 }
 window.tambah=function(){
+ if(!bolehUbah())return;
  const data=bacaForm();if(!data)return;
  if(editId!=null){
   const item=db.items.find(x=>x.id===editId);
@@ -47,6 +57,7 @@ window.tambah=function(){
  kosongkanForm();simpan();
 };
 window.editItem=function(id){
+ if(!bolehUbah())return;
  const item=db.items.find(x=>x.id===id);if(!item)return;
  editId=id;
  C.fields.forEach(f=>{if(f.computed)return;const el=document.getElementById('f-'+f.id);if(el)el.value=item[f.id]??'';});
@@ -63,16 +74,19 @@ function perbaruiTombolForm(){
  if(editId==null&&batal)batal.remove();
 }
 window.ubah=function(id,field,value){
+ if(!bolehUbah()){render();return;}
  const item=db.items.find(x=>x.id===id);if(!item)return;
  item[field]=value;delete item.contoh;simpan();
 };
-window.hapus=function(id){sewanConfirm('Hapus data ini?',()=>{db.items=db.items.filter(x=>x.id!==id);if(editId===id)window.batalEdit();simpan()})};
+window.hapus=function(id){if(!bolehUbah())return;sewanConfirm('Hapus data ini?',()=>{db.items=db.items.filter(x=>x.id!==id);if(editId===id)window.batalEdit();simpan()})};
 window.hapusContoh=function(){
+ if(!bolehUbah())return;
  if(!db.items.some(x=>x.contoh)){sewanAlert('Data contoh sudah tidak ada.');return}
  sewanConfirm('Hapus data contoh saja? Data yang kamu isi sendiri tetap aman.',()=>{
   db.items=db.items.filter(x=>!x.contoh);simpan();})
 };
 window.resetData=function(){
+ if(!bolehUbah())return;
  sewanConfirm('Hapus SEMUA data '+C.title+' di HP ini? Bila sudah login, data kosong ini juga tersinkron ke akunmu.',()=>{
   db={items:[]};editId=null;kosongkanForm();perbaruiTombolForm();simpan();})
 };
@@ -103,7 +117,9 @@ function ringkasanTeks(){
  return baris.join('\n');
 }
 window.bagikanWa=function(){
- window.open('https://wa.me/?text='+encodeURIComponent(ringkasanTeks()),'_blank');
+ /* Tanpa nomor tujuan: api.whatsapp.com/send membuka pemilih kontak WA. */
+ if(window.sewanBukaWa)sewanBukaWa('',ringkasanTeks());
+ else window.open('https://api.whatsapp.com/send?text='+encodeURIComponent(ringkasanTeks()),'_blank');
 };
 window.ingatkanWa=function(id){
  const item=db.items.find(x=>x.id===id);if(!item)return;
@@ -126,8 +142,10 @@ window.ingatkanWa=function(id){
   'warung-makan-menu':'Halo, pesanan Anda tercatat: '
  }[C.slug]||('Halo, ini pengingat dari '+C.title+': ');
  const teks=(C.waPesan?C.waPesan(item):salam+rincian);
- const tujuan=nomor?(nomor.startsWith('0')?'62'+nomor.slice(1):nomor):'';
- window.open('https://wa.me/'+tujuan+'?text='+encodeURIComponent(teks),'_blank');
+ if(window.sewanBukaWa)sewanBukaWa(nomor,teks);
+ else{const tujuan=nomor?(nomor.startsWith('0')?'62'+nomor.slice(1):nomor):'';
+  window.open(tujuan?'https://wa.me/'+tujuan+'?text='+encodeURIComponent(teks)
+                     :'https://api.whatsapp.com/send?text='+encodeURIComponent(teks),'_blank');}
 };
 window.tempelChat=function(){
  const t=document.getElementById('chatTempel');if(!t||!t.value.trim())return sewanAlert('Tempel chat pesanan dulu.');

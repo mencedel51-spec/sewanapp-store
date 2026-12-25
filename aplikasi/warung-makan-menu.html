@@ -35,7 +35,7 @@ button{white-space:normal;overflow-wrap:anywhere}p,h1,h2,h3,b,span,label{overflo
 @media(prefers-color-scheme:dark){:root{--e:#20BD91;--d:#eef7f3;--bg:#101d24;--card:#172A35;--input:#10222b;--line:#33505d;--mut:#b8c7cd;--okbg:#173d33;--warnbg:#4a3a10;--warn:#ffd97a;--badbg:#4a1712;--bad:#ff9d94}
 button{background:#0a8a66}button.danger{background:#b42318}}
 @media(max-width:420px){main{padding:10px}.card{padding:12px}header{padding:16px 14px}button{padding:10px 8px}}
-</style><script src="../dialog.js?v=20261226a"></script><script src="../berkas.js?v=20261226a"></script></head><body>
+</style><script src="../dialog.js?v=20261226c"></script><script src="../berkas.js?v=20261226c"></script></head><body>
 <header><h1 id="judulWarung">Warung Makan Menu</h1><p>SewanApp Store · Trial 7 hari · Rp29.000/bulan</p></header>
 <main>
 
@@ -101,7 +101,7 @@ button{background:#0a8a66}button.danger{background:#b42318}}
 </div>
 <label><input type="checkbox" id="mTersedia" checked> Menu tersedia</label>
 <label>Foto menu (opsional)</label>
-<p class="muted">Foto menu tampil di daftar menu dan katalog WhatsApp. Boleh dikosongkan.</p>
+<p class="muted">Foto menu tampil di daftar dan detail menu di aplikasi ini. Katalog WhatsApp dan QR menu hanya berisi teks nama dan harga — foto tidak ikut terkirim atau tampil di sana. Boleh dikosongkan.</p>
 <input id="mFotoFile" type="file" accept="image/*" aria-label="Pilih foto menu" style="display:none" onchange="pilihFotoMenu(this)">
 <button type="button" class="alt" id="btnFotoMenu" onclick="document.getElementById('mFotoFile').click()">Pilih foto menu</button>
 <button type="button" class="alt" id="btnHapusFotoMenu" style="display:none" onclick="hapusFotoMenuForm()">Hapus foto</button>
@@ -109,7 +109,7 @@ button{background:#0a8a66}button.danger{background:#b42318}}
 <button onclick="simpanMenu()" id="btnSimpanMenu">Tambah menu</button>
 <button class="alt" id="btnBatalEditMenu" style="display:none" onclick="batalEditMenu()">Batal edit</button>
 <h3>Bagikan menu ke WhatsApp</h3>
-<p class="muted">Katalog berisi menu yang tersedia beserta harganya, siap kirim ke pembeli atau grup.</p>
+<p class="muted">Katalog WhatsApp berisi teks menu asli yang tersedia beserta harganya, siap kirim ke pembeli atau grup. Foto menu tidak ikut terkirim lewat WhatsApp.</p>
 <button onclick="bagikanMenuWa()">Bagikan menu / katalog WA</button>
 <button class="alt" onclick="salinMenu()">Salin katalog menu</button>
 </section>
@@ -185,6 +185,7 @@ function pesananContoh(){const kini=Date.now();
  {id:102,antrean:'A-002',nama:'Contoh: Bu Sari',wa:'',menuId:3,menu:'Contoh: Es teh manis',jumlah:2,harga:5000,total:10000,dibayar:10000,metode:'Tunai',qrisMenunggu:false,jenis:'Makan di tempat',rasa:'',meja:'2',catatan:'',status:2,waktu:new Date(kini-10*60000).toISOString(),contoh:true}]}
 function migrasi(d){
  if(!d||typeof d!=='object')d={};
+ if(!d.counterAntrean||typeof d.counterAntrean!=='object'||Array.isArray(d.counterAntrean))d.counterAntrean={};
  if(!d.usaha||typeof d.usaha!=='object')d.usaha={nama:'',jamBuka:'08.00–21.00',alamat:'',qris:'',qrisNama:''};
  if(!d.usaha.jamBuka)d.usaha.jamBuka='08.00–21.00';
  if(!Array.isArray(d.menu))d.menu=null;
@@ -221,11 +222,14 @@ function migrasi(d){
   metode:o.metode==='QRIS'?'QRIS':'Tunai',qrisMenunggu:!!o.qrisMenunggu,
   jenis:o.jenis||'Bungkus',rasa:o.rasa||'',meja:o.meja||'',catatan:o.catatan||'',
   status:Math.min(4,Math.max(0,+o.status||0)),waktu:o.waktu||new Date().toISOString(),contoh:!!o.contoh}});
+ /* Counter persisten per hari dari nomor terbesar yang pernah ada. */
+ d.pesanan.forEach(o=>{const m=String(o.antrean||'').match(/^A-(\d+)$/);
+  const hari=String(o.waktu||'').slice(0,10);if(m&&hari)d.counterAntrean[hari]=Math.max(+d.counterAntrean[hari]||0,+m[1])});
  return d}
 let db;try{db=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){db=null}
 db=migrasi(db);
 let editPesananId=null,editMenuId=null,fotoMenuForm='',qrisForm=null,detail=null,strukPesananId=null;
-function simpan(){localStorage.setItem(KEY,JSON.stringify(db));render();if(window.SewanSync)SewanSync.push()}
+function simpan(){try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){render();if(window.sewanAlert)sewanAlert('Data belum tersimpan di HP ini. Penyimpanan mungkin penuh. Hapus foto atau data lama, kosongkan ruang, lalu coba simpan lagi. Data yang tampil sekarang belum tentu aman bila aplikasi ditutup.');else alert('Data belum tersimpan di HP ini. Penyimpanan mungkin penuh. Hapus foto atau data lama, kosongkan ruang, lalu coba simpan lagi. Data yang tampil sekarang belum tentu aman bila aplikasi ditutup.');return false}render();if(window.SewanSync)SewanSync.push();return true}
 function keBagian(id){const e=el(id);if(e)e.scrollIntoView({behavior:'smooth'})}
 function dibayarSah(o){return o.qrisMenunggu?0:(o.dibayar||0)}
 function sisa(o){return Math.max(0,(o.total||0)-dibayarSah(o))}
@@ -238,8 +242,10 @@ function menuMenipis(m){return m.tersedia&&m.porsi!==null&&m.porsi>0&&m.porsi<=5
 function nomorWa(n){n=String(n||'').replace(/\D/g,'');if(!n)return'';if(n.startsWith('0'))return'62'+n.slice(1);if(n.startsWith('8'))return'62'+n;return n}
 function bukaWa(nomor,teks){window.open('https://wa.me/'+nomorWa(nomor)+'?text='+encodeURIComponent(teks),'_blank')}
 function antreanBerikutnya(){const hari=hariIniStr();
- const urut=db.pesanan.filter(o=>String(o.waktu).slice(0,10)===hari).length+1;
- return 'A-'+String(urut).padStart(3,'0')}
+ if(!db.counterAntrean||typeof db.counterAntrean!=='object')db.counterAntrean={};
+ /* Naikkan counter persisten dulu; nomor tidak dipakai ulang walau pesanan dihapus. */
+ db.counterAntrean[hari]=(+db.counterAntrean[hari]||0)+1;
+ return 'A-'+String(db.counterAntrean[hari]).padStart(3,'0')}
 /* === Form pesanan === */
 function menuBerubah(){const m=menuById(el('pMenu').value);
  if(m)el('pHarga').value=m.harga;pratinjauTotal()}
@@ -253,7 +259,7 @@ function kosongkanFormPesanan(){['pNama','pWa','pMeja','pCatatan','pDibayar'].fo
 function simpanPesanan(){const nama=el('pNama').value.trim(),jumlah=+el('pJumlah').value,harga=+el('pHarga').value;
  const m=menuById(el('pMenu').value);
  if(!nama)return sewanAlert('Isi nama pelanggan dulu.');
- if(!m)return sewanAlert('Pilih menu dulu. Tambah menu di bagian Menu bila belum ada.');
+ if(!m||m.contoh)return sewanAlert('Belum ada menu asli yang dipilih. Tambah menumu di bagian Menu, atau edit menu contoh agar menjadi menumu.');
  if(!(jumlah>0))return sewanAlert('Isi jumlah porsi.');
  if(!(harga>0))return sewanAlert('Isi harga per porsi. Atur harga di bagian Menu.');
  const lama=editPesananId!=null?db.pesanan.find(x=>x.id===editPesananId):null;
@@ -275,8 +281,8 @@ function simpanPesanan(){const nama=el('pNama').value.trim(),jumlah=+el('pJumlah
   db.pesanan.unshift(Object.assign({id:Date.now(),antrean:antreanBerikutnya(),status:0,waktu:new Date().toISOString()},data));
   sesuaikanPorsi(m.id,-jumlah);
  }
- kosongkanFormPesanan();simpan();
- sewanAlert('Pesanan tersimpan. Nomor antrean otomatis dibuat, lihat di daftar pesanan.')}
+ kosongkanFormPesanan();
+ if(simpan())sewanAlert('Pesanan tersimpan. Nomor antrean otomatis dibuat, lihat di daftar pesanan.')}
 function editPesanan(id){const o=db.pesanan.find(x=>x.id===id);if(!o)return;editPesananId=id;
  el('pNama').value=o.nama;el('pWa').value=o.wa||'';
  if(menuById(o.menuId))el('pMenu').value=String(o.menuId);
@@ -294,18 +300,18 @@ function batalkanPesanan(id){const o=db.pesanan.find(x=>x.id===id);if(!o||o.stat
   o.status=4;sesuaikanPorsi(o.menuId,o.jumlah);simpan()})}
 function tandaiLunas(id){const o=db.pesanan.find(x=>x.id===id);if(!o)return;
  if(sisa(o)<=0&&!o.qrisMenunggu)return sewanAlert('Pesanan '+o.antrean+' sudah lunas.');
- o.dibayar=o.total;o.qrisMenunggu=false;simpan();sewanAlert('Pesanan '+o.antrean+' ditandai lunas.')}
+ o.dibayar=o.total;o.qrisMenunggu=false;if(simpan())sewanAlert('Pesanan '+o.antrean+' ditandai lunas.')}
 function konfirmasiQris(id){const o=db.pesanan.find(x=>x.id===id);if(!o)return;
  if(!o.qrisMenunggu)return sewanAlert('Pesanan '+o.antrean+' tidak menunggu konfirmasi QRIS.');
  sewanConfirm('Uang QRIS pesanan '+o.antrean+' sebesar '+rp(o.dibayar)+' sudah benar-benar masuk?',()=>{
-  o.qrisMenunggu=false;simpan();sewanAlert('QRIS pesanan '+o.antrean+' terkonfirmasi. Sisa bayar '+rp(sisa(o))+'.')})}
+  o.qrisMenunggu=false;if(simpan())sewanAlert('QRIS pesanan '+o.antrean+' terkonfirmasi. Sisa bayar '+rp(sisa(o))+'.')})}
 function bayarSebagian(id){const o=db.pesanan.find(x=>x.id===id);if(!o)return;
  if(sisa(o)<=0)return sewanAlert('Pesanan '+o.antrean+' sudah lunas, tidak ada sisa bayar.');
  sewanPrompt('Sisa bayar pesanan '+o.antrean+' adalah '+rp(sisa(o))+'. Masukkan jumlah pembayaran (Rp):',function(nilai){
   const jumlah=+String(nilai).replace(/\D/g,'');
   if(!(jumlah>0))return sewanAlert('Jumlah pembayaran tidak valid.');
-  o.dibayar=Math.min(o.total,dibayarSah(o)+jumlah);o.qrisMenunggu=false;simpan();
-  sewanAlert('Pembayaran '+rp(jumlah)+' tercatat. Sisa bayar sekarang '+rp(sisa(o))+'.')})}
+  o.dibayar=Math.min(o.total,dibayarSah(o)+jumlah);o.qrisMenunggu=false;
+  if(simpan())sewanAlert('Pembayaran '+rp(jumlah)+' tercatat. Sisa bayar sekarang '+rp(sisa(o))+'.')})}
 function hapusPesanan(id){const o=db.pesanan.find(x=>x.id===id);if(!o)return;
  sewanConfirm('Hapus pesanan '+o.antrean+' atas nama '+o.nama+'?',()=>{
   if(o.status!==4)sesuaikanPorsi(o.menuId,o.jumlah);
@@ -363,8 +369,8 @@ function simpanMenu(){const nama=el('mNama').value.trim(),harga=+el('mHarga').va
   editMenuId=null;el('formMenuJudul').textContent='Tambah menu';el('btnSimpanMenu').textContent='Tambah menu';el('btnBatalEditMenu').style.display='none';
  }else db.menu.push(Object.assign({id:Date.now()},data));
  el('mNama').value='';el('mHarga').value='';el('mPorsi').value='';el('mBahan').value='';
- el('mTersedia').checked=true;hapusFotoMenuForm();simpan();
- sewanAlert('Menu '+nama+' tersimpan.')}
+ el('mTersedia').checked=true;hapusFotoMenuForm();
+ if(simpan())sewanAlert('Menu '+nama+' tersimpan.')}
 function editMenu(id){const m=menuById(id);if(!m)return;editMenuId=id;
  el('mNama').value=m.nama;el('mKategori').value=m.kategori;el('mHarga').value=m.harga;
  el('mPorsi').value=m.porsi===null?'':m.porsi;el('mBahan').value=m.bahan||'';
@@ -382,7 +388,7 @@ function simpanFotoMenu(id){const m=menuById(id);
  if(!m||!m.foto)return sewanAlert('Menu ini belum punya foto.');
  sewanSimpanFoto(m.foto,'foto-menu-'+m.nama.replace(/[^\w-]+/g,'-')+'.jpg')}
 function teksKatalog(){const usaha=db.usaha.nama||'Warung Makan Menu';
- const tersedia=db.menu.filter(m=>!menuHabis(m));
+ const tersedia=db.menu.filter(m=>!m.contoh&&!menuHabis(m));
  const baris=['*Menu '+usaha+'*'];
  if(db.usaha.alamat)baris.push(db.usaha.alamat);
  baris.push('Jam buka: '+(db.usaha.jamBuka||'08.00–21.00'),'');
@@ -390,14 +396,14 @@ function teksKatalog(){const usaha=db.usaha.nama||'Warung Makan Menu';
  kategori.forEach(k=>{baris.push('*'+k+'*');
   tersedia.filter(m=>m.kategori===k).forEach(m=>baris.push('- '+m.nama+' — '+rp(m.harga)+
    (m.porsi!==null&&m.porsi<=5?' (sisa '+m.porsi+' porsi)':'')))});
- const habis=db.menu.filter(menuHabis);
+ const habis=db.menu.filter(m=>!m.contoh&&menuHabis(m));
  if(habis.length)baris.push('','Habis hari ini: '+habis.map(m=>m.nama).join(', '));
  baris.push('','Pesan lewat WhatsApp ini ya. Terima kasih.');
  return baris.join('\n')}
-function bagikanMenuWa(){if(!db.menu.some(m=>!menuHabis(m)))
-  return sewanAlert('Belum ada menu tersedia untuk dibagikan. Tambah menu atau tandai tersedia dulu.');
+function bagikanMenuWa(){if(!db.menu.some(m=>!m.contoh&&!menuHabis(m)))
+  return sewanAlert('Belum ada menu asli tersedia untuk dibagikan. Tambah menumu atau tandai tersedia dulu, menu contoh tidak ikut katalog.');
  bukaWa('',teksKatalog())}
-function salinMenu(){if(!db.menu.length)return sewanAlert('Belum ada menu. Tambah menu dulu.');
+function salinMenu(){if(!db.menu.some(m=>!m.contoh))return sewanAlert('Belum ada menu asli. Tambah menumu dulu, menu contoh tidak ikut katalog.');
  const teks=teksKatalog();
  if(navigator.clipboard&&navigator.clipboard.writeText)
   navigator.clipboard.writeText(teks).then(()=>sewanAlert('Katalog menu disalin. Tempel di WhatsApp atau aplikasi lain.'),
@@ -406,7 +412,7 @@ function salinMenu(){if(!db.menu.length)return sewanAlert('Belum ada menu. Tamba
 /* === Pelanggan & detail === */
 function kunciPelanggan(o){return (o.nama||'').trim().toLowerCase()+'|'+(o.wa||'')}
 function daftarPelangganData(){const peta={};
- db.pesanan.filter(o=>o.status!==4).forEach(o=>{const k=kunciPelanggan(o);
+ db.pesanan.filter(o=>!o.contoh&&o.status!==4).forEach(o=>{const k=kunciPelanggan(o);
   if(!peta[k])peta[k]={kunci:k,nama:o.nama,wa:o.wa,pesanan:[],total:0,sisa:0};
   peta[k].pesanan.push(o);peta[k].total+=o.total||0;peta[k].sisa+=sisa(o)});
  return Object.values(peta).sort((a,b)=>a.nama.localeCompare(b.nama))}
@@ -433,10 +439,11 @@ function simpanUsaha(){db.usaha.nama=el('uNama').value.trim();
  db.usaha.alamat=el('uAlamat').value.trim();
  db.usaha.qrisNama=el('uQrisNama').value.trim();
  if(qrisForm!==null){db.usaha.qris=qrisForm;qrisForm=null}
- simpan();sewanAlert('Pengaturan warung tersimpan.')}
+ if(simpan())sewanAlert('Pengaturan warung tersimpan.')}
 /* === Laporan === */
+function pesananAsli(){return db.pesanan.filter(o=>!o.contoh)}
 function laporanData(){const hari=hariIniStr();
- const aktif=db.pesanan.filter(o=>o.status!==4);
+ const aktif=db.pesanan.filter(o=>!o.contoh&&o.status!==4);
  const hariIni=aktif.filter(o=>String(o.waktu).slice(0,10)===hari);
  const siap=aktif.filter(o=>o.status===2);
  const lama=aktif.filter(lamaMenunggu);
@@ -447,7 +454,7 @@ function laporanData(){const hari=hariIniStr();
  aktif.forEach(o=>{if(!perMenu[o.menu])perMenu[o.menu]={nama:o.menu,porsi:0,omzet:0};
   perMenu[o.menu].porsi+=o.jumlah;perMenu[o.menu].omzet+=o.total||0});
  const terlaris=Object.values(perMenu).sort((a,b)=>b.porsi-a.porsi);
- const menipis=db.menu.filter(menuMenipis),habis=db.menu.filter(menuHabis);
+ const menipis=db.menu.filter(m=>!m.contoh&&menuMenipis(m)),habis=db.menu.filter(m=>!m.contoh&&menuHabis(m));
  return{hari,hariIni,siap,lama,belum,omzetHariIni,omzetBulanIni,terlaris,menipis,habis}}
 function teksLaporan(){const L=laporanData(),usaha=db.usaha.nama||'Warung Makan Menu';
  const baris=['*Laporan '+usaha+' — '+L.hari+'*',
@@ -460,24 +467,28 @@ function teksLaporan(){const L=laporanData(),usaha=db.usaha.nama||'Warung Makan 
  if(L.menipis.length)baris.push('Porsi menipis: '+L.menipis.map(m=>m.nama+' sisa '+m.porsi).join(', '));
  if(L.habis.length)baris.push('Menu habis: '+L.habis.map(m=>m.nama).join(', '));
  return baris.join('\n')}
-function kirimLaporanWa(){if(!db.pesanan.length)return sewanAlert('Belum ada pesanan, laporan masih kosong. Tambah pesanan dulu.');
+function kirimLaporanWa(){if(!pesananAsli().length)return sewanAlert('Belum ada pesanan asli, laporan masih kosong. Pesanan contoh tidak ikut laporan.');
  bukaWa('',teksLaporan())}
-function salinLaporan(){const teks=teksLaporan();
+function salinLaporan(){if(!pesananAsli().length)return sewanAlert('Belum ada pesanan asli, laporan masih kosong. Pesanan contoh tidak ikut laporan.');const teks=teksLaporan();
  if(navigator.clipboard&&navigator.clipboard.writeText)
   navigator.clipboard.writeText(teks).then(()=>sewanAlert('Laporan disalin. Tempel di WhatsApp atau aplikasi lain.'),
    ()=>sewanAlert('Salin laporan ini:\n\n'+teks));
  else sewanAlert('Salin laporan ini:\n\n'+teks)}
-function unduhCsv(){if(!db.pesanan.length)return sewanAlert('Belum ada pesanan untuk diunduh. Tambah pesanan dulu.');
+function csvDari(rows){return rows.map(r=>r.map(x=>{
+ if(typeof x==='number'&&Number.isFinite(x))return '"'+x+'"';
+ let t=String(x==null?'':x).replace(/"/g,'""');
+ if(/^[\s\t\r]*[=+\-@]/.test(t))t="'"+t;
+ return '"'+t+'"'}).join(';')).join('\n')}
+function unduhCsv(){if(!pesananAsli().length)return sewanAlert('Belum ada pesanan asli untuk diunduh. Pesanan contoh tidak ikut laporan.');
  const rows=[['Antrean','Nama','WhatsApp','Menu','Jumlah','Harga','Total','Dibayar','Sisa','Metode','QRISMenunggu','Jenis','Rasa','Meja','Catatan','Status','Waktu']];
- db.pesanan.forEach(o=>rows.push([o.antrean,o.nama,o.wa,o.menu,o.jumlah,o.harga,o.total,dibayarSah(o),sisa(o),o.metode,o.qrisMenunggu?'Ya':'Tidak',o.jenis,o.rasa||'',o.meja||'',o.catatan||'',STATUS[o.status],new Date(o.waktu).toLocaleString('id-ID')]));
- const csv=rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(';')).join('\n');
- sewanUnduhCsv(csv,'rekap-warung-makan.csv','Rekap Warung Makan Menu')}
+ pesananAsli().forEach(o=>rows.push([o.antrean,o.nama,o.wa,o.menu,o.jumlah,o.harga,o.total,dibayarSah(o),sisa(o),o.metode,o.qrisMenunggu?'Ya':'Tidak',o.jenis,o.rasa||'',o.meja||'',o.catatan||'',STATUS[o.status],new Date(o.waktu).toLocaleString('id-ID')]));
+ sewanUnduhCsv(csvDari(rows),'rekap-warung-makan.csv','Rekap Warung Makan Menu')}
 function hapusContoh(){if(!db.menu.some(m=>m.contoh)&&!db.pesanan.some(o=>o.contoh))
   return sewanAlert('Data contoh sudah tidak ada.');
  sewanConfirm('Hapus data contoh saja?',()=>{
   db.pesanan=db.pesanan.filter(o=>!o.contoh);db.menu=db.menu.filter(m=>!m.contoh);detail=null;simpan()})}
 function resetData(){sewanConfirm('Hapus SEMUA data Warung Makan Menu? Bila sudah login, data kosong ini juga tersinkron ke akunmu.',()=>{
- db={menu:[],pesanan:[],usaha:{nama:'',jamBuka:'08.00–21.00',alamat:'',qris:'',qrisNama:''}};
+ db={menu:[],pesanan:[],usaha:{nama:'',jamBuka:'08.00–21.00',alamat:'',qris:'',qrisNama:''},counterAntrean:db.counterAntrean||{}};
  detail=null;qrisForm=null;simpan()})}
 /* === Printer Bluetooth (jembatan SewanAndroid yang sama dengan Kasir) === */
 let btPilihan={alamat:'',nama:''};
@@ -497,7 +508,7 @@ function btSegarkan(beriPesan){const st=btBaca();
   (st.printer.length?'Belum terhubung. Pilih printer di bawah, lalu ketuk Hubungkan printer Bluetooth.':
    'Belum ada printer terpasang. Pasangkan printer dulu di Pengaturan Bluetooth HP, lalu ketuk Perbarui daftar.');
  el('btDaftarPrinter').innerHTML=st.printer.map(p=>
-  '<button type="button" class="alt" onclick="btPilih(\''+esc(p.alamat)+'\',\''+esc(p.nama||'Printer Bluetooth')+'\')">'+
+  '<button type="button" class="alt" data-alamat="'+esc(p.alamat)+'" data-nama="'+esc(p.nama||'Printer Bluetooth')+'" onclick="btPilih(this.dataset.alamat,this.dataset.nama)">'+
   esc(p.nama||'Printer Bluetooth')+(btPilihan.alamat===p.alamat?' ✓ dipilih':'')+'</button>').join('');
  if(beriPesan)btPesan('Daftar printer diperbarui.');
  return st}
@@ -536,7 +547,7 @@ function cetakStrukBluetooth(){const o=db.pesanan.find(x=>x.id===strukPesananId)
  btKirim(teksStruk(o).split('\n'))}
 /* === Render === */
 function kartuPesanan(o){
- return '<div class="item"><b>'+esc(o.nama)+'</b> <span class="badge '+(o.status===4?'bad':'')+'">'+STATUS[o.status]+'</span>'+
+ return '<div class="item"><b>'+esc(o.nama)+'</b>'+(o.contoh?' <span class="badge warn">Contoh</span>':'')+' <span class="badge '+(o.status===4?'bad':'')+'">'+STATUS[o.status]+'</span>'+
  (lamaMenunggu(o)?'<span class="badge bad">Lama menunggu</span>':'')+
  '<span class="badge '+(sisa(o)<=0&&!o.qrisMenunggu?'':'warn')+'">'+statusBayar(o)+'</span><br>'+
  '<span class="muted">Antrean '+esc(o.antrean)+(o.meja?' · Meja '+esc(o.meja):'')+' · '+esc(o.menu)+' · '+o.jumlah+' porsi x '+rp(o.harga)+
@@ -569,9 +580,11 @@ function render(){
  if(L.habis.length)peringatan+='<div class="peringatan">⚠ Menu habis: '+L.habis.map(m=>esc(m.nama)).join(', ')+'</div>';
  el('peringatan').innerHTML=peringatan;
  const pilihMenu=el('pMenu'),nilaiLama=pilihMenu.value;
- pilihMenu.innerHTML=db.menu.map(m=>'<option value="'+m.id+'">'+esc(m.nama)+' — '+rp(m.harga)+
-  (menuHabis(m)?' (habis)':m.porsi!==null?' (sisa '+m.porsi+' porsi)':'')+'</option>').join('');
- if(db.menu.some(m=>String(m.id)===nilaiLama))pilihMenu.value=nilaiLama;
+ const menuAsli=db.menu.filter(m=>!m.contoh);
+ pilihMenu.innerHTML=menuAsli.length?menuAsli.map(m=>'<option value="'+m.id+'">'+esc(m.nama)+' — '+rp(m.harga)+
+  (menuHabis(m)?' (habis)':m.porsi!==null?' (sisa '+m.porsi+' porsi)':'')+'</option>').join('')
+  :'<option value="">Belum ada menu asli — tambah menumu dulu</option>';
+ if(menuAsli.some(m=>String(m.id)===nilaiLama))pilihMenu.value=nilaiLama;
  if(!el('pHarga').value)menuBerubah();else pratinjauTotal();
  const q=(el('cari').value||'').toLowerCase(),saring=el('saring').value;
  const tampil=db.pesanan.filter(o=>{
@@ -584,7 +597,7 @@ function render(){
  el('daftarMenu').innerHTML=db.menu.map(m=>
   '<button class="namaKetuk" onclick="bukaDetailMenu('+m.id+')"><span>'+
   (m.foto?'<img class="thumb" src="'+m.foto+'" alt="Foto menu '+esc(m.nama)+'">':'')+
-  '<b>'+esc(m.nama)+'</b> '+
+  '<b>'+esc(m.nama)+'</b> '+(m.contoh?'<span class="badge warn">Contoh</span> ':'')+
   (menuHabis(m)?'<span class="badge bad">Habis</span>':menuMenipis(m)?'<span class="badge warn">Menipis</span>':'<span class="badge">Tersedia</span>')+
   '<br><span class="muted">'+esc(m.kategori)+' · '+rp(m.harga)+
   (m.porsi!==null?' · sisa '+m.porsi+' porsi':' · porsi tidak dihitung')+
@@ -596,12 +609,12 @@ function render(){
   '<p class="muted">Belum ada menu. Tambah menu di bawah.</p>';
  const pelanggan=daftarPelangganData();
  el('daftarPelanggan').innerHTML=pelanggan.map(p=>
-  '<button class="namaKetuk" onclick="bukaDetailPelanggan(\''+esc(p.kunci).replace(/'/g,"\\'")+'\')"><span><b>'+esc(p.nama)+'</b><br>'+
+  '<button class="namaKetuk" data-kunci="'+esc(p.kunci)+'" onclick="bukaDetailPelanggan(this.dataset.kunci)"><span><b>'+esc(p.nama)+'</b><br>'+
   '<span class="muted">'+p.pesanan.length+' pesanan · total belanja '+rp(p.total)+
   (p.sisa>0?' · sisa bayar '+rp(p.sisa):' · lunas')+'</span></span><span class="panah">›</span></button>').join('')||
   '<p class="muted">Belum ada pelanggan. Pelanggan muncul otomatis dari pesanan.</p>';
  if(detail&&detail.jenis==='menu'){const m=menuById(detail.id);
-  if(m){const riwayat=db.pesanan.filter(o=>String(o.menuId)===String(m.id)||o.menu===m.nama);
+  if(m){const riwayat=db.pesanan.filter(o=>!o.contoh&&(String(o.menuId)===String(m.id)||o.menu===m.nama));
    const terjual=riwayat.filter(o=>o.status!==4).reduce((s,o)=>s+o.jumlah,0);
    const omzet=riwayat.filter(o=>o.status!==4).reduce((s,o)=>s+(o.total||0),0);
    el('detailCard').style.display='';
@@ -626,11 +639,11 @@ function render(){
  if(document.activeElement!==el('uAlamat'))el('uAlamat').value=db.usaha.alamat||'';
  if(document.activeElement!==el('uQrisNama'))el('uQrisNama').value=db.usaha.qrisNama||'';
  tampilQrisForm();
- el('laporanTeks').textContent=db.pesanan.length?teksLaporan():'Laporan kosong. Belum ada pesanan tercatat, laporan terbentuk otomatis setelah ada pesanan.';
+ el('laporanTeks').textContent=pesananAsli().length?teksLaporan():'Laporan kosong. Belum ada pesanan asli tercatat, pesanan contoh tidak ikut laporan.';
  btSegarkan();
 }
 render();tampilFotoMenuForm();
-</script><script src="../server-sinkron/config.js"></script><script src="../server-sinkron/sinkron.js?v=20261226a"></script>
-<script>SewanSync.init({app:'warung-makan-menu',storageKey:KEY,get:function(){return db},set:function(d){db=migrasi(d);localStorage.setItem(KEY,JSON.stringify(db));render()}});</script>
-<script src="pemindai.js?v=20261226a"></script><script>window.POSPLUS={slug:'warung-makan-menu',title:'Warung Makan Menu',mode:'resto',sourceKey:'sewanapp-warung-makan-menu-v1',sourceType:'warung'};</script><script src="pos-plus.js?v=20261226pos1"></script>
+</script><script src="../server-sinkron/config.js"></script><script src="../server-sinkron/sinkron.js?v=20261226c"></script>
+<script>SewanSync.init({app:'warung-makan-menu',storageKey:KEY,get:function(){return db},set:function(d){db=migrasi(d);try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){if(window.sewanAlert)sewanAlert('Data belum tersimpan di HP ini. Penyimpanan mungkin penuh. Hapus foto atau data lama, kosongkan ruang, lalu coba simpan lagi. Data yang tampil sekarang belum tentu aman bila aplikasi ditutup.')}render()}});</script>
+<script src="pemindai.js?v=20261226c"></script><script>window.POSPLUS={slug:'warung-makan-menu',title:'Warung Makan Menu',mode:'resto',sourceKey:'sewanapp-warung-makan-menu-v1',sourceType:'warung'};</script><script src="pos-plus.js?v=20261226pos2"></script>
 </body></html>

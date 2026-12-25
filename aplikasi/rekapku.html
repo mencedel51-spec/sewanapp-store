@@ -29,7 +29,7 @@ button{white-space:normal;overflow-wrap:anywhere}p,h1,h2,h3,b,span,label{overflo
 @media(max-width:420px){main{padding:10px}.card{padding:12px}header{padding:16px 14px}button{padding:10px 8px}}
 @media print{body.cetak-struk header,body.cetak-struk main{display:none!important}
 body.cetak-struk #strukCetak{display:block!important;font-family:monospace;white-space:pre-wrap;padding:16px;color:#000}}
-</style><script src="../dialog.js?v=20261226a"></script><script src="../berkas.js?v=20261226a"></script></head><body>
+</style><script src="../dialog.js?v=20261226c"></script><script src="../berkas.js?v=20261226c"></script></head><body>
 <header><h1>RekapKu UMKM</h1><p>SewanApp Store · Trial 7 hari · Rp29.000/bulan</p></header>
 <main>
 <section class="card"><h2>Ringkasan usaha</h2>
@@ -161,9 +161,10 @@ function contohAwal(){
 try{db=normalisasi(JSON.parse(localStorage.getItem(KEY)||'null'))}catch(e){db=null}
 if(!db)db=contohAwal();
 
-function simpan(){localStorage.setItem(KEY,JSON.stringify(db));render();if(window.SewanSync)SewanSync.push()}
+function simpan(){try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){render();if(window.sewanAlert)sewanAlert('Data belum tersimpan di HP ini. Penyimpanan mungkin penuh. Hapus foto atau data lama, kosongkan ruang, lalu coba simpan lagi. Data yang tampil sekarang belum tentu aman bila aplikasi ditutup.');else alert('Data belum tersimpan di HP ini. Penyimpanan mungkin penuh. Hapus foto atau data lama, kosongkan ruang, lalu coba simpan lagi. Data yang tampil sekarang belum tentu aman bila aplikasi ditutup.');return false}render();if(window.SewanSync)SewanSync.push();return true}
 function produkById(id){return db.produk.find(function(p){return p.id===id})}
 function pesananAsli(){return db.items.filter(function(o){return !o.contoh&&o.status!=='Batal'})}
+function produkAsli(){return db.produk.filter(function(p){return !p.contoh})}
 function labaPesanan(o){
  return (o.rincian||[]).reduce(function(s,r){return s+(num(r.harga)-num(r.modal))*num(r.jumlah)},0)
   -num(o.diskon);
@@ -176,8 +177,8 @@ function ringkasBarang(o){
 
 /* --- nama usaha --- */
 window.simpanNamaUsaha=function(){
- db.namaUsaha=document.getElementById('namaUsaha').value.trim();simpan();
- sewanAlert(db.namaUsaha?'Nama usaha disimpan: '+db.namaUsaha:'Nama usaha dikosongkan.');
+ db.namaUsaha=document.getElementById('namaUsaha').value.trim();
+ if(simpan())sewanAlert(db.namaUsaha?'Nama usaha disimpan: '+db.namaUsaha:'Nama usaha dikosongkan.');
 };
 
 /* --- produk --- */
@@ -280,7 +281,7 @@ function stokCukup(rincian){
 window.tambahRincian=function(){
  var sel=document.getElementById('o-produk');
  var p=produkById(Number(sel.value));
- if(!p)return sewanAlert('Tambah produk dulu di bagian Produk dan harga, lalu pilih di sini.');
+ if(!p||p.contoh)return sewanAlert('Belum ada produk asli yang dipilih. Tambah produkmu dulu di bagian Produk dan harga, atau edit produk contoh agar menjadi produkmu.');
  var jumlah=num(document.getElementById('o-jumlah').value);
  if(jumlah<=0)return sewanAlert('Jumlah harus lebih dari 0.');
  var ada=rincianForm.find(function(r){return r.produkId===p.id});
@@ -334,6 +335,8 @@ window.simpanPesanan=function(){
  var barang=document.getElementById('o-barang').value.trim();
  if(!rincianForm.length&&!barang&&h.subtotal<=0)
   return sewanAlert('Masukkan produk dari katalog, atau isi barang lain dan subtotal manual.');
+ if(rincianForm.some(function(r){var pp=produkById(r.produkId);return pp&&pp.contoh}))
+  return sewanAlert('Pesanan ini masih memuat produk contoh. Hapus rincian produk contoh itu, atau edit produk contoh agar menjadi produkmu dulu.');
  var status=document.getElementById('o-status').value;
  var lama=editPesananId!=null?db.items.find(function(x){return x.id===editPesananId}):null;
  /* stok lama dikembalikan dulu supaya hitungan edit benar */
@@ -471,7 +474,7 @@ window.tempelChat=function(){
  if(waMatch)document.getElementById('o-wa').value=waMatch[0];
  /* cocokkan nama produk katalog di dalam chat, baca jumlah di sekitarnya */
  rincianForm=[];
- db.produk.filter(function(p){return p.aktif!==false}).forEach(function(p){
+ db.produk.filter(function(p){return p.aktif!==false&&!p.contoh}).forEach(function(p){
   var namaBersih=p.nama.replace(/^Contoh:\s*/i,'');
   var idx=teks.toLowerCase().indexOf(namaBersih.toLowerCase());
   if(idx<0)return;
@@ -499,21 +502,22 @@ window.tempelChat=function(){
 /* --- CSV --- */
 function csvDari(rows){
  return '\ufeff'+rows.map(function(r){return r.map(function(x){
+  if(typeof x==='number'&&isFinite(x))return '"'+x+'"';
   var t=String(x==null?'':x).replace(/"/g,'""');
-  if(/^[=+\-@]/.test(t))t="'"+t;
+  if(/^[\s\t\r]*[=+\-@]/.test(t))t="'"+t;
   return '"'+t+'"';}).join(';')}).join('\n');
 }
 window.unduhCsvProduk=function(){
- if(!db.produk.length)return sewanAlert('Belum ada produk untuk diunduh.');
+ if(!produkAsli().length)return sewanAlert('Belum ada produk asli untuk diunduh. Produk contoh tidak ikut laporan.');
  var rows=[['Nama produk','Kategori','Harga jual','Harga modal','Laba per pcs','Stok','Status']];
- db.produk.forEach(function(p){rows.push([p.nama,p.kategori||'',num(p.harga),num(p.modal),
+ produkAsli().forEach(function(p){rows.push([p.nama,p.kategori||'',num(p.harga),num(p.modal),
   num(p.harga)-num(p.modal),p.stok==null?'':p.stok,p.aktif===false?'Nonaktif':'Aktif'])});
  sewanUnduhCsv(csvDari(rows),'rekapku-produk.csv','CSV produk RekapKu');
 };
 window.unduhCsvPesanan=function(){
- if(!db.items.length)return sewanAlert('Belum ada pesanan untuk diunduh.');
+ if(!db.items.some(function(o){return !o.contoh}))return sewanAlert('Belum ada pesanan asli untuk diunduh. Pesanan contoh tidak ikut laporan.');
  var rows=[['Tanggal','Pembeli','No WA','Isi pesanan','Subtotal','Diskon','Ongkir','Total','Dibayar','Sisa','Status bayar','Status pesanan','Laba']];
- db.items.forEach(function(o){rows.push([o.tanggal||'',o.nama,o.wa||'',ringkasBarang(o),num(o.subtotal),
+ db.items.filter(function(o){return !o.contoh}).forEach(function(o){rows.push([o.tanggal||'',o.nama,o.wa||'',ringkasBarang(o),num(o.subtotal),
   num(o.diskon),num(o.ongkir),num(o.total),num(o.dibayar),num(o.sisa),o.bayar,o.status,labaPesanan(o)])});
  sewanUnduhCsv(csvDari(rows),'rekapku-pesanan.csv','CSV pesanan RekapKu');
 };
@@ -546,11 +550,11 @@ function render(){
  var labaBulan=bulanIniList.reduce(function(s,o){return s+labaPesanan(o)},0);
  var sisaTagihan=asli.reduce(function(s,o){return s+num(o.sisa)},0);
  var baru=asli.filter(function(o){return o.status==='Baru'}).length;
- var menipis=db.produk.filter(function(p){return p.aktif!==false&&p.stok!=null&&num(p.stok)<=5});
+ var menipis=db.produk.filter(function(p){return !p.contoh&&p.aktif!==false&&p.stok!=null&&num(p.stok)<=5});
  document.getElementById('ringkasan').innerHTML=[
   ['Omzet hari ini',rp(omzetHari)],['Omzet bulan ini',rp(omzetBulan)],
   ['Laba bulan ini',rp(labaBulan)],['Belum lunas',rp(sisaTagihan)],
-  ['Pesanan baru',baru],['Produk',db.produk.filter(function(p){return p.aktif!==false}).length],
+  ['Pesanan baru',baru],['Produk',db.produk.filter(function(p){return !p.contoh&&p.aktif!==false}).length],
   ['Stok menipis',menipis.length]
  ].map(function(x){return '<div class="stat"><b>'+esc(x[1])+'</b>'+esc(x[0])+'</div>'}).join('');
  document.getElementById('peringatanStok').innerHTML=menipis.length?
@@ -594,11 +598,11 @@ function render(){
  }).join('')||'<p class="muted">Belum ada produk. Tambah produk pertamamu di atas.</p>';
  /* pilihan produk di formulir pesanan */
  var selProduk=document.getElementById('o-produk'),pilihLama=selProduk.value;
- var aktif=db.produk.filter(function(p){return p.aktif!==false});
+ var aktif=db.produk.filter(function(p){return !p.contoh&&p.aktif!==false});
  selProduk.innerHTML=aktif.length?aktif.map(function(p){
   return '<option value="'+p.id+'"'+(String(p.id)===pilihLama?' selected':'')+'>'+
    esc(p.nama)+' — '+rp(p.harga)+(p.stok!=null?' (stok '+esc(p.stok)+')':'')+'</option>'}).join(''):
-  '<option value="">Belum ada produk aktif</option>';
+  '<option value="">Belum ada produk asli aktif — tambah produkmu dulu</option>';
  /* daftar pesanan */
  var q=(document.getElementById('cari').value||'').toLowerCase();
  var fs=document.getElementById('saringStatus').value,fb=document.getElementById('saringBayar').value;
@@ -638,8 +642,8 @@ function render(){
   return '<div class="item"><b>'+esc(p.nama)+'</b>'+
    '<div class="muted">'+p.jumlah+' pesanan · total belanja '+rp(p.belanja)+
    (p.sisa>0?' · <b>sisa '+rp(p.sisa)+'</b>':'')+(p.wa?' · '+esc(p.wa):'')+'</div>'+
-   '<div class="row"><button class="alt" onclick="pakaiPelanggan('+JSON.stringify(p.nama).replace(/"/g,'&quot;')+','+JSON.stringify(p.wa).replace(/"/g,'&quot;')+')">Buat pesanan</button>'+
-   (p.wa?'<button class="alt" onclick="chatPelangganWa('+JSON.stringify(p.wa).replace(/"/g,'&quot;')+','+JSON.stringify(p.nama).replace(/"/g,'&quot;')+')">Chat WA</button>':'')+
+   '<div class="row"><button class="alt" data-nama="'+esc(p.nama)+'" data-wa="'+esc(p.wa)+'" onclick="pakaiPelanggan(this.dataset.nama,this.dataset.wa)">Buat pesanan</button>'+
+   (p.wa?'<button class="alt" data-nama="'+esc(p.nama)+'" data-wa="'+esc(p.wa)+'" onclick="chatPelangganWa(this.dataset.wa,this.dataset.nama)">Chat WA</button>':'')+
    '</div></div>';
  }).join(''):'<p class="muted">Pelanggan muncul otomatis dari pesanan yang tercatat.</p>';
  /* laporan */
@@ -665,10 +669,10 @@ function render(){
 window.render=render;
 document.getElementById('o-tanggal').value=hariIni();
 tampilRincianForm();render();pratinjauPesanan();
-window.__sewanApp={get db(){return db},set db(v){var n=normalisasi(v);if(n){db=n;localStorage.setItem(KEY,JSON.stringify(db));render()}},render:render,KEY:KEY};
+window.__sewanApp={get db(){return db},set db(v){var n=normalisasi(v);if(n){db=n;try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){if(window.sewanAlert)sewanAlert('Data belum tersimpan di HP ini. Penyimpanan mungkin penuh. Hapus foto atau data lama, kosongkan ruang, lalu coba simpan lagi. Data yang tampil sekarang belum tentu aman bila aplikasi ditutup.')}render()}},render:render,KEY:KEY};
 })();
 </script>
-<script src="../server-sinkron/config.js"></script><script src="../server-sinkron/sinkron.js?v=20261226a"></script>
+<script src="../server-sinkron/config.js"></script><script src="../server-sinkron/sinkron.js?v=20261226c"></script>
 <script>SewanSync.init({app:'rekapku',storageKey:__sewanApp.KEY,get:function(){return __sewanApp.db},set:function(d){__sewanApp.db=d}});</script>
-<script src="pemindai.js?v=20261226a"></script><script>window.POSPLUS={slug:'rekapku',title:'RekapKu UMKM',mode:'pos',sourceKey:'sewanapp-rekapku-v1',sourceType:'rekapku'};</script><script src="pos-plus.js?v=20261226pos1"></script>
+<script src="pemindai.js?v=20261226c"></script><script>window.POSPLUS={slug:'rekapku',title:'RekapKu UMKM',mode:'pos',sourceKey:'sewanapp-rekapku-v1',sourceType:'rekapku'};</script><script src="pos-plus.js?v=20261226pos2"></script>
 </body></html>

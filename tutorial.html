@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tutorial SewanApp Store — Cara Pakai 13 Aplikasi</title>
+<meta name="description" content="Tutorial bahasa sederhana langkah demi langkah 13 aplikasi SewanApp Store: daftar, trial 7 hari, aktivasi Rp29.000/bulan, laporan, WhatsApp, dan cetak.">
+<style>
+:root{color-scheme:light dark;--hijau:#006B4F;--mint:#20BD91;--latar:#f4f7f5;--kartu:#fff;--teks:#172A35;--redup:#5b6b73;--garis:#dce6e0;--lembut:#e8f6f0;--peringatan:#fff8e1;--garis-peringatan:#f0d98c}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--latar:#101d24;--kartu:#172A35;--teks:#eef7f3;--redup:#b8c7cd;--garis:#33505d;--lembut:#173d33;--peringatan:#4a3a10;--garis-peringatan:#8a6100}}
+:root[data-theme="dark"]{--latar:#101d24;--kartu:#172A35;--teks:#eef7f3;--redup:#b8c7cd;--garis:#33505d;--lembut:#173d33;--peringatan:#4a3a10;--garis-peringatan:#8a6100}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--latar);color:var(--teks);line-height:1.6;overflow-x:hidden}
+header{background:linear-gradient(135deg,var(--hijau),#0a8a68);color:#fff;padding:24px 18px 28px}
+.wrap{max-width:900px;margin:0 auto;padding:0 16px}header .wrap{padding:0}
+.badge{display:inline-block;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);padding:4px 10px;border-radius:999px;font-size:12px}
+h1{margin:10px 0 6px;font-size:30px;line-height:1.15}header p{margin:0;opacity:.94;max-width:640px}
+main{padding:18px 0 44px}
+.panel,.app{background:var(--kartu);border:1px solid var(--garis);border-radius:16px;padding:18px;margin:14px 0;scroll-margin-top:76px}
+.app h2{margin:0 0 4px;font-size:23px}.panel h2{margin-top:0}
+.muted{color:var(--redup)}.status{display:inline-block;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--lembut);color:var(--hijau)}
+:root[data-theme="dark"] .status{color:var(--mint)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .status{color:var(--mint)}}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>*{flex:1 1 150px;min-width:0}
+button,.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;border-radius:11px;padding:11px 14px;font-weight:700;font-size:15px;cursor:pointer;text-decoration:none;text-align:center;white-space:normal;overflow-wrap:anywhere;border:1px solid var(--garis);background:var(--lembut);color:var(--hijau)}
+button.primary,.btn.primary{background:var(--hijau);color:#fff;border-color:var(--hijau)}
+:root[data-theme="dark"] button:not(.primary),:root[data-theme="dark"] .btn:not(.primary){color:var(--mint)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) button:not(.primary),:root:not([data-theme="light"]) .btn:not(.primary){color:var(--mint)}}
+nav.daftar{position:sticky;top:0;z-index:20;background:var(--latar);padding:10px 0;border-bottom:1px solid var(--garis)}
+nav.daftar .chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 6px;-webkit-overflow-scrolling:touch}
+nav.daftar a{flex:0 0 auto;text-decoration:none;font-weight:700;font-size:14px;padding:8px 12px;border-radius:999px;border:1px solid var(--garis);background:var(--kartu);color:var(--hijau)}
+:root[data-theme="dark"] nav.daftar a{color:var(--mint)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) nav.daftar a{color:var(--mint)}}
+ol,ul{padding-left:22px;margin:8px 0}li{margin:5px 0}
+.note{background:var(--peringatan);border:1px solid var(--garis-peringatan);border-radius:12px;padding:12px 14px;margin:12px 0}
+.tip{background:var(--lembut);border-radius:12px;padding:12px 14px;margin:12px 0}
+h3{margin:16px 0 4px;font-size:17px}
+footer{color:var(--redup);font-size:13px;padding:8px 0 34px}
+@media(max-width:420px){h1{font-size:25px}.panel,.app{padding:14px}main{padding-top:10px}}
+@media print{nav.daftar,header .row,.row{display:none!important}body{background:#fff;color:#000}.panel,.app{border:0;break-inside:avoid}}
+</style>
+<script src="dialog.js?v=20261226c"></script><script src="berkas.js?v=20261226c"></script>
+</head>
+<body>
+<header><div class="wrap">
+<span class="badge">Trial 7 hari · Rp29.000/bulan · 13 aplikasi</span>
+<h1>Tutorial SewanApp Store</h1>
+<p>Panduan bahasa sederhana, langkah demi langkah, untuk 13 aplikasi. Ketuk nama aplikasi di bawah, atau bagikan tautan tutorial ini ke siapa pun.</p>
+<div class="row" style="margin-top:16px">
+<a class="btn primary" href="./">Kembali ke katalog</a>
+<button type="button" onclick="salinTautan('')">Salin tautan tutorial</button>
+<button type="button" onclick="bagikanWaTutorial('')">Bagikan ke WhatsApp</button>
+<button type="button" id="tombolTema" onclick="gantiTema()">Mode gelap / terang</button>
+</div>
+</div></header>
+
+<main class="wrap">
+<nav class="daftar" aria-label="Daftar tutorial aplikasi"><div class="chips">
+<a href="#mulai">Mulai &amp; trial</a>
+<a href="#absen-karyawan">1. Absen Karyawan</a>
+<a href="#absen-murid">2. Absen Murid</a>
+<a href="#rekapku">3. RekapKu</a>
+<a href="#kasir-warung">4. Kasir Warung</a>
+<a href="#cctv-warga">5. CCTV Warga</a>
+<a href="#iuran-warga">6. Iuran Warga</a>
+<a href="#posyandu-anak">7. Posyandu Anak</a>
+<a href="#arisan-warga">8. Arisan Warga</a>
+<a href="#laundry-kiloan">9. Laundry Kiloan</a>
+<a href="#stok-gudang">10. Stok &amp; Gudang</a>
+<a href="#warung-makan-menu">11. Warung Makan</a>
+<a href="#toko-sembako-stok">12. Toko Sembako</a>
+<a href="#pengumuman-rw">13. Pengumuman RW</a>
+<a href="#jasa">Jasa pembuatan</a>
+</div></nav>
+
+<section class="panel" id="mulai">
+<h2>Mulai: daftar, trial 7 hari, dan aktivasi</h2>
+<ol>
+<li>Buka <a href="./">katalog SewanApp Store</a>, pilih aplikasi, ketuk <b>Coba trial 7 hari</b> untuk membuka lewat browser, atau <b>Unduh APK</b> untuk memasang versi Android.</li>
+<li>Di dalam aplikasi ada kartu <b>Akun &amp; sinkron antar HP</b>. Isi email yang benar (contoh: nama@gmail.com) dan kata sandi minimal 6 huruf, lalu ketuk <b>Daftar baru (trial 7 hari)</b>.</li>
+<li>Bila diminta verifikasi email, buka kotak masuk emailmu (cek juga spam/promosi), ketuk tautan konfirmasi, lalu kembali dan ketuk <b>Login</b>.</li>
+<li>Trial berjalan <b>7 hari sejak akun dibuat</b> untuk aplikasi itu. Tiap aplikasi trialnya sendiri-sendiri.</li>
+<li>Setelah trial, lanjut <b>Rp29.000 per bulan per aplikasi</b>. Ketuk tombol aktivasi WhatsApp di aplikasi atau di katalog, kirim pesannya, dan pembayaran diverifikasi manual oleh pemilik. Tidak ada pembayaran otomatis.</li>
+<li>Lupa kata sandi? Isi email di kartu Akun, ketuk <b>Lupa kata sandi?</b>, lalu buka tautan reset dari email dan buat kata sandi baru. Jangan bagikan tautan reset ke siapa pun.</li>
+</ol>
+<div class="note"><b>Hari ke-8 (trial habis, belum aktivasi): mode lihat saja.</b> Data tidak dihapus. Kamu tetap bisa ketuk nama untuk detail, unduh CSV, cetak struk/laporan/nota, kirim WhatsApp, dan Keluar akun. Yang menunggu aktivasi hanya menambah, mengubah, dan menghapus data — aplikasi akan memberi tahu lewat dialog.</div>
+
+<h3>Tanpa login vs login sinkron</h3>
+<ul>
+<li><b>Tanpa login:</b> aplikasi tetap jalan lokal di HP itu saja dan terus bisa dipakai untuk mencoba. Data hanya ada di HP tersebut; bila data browser/APK dihapus, data bisa hilang. Trial 7 hari dihitung dari akun, jadi tanpa akun tidak ada sinkron antar HP.</li>
+<li><b>Login:</b> data tersinkron ke akunmu. Login email yang sama di HP lain supaya datanya sama, dan trial/aktivasi terbaca.</li>
+<li><b>Satu HP utama:</b> pakai satu HP utama untuk mengubah data. Bila dua HP mengubah data yang sama hampir bersamaan, perubahan yang terakhir tersimpan yang menang (<i>last-write-wins</i>) dan bisa menimpa perubahan HP lain. HP kedua sebaiknya hanya melihat/mencetak.</li>
+</ul>
+
+<h3>Hapus data contoh dulu</h3>
+<ol>
+<li>Aplikasi baru berisi data contoh bertanda <b>Contoh</b> supaya mudah belajar.</li>
+<li>Sebelum memakai sungguhan, ketuk <b>Hapus data contoh saja</b>. Data yang kamu isi sendiri tetap aman.</li>
+<li><b>Hapus semua data di HP ini</b> menghapus semuanya, dan bila sedang login, data kosong itu juga tersinkron ke akunmu. Pakai hanya bila memang ingin mulai dari nol.</li>
+</ol>
+
+<h3>Bagikan aplikasi dan tutorial</h3>
+<ul>
+<li>Tombol <b>Bagikan aplikasi ini</b> di tiap aplikasi menyalin/membagikan nama aplikasi, manfaat, tautan trial, tautan APK, dan tautan tutorialnya.</li>
+<li>Tombol <b>Tutorial / Bantuan</b> di tiap aplikasi membuka halaman ini langsung ke bagian aplikasi tersebut.</li>
+<li>Di halaman ini, tombol <b>Salin tautan</b> dan <b>Bagikan ke WhatsApp</b> ada di atas dan di tiap aplikasi.</li>
+</ul>
+
+<h3>Batasan yang perlu diketahui jujur</h3>
+<ul>
+<li><b>QRIS manual:</b> aplikasi menampilkan gambar QRIS milikmu/pengurus. Pembeli membayar dari aplikasi bank/e-wallet mereka, lalu kamu/bendahara memeriksa uang masuk sendiri dan menandai lunas/konfirmasi di aplikasi. Aplikasi tidak bisa memastikan uang masuk secara otomatis.</li>
+<li>Pembayaran dicatat manual dan dikonfirmasi pemilik. Pemberitahuan tampil di dalam aplikasi; struk/laporan siap kirim WhatsApp dengan satu ketuk, dan kamu yang menekan kirim.</li>
+<li><b>WhatsApp:</b> tombol WA membuka WhatsApp dengan teks sudah terisi. Bila nomor tujuan kosong, WhatsApp membuka pemilih kontak/grup. Periksa tujuan sebelum mengirim.</li>
+<li><b>Printer Bluetooth:</b> hanya dari APK Android (bukan browser), untuk printer struk/nota Bluetooth 58mm/80mm yang mendukung. Nyalakan printer dan Bluetooth HP, hubungkan dari kartu Printer, tes cetak dulu. Tombol Cetak biasa memakai layanan cetak Android/browser dan hanya mencetak struk/laporan/nota, bukan seluruh halaman.</li>
+<li><b>Kamera/scan:</b> foto absen, foto bukti/barang/menu, dan pindai barcode memakai kamera HP; izinkan akses kamera saat diminta. Barcode juga bisa diketik manual bila kamera sulit membaca.</li>
+<li><b>CSV:</b> unduhan rekap bisa dibuka di Excel/Google Sheets. Di APK, berkas disimpan/dibagikan lewat lembar Android.</li>
+</ul>
+</section>
+
+<section class="app" id="absen-karyawan">
+<span class="status">1 · Administrasi</span>
+<h2>Absen Karyawan</h2>
+<p class="muted">Untuk bos/admin: daftar karyawan, absen masuk-pulang dengan foto, pantauan hari ini, lembur, dan rekap bulanan.</p>
+<ol>
+<li>Isi <b>Pengaturan perusahaan</b> (nama perusahaan dan aturan jam/lembur bila ada), lalu <b>Simpan pengaturan</b>.</li>
+<li><b>Tambah karyawan</b>: nama, jabatan, nomor telepon/WhatsApp, tanggal bergabung, dan foto profil bila mau. Karyawan baru tampil dengan penanda selama masa awal bergabung.</li>
+<li>Di <b>Absensi hari ini</b>, ketuk nama karyawan, lalu <b>Absen masuk</b> atau <b>Absen pulang</b>. Ambil <b>foto absen</b> dengan kamera supaya ada bukti realtime; foto bisa disimpan ke HP.</li>
+<li>Tandai status lain bila perlu: hadir, terlambat, izin, sakit. Jam lembur dan nominal lembur terhitung dari pengaturan tarif lembur.</li>
+<li><b>Pantau Absensi Hari Ini</b> untuk bos/admin: lihat siapa sudah masuk, belum masuk, terlambat, izin, atau sakit hari ini.</li>
+<li>Ketuk nama di <b>Daftar karyawan</b> atau <b>Rekap bulanan</b> untuk melihat riwayat karyawan itu saja, telepon/WA karyawan, edit, tandai resign, atau aktifkan kembali.</li>
+<li>Kirim <b>kabar absensi</b> dan <b>laporan otomatis</b> harian/mingguan/bulanan ke WhatsApp, unduh CSV, atau cetak rekap. Isi nomor tujuan kabar lalu simpan bila ingin tujuan tetap.</li>
+</ol>
+<div class="row"><a class="btn primary" href="aplikasi/absen-karyawan.html">Coba Absen Karyawan</a><button type="button" onclick="salinTautan('absen-karyawan')">Salin tautan tutorial ini</button><button type="button" onclick="bagikanWaTutorial('absen-karyawan')">Bagikan ke WhatsApp</button></div>
+</section>
+
+<section class="app" id="absen-murid">
+<span class="status">2 · Pendidikan</span>
+<h2>Absen Murid</h2>
+<p class="muted">Untuk guru/admin sekolah: absensi per kelas, foto hadir, rekap per murid, dan rencana kegiatan untuk orang tua.</p>
+<ol>
+<li><b>Tambah murid</b>: nama, kelas, dan nomor WhatsApp orang tua bila ada.</li>
+<li>Di <b>Absensi hari ini</b>, saring per kelas, ketuk nama murid, lalu tandai hadir, izin, sakit, atau alpa. Pakai <b>Tandai semua hadir</b> bila sekelas hadir, lalu ubah yang berbeda.</li>
+<li>Ambil <b>foto absen hadir</b> sebagai bukti realtime; foto bisa disimpan ke HP, diganti, atau dihapus.</li>
+<li>Ketuk nama di <b>Daftar murid</b> atau <b>Rekap bulanan</b> untuk riwayat murid itu saja dan WA orang tua.</li>
+<li>Isi <b>Rencana Kegiatan Sekolah</b>: nama sekolah dan kegiatan, lalu bagikan rencana ke WhatsApp orang tua, unduh CSV, atau cetak.</li>
+<li>Kirim <b>kabar absensi</b> dan <b>laporan otomatis</b> harian/mingguan/bulanan ke WhatsApp, unduh CSV, atau cetak rekap.</li>
+</ol>
+<div class="row"><a class="btn primary" href="aplikasi/absen-murid.html">Coba Absen Murid</a><button type="button" onclick="salinTautan('absen-murid')">Salin tautan tutorial ini</button><button type="button" onclick="bagikanWaTutorial('absen-murid')">Bagikan ke WhatsApp</button></div>
+</section>
+
+<section class="app" id="rekapku">
+<span class="status">3 · Bisnis dan keuangan</span>
+<h2>RekapKu UMKM</h2>
+<p class="muted">Untuk UMKM: katalog produk, pesanan dari chat WhatsApp, DP/sisa bayar, invoice, omzet-laba, plus POS Plus.</p>
+<ol>
+<li>Simpan <b>nama usaha</b>, lalu <b>Tambah produk</b>: nama, harga jual, modal, stok, dan foto produk. Produk bisa diaktifkan/nonaktifkan.</li>
+<li>Bagikan <b>katalog produk WA</b> ke calon pembeli, atau unduh CSV produk.</li>
+<li>Pesanan masuk lewat chat? <b>Tempel chat pesanan</b>, ketuk <b>Isi formulir dari chat</b>, periksa hasilnya, lengkapi pelanggan/barang/total/DP, lalu <b>Tambah pesanan</b>. Pesanan juga bisa dibuat manual dan barang dimasukkan dari katalog.</li>
+<li>Di daftar pesanan, ubah status pesanan dan bayar; DP dan sisa terhitung otomatis. Kirim <b>Invoice WA</b>, ingatkan tagihan WA, tandai lunas, atau cetak struk.</li>
+<li>Lihat <b>Pelanggan</b> dan <b>Laporan omzet dan laba</b>; unduh CSV pesanan, bagikan rekap WA, cetak rekap.</li>
+</ol>
+<h3>POS Plus di RekapKu</h3>
+<ol>
+<li>Ketuk <b>Impor produk dari data aplikasi ini</b> supaya produk RekapKu masuk kasir, atau tambah produk/varian manual lengkap dengan barcode.</li>
+<li>Jualan: pindai barcode dengan kamera (satu barcode tiap kamera dibuka; centang <b>Pindai beruntun</b> supaya kamera dibuka lagi otomatis) atau ketuk produk, isi pelanggan/pegawai, atur diskon/PPN/poin, pilih metode bayar, isi uang dibayar, ketuk <b>Selesaikan transaksi</b>. Tunai: kembalian otomatis. Poin pelanggan diberikan setelah pembayaran terkonfirmasi dan lunas.</li>
+<li>QRIS/e-wallet/transfer/kartu dicatat <b>manual</b>: pastikan uang masuk, lalu ketuk Konfirmasi di riwayat. Metode Utang membuat piutang yang bisa dibayar sebagian.</li>
+<li>Atur pegawai/kasir, komisi, PIN admin/kasir, shift kasir, pembelian supplier, dan pengeluaran. <b>PIN admin wajib diatur sebelum mode kasir aktif</b>; di mode kasir, produk, pembelian, pengeluaran, pelanggan/pegawai, laporan, akuntansi, dan pengaturan terkunci untuk admin. Admin melihat grafik, produk terlaris, laporan periode CSV/Excel, cetak/PDF, laba rugi, buku besar, dan audit log.</li>
+<li><b>POS Plus satu HP:</b> data POS (transaksi, poin, laporan) tersimpan di HP kasir itu saja, tidak sinkron antar HP. Jangan jualan POS bersamaan di dua HP.</li>
+</ol>
+<div class="row"><a class="btn primary" href="aplikasi/rekapku.html">Coba RekapKu</a><button type="button" onclick="salinTautan('rekapku')">Salin tautan tutorial ini</button><button type="button" onclick="bagikanWaTutorial('rekapku')">Bagikan ke WhatsApp</button></div>
+</section>
+
+<section class="app" id="kasir-warung">
+<span class="status">4 · Bisnis dan keuangan</span>
+<h2>Kasir Warung + Utang</h2>
+<p class="muted">Untuk warung: jualan cepat, kembalian, stok, utang pelanggan, struk, tutup kasir, plus POS Plus.</p>
+<ol>
+<li><b>Tambah barang/layanan</b>: nama, harga, stok, kategori, foto bila mau. Barang contoh hapus dulu sebelum jualan sungguhan.</li>
+<li><b>Mulai jualan</b>: ketuk barang untuk masuk keranjang, atur jumlah, lihat total. Ketuk nominal uang cepat (5rb–100rb/Uang pas) atau isi uang dibayar, lalu <b>Bayar tunai</b>; kembalian terhitung.</li>
+<li>Pembeli utang? Ketuk <b>Catat utang</b> atas nama pelanggan. Atur <b>batas utang pelanggan</b> supaya tidak kebablasan. Di <b>Catatan utang</b>: ingatkan WA, bayar sebagian, atau tandai lunas.</li>
+<li><b>Kirim struk WA</b>, <b>Cetak struk Android</b>, atau cetak ke <b>printer Bluetooth</b> dari APK: hubungkan printer, pilih 58mm/80mm, tes cetak, lalu cetak struk Bluetooth.</li>
+<li>QRIS: pilih gambar QRIS warungmu sekali, tampilkan saat pembeli membayar, periksa uang masuk sendiri, baru ketuk <b>Sudah bayar QRIS</b>. Ini manual, bukan otomatis.</li>
+<li>Catat pengeluaran/kulakan, lihat stok menipis dan daftar kulakan WA, barang terlaris 7 hari, riwayat penjualan, laporan, unduh Excel (CSV), dan <b>Tutup kasir hari ini</b>.</li>
+<li>Mode karyawan dengan PIN membatasi menu bos; atur PIN dulu sebelum mengaktifkannya.</li>
+</ol>
+<h3>POS Plus di Kasir Warung</h3>
+<p>Sama seperti POS Plus RekapKu: impor barang warung, scan barcode, varian, diskon/PPN, poin pelanggan, komisi pegawai, shift kasir, piutang, pembelian supplier, laporan dan akuntansi. Pembayaran QRIS/e-wallet/transfer/kartu tetap manual dan perlu konfirmasi uang masuk. PIN admin wajib diatur sebelum mode kasir aktif, dan data POS Plus tersimpan di satu HP kasir saja (tidak sinkron antar HP).</p>
+<div class="row"><a class="btn primary" href="aplikasi/kasir-warung.html">Coba Kasir Warung</a><button type="button" onclick="salinTautan('kasir-warung')">Salin tautan tutorial ini</button><button type="button" onclick="bagikanWaTutorial('kasir-warung')">Bagikan ke WhatsApp</button></div>
+</section>
+
+<section class="app" id="cctv-warga">
+<span class="status">5 · Utilitas Android</span>
+<h2>CCTV Warga</h2>
+<p class="muted">Untuk pengurus kampung: daftar titik kamera dan statusnya, jujur apa adanya.</p>
+<ol>
+<li><b>Tambah data</b>: nama titik kamera, lokasi, status (Online/Offline/Perawatan/Belum terhubung), catatan, dan alamat stream/gambar kamera https bila sudah ada.</li>
+<li>Bila alamat gambar/snapshot kamera diisi dan bisa dibuka dari internet, gambar tampil di daftar. Ini <b>snapshot/gambar manual dari alamat yang kamu isi</b>, bukan sambungan langsung ke semua jenis DVR/NVR dan bukan rekaman.</li>
+<li>Kamera belum terhubung? Tulis status <b>Belum terhubung</b> dan catatan, misalnya menunggu dipasang. Jangan tulis Online bila belum terbukti tampil.</li>
+<li>Cari/saring per status, edit/hapus titik, unduh CSV daftar kamera, bagikan rekap WA, cetak rekap, atau <b>Laporkan WA</b> untuk kamera rusak.</li>
+</ol>
+<div class="note">Alamat stream yang hanya bisa dibuka di Wi-Fi lokal kampung mungkin tidak tampil dari HP di luar jaringan itu. Uji dari HP pengurus sebelum mengumumkan kamera online.</div>
+<div class="row"><a class="btn primary" href="aplikasi/cctv-warga.html">Coba CCTV Warga</a><button type="button" onclick="salinTautan('cctv-warga')">Salin tautan tutorial ini</button><button type="button" onclick="bagikanWaTutorial('cctv-warga')">Bagikan ke WhatsApp</button></div>
+</section>
+
+<section class="app" id="iuran-warga">
+<span class="status">6 · Administrasi</span>
+<h2>Iuran Warga</h2>
+<p class="muted">Untuk bendahara RT/RW: jenis iuran terpisah, cicilan, tunggakan, QRIS RT/RW, kas, dan laporan bulanan.</p>
+<ol>
+<li>Buat <b>Jenis iuran</b> (misalnya keamanan, kebersihan, kas RT) dan nominalnya. Tiap jenis tercatat terpisah.</li>
+<li><b>Tambah warga</b> dengan nomor WhatsApp. Ketuk nama warga untuk detail dan riwayatnya saja.</li>
+<li><b>Catat pembayaran</b>: pilih warga dan jenis iuran, isi jumlah (boleh sebagian/cicilan), lampirkan foto bukti bila ada, simpan. Sisa tunggakan terhitung otomatis.</li>
+<li>Pembayaran yang menunggu diperiksa ada di <b>Pembayaran menunggu konfirmasi</b>: bendahara konfirmasi setelah uang benar masuk, atau tolak/hapus bila salah.</li>
+<li>QRIS RT/RW: pilih gambar QRIS pengurus, simpan, tampilkan besar untuk warga, atau simpan gambarnya ke HP. Warga membayar dari aplikasi mereka; bendahara tetap memeriksa dan mengonfirmasi manual.</li>
+<li>Catat <b>Kas masuk &amp; keluar</b> dengan foto bukti, ingatkan tunggakan via WhatsApp, kirim kwitansi WA, lalu kirim/salin/unduh CSV/cetak <b>laporan otomatis bulanan</b>.</li>
+</ol>
+<div class="row"><a class="btn primary" href="aplikasi/iuran-warga.html">Coba Iuran Warga</a><button type="button" onclick="salinTautan('iuran-warga')">Salin tautan tutorial ini</button><button type="button" onclick="bagikanWaTutorial('iuran-warga')">Bagikan ke WhatsApp</button></div>
+</section>
+
+<section class="app" id="posyandu-anak">
+<span class="status">7 · Administrasi</span>
+<h2>Posyandu Anak</h2>
+<p class="muted">Untuk kader posyandu: data anak, timbang dan grafik, imunisasi, vitamin, ibu hamil, dan laporan bulanan.</p>
+<ol>
+<li>Simpan <b>jadwal posyandu berikutnya</b>, lalu kabari orang tua lewat WhatsApp atau salin kabar jadwal.</li>
+<li><b>Tambah anak</b>: nama, tanggal lahir, orang tua dan nomor WA, foto bila mau. Ketuk nama anak untuk riwayat anak itu saja.</li>
+<li>Saat posyandu, catat <b>kunjungan</b>: berat, tinggi, dan kehadiran bulan ini. Grafik berat/tinggi terbentuk dan ada peringatan bila berat tidak naik.</li>
+<li>Catat <b>imunisasi</b>, <b>Vitamin A &amp; obat cacing</b>, dan ingatkan orang tua via WhatsApp, termasuk yang belum ditimbang.</li>
+<li>Catat <b>data ibu &amp; kehamilan</b> dan ingatkan jadwal periksa WA.</li>
+<li>Kirim/salin/unduh CSV/cetak <b>laporan otomatis bulanan</b> kader.</li>
+</ol>
+<div class="row"><a class="btn primary" href="aplikasi/posyandu-anak.html">Coba Posyandu Anak</a><button type="button" onclick="salinTautan('posyandu-anak')">Salin tautan tutorial ini</button><button type="button" onclick="bagikanWaTutorial('posyandu-anak')">Bagikan ke WhatsApp</button></div>
+</section>
+
+<section class="app" id="arisan-warga">
+<span class="status">8 · Administrasi</span>
+<h2>Arisan Warga</h2>
+<p class="muted">Untuk bendahara arisan: beberapa kelompok, peserta, undian pemenang, tunggakan, kas, dan laporan.</p>
+<ol>
+<li><b>Tambah kelompok arisan</b>: nama kelompok, nominal iuran, dan jadwal putaran. Buka kelompok yang mau dikelola.</li>
+<li><b>Tambah peserta</b> dengan nomor WhatsApp dan foto bila mau. Ketuk nama peserta untuk detailnya saja.</li>
+<li><b>Catat pembayaran iuran</b> tiap putaran; boleh bayar sebagian, lampirkan foto bukti, sisa tunggakan terhitung.</li>
+<li>QRIS bendahara: simpan gambar QRIS, tampilkan besar, peserta membayar, bendahara memeriksa uang masuk lalu <b>Konfirmasi uang masuk</b> dan kirim kwitansi WA. Manual, bukan otomatis.</li>
+<li>Di <b>Undian &amp; giliran</b>, ketuk <b>Undi pemenang putaran ini</b>. Pemenang dan giliran tercatat; kabari pemenang ke WhatsApp dan tandai uang diserahkan bila sudah diberikan. Undian terakhir bisa dibatalkan bila salah ketuk.</li>
+<li>Lihat <b>kas arisan</b>, ingatkan iuran WA, lalu kirim/salin/unduh CSV/cetak laporan otomatis.</li>
+</ol>
+<div class="row"><a class="btn primary" href="aplikasi/arisan-warga.html">Coba Arisan Warga</a><button type="button" onclick="salinTautan('arisan-warga')">Salin tautan tutorial ini</button><button type="button" onclick="bagikanWaTutorial('arisan-warga')">Bagikan ke WhatsApp</button></div>
+</section>
+
+<section class="app" id="laundry-kiloan">
+<span class="status">9 · Bisnis dan keuangan</span>
+<h2>Laundry Kiloan</h2>
+<p class="muted">Untuk usaha laundry: order dan nomor nota otomatis, status cucian, kilat, antar-jemput, foto cucian, dan laporan.</p>
+<ol>
+<li>Atur <b>tarif layanan</b> kiloan/satuan dan <b>pengaturan usaha</b> dulu.</li>
+<li><b>Order baru</b>: nama dan WA pelanggan, layanan, jumlah kilo/pcs, kilat dan antar-jemput bila ada, DP, estimasi selesai, alamat/jadwal antar, dan foto cucian masuk. Simpan order; <b>nomor nota dibuat otomatis</b>.</li>
+<li>Di daftar order, majukan status cucian: diterima, dicuci, disetrika, siap diambil, sudah diambil. Order lewat estimasi ditandai terlambat.</li>
+<li>Ketuk <b>Nota</b> untuk melihat nota, lalu cetak nota, kirim nota WA, atau cetak nota Bluetooth dari APK (hubungkan printer dulu, tes cetak).</li>
+<li>Bayar sebagian atau tandai lunas; sisa bayar terhitung. Kirim kabar siap diambil WA dan pengingat bayar WA.</li>
+<li>Ketuk nama di <b>Pelanggan</b> untuk riwayat pelanggan itu saja. Kirim/salin/unduh CSV/cetak laporan otomatis.</li>
+</ol>
+<div class="row"><a class="btn primary" href="aplikasi/laundry-kiloan.html">Coba Laundry Kiloan</a><button type="button" onclick="salinTautan('laundry-kiloan')">Salin tautan tutorial ini</button><button type="button" onclick="bagikanWaTutorial('laundry-kiloan')">Bagikan ke WhatsApp</button></div>
+</section>
+
+<section class="app" id="stok-gudang">
+<span class="status">10 · Bisnis dan keuangan</span>
+<h2>Stok &amp; Gudang</h2>
+<p class="muted">Untuk gudang/toko: barcode, masuk-keluar, opname, rak, nilai stok, kedaluwarsa, kulakan, plus POS Plus mode stok.</p>
+<ol>
+<li><b>Tambah barang</b>: nama, barcode (pindai kamera atau ketik manual), stok awal (boleh desimal), satuan, lokasi rak, harga/nilai, tanggal kedaluwarsa, foto, dan supplier beserta WA.</li>
+<li>Catat <b>barang masuk/keluar</b> tiap ada perubahan. Ketuk nama barang untuk riwayat barang itu saja.</li>
+<li><b>Opname stok</b>: hitung fisik di rak, isi jumlah sebenarnya, selisih terhitung otomatis, simpan opname.</li>
+<li>Pantau ringkasan: nilai stok, stok menipis/habis, dan yang mendekati kedaluwarsa. Cari barang lewat nama atau barcode.</li>
+<li><b>Daftar kulakan</b>: kirim ke WhatsApp supplier atau unduh CSV kulakan. Kirim/salin/unduh CSV/cetak laporan otomatis dan riwayat mutasi.</li>
+</ol>
+<h3>POS Plus di Stok &amp; Gudang</h3>
+<p>Impor barang gudang ke POS Plus untuk jualan dari stok, cetak label barcode, catat pembelian supplier supaya stok bertambah, atur pegawai/komisi/shift, dan lihat laporan serta akuntansi. Harga di Stok &amp; Gudang adalah harga modal/nilai barang, jadi <b>harga jual POS harus diatur admin dulu</b> (Edit produk) — produk belum bisa dijual sebelum harga jualnya diisi, supaya tidak terjual seharga modal. Pembayaran non-tunai dicatat manual dan dikonfirmasi setelah uang masuk. Data POS Plus di satu HP kasir saja.</p>
+<div class="row"><a class="btn primary" href="aplikasi/stok-gudang.html">Coba Stok &amp; Gudang</a><button type="button" onclick="salinTautan('stok-gudang')">Salin tautan tutorial ini</button><button type="button" onclick="bagikanWaTutorial('stok-gudang')">Bagikan ke WhatsApp</button></div>
+</section>
+
+<section class="app" id="warung-makan-menu">
+<span class="status">11 · Bisnis dan keuangan</span>
+<h2>Warung Makan Menu</h2>
+<p class="muted">Untuk warung makan/resto: menu foto, antrean pesanan, status masak, struk, laporan, plus mode resto QR menu dan layar dapur.</p>
+<ol>
+<li><b>Tambah menu</b>: nama, harga, porsi, foto menu, dan status tersedia/habis. Ketuk nama menu untuk detailnya.</li>
+<li>Bagikan <b>menu/katalog WA</b> atau salin katalog menu untuk dibagikan.</li>
+<li><b>Pesanan baru</b>: nama/WA pembeli, menu dan jumlah, catatan, makan di tempat/bungkus, lalu simpan. Nomor antrean terbentuk.</li>
+<li>Di daftar pesanan, majukan status masak sampai siap/selesai, kabari siap WA, bayar sebagian/lunas, dan konfirmasi QRIS masuk setelah memeriksa uangnya (manual).</li>
+<li>Ketuk <b>Struk</b> untuk cetak struk, kirim struk WA, atau cetak struk Bluetooth dari APK. Atur QRIS dan printer di pengaturan warung.</li>
+<li>Ketuk nama di <b>Pelanggan</b> untuk riwayatnya. Kirim/salin/unduh CSV/cetak laporan otomatis.</li>
+</ol>
+<h3>Mode resto POS Plus: meja, QR menu, layar dapur</h3>
+<ol>
+<li>Di POS Plus mode resto, impor menu warung, lalu <b>tambah meja</b> (misalnya Meja 1, Meja 2).</li>
+<li>Buat <b>QR menu tiap meja</b>, cetak QR-nya, tempel di meja. Isi <b>WhatsApp pemilik yang valid</b> dulu di Pengaturan POS Plus — QR tidak dibuat bila nomornya kosong/tidak valid. Menu habis, nonaktif, dan contoh tidak ikut QR; buat QR baru bila harga/menu berubah.</li>
+<li>Pelanggan memindai QR, memilih menu dan jumlah, mengisi <b>nama (wajib)</b>/catatan, lalu mengirim pesanan sebagai pesan WhatsApp ke warung. Tanpa memasang aplikasi. Harga di QR adalah harga saat QR dibuat; warung memverifikasi harga dan ketersediaan sebelum pembayaran.</li>
+<li>Warung memeriksa pesan itu, memasukkannya ke pesanan warung, lalu dapur memantau <b>Layar dapur</b>: mulai masak, tandai siap, selesaikan.</li>
+<li>Transaksi POS, piutang, poin, pegawai/komisi, shift, pembelian, pengeluaran, laporan dan akuntansi sama seperti POS Plus lainnya.</li>
+</ol>
+<div class="row"><a class="btn primary" href="aplikasi/warung-makan-menu.html">Coba Warung Makan</a><button type="button" onclick="salinTautan('warung-makan-menu')">Salin tautan tutorial ini</button><button type="button" onclick="bagikanWaTutorial('warung-makan-menu')">Bagikan ke WhatsApp</button></div>
+</section>
+
+<section class="app" id="toko-sembako-stok">
+<span class="status">12 · Bisnis dan keuangan</span>
+<h2>Toko Sembako Stok</h2>
+<p class="muted">Untuk toko sembako: barcode, satuan dus-renteng-sachet, harga modal/ecer/grosir, laba, opname, kedaluwarsa, kulakan agen, plus POS Plus.</p>
+<ol>
+<li><b>Tambah barang sembako</b>: nama, barcode (pindai kamera dengan kotak bidik atau ketik manual), satuan kecil dan besar beserta isi konversinya (misalnya 1 dus = 12 renteng, 1 renteng = 10 sachet), stok, harga modal, harga ecer, harga grosir, kedaluwarsa, foto, dan supplier/agen WA.</li>
+<li>Laba per satuan terhitung otomatis dari modal dan harga jual. Pantau stok aman, menipis, habis, dan kedaluwarsa.</li>
+<li>Catat <b>barang masuk/keluar</b>; stok satuan besar dan kecil menyesuaikan konversi. Ketuk nama barang untuk riwayatnya saja.</li>
+<li><b>Opname stok</b>: isi hitungan fisik, selisih terhitung otomatis, simpan.</li>
+<li><b>Daftar kulakan ke agen</b>: kirim daftar kulakan WA agen, kulakan WA supplier per barang, unduh CSV, dan lihat harga terakhir.</li>
+<li>Kirim/salin/unduh CSV/cetak laporan otomatis dan riwayat barang masuk-keluar.</li>
+</ol>
+<h3>POS Plus di Toko Sembako</h3>
+<p>Impor barang sembako ke kasir POS Plus: scan barcode saat jualan, satuan dan harga grosir terbawa (jumlah kg/liter bisa desimal), diskon/PPN, poin, piutang pelanggan, komisi pegawai, shift kasir, pembelian supplier, label barcode, laporan dan akuntansi. QRIS/e-wallet/transfer/kartu dicatat manual dan dikonfirmasi setelah uang masuk. Data POS Plus di satu HP kasir saja.</p>
+<div class="row"><a class="btn primary" href="aplikasi/toko-sembako-stok.html">Coba Toko Sembako</a><button type="button" onclick="salinTautan('toko-sembako-stok')">Salin tautan tutorial ini</button><button type="button" onclick="bagikanWaTutorial('toko-sembako-stok')">Bagikan ke WhatsApp</button></div>
+</section>
+
+<section class="app" id="pengumuman-rw">
+<span class="status">13 · Administrasi</span>
+<h2>Pengumuman RW</h2>
+<p class="muted">Untuk pengurus RT/RW: pengumuman berkategori dengan foto, penanda hari ini, bagikan WhatsApp, arsip, dan laporan.</p>
+<ol>
+<li>Isi <b>Pengaturan RW/RT</b> dulu supaya nama wilayah tampil benar.</li>
+<li><b>Tambah pengumuman</b>: judul, isi, kategori (kegiatan, keamanan, kesehatan, dan lain-lain), tanggal, dan foto pengumuman bila ada.</li>
+<li>Pengumuman aktif tampil dengan penanda <b>hari ini</b> bila tanggalnya hari ini. Ketuk pengumuman untuk detailnya.</li>
+<li>Di detail: <b>Bagikan ke WhatsApp warga</b>/grup, salin pengumuman, simpan foto ke HP, edit, tandai selesai, atau arsipkan.</li>
+<li>Pengumuman lama masuk <b>arsip</b> dan bisa diaktifkan lagi bila perlu diumumkan ulang.</li>
+<li>Kirim/salin/unduh CSV/cetak <b>laporan otomatis</b> pengumuman bulan ini.</li>
+</ol>
+<div class="row"><a class="btn primary" href="aplikasi/pengumuman-rw.html">Coba Pengumuman RW</a><button type="button" onclick="salinTautan('pengumuman-rw')">Salin tautan tutorial ini</button><button type="button" onclick="bagikanWaTutorial('pengumuman-rw')">Bagikan ke WhatsApp</button></div>
+</section>
+
+<section class="panel" id="jasa">
+<span class="status">Jasa pembuatan</span>
+<h2>Butuh aplikasi, website, atau landing page sendiri?</h2>
+<p>Selain 13 aplikasi siap pakai, SewanApp Store menerima <b>jasa pembuatan APK Android</b>, <b>pembuatan website</b>, dan <b>pembuatan landing page</b> untuk usaha, sekolah, RT/RW, dan komunitas. Ceritakan kebutuhanmu lewat WhatsApp; harga dibicarakan dulu sesuai kebutuhan, tidak ada pembayaran otomatis.</p>
+<div class="row">
+<button type="button" class="primary" onclick="jasaWa('APK Android')">Tanya jasa APK</button>
+<button type="button" onclick="jasaWa('website')">Tanya jasa website</button>
+<button type="button" onclick="jasaWa('landing page')">Tanya jasa landing page</button>
+<a class="btn" href="./#jasa">Lihat di katalog</a>
+</div>
+</section>
+
+<footer>SewanApp Store — trial 7 hari tiap aplikasi, lanjut Rp29.000/bulan per aplikasi, aktivasi manual lewat WhatsApp pemilik. Tutorial ini mengikuti fitur aplikasi versi katalog/APK <span id="versiTutorial">1.0.18</span>.</footer>
+</main>
+
+<script>
+function tautanTutorial(slug){
+  if(window.sewanUrlTutorial)return sewanUrlTutorial(slug||'');
+  return 'https://mencedel51-spec.github.io/sewanapp-store/tutorial.html'+(slug?'#'+slug:'');
+}
+function salinTautan(slug){
+  var t=tautanTutorial(slug);
+  function manual(){if(window.sewanAlert)sewanAlert('Salin tautan tutorial ini:\n\n'+t);}
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(t).then(function(){
+      if(window.sewanAlert)sewanAlert('Tautan tutorial sudah disalin:\n\n'+t);
+    },manual);
+  }else manual();
+}
+function bagikanWaTutorial(slug){
+  var teks='Tutorial cara pakai SewanApp Store (13 aplikasi, trial 7 hari, lanjut Rp29.000/bulan):\n'+tautanTutorial(slug);
+  /* Tanpa nomor tujuan: api.whatsapp.com/send membuka pemilih kontak/grup. */
+  if(window.sewanBukaWa)sewanBukaWa('',teks);
+  else window.open('https://api.whatsapp.com/send?text='+encodeURIComponent(teks),'_blank');
+}
+function jasaWa(jenis){
+  var teks='Halo Kak, saya mau tanya jasa pembuatan '+jenis+' di SewanApp Store. Kebutuhan saya: ';
+  if(window.sewanBukaWa)sewanBukaWa('6289675521808',teks);
+  else window.open('https://wa.me/6289675521808?text='+encodeURIComponent(teks),'_blank');
+}
+function gantiTema(){
+  var sekarang=document.documentElement.getAttribute('data-theme');
+  var gelapSistem=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches;
+  var berikut=(sekarang==='dark'||(!sekarang&&gelapSistem))?'light':'dark';
+  document.documentElement.setAttribute('data-theme',berikut);
+  try{localStorage.setItem('sewanapp-tema',berikut);}catch(e){}
+}
+try{
+  var temaTersimpan=localStorage.getItem('sewanapp-tema');
+  if(temaTersimpan==='dark'||temaTersimpan==='light')document.documentElement.setAttribute('data-theme',temaTersimpan);
+  if(window.SEWAN_VERSI_APK)document.getElementById('versiTutorial').textContent=SEWAN_VERSI_APK;
+}catch(e){}
+</script>
+</body>
+</html>

@@ -34,8 +34,7 @@ input,select,textarea,button{max-width:100%;min-width:0}
 button{white-space:normal;overflow-wrap:anywhere}
 p,h1,h2,h3,b,span,label{overflow-wrap:anywhere}
 @media(max-width:420px){main{padding:10px}.card{padding:12px}header{padding:16px 14px}button{padding:10px 8px}.stats{grid-template-columns:repeat(auto-fit,minmax(88px,1fr))}}
-</style><script src="../dialog.js?v=20261226a"></script><script src="../berkas.js?v=20261226b"></script><script src="pemindai.js?v=20261226a"></script></head><body>
-<script src="../dialog.js?v=20261226a"></script><script src="../berkas.js?v=20261226b"></script></head><body>
+</style><script src="../dialog.js?v=20261226c"></script><script src="../berkas.js?v=20261226c"></script><script src="pemindai.js?v=20261226c"></script></head><body>
 <header><h1 id="judulRw">Pengumuman RW</h1><p>SewanApp Store · Trial 7 hari · Rp29.000/bulan</p></header>
 <main>
 <section class="card"><h2>Ringkasan pengumuman</h2><div class="stats" id="ringkasan"></div><div id="peringatan"></div></section>
@@ -125,7 +124,7 @@ function migrasi(d){
  return d;
 }
 try{const mentah=localStorage.getItem(KEY);db=mentah?migrasi(JSON.parse(mentah)):contohData()}catch(e){db=contohData()}
-function simpan(){localStorage.setItem(KEY,JSON.stringify(db));render();if(window.SewanSync)SewanSync.push()}
+function simpan(){try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){render();if(window.sewanAlert)sewanAlert('Data belum tersimpan di HP ini. Penyimpanan mungkin penuh. Hapus foto atau data lama, kosongkan ruang, lalu coba simpan lagi. Data yang tampil sekarang belum tentu aman bila aplikasi ditutup.');else alert('Data belum tersimpan di HP ini. Penyimpanan mungkin penuh. Hapus foto atau data lama, kosongkan ruang, lalu coba simpan lagi. Data yang tampil sekarang belum tentu aman bila aplikasi ditutup.');return false}render();if(window.SewanSync)SewanSync.push();return true}
 function pengumumanById(id){return db.pengumuman.find(p=>String(p.id)===String(id))}
 function selisihHari(t){if(!t)return 9999;const a=new Date(hariIni()+'T00:00:00'),b=new Date(String(t).slice(0,10)+'T00:00:00');return Math.round((b-a)/86400000)}
 const penanda=p=>{
@@ -182,12 +181,12 @@ function tambah(){
  const data={judul,isi,kategori:document.getElementById('kategori').value,
   tanggal:document.getElementById('tanggal').value,jam:document.getElementById('jam').value,
   tempat:document.getElementById('tempat').value.trim(),status:document.getElementById('status').value,foto:fotoTmp};
- if(editId!=null){const p=pengumumanById(editId);if(p)Object.assign(p,data);editId=null;
+ if(editId!=null){const p=pengumumanById(editId);if(p){Object.assign(p,data);delete p.contoh}editId=null;
   document.getElementById('judulForm').textContent='Tambah pengumuman';
   document.getElementById('btnSimpan').textContent='Tambah pengumuman';
   document.getElementById('btnBatalEdit').style.display='none';
  }else db.pengumuman.push(normalPengumuman(Object.assign({id:uid()},data)));
- kosongForm();simpan();sewanAlert('Pengumuman tersimpan. Ketuk judulnya untuk membagikan ke WhatsApp warga.');
+ kosongForm();if(simpan())sewanAlert('Pengumuman tersimpan. Ketuk judulnya untuk membagikan ke WhatsApp warga.');
 }
 function editPengumuman(id){const p=pengumumanById(id);if(!p)return;editId=p.id;
  document.getElementById('judul').value=p.judul;document.getElementById('isi').value=p.isi;
@@ -224,7 +223,7 @@ function simpanPengaturan(){
  db.pengaturan.rt=document.getElementById('rt').value.trim();
  db.pengaturan.pengurus=document.getElementById('pengurus').value.trim();
  db.pengaturan.waGrup=document.getElementById('waGrup').value.trim();
- localStorage.setItem(KEY,JSON.stringify(db));if(window.SewanSync)SewanSync.push();render();
+ simpan();
 }
 function hapusContoh(){
  if(!db.pengumuman.some(p=>p.contoh)){sewanAlert('Data contoh sudah tidak ada.');return}
@@ -233,60 +232,68 @@ function hapusContoh(){
 function resetData(){
  sewanConfirm('Hapus SEMUA data Pengumuman RW di HP ini? Bila sudah login, data kosong ini juga tersinkron ke akunmu.',()=>{
   db={pengumuman:[],pengaturan:{rw:'',rt:'',pengurus:'',waGrup:''}};detailId=null;batalEdit();simpan();});}
+function pengumumanAsli(){return db.pengumuman.filter(p=>!p.contoh)}
 function teksLaporan(){
- const bulanIni=hariIni().slice(0,7);
- const bulan=db.pengumuman.filter(p=>String(p.tanggal).slice(0,7)===bulanIni);
- const aktif=db.pengumuman.filter(p=>p.status==='Aktif');
+ const bulanIni=hariIni().slice(0,7),asli=pengumumanAsli();
+ const bulan=asli.filter(p=>String(p.tanggal).slice(0,7)===bulanIni);
+ const aktif=asli.filter(p=>p.status==='Aktif');
  const terdekat=aktif.filter(p=>p.tanggal&&selisihHari(p.tanggal)>=0)
   .sort((a,b)=>String(a.tanggal).localeCompare(String(b.tanggal))).slice(0,5);
  let t='LAPORAN PENGUMUMAN — '+namaWilayah()+'\n'+tglIndo(hariIni())+'\n';
  t+='Pengumuman bulan ini: '+bulan.length+'\n';
  t+='Pengumuman aktif: '+aktif.length+'\n';
- t+='Arsip: '+db.pengumuman.filter(p=>p.status!=='Aktif').length+'\n';
+ t+='Arsip: '+asli.filter(p=>p.status!=='Aktif').length+'\n';
  KATEGORI.forEach(k=>{const n=bulan.filter(p=>p.kategori===k).length;if(n)t+='- '+k+' bulan ini: '+n+'\n';});
  if(terdekat.length)t+='\nKegiatan terdekat:\n'+terdekat.map(p=>'- '+p.judul+': '+tglIndo(p.tanggal)+(p.jam?' pukul '+p.jam:'')+(p.tempat?' di '+p.tempat:'')).join('\n')+'\n';
- if(!db.pengumuman.length)t+='\nLaporan kosong: belum ada pengumuman tercatat.';
+ if(!asli.length)t+='\nLaporan kosong: belum ada pengumuman asli tercatat, data contoh tidak ikut laporan.';
  return t;
 }
 function laporanWa(){
- if(!db.pengumuman.length){sewanAlert('Belum ada pengumuman. Tambah pengumuman dulu, laporan terbentuk otomatis.');return}
+ if(!pengumumanAsli().length){sewanAlert('Belum ada pengumuman asli. Tambah pengumumanmu dulu, data contoh tidak ikut laporan.');return}
  bukaWa(db.pengaturan.waGrup,teksLaporan());}
 function salinLaporan(){
+ if(!pengumumanAsli().length){sewanAlert('Belum ada pengumuman asli. Tambah pengumumanmu dulu, data contoh tidak ikut laporan.');return}
  const t=teksLaporan();
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(()=>sewanAlert('Laporan sudah disalin. Tempel di WhatsApp atau aplikasi lain.'),()=>sewanAlert(t));
  else sewanAlert(t);}
+function csvDari(rows){return rows.map(r=>r.map(x=>{
+ if(typeof x==='number'&&Number.isFinite(x))return '"'+x+'"';
+ let t=String(x==null?'':x).replace(/"/g,'""');
+ if(/^[\s\t\r]*[=+\-@]/.test(t))t="'"+t;
+ return '"'+t+'"'}).join(';')).join('\n')}
 function laporanCsv(){
- if(!db.pengumuman.length){sewanAlert('Belum ada pengumuman untuk diunduh.');return}
+ if(!pengumumanAsli().length){sewanAlert('Belum ada pengumuman asli untuk diunduh. Data contoh tidak ikut laporan.');return}
  const baris=[['Judul','Kategori','Isi','Tanggal','Jam','Tempat','Status']];
- db.pengumuman.forEach(p=>baris.push([p.judul,p.kategori,p.isi,p.tanggal,p.jam,p.tempat,p.status]));
- const csv=baris.map(r=>r.map(x=>'"'+String(x??'').replace(/"/g,'""')+'"').join(';')).join('\n');
+ pengumumanAsli().forEach(p=>baris.push([p.judul,p.kategori,p.isi,p.tanggal,p.jam,p.tempat,p.status]));
+ const csv=csvDari(baris);
  if(window.sewanUnduhCsv)sewanUnduhCsv(csv,'laporan-pengumuman-rw.csv','Laporan Pengumuman RW');
  else sewanAlert('Unduh CSV tidak tersedia di browser ini.');}
 function cetakLaporan(){
- if(!db.pengumuman.length){sewanAlert('Belum ada pengumuman untuk dicetak.');return}
+ if(!pengumumanAsli().length){sewanAlert('Belum ada pengumuman asli untuk dicetak. Data contoh tidak ikut laporan.');return}
  if(window.sewanCetak)sewanCetak('Laporan Pengumuman RW');
  else sewanAlert('Cetak tidak tersedia di browser ini. Unduh laporan CSV saja.');}
 function kartuPengumuman(p){
  return '<button class="nama-kartu" onclick="lihatDetail('+p.id+')">'+
   (p.foto?'<img src="'+p.foto+'" alt="Foto pengumuman">':'<span class="inisial">📢</span>')+
-  '<span class="isi"><b>'+esc(p.judul)+'</b> <span class="badge">'+esc(p.kategori)+'</span> '+penanda(p)+
+  '<span class="isi"><b>'+esc(p.judul)+'</b>'+(p.contoh?' <span class="badge warn">Contoh</span>':'')+' <span class="badge">'+esc(p.kategori)+'</span> '+penanda(p)+
   '<br><span class="muted">'+(p.tanggal?tglIndo(p.tanggal)+(p.jam?' pukul '+esc(p.jam):''):'Tanpa tanggal')+(p.tempat?' · '+esc(p.tempat):'')+'</span></span>'+
   '<span class="panah">›</span></button>';
 }
 function render(){
  const aktif=db.pengumuman.filter(p=>p.status==='Aktif');
- const hariIniList=aktif.filter(p=>selisihHari(p.tanggal)===0);
- const dekat=aktif.filter(p=>{const s=selisihHari(p.tanggal);return s>0&&s<=7});
+ const aktifAsli=aktif.filter(p=>!p.contoh);
+ const hariIniList=aktifAsli.filter(p=>selisihHari(p.tanggal)===0);
+ const dekat=aktifAsli.filter(p=>{const s=selisihHari(p.tanggal);return s>0&&s<=7});
  const bulanIni=hariIni().slice(0,7);
  document.getElementById('ringkasan').innerHTML=
-  '<div class="stat"><b>'+aktif.length+'</b>Pengumuman aktif</div>'+
+  '<div class="stat"><b>'+aktifAsli.length+'</b>Pengumuman aktif</div>'+
   '<div class="stat"><b>'+hariIniList.length+'</b>Kegiatan hari ini</div>'+
   '<div class="stat"><b>'+dekat.length+'</b>Kegiatan dekat</div>'+
-  '<div class="stat"><b>'+db.pengumuman.filter(p=>String(p.tanggal).slice(0,7)===bulanIni).length+'</b>Bulan ini</div>';
+  '<div class="stat"><b>'+pengumumanAsli().filter(p=>String(p.tanggal).slice(0,7)===bulanIni).length+'</b>Bulan ini</div>';
  let peringatan='';
  if(hariIniList.length)peringatan+='<div class="peringatan-box">📅 Hari ini: '+hariIniList.map(p=>esc(p.judul)+(p.jam?' pukul '+esc(p.jam):'')).join(', ')+'.</div>';
  if(dekat.length)peringatan+='<div class="peringatan-box">⏰ Kegiatan dekat: '+dekat.map(p=>esc(p.judul)+' ('+tglIndo(p.tanggal)+')').join(', ')+'.</div>';
- if(!db.pengumuman.length)peringatan+='<div class="peringatan-box">Belum ada pengumuman. Isi formulir Tambah pengumuman di bawah, ringkasan dan laporan terbentuk otomatis.</div>';
+ if(!pengumumanAsli().length)peringatan+='<div class="peringatan-box">Belum ada pengumuman asli. Isi formulir Tambah pengumuman di bawah, ringkasan dan laporan terbentuk otomatis. Data contoh tidak ikut laporan.</div>';
  document.getElementById('peringatan').innerHTML=peringatan;
  const cari=(document.getElementById('cari').value||'').toLowerCase();
  const saring=document.getElementById('saring').value;
@@ -331,6 +338,6 @@ function render(){
 }
 kosongForm();render();
 </script>
-<script src="../server-sinkron/config.js"></script><script src="../server-sinkron/sinkron.js?v=20261226a"></script>
-<script>SewanSync.init({app:'pengumuman-rw',storageKey:KEY,get:function(){return db},set:function(d){if(!d)return;db=migrasi(d);localStorage.setItem(KEY,JSON.stringify(db));render()}});</script>
+<script src="../server-sinkron/config.js"></script><script src="../server-sinkron/sinkron.js?v=20261226c"></script>
+<script>SewanSync.init({app:'pengumuman-rw',storageKey:KEY,get:function(){return db},set:function(d){if(!d)return;db=migrasi(d);try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){if(window.sewanAlert)sewanAlert('Data belum tersimpan di HP ini. Penyimpanan mungkin penuh. Hapus foto atau data lama, kosongkan ruang, lalu coba simpan lagi. Data yang tampil sekarang belum tentu aman bila aplikasi ditutup.')}render()}});</script>
 </body></html>

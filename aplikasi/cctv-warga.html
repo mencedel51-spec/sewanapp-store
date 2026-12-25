@@ -26,13 +26,13 @@ th,td{overflow-wrap:anywhere;word-break:break-word}
 p,h1,h2,h3,b,span,label{overflow-wrap:anywhere}
 .stats{grid-template-columns:repeat(auto-fit,minmax(88px,1fr))}
 @media(max-width:420px){main{padding:10px}.card{padding:12px}header{padding:16px 14px}button{padding:10px 8px}}
-</style><script src="../dialog.js?v=20261226a"></script><script src="../berkas.js?v=20261226a"></script></head><body>
+</style><script src="../dialog.js?v=20261226c"></script><script src="../berkas.js?v=20261226c"></script></head><body>
 <header><h1>CCTV Warga</h1><p>SewanApp Store · Trial 7 hari · Rp29.000/bulan</p></header>
 <main>
-<section class="card"><h2>Ringkasan</h2><p class="muted">Daftar titik kamera kampung dan statusnya. Isi alamat stream bila kamera sudah terhubung.</p><div class="stats" id="ringkasan"></div></section>
+<section class="card"><h2>Ringkasan</h2><p class="muted">Daftar titik kamera kampung dan statusnya. Bila kamera menyediakan alamat <b>gambar/snapshot</b> (https), gambar itu tampil di daftar — ini <b>bukan video langsung/live stream</b>, gambar hanya dimuat saat halaman dibuka. <b>Status kamera diisi manual</b> oleh pengurus dan <b>tidak dicek otomatis</b> oleh aplikasi; ubah statusnya sendiri bila kamera mati atau selesai perawatan.</p><div class="stats" id="ringkasan"></div></section>
 <section class="card"><h2>Tambah data</h2><div id="formulir"></div>
 <button onclick="tambah()">Tambah</button></section>
-<section class="card"><h2>Daftar</h2>
+<section class="card"><h2>Daftar kamera</h2><p class="muted">Tiap kamera punya tombol <b>Laporkan WA</b> untuk melaporkan titik itu lewat WhatsApp. Gambar yang tampil adalah snapshot dari alamat gambar kamera, bukan video langsung. Bila gambar tidak tampil, alamat snapshot mungkin salah atau kamera sedang offline — status manualnya tidak berubah sendiri.</p>
 <input id="cari" type="search" placeholder="Cari…" oninput="__sewanApp.render()">
 <select id="saring" onchange="__sewanApp.render()"><option value="">Semua status</option></select>
 <div id="daftar"></div>
@@ -40,8 +40,61 @@ p,h1,h2,h3,b,span,label{overflow-wrap:anywhere}
 <section class="card"><button class="danger" onclick="resetData()">Hapus semua data di HP ini</button>
 <p class="muted">Daftar untuk trial 7 hari lewat kartu Akun di atas. Setelah login, data tersinkron antar HP dengan akun yang sama. Hari ke-8 aplikasi menjadi mode lihat saja sampai aktivasi Rp29.000/bulan via WhatsApp, data tidak dihapus. Tersedia juga versi APK dari katalog SewanApp Store.</p></section>
 </main>
-<script>window.APP_CONFIG={"slug": "cctv-warga", "title": "CCTV Warga", "sub": "Daftar titik kamera kampung dan statusnya. Isi alamat stream bila kamera sudah terhubung.", "statusField": "status", "mediaField": "stream", "waLabel": "Laporkan WA", "fields": [{"id": "titik", "label": "Nama titik kamera", "type": "text", "required": true}, {"id": "lokasi", "label": "Lokasi", "type": "text"}, {"id": "status", "label": "Status kamera", "type": "select", "options": ["Online", "Offline", "Perawatan", "Belum terhubung"]}, {"id": "stream", "label": "Alamat stream/gambar kamera (https, boleh kosong)", "type": "text"}, {"id": "catatan", "label": "Catatan", "type": "text"}], "contoh": [{"titik": "Contoh: Gerbang RW", "lokasi": "Pintu masuk kampung", "status": "Belum terhubung", "stream": "", "catatan": "Menunggu kamera dipasang"}]};</script>
+<script>window.APP_CONFIG={"slug": "cctv-warga", "title": "CCTV Warga", "sub": "Daftar titik kamera kampung. Alamat gambar/snapshot tampil sebagai gambar (bukan video langsung); status kamera diisi manual, tidak dicek otomatis.", "statusField": "status", "mediaField": "stream", "waLabel": "Laporkan WA", "fields": [{"id": "titik", "label": "Nama titik kamera", "type": "text", "required": true}, {"id": "lokasi", "label": "Lokasi", "type": "text"}, {"id": "status", "label": "Status kamera (diisi manual, tidak dicek otomatis)", "type": "select", "options": ["Online", "Offline", "Perawatan", "Belum terhubung"]}, {"id": "stream", "label": "Alamat gambar/snapshot kamera (https, boleh kosong) — bukan video langsung", "type": "text"}, {"id": "catatan", "label": "Catatan", "type": "text"}], "contoh": [{"titik": "Contoh: Gerbang RW", "lokasi": "Pintu masuk kampung", "status": "Belum terhubung", "stream": "", "catatan": "Menunggu kamera dipasang"}]};</script>
+<script>
+/* umum.js hanya menampilkan tombol WA per data bila ada field wa/telepon
+   atau APP_CONFIG.waPesan. CCTV tidak punya nomor WA, jadi waPesan di sini
+   yang membuat tombol "Laporkan WA" tampil di tiap kamera. */
+window.APP_CONFIG.waPesan=function(item){
+ var baris=['Laporan CCTV warga: '+(item.titik||'Kamera')];
+ if(item.lokasi)baris.push('Lokasi: '+item.lokasi);
+ baris.push('Status (diisi manual, tidak dicek otomatis): '+(item.status||'Belum terhubung'));
+ if(item.stream)baris.push('Gambar/snapshot kamera (bukan video langsung): '+item.stream);
+ if(item.catatan)baris.push('Catatan: '+item.catatan);
+ return baris.join('\n');
+};
+</script>
 <script src="umum.js"></script>
-<script src="../server-sinkron/config.js"></script><script src="../server-sinkron/sinkron.js?v=20261226a"></script>
+<script>
+/* Data contoh tidak ikut laporan CSV/WA dan tidak dilaporkan lewat WA. */
+(function(){
+ function asli(){return (__sewanApp.db.items||[]).filter(function(x){return !x.contoh&&!/^Contoh:/.test(x.titik||'')})}
+ var ingatkanAsli=window.ingatkanWa;
+ window.ingatkanWa=function(id){
+  var item=(__sewanApp.db.items||[]).find(function(x){return x.id===id});
+  if(!item)return;
+  if(item.contoh||/^Contoh:/.test(item.titik||''))
+   return sewanAlert('Ini kamera contoh, tidak dilaporkan lewat WhatsApp. Tambah kamera asli dulu, lalu ketuk Laporkan WA pada kamera itu.');
+  ingatkanAsli(id);
+ };
+ window.unduhCsv=function(){
+  var daftar=asli();
+  if(!daftar.length)return sewanAlert('CSV masih kosong: belum ada kamera asli. Data contoh tidak ikut CSV; tambah kamera dulu.');
+  var fields=window.APP_CONFIG.fields;
+  var rows=[fields.map(function(f){return f.label})].concat(daftar.map(function(item){
+   return fields.map(function(f){return item[f.id]==null?'':item[f.id]})}));
+  var csv='\ufeff'+rows.map(function(r){return r.map(function(x){
+   var t=String(x).replace(/"/g,'""');
+   if(/^[=+\-@]/.test(t))t="'"+t;
+   return '"'+t+'"';}).join(';')}).join('\n');
+  sewanUnduhCsv(csv,'cctv-warga.csv','Rekap CCTV Warga');
+ };
+ window.bagikanWa=function(){
+  var daftar=asli();
+  if(!daftar.length)return sewanAlert('Belum ada kamera asli untuk dibagikan. Data contoh tidak ikut laporan; tambah kamera dulu.');
+  var baris=['*CCTV Warga — SewanApp Store*','Total kamera: '+daftar.length,
+   'Status diisi manual dan tidak dicek otomatis. Gambar yang tampil adalah snapshot, bukan video langsung.',''];
+  daftar.forEach(function(item){
+   baris.push('- '+(item.titik||'Kamera')+(item.lokasi?' · '+item.lokasi:'')+' · '+(item.status||'Belum terhubung')+(item.catatan?' · '+item.catatan:''));
+  });
+  window.open('https://api.whatsapp.com/send?text='+encodeURIComponent(baris.join('\n')),'_blank');
+ };
+ /* Tombol Bagikan rekap WA dibuat umum.js dan mengikat fungsi lama,
+    jadi ikat ulang ke versi tanpa data contoh di atas. */
+ var tombolBagikan=document.getElementById('bagikanWaBtn');
+ if(tombolBagikan)tombolBagikan.onclick=window.bagikanWa;
+})();
+</script>
+<script src="../server-sinkron/config.js"></script><script src="../server-sinkron/sinkron.js?v=20261226c"></script>
 <script>SewanSync.init({app:'cctv-warga',storageKey:__sewanApp.KEY,get:function(){return __sewanApp.db},set:function(d){if(d&&Array.isArray(d.items)){__sewanApp.db=d;localStorage.setItem(__sewanApp.KEY,JSON.stringify(d));__sewanApp.render()}}});</script>
 </body></html>
