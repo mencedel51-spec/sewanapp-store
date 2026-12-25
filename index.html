@@ -456,9 +456,9 @@ const seed={
 };
 let db;
 try{db=JSON.parse(localStorage.getItem(KEY))||structuredClone(seed)}catch(e){db=structuredClone(seed)}
-// Katalog 25 Des 2026 malam: semua aplikasi siap pakai, Bengkel Motor Servis dihapus.
+// Katalog 25 Des 2026 malam: semua aplikasi siap pakai, aplikasi bengkel dihapus.
 // Katalog lama tersimpan di browser pengunjung dimigrasikan: produk dikenal diganti versi
-// siap pakai, Bengkel hilang, produk baru ditambahkan, Absen Karyawan/Murid tetap teratas.
+// siap pakai, aplikasi bengkel hilang, produk baru ditambahkan, Absen Karyawan/Murid tetap teratas.
 (function(){const ganti={'SALON-001':'ABSEN-KARYAWAN-001','KONTRAKAN-001':'ABSEN-MURID-001','ANTAR-001':'STOK-001'};
  const seedById={};seed.products.forEach(p=>seedById[p.id]=p);
  let berubah=false;const seen=new Set();
