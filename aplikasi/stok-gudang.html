@@ -103,6 +103,6 @@ function unduhCsvShare(csv,namaFile,judul){sewanUnduhCsv(csv,namaFile,judul)}
 function bagikanWaTeks(teks){window.open('https://wa.me/?text='+encodeURIComponent(teks),'_blank')}
 function bagikanWa(){const perlu=db.barang.filter(b=>b.stok<=b.batas);bagikanWaTeks(['*Daftar kulakan Stok & Gudang*'].concat(perlu.length?perlu.map(b=>'- '+b.nama+': sisa '+b.stok+' '+b.satuan):['Stok aman, belum ada yang menipis.']).join('\n'))}
 render();
-</script><script src="../server-sinkron/config.js"></script><script src="../server-sinkron/sinkron.js?v=20261225e"></script>
+</script><script src="../server-sinkron/config.js"></script><script src="../server-sinkron/sinkron.js?v=20261225f"></script>
 <script>SewanSync.init({app:'stok-gudang',storageKey:KEY,get:function(){return db},set:function(d){db=d&&Array.isArray(d.barang)?d:db;if(!Array.isArray(db.mutasi))db.mutasi=[];localStorage.setItem(KEY,JSON.stringify(db));render()}});</script>
 </body></html>

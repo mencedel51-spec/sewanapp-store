@@ -42,6 +42,6 @@ p,h1,h2,h3,b,span,label{overflow-wrap:anywhere}
 </main>
 <script>window.APP_CONFIG={"slug": "jadwal-ronda", "title": "Jadwal Ronda RT", "sub": "Giliran ronda warga, tukar jadwal, dan absen jaga.", "statusField": "status", "waLabel": "Ingatkan jaga WA", "dateField": "tanggal", "dueField": "tanggal", "fields": [{"id": "nama", "label": "Nama warga", "type": "text", "required": true}, {"id": "tanggal", "label": "Tanggal jaga", "type": "date", "required": true}, {"id": "regu", "label": "Regu / wilayah", "type": "text"}, {"id": "status", "label": "Status", "type": "select", "options": ["Terjadwal", "Hadir", "Tukar jadwal", "Tidak hadir"]}, {"id": "catatan", "label": "Catatan", "type": "text"}, {"id": "wa", "label": "No. WhatsApp warga", "type": "text", "placeholder": "08xxxxxxxxxx"}], "contoh": [{"nama": "Contoh: Pak Budi", "tanggal": "2026-12-26", "regu": "RT 06", "status": "Terjadwal", "catatan": ""}]};</script>
 <script src="umum.js"></script>
-<script src="../server-sinkron/config.js"></script><script src="../server-sinkron/sinkron.js?v=20261225e"></script>
+<script src="../server-sinkron/config.js"></script><script src="../server-sinkron/sinkron.js?v=20261225f"></script>
 <script>SewanSync.init({app:'jadwal-ronda',storageKey:__sewanApp.KEY,get:function(){return __sewanApp.db},set:function(d){if(d&&Array.isArray(d.items)){__sewanApp.db=d;localStorage.setItem(__sewanApp.KEY,JSON.stringify(d));__sewanApp.render()}}});</script>
 </body></html>

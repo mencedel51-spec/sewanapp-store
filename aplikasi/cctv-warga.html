@@ -42,6 +42,6 @@ p,h1,h2,h3,b,span,label{overflow-wrap:anywhere}
 </main>
 <script>window.APP_CONFIG={"slug": "cctv-warga", "title": "CCTV Warga", "sub": "Daftar titik kamera kampung dan statusnya. Isi alamat stream bila kamera sudah terhubung.", "statusField": "status", "mediaField": "stream", "waLabel": "Laporkan WA", "fields": [{"id": "titik", "label": "Nama titik kamera", "type": "text", "required": true}, {"id": "lokasi", "label": "Lokasi", "type": "text"}, {"id": "status", "label": "Status kamera", "type": "select", "options": ["Online", "Offline", "Perawatan", "Belum terhubung"]}, {"id": "stream", "label": "Alamat stream/gambar kamera (https, boleh kosong)", "type": "text"}, {"id": "catatan", "label": "Catatan", "type": "text"}], "contoh": [{"titik": "Contoh: Gerbang RW", "lokasi": "Pintu masuk kampung", "status": "Belum terhubung", "stream": "", "catatan": "Menunggu kamera dipasang"}]};</script>
 <script src="umum.js"></script>
-<script src="../server-sinkron/config.js"></script><script src="../server-sinkron/sinkron.js?v=20261225e"></script>
+<script src="../server-sinkron/config.js"></script><script src="../server-sinkron/sinkron.js?v=20261225f"></script>
 <script>SewanSync.init({app:'cctv-warga',storageKey:__sewanApp.KEY,get:function(){return __sewanApp.db},set:function(d){if(d&&Array.isArray(d.items)){__sewanApp.db=d;localStorage.setItem(__sewanApp.KEY,JSON.stringify(d));__sewanApp.render()}}});</script>
 </body></html>

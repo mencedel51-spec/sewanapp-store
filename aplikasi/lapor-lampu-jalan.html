@@ -42,6 +42,6 @@ p,h1,h2,h3,b,span,label{overflow-wrap:anywhere}
 </main>
 <script>window.APP_CONFIG={"slug": "lapor-lampu-jalan", "title": "Lapor Lampu Jalan", "sub": "Laporan lampu jalan mati sampai ditindaklanjuti.", "statusField": "status", "waLabel": "Teruskan WA", "dateField": "tanggal", "fields": [{"id": "titik", "label": "Titik lampu", "type": "text", "required": true}, {"id": "masalah", "label": "Masalah", "type": "text", "required": true}, {"id": "pelapor", "label": "Nama pelapor", "type": "text"}, {"id": "tanggal", "label": "Tanggal lapor", "type": "date"}, {"id": "status", "label": "Status", "type": "select", "options": ["Baru", "Diteruskan", "Sedang diperbaiki", "Beres"]}, {"id": "catatan", "label": "Catatan", "type": "text"}, {"id": "wa", "label": "No. WhatsApp pelapor", "type": "text", "placeholder": "08xxxxxxxxxx"}], "contoh": [{"titik": "Contoh: Gang Kodok dekat pos", "masalah": "Lampu mati total", "pelapor": "Warga", "tanggal": "2026-12-25", "status": "Baru", "catatan": ""}]};</script>
 <script src="umum.js"></script>
-<script src="../server-sinkron/config.js"></script><script src="../server-sinkron/sinkron.js?v=20261225e"></script>
+<script src="../server-sinkron/config.js"></script><script src="../server-sinkron/sinkron.js?v=20261225f"></script>
 <script>SewanSync.init({app:'lapor-lampu-jalan',storageKey:__sewanApp.KEY,get:function(){return __sewanApp.db},set:function(d){if(d&&Array.isArray(d.items)){__sewanApp.db=d;localStorage.setItem(__sewanApp.KEY,JSON.stringify(d));__sewanApp.render()}}});</script>
 </body></html>

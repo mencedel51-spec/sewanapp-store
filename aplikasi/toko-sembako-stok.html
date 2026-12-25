@@ -42,6 +42,6 @@ p,h1,h2,h3,b,span,label{overflow-wrap:anywhere}
 </main>
 <script>window.APP_CONFIG={"slug": "toko-sembako-stok", "title": "Toko Sembako Stok", "sub": "Stok sembako, harga modal dan jual, barang hampir habis.", "statusField": "status", "waLabel": "Daftar kulakan WA", "lowField": "stok", "lowLimit": 5, "fields": [{"id": "barang", "label": "Nama barang", "type": "text", "required": true}, {"id": "stok", "label": "Stok", "type": "number"}, {"id": "satuan", "label": "Satuan", "type": "text", "placeholder": "pcs, kg, liter…"}, {"id": "modal", "label": "Harga modal (Rp)", "type": "money"}, {"id": "jual", "label": "Harga jual (Rp)", "type": "money"}, {"id": "status", "label": "Kondisi stok", "type": "select", "options": ["Aman", "Menipis", "Habis"]}], "contoh": [{"barang": "Contoh: Beras 5 kg", "stok": 8, "satuan": "karung", "modal": 68000, "jual": 75000, "status": "Aman"}]};</script>
 <script src="umum.js"></script>
-<script src="../server-sinkron/config.js"></script><script src="../server-sinkron/sinkron.js?v=20261225e"></script>
+<script src="../server-sinkron/config.js"></script><script src="../server-sinkron/sinkron.js?v=20261225f"></script>
 <script>SewanSync.init({app:'toko-sembako-stok',storageKey:__sewanApp.KEY,get:function(){return __sewanApp.db},set:function(d){if(d&&Array.isArray(d.items)){__sewanApp.db=d;localStorage.setItem(__sewanApp.KEY,JSON.stringify(d));__sewanApp.render()}}});</script>
 </body></html>
