@@ -110,6 +110,20 @@ nav b{display:block;font-size:20px;line-height:1.2}
 .foto-box label{margin-top:0}
 .foto-pratinjau{width:96px;height:96px;object-fit:cover;border-radius:12px;border:1px solid var(--border);display:block;margin:10px 0 4px}
 .foto-thumb{width:44px;height:44px;object-fit:cover;border-radius:10px;border:1px solid var(--border-soft);vertical-align:middle;margin-right:8px}
+.bt-status{display:flex;gap:10px;align-items:flex-start;background:var(--surface-2);border:1px solid var(--border-soft);border-radius:14px;padding:12px;margin:10px 0;line-height:1.4;overflow-wrap:anywhere}
+.bt-dot{flex:0 0 auto;width:12px;height:12px;border-radius:50%;background:#9aa7ad;margin-top:5px}
+.bt-dot.on{background:#20BD91;box-shadow:0 0 0 4px var(--badge-bg)}
+.bt-dot.warn{background:#e8a13a}
+.bt-printer-list{display:grid;gap:8px;margin:8px 0}
+.bt-printer{width:100%;text-align:left;background:var(--surface-2);color:var(--text);border:1px solid var(--border);margin:0;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.bt-printer>span:first-child{min-width:0;overflow-wrap:anywhere}
+.bt-printer small{display:block;color:var(--muted);font-weight:400;overflow-wrap:anywhere}
+.bt-printer.dipilih{border-color:var(--chip-border);background:var(--surface-3)}
+.bt-seg{display:flex;gap:8px;flex-wrap:wrap}
+.bt-seg button{flex:1 1 130px;margin:0}
+.bt-seg button.on{background:var(--chip-on-bg);color:var(--chip-on-text);border-color:var(--chip-on-bg)}
+button:disabled{opacity:.55;cursor:not-allowed}
+#btPesan{min-height:1.45em}
 table{width:100%;max-width:100%;table-layout:fixed}
 th,td{overflow-wrap:anywhere;word-break:break-word}
 p,h1,h2,h3,b,span,label{overflow-wrap:anywhere}
@@ -140,7 +154,18 @@ p,h1,h2,h3,b,span,label{overflow-wrap:anywhere}
 <p>Kembalian: <b id="kembalian">Rp0</b></p>
 <p class="muted" id="promoInfo"></p><label for="diskon">Diskon (Rp, boleh kosong)</label><input id="diskon" type="number" inputmode="numeric" placeholder="Contoh: 1000" oninput="render()"><label for="namaPelanggan">Nama pelanggan</label><input id="namaPelanggan" placeholder="Wajib diisi bila utang">
 <div class="row"><button onclick="selesaikan(false)">Bayar tunai</button><button class="alt" onclick="selesaikan(true)">Catat utang</button></div>
-<button class="alt" onclick="kirimStruk()">Kirim struk WA</button><button class="alt" onclick="tampilQris()">Bayar QRIS</button><button class="alt" onclick="selesaikanQris()">Sudah bayar QRIS</button><button class="alt" onclick="sewanCetak()">Cetak struk</button><div id="qrisBox"></div></div>
+<button class="alt" onclick="kirimStruk()">Kirim struk WA</button><button class="alt" onclick="tampilQris()">Bayar QRIS</button><button class="alt" onclick="selesaikanQris()">Sudah bayar QRIS</button><button class="alt" onclick="sewanCetak()">Cetak struk Android</button><div id="qrisBox"></div></div>
+<div class="card" id="kartuPrinterBt"><h2>Printer struk Bluetooth</h2>
+<p class="muted">Cetak struk ke printer thermal Bluetooth yang sudah dipasangkan (pairing) di pengaturan Bluetooth HP.</p>
+<div class="bt-status"><span class="bt-dot warn" id="btDot"></span><span id="btStatusTeks">Memeriksa printer…</span></div>
+<div id="btDaftarPrinter" class="bt-printer-list"></div>
+<div class="row"><button type="button" id="btTombolHubungkan" onclick="btMulaiAksi('hubungkan')">Hubungkan printer Bluetooth</button><button type="button" class="alt" id="btTombolPutuskan" style="display:none" onclick="btPutuskanPrinter()">Putuskan</button><button type="button" class="alt" onclick="btSegarkan(true)">Perbarui daftar</button></div>
+<label for="btNamaWarung">Nama warung di struk</label><input id="btNamaWarung" placeholder="Contoh: Warung Bu Sari" maxlength="48" oninput="btSimpanPengaturan()">
+<label for="btKertas58">Ukuran kertas printer</label>
+<div class="bt-seg"><button type="button" class="alt on" id="btKertas58" aria-pressed="true" onclick="btPilihKertas('58')">58 mm · 32 kolom</button><button type="button" class="alt" id="btKertas80" aria-pressed="false" onclick="btPilihKertas('80')">80 mm · 48 kolom</button></div>
+<div class="row"><button type="button" class="alt" id="btTombolTes" onclick="btMulaiAksi('tes')">Tes cetak</button><button type="button" id="btTombolCetak" onclick="btMulaiAksi('struk')">Cetak struk Bluetooth</button></div>
+<p class="muted" id="btPesan" aria-live="polite"></p>
+<p class="muted">Struk yang dicetak: isi keranjang saat ini, atau transaksi terakhir bila keranjang kosong. Tombol Cetak struk Android dan Kirim struk WA di kartu Keranjang tetap bisa dipakai.</p></div>
 <div class="card"><h2 id="judulFormBarang">Tambah barang / layanan</h2>
 <div class="form-grid">
 <div class="field penuh"><label for="namaBarang">Nama barang / layanan</label><input id="namaBarang" placeholder="Contoh: Indomie Goreng"></div>
@@ -195,7 +220,7 @@ const LAYANAN=[['Pulsa & Paket Data','Semua operator'],['Token Listrik','PLN pra
 let katAktif='Semua';
 const rp=n=>'Rp'+Math.round(n||0).toLocaleString('id-ID');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function pindah(t){document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.id==='tab-'+t));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x.dataset.t===t));window.scrollTo(0,0)}
+function pindah(t){document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.id==='tab-'+t));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x.dataset.t===t));window.scrollTo(0,0);if(t==='kasir'&&window.__btSiap)btSegarkan()}
 function simpan(){localStorage.setItem(KEY,JSON.stringify(db));render();if(window.SewanSync)SewanSync.push()}
 let editBarangId=null;window._fotoTmp='';
 function tampilFotoBarangForm(){const ada=!!window._fotoTmp;fotoBarangPratinjau.innerHTML=ada?'<img class="foto-pratinjau" src="'+window._fotoTmp+'" alt="Pratinjau foto barang"><p class="muted">Ini foto barang saat ini. Ketuk Ganti foto barang untuk mengganti, atau Hapus foto untuk mengosongkan.</p>':'<p class="muted">Belum ada foto barang dipilih.</p>';tombolFotoBarang.textContent=ada?'Ganti foto barang':'Pilih foto barang';hapusFotoBarang.style.display=ada?'':'none'}
@@ -219,6 +244,7 @@ function selesaikan(utang,metode){if(!db.keranjang.length)return sewanAlert('Ker
 function selesaikanLanjut(utang,metode){const t=total(),nama=namaPelanggan.value.trim();
  db.keranjang.forEach(k=>{const b=db.barang.find(x=>x.id===k.id);if(b&&b.kat!=='Layanan')b.stok-=k.qty});
  const isi=db.keranjang.map(k=>{const b=db.barang.find(x=>x.id===k.id);return b?b.nama+' x'+k.qty:''}).join(', ');const laba=db.keranjang.reduce((s,k)=>{const b=db.barang.find(x=>x.id===k.id);return s+(b?(hargaEfektif(b,k.qty)-(b.modal||0))*k.qty:0)},0)-(+document.getElementById('diskon')?.value||0);
+ try{localStorage.setItem(KEY+'-struk-terakhir',JSON.stringify({waktu:new Date().toISOString(),items:db.keranjang.map(k=>{const b=db.barang.find(x=>x.id===k.id);return b?{nama:b.nama,qty:k.qty,harga:hargaEfektif(b,k.qty),subtotal:hargaEfektif(b,k.qty)*k.qty}:null}).filter(Boolean),subtotal:totalKotor(),diskon:Math.min(totalKotor(),Math.max(0,+document.getElementById('diskon')?.value||0)),total:t,bayar:utang?0:(+uangBayar.value||t),kembalian:utang?0:Math.max(0,(+uangBayar.value||0)-t),metode:utang?'Utang':(metode||'Tunai'),nama:nama||''}))}catch(e){}
  db.riwayat.unshift({id:Date.now()+Math.floor(Math.random()*1000),waktu:new Date().toISOString(),total:t,laba,utang,metode:utang?'Utang':(metode||'Tunai'),nama:nama||'Tunai',isi,items:db.keranjang.map(k=>({id:k.id,qty:k.qty}))});document.getElementById('diskon').value='';
  if(utang)db.utang.unshift({id:Date.now(),nama,jumlah:t,isi,tanggal:new Date().toLocaleDateString('id-ID')});
  const kembali=kembalian.textContent;db.keranjang=[];uangBayar.value='';namaPelanggan.value='';simpan();sewanAlert(utang?'Utang tercatat.':'Penjualan selesai. Kembalian '+kembali)}
@@ -271,7 +297,147 @@ function render(){
  kelolaBarang.innerHTML=db.barang.map(b=>`<div class="item"><span>${b.foto?'<img class="foto-thumb" src="'+b.foto+'" alt="">':''}<b>${esc(b.nama)}</b><br><span class="muted">${rp(b.harga)} · stok ${b.kat==='Layanan'?'∞':b.stok} · ${esc(b.kat)}</span></span><span><button class="alt" onclick="editBarang(${b.id})">Edit</button><button class="alt" onclick="hapusBarang(${b.id})">Hapus</button></span></div>`).join('')||'<p class="muted">Belum ada barang.</p>';
  riwayat.innerHTML=db.riwayat.slice(0,30).map(x=>`<div class="item"><span>${esc(x.nama)} ${x.utang?'<span class="badge">utang</span>':''} ${x.metode?'<span class="badge">'+esc(x.metode)+'</span>':''}<br><span class="muted">${esc(x.isi)}</span></span><span><b>${rp(x.total)}</b>${x.id?` <button class="alt" onclick="batalTransaksi(${x.id})">Batalkan</button>`:''}</span></div>`).join('')||'<p class="muted">Belum ada penjualan.</p>';
 }
-tampilFotoBarangForm();render();terapkanModeKaryawan();
+/* === Printer struk Bluetooth (ESC/POS lewat jembatan SewanAndroid) ===
+   API native: btStatus() -> JSON {tersedia,aktif,izin,printer:[{nama,alamat}],terhubung},
+   btMintaIzin(), btHubungkan(alamat), btPutuskan(), btCetak(base64);
+   hasil async lewat window.__btHasil(ok,pesan). Pengaturan printer (nama warung,
+   kertas, printer terpilih) disimpan lokal di HP ini, tidak ikut sinkron. */
+let btPengaturan={namaWarung:'',kertas:'58',alamat:'',namaPrinter:''};
+let btStatusTerakhir=null,btTungguHasil=null,btAntre=null,btAntreCoba=0;
+const btEl=id=>document.getElementById(id);
+function btAdaBridge(){return !!(window.SewanAndroid&&typeof SewanAndroid.btStatus==='function'&&typeof SewanAndroid.btCetak==='function')}
+function btBool(v,def){return v===undefined||v===null?def:(v===true||v===1||v==='1'||v==='true')}
+function btMuatPengaturan(){try{const s=JSON.parse(localStorage.getItem(KEY+'-printer')||'null');if(s)btPengaturan=Object.assign(btPengaturan,s)}catch(e){}if(btPengaturan.kertas!=='80')btPengaturan.kertas='58'}
+function btSimpanPengaturan(){const inp=btEl('btNamaWarung');if(inp)btPengaturan.namaWarung=inp.value.trim();try{localStorage.setItem(KEY+'-printer',JSON.stringify(btPengaturan))}catch(e){}}
+function btPilihKertas(k){btPengaturan.kertas=k==='80'?'80':'58';btSimpanPengaturan();btTampilKertas();btPesanTampil('Ukuran kertas '+btPengaturan.kertas+' mm dipilih ('+(btPengaturan.kertas==='80'?'48':'32')+' kolom).')}
+function btTampilKertas(){['58','80'].forEach(k=>{const b=btEl('btKertas'+k);if(b){b.classList.toggle('on',btPengaturan.kertas===k);b.setAttribute('aria-pressed',btPengaturan.kertas===k?'true':'false')}})}
+function btPesanTampil(p){const el=btEl('btPesan');if(el)el.textContent=p||''}
+function btBacaStatus(){if(!btAdaBridge())return null;try{const mentah=SewanAndroid.btStatus();const st=typeof mentah==='string'?JSON.parse(mentah):mentah;if(!st||typeof st!=='object')return null;st.printer=Array.isArray(st.printer)?st.printer.filter(p=>p&&(p.alamat||p.nama)).map(p=>({nama:String(p.nama||'Printer Bluetooth'),alamat:String(p.alamat||'')})):[];btStatusTerakhir=st;return st}catch(e){return null}}
+function btInfoTerhubung(st){if(!st||!st.terhubung)return null;const t=st.terhubung;if(typeof t==='object')return{nama:String(t.nama||''),alamat:String(t.alamat||'')};if(typeof t==='string'&&t!=='true'){const p=st.printer.find(x=>x.alamat===t||x.nama===t);return p?{nama:p.nama,alamat:p.alamat}:{nama:'',alamat:t}}const p=st.printer.find(x=>x.alamat===btPengaturan.alamat);return p?{nama:p.nama,alamat:p.alamat}:{nama:btPengaturan.namaPrinter||'',alamat:btPengaturan.alamat||''}}
+function btSegarkan(beriPesan){const st=btBacaStatus();btRender(st);
+ if(beriPesan){if(!window.SewanAndroid)btPesanTampil('Printer Bluetooth hanya bisa dipakai dari aplikasi APK SewanApp Store. Di browser ini, pakai Cetak struk Android atau Kirim struk WA.');else if(!st)btPesanTampil('Aplikasi APK perlu diperbarui supaya bisa memakai printer Bluetooth.');else btPesanTampil('Daftar printer diperbarui.');if(btTungguHasil==='izin'&&st&&!btBool(st.izin,true)){btTungguHasil=null;btAntre=null}}
+ if(btAntre&&btTungguHasil==='izin'&&st&&btBool(st.izin,true)){btTungguHasil=null;setTimeout(btJalankanAntre,300)}
+ return st}
+function btRender(st){
+ const status=btEl('btStatusTeks'),dot=btEl('btDot'),daftar=btEl('btDaftarPrinter'),hub=btEl('btTombolHubungkan'),putus=btEl('btTombolPutuskan'),tes=btEl('btTombolTes'),cetak=btEl('btTombolCetak');
+ if(!status||!daftar||!hub)return;
+ const atur=(teks,kelas,boleh)=>{status.textContent=teks;dot.className='bt-dot'+(kelas?' '+kelas:'');hub.disabled=!boleh;if(tes)tes.disabled=!boleh;if(cetak)cetak.disabled=!boleh;if(!boleh&&putus)putus.style.display='none'};
+ if(!window.SewanAndroid){atur('Printer Bluetooth hanya bisa dipakai dari aplikasi APK SewanApp Store. Di browser, pakai Cetak struk Android atau Kirim struk WA.','warn',false);daftar.innerHTML='';hub.textContent='Hubungkan printer Bluetooth';return}
+ if(!st){atur('Aplikasi APK ini belum mendukung printer Bluetooth. Perbarui APK SewanApp Store dulu, atau pakai Cetak struk Android / Kirim struk WA.','warn',false);daftar.innerHTML='';hub.textContent='Hubungkan printer Bluetooth';return}
+ const terhubung=btInfoTerhubung(st);
+ if(terhubung&&(terhubung.alamat||terhubung.nama)){btPengaturan.alamat=terhubung.alamat||btPengaturan.alamat;btPengaturan.namaPrinter=terhubung.nama||btPengaturan.namaPrinter;btSimpanPengaturan()}
+ daftar.innerHTML=st.printer.map(p=>{const dipilih=!!(p.alamat&&p.alamat===btPengaturan.alamat);const tersambung=!!(terhubung&&p.alamat&&p.alamat===terhubung.alamat);return '<button type="button" class="bt-printer'+(dipilih?' dipilih':'')+'" data-alamat="'+esc(p.alamat)+'" data-nama="'+esc(p.nama)+'" aria-pressed="'+(dipilih?'true':'false')+'"><span><b>'+esc(p.nama)+'</b><small>'+esc(p.alamat||'Alamat tidak diketahui')+'</small></span>'+(tersambung?'<span class="badge">Terhubung</span>':dipilih?'<span class="badge">Dipilih</span>':'')+'</button>'}).join('');
+ daftar.querySelectorAll('.bt-printer').forEach(b=>b.addEventListener('click',()=>btPilihPrinter(b.dataset.alamat,b.dataset.nama)));
+ if(!btBool(st.tersedia,true)){atur('HP ini tidak mendukung Bluetooth, jadi printer Bluetooth tidak bisa dipakai.','warn',false);return}
+ if(!btBool(st.izin,true)){atur('Izin Bluetooth belum diberikan. Ketuk Hubungkan printer Bluetooth untuk meminta izin.','warn',true);hub.textContent='Hubungkan printer Bluetooth';if(putus)putus.style.display='none';return}
+ if(!btBool(st.aktif,true)){atur('Bluetooth HP masih mati. Nyalakan Bluetooth di pengaturan HP, lalu ketuk Perbarui daftar.','warn',true);hub.textContent='Hubungkan printer Bluetooth';if(putus)putus.style.display='none';return}
+ if(terhubung){atur('Terhubung ke '+(terhubung.nama||'printer Bluetooth')+(terhubung.alamat?' ('+terhubung.alamat+')':''),'on',true);hub.textContent='Printer sudah terhubung';hub.disabled=true;if(putus)putus.style.display='';return}
+ atur(st.printer.length?'Belum terhubung. Pilih printer di bawah, lalu ketuk Hubungkan printer Bluetooth.':'Belum terhubung dan belum ada printer terpasang. Pasangkan (pairing) printer dulu di Pengaturan Bluetooth HP, lalu ketuk Perbarui daftar.','',true);
+ hub.textContent='Hubungkan printer Bluetooth';if(putus)putus.style.display='none';
+}
+function btPilihPrinter(alamat,nama){btPengaturan.alamat=alamat||'';btPengaturan.namaPrinter=nama||'';btSimpanPengaturan();btRender(btStatusTerakhir);const t=btInfoTerhubung(btStatusTerakhir);btPesanTampil(t&&t.alamat&&t.alamat!==alamat?'Printer '+(nama||alamat)+' dipilih. Putuskan printer yang sedang terhubung dulu, baru ketuk Hubungkan printer Bluetooth.':'Printer '+(nama||alamat)+' dipilih. Ketuk Hubungkan printer Bluetooth.')}
+function btMulaiAksi(aksi){btAntre=aksi;btAntreCoba=0;btJalankanAntre()}
+function btGagalAntre(pesan){btAntre=null;btPesanTampil(pesan)}
+function btJalankanAntre(){
+ if(!btAntre)return;
+ if(!window.SewanAndroid)return btGagalAntre('Printer Bluetooth hanya bisa dipakai dari aplikasi APK SewanApp Store. Di browser ini, pakai Cetak struk Android atau Kirim struk WA.');
+ if(!btAdaBridge())return btGagalAntre('Aplikasi APK perlu diperbarui supaya bisa memakai printer Bluetooth.');
+ const st=btBacaStatus();btRender(st);
+ if(!st)return btGagalAntre('Status Bluetooth tidak bisa dibaca. Coba ketuk Perbarui daftar.');
+ if(!btBool(st.tersedia,true))return btGagalAntre('HP ini tidak mendukung Bluetooth.');
+ if(!btBool(st.izin,true)){
+   if(btTungguHasil==='izin'){btPesanTampil('Menunggu izin Bluetooth… bila jendela izin tidak muncul, ketuk Perbarui daftar lalu coba lagi.');return}
+   btTungguHasil='izin';btPesanTampil('Meminta izin Bluetooth… izinkan di jendela yang muncul.');
+   try{SewanAndroid.btMintaIzin()}catch(e){btTungguHasil=null;return btGagalAntre('Izin Bluetooth tidak bisa diminta dari aplikasi ini.')}
+   return;
+ }
+ if(!btBool(st.aktif,true))return btGagalAntre('Bluetooth HP masih mati. Nyalakan Bluetooth di pengaturan HP, lalu coba lagi.');
+ const terhubung=btInfoTerhubung(st);
+ if(terhubung){const aksi=btAntre;btAntre=null;if(aksi==='hubungkan')btPesanTampil('Printer sudah terhubung'+(terhubung.nama?' ke '+terhubung.nama:'')+'.');else btCetakAksi(aksi,st);return}
+ let tujuan=st.printer.find(p=>p.alamat&&p.alamat===btPengaturan.alamat);
+ if(!tujuan&&st.printer.length===1)tujuan=st.printer[0];
+ if(!tujuan)return btGagalAntre(st.printer.length?'Pilih dulu printer yang mau dihubungkan dari daftar di atas.':'Belum ada printer terpasang. Pasangkan (pairing) printer dulu di Pengaturan Bluetooth HP, lalu ketuk Perbarui daftar.');
+ btPengaturan.alamat=tujuan.alamat;btPengaturan.namaPrinter=tujuan.nama;btSimpanPengaturan();btRender(st);
+ if(btTungguHasil==='hubungkan'){
+   if(++btAntreCoba>8){btTungguHasil=null;return btGagalAntre('Printer belum terhubung. Pastikan printer menyala dan dekat HP, lalu coba lagi.')}
+   setTimeout(btJalankanAntre,700);return;
+ }
+ btTungguHasil='hubungkan';btPesanTampil('Menghubungkan ke '+tujuan.nama+'…');
+ if(btAntre==='hubungkan')btAntre=null;
+ try{SewanAndroid.btHubungkan(tujuan.alamat)}catch(e){btTungguHasil=null;btAntre=null;btPesanTampil('Gagal menghubungkan ke '+tujuan.nama+'. Pastikan printer menyala, lalu coba lagi.');return}
+ setTimeout(()=>{if(btTungguHasil!=='hubungkan')return;if(btAntre)btJalankanAntre();else{btTungguHasil=null;const s2=btSegarkan();if(s2&&!btInfoTerhubung(s2))btPesanTampil('Masih menunggu printer… bila printer sudah menyala, ketuk Perbarui daftar atau coba Hubungkan lagi.')}},6000);
+}
+function btPutuskanPrinter(){if(!btAdaBridge())return;btAntre=null;btTungguHasil='putuskan';btPesanTampil('Memutuskan printer…');try{SewanAndroid.btPutuskan()}catch(e){btTungguHasil=null;btPesanTampil('Gagal memutuskan printer.');return}setTimeout(()=>{if(btTungguHasil==='putuskan'){btTungguHasil=null;btSegarkan()}},1500)}
+window.__btHasil=function(ok,pesan){
+ const tunggu=btTungguHasil;btTungguHasil=null;
+ btRender(btBacaStatus());
+ setTimeout(()=>btRender(btBacaStatus()),1200);
+ if(pesan)btPesanTampil(String(pesan));
+ else if(ok)btPesanTampil(tunggu==='cetak'?'Struk terkirim ke printer.':tunggu==='hubungkan'?'Printer terhubung.':tunggu==='putuskan'?'Printer diputuskan.':tunggu==='izin'?'Izin Bluetooth diberikan.':'Berhasil.');
+ else btPesanTampil('Gagal. Pastikan printer menyala, kertas terpasang, dan Bluetooth HP aktif, lalu coba lagi.');
+ if(!ok){btAntre=null;return}
+ if(btAntre)setTimeout(btJalankanAntre,500);
+};
+function btCetakAksi(aksi,st){
+ let bytes;
+ if(aksi==='tes')bytes=btBuatTesBytes(st);
+ else{const data=btDataStruk();if(!data){btPesanTampil('Keranjang masih kosong dan belum ada transaksi terakhir untuk dicetak.');return}bytes=btBuatStrukBytes(data)}
+ btTungguHasil='cetak';btPesanTampil(aksi==='tes'?'Mengirim tes cetak ke printer…':'Mengirim struk ke printer…');
+ try{const hasil=SewanAndroid.btCetak(btBase64(bytes));if(hasil===false){btTungguHasil=null;btPesanTampil('Printer menolak cetakan. Periksa kertas dan koneksi printer, lalu coba lagi.');return}}catch(e){btTungguHasil=null;btPesanTampil('Gagal mengirim ke printer. Pastikan printer terhubung, lalu coba lagi.');return}
+ setTimeout(()=>{if(btTungguHasil==='cetak'){btTungguHasil=null;btPesanTampil('Belum ada kabar dari printer. Bila struk belum keluar, periksa printer lalu coba cetak lagi.');btSegarkan()}},8000);
+}
+function btDataStruk(){
+ if(db.keranjang&&db.keranjang.length){
+  const items=db.keranjang.map(k=>{const b=db.barang.find(x=>x.id===k.id);return b?{nama:b.nama,qty:k.qty,harga:hargaEfektif(b,k.qty),subtotal:hargaEfektif(b,k.qty)*k.qty}:null}).filter(Boolean);
+  if(!items.length)return null;
+  const subtotal=totalKotor(),diskon=Math.min(subtotal,Math.max(0,+(btEl('diskon')||{}).value||0)),jumlah=total();
+  const qris=!!String((btEl('qrisBox')||{}).innerHTML||'').trim();
+  let bayar=+(btEl('uangBayar')||{}).value||0;
+  if(qris||bayar===0)bayar=jumlah;
+  return{waktu:new Date().toISOString(),items,subtotal,diskon,total:jumlah,bayar,kembalian:Math.max(0,bayar-jumlah),metode:qris?'QRIS':'Tunai',nama:String((btEl('namaPelanggan')||{}).value||'').trim()};
+ }
+ try{const s=JSON.parse(localStorage.getItem(KEY+'-struk-terakhir')||'null');if(s&&Array.isArray(s.items)&&s.items.length)return s}catch(e){}
+ const x=(db.riwayat||[])[0];if(!x)return null;
+ let items=(x.items||[]).map(k=>{const b=db.barang.find(y=>y.id===k.id);return b?{nama:b.nama,qty:k.qty,harga:hargaEfektif(b,k.qty),subtotal:hargaEfektif(b,k.qty)*k.qty}:null}).filter(Boolean);
+ if(!items.length&&x.isi)items=String(x.isi).split(', ').map(s=>{const m=s.match(/^(.*) x(\d+)$/);return m?{nama:m[1],qty:+m[2],harga:0,subtotal:0}:null}).filter(Boolean);
+ if(!items.length)return null;
+ const subtotal=items.reduce((s,i)=>s+i.subtotal,0);
+ return{waktu:x.waktu,items,subtotal:subtotal||x.total,diskon:Math.max(0,subtotal-x.total),total:x.total,bayar:x.utang?0:x.total,kembalian:0,metode:x.metode||(x.utang?'Utang':'Tunai'),nama:x.nama&&x.nama!=='Tunai'?x.nama:''};
+}
+/* ESC/POS: teks dibersihkan ke ASCII supaya aman di printer thermal murah. */
+function btBersih(s){return String(s==null?'':s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[×✕]/g,'x').replace(/[–—]/g,'-').replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/…/g,'...').replace(/[^\x20-\x7E]/g,'?')}
+function btBungkus(teks,lebar){const kata=btBersih(teks).split(/\s+/).filter(Boolean);const baris=[];let kini='';kata.forEach(w=>{if(w.length>lebar){if(kini){baris.push(kini);kini=''}while(w.length>lebar){baris.push(w.slice(0,lebar));w=w.slice(lebar)}}if(!kini)kini=w;else if((kini+' '+w).length<=lebar)kini+=' '+w;else{baris.push(kini);kini=w}});if(kini||!baris.length)baris.push(kini);return baris}
+function btKiriKanan(kiri,kanan,lebar){kiri=btBersih(kiri);kanan=btBersih(kanan);if(kiri.length+1+kanan.length<=lebar)return[kiri+' '.repeat(lebar-kiri.length-kanan.length)+kanan];return btBungkus(kiri,lebar).concat([' '.repeat(Math.max(0,lebar-kanan.length))+kanan])}
+function btTanggalJam(d){const p=n=>String(n).padStart(2,'0');return p(d.getDate())+'/'+p(d.getMonth()+1)+'/'+d.getFullYear()+' '+p(d.getHours())+'.'+p(d.getMinutes())}
+function btPembuatBytes(){const b=[];const tulis=s=>{String(s).split('').forEach(c=>b.push(c==='\n'?10:(btBersih(c).charCodeAt(0)||63)&127))};return{bytes:b,perintah:function(){for(let i=0;i<arguments.length;i++)b.push(arguments[i]&255)},teks:tulis,baris:s=>{tulis(s);b.push(10)}}}
+function btTulisKepala(p,cols,subjudul){const nama=(btPengaturan.namaWarung||'').trim()||'Kasir Warung';p.perintah(0x1B,0x40);p.perintah(0x1B,0x61,1);p.perintah(0x1B,0x45,1);p.perintah(0x1D,0x21,0x11);btBungkus(nama,Math.floor(cols/2)).forEach(l=>p.baris(l));p.perintah(0x1D,0x21,0x00);p.perintah(0x1B,0x45,0);(subjudul||[]).forEach(l=>btBungkus(l,cols).forEach(x=>p.baris(x)));p.perintah(0x1B,0x61,0);p.baris('-'.repeat(cols))}
+function btTulisPenutup(p,cols){p.baris('-'.repeat(cols));p.perintah(0x1B,0x61,1);p.baris('Terima kasih');p.perintah(0x1B,0x61,0);p.teks('\n\n\n');p.perintah(0x1D,0x56,0x00)}
+function btBuatStrukBytes(data){
+ const cols=btPengaturan.kertas==='80'?48:32,p=btPembuatBytes();
+ btTulisKepala(p,cols,[btTanggalJam(new Date(data.waktu||Date.now()))]);
+ if(data.nama)btBungkus('Pelanggan: '+data.nama,cols).forEach(l=>p.baris(l));
+ (data.items||[]).forEach(it=>{btBungkus(it.nama,cols).forEach(l=>p.baris(l));btKiriKanan('  '+it.qty+' x '+rp(it.harga),rp(it.subtotal),cols).forEach(l=>p.baris(l))});
+ p.baris('-'.repeat(cols));
+ if(data.diskon>0){btKiriKanan('Subtotal',rp(data.subtotal),cols).forEach(l=>p.baris(l));btKiriKanan('Diskon','-'+rp(data.diskon),cols).forEach(l=>p.baris(l))}
+ p.perintah(0x1B,0x45,1);p.perintah(0x1D,0x21,0x01);btKiriKanan('TOTAL',rp(data.total),cols).forEach(l=>p.baris(l));p.perintah(0x1D,0x21,0x00);p.perintah(0x1B,0x45,0);
+ btKiriKanan('Bayar',rp(data.bayar),cols).forEach(l=>p.baris(l));
+ if(data.metode==='Utang')btKiriKanan('Sisa utang',rp(data.total),cols).forEach(l=>p.baris(l));
+ else btKiriKanan('Kembalian',rp(data.kembalian),cols).forEach(l=>p.baris(l));
+ btKiriKanan('Metode bayar',data.metode||'Tunai',cols).forEach(l=>p.baris(l));
+ btTulisPenutup(p,cols);return p.bytes;
+}
+function btBuatTesBytes(st){
+ const cols=btPengaturan.kertas==='80'?48:32,p=btPembuatBytes(),t=btInfoTerhubung(st);
+ btTulisKepala(p,cols,['Tes cetak printer Bluetooth',btTanggalJam(new Date())]);
+ btBungkus('Printer terhubung dan siap mencetak struk Kasir Warung.',cols).forEach(l=>p.baris(l));
+ btKiriKanan('Kertas',btPengaturan.kertas+' mm ('+cols+' kolom)',cols).forEach(l=>p.baris(l));
+ if(t&&(t.nama||t.alamat))btBungkus('Printer: '+(t.nama||'')+(t.alamat?' ('+t.alamat+')':''),cols).forEach(l=>p.baris(l));
+ btTulisPenutup(p,cols);return p.bytes;
+}
+function btBase64(bytes){let s='';for(let i=0;i<bytes.length;i+=8192)s+=String.fromCharCode.apply(null,bytes.slice(i,i+8192));return btoa(s)}
+function btInit(){btMuatPengaturan();const inp=btEl('btNamaWarung');if(inp)inp.value=btPengaturan.namaWarung||'';btTampilKertas();window.__btSiap=true;btSegarkan();window.addEventListener('focus',()=>btSegarkan());document.addEventListener('visibilitychange',()=>{if(!document.hidden)btSegarkan()})}
+/* === Akhir printer struk Bluetooth === */
+tampilFotoBarangForm();render();terapkanModeKaryawan();btInit();
 </script><script src="../server-sinkron/config.js"></script><script src="../server-sinkron/sinkron.js?v=20261225f"></script>
 <script>SewanSync.init({app:'kasir-warung',storageKey:KEY,get:function(){return db},set:function(d){if(d&&Array.isArray(d.barang))db=d;db.keranjang=db.keranjang||[];db.utang=db.utang||[];db.riwayat=db.riwayat||[];db.pengeluaran=db.pengeluaran||[];db.barang.forEach(b=>{if(!b.kat)b.kat='Lainnya'});localStorage.setItem(KEY,JSON.stringify(db));render()}});</script>
 </body></html>
