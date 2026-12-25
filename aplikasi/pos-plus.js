@@ -1518,7 +1518,7 @@ function render(){
  '<input id="pp-bayar" type="number" min="0" inputmode="numeric" oninput="PP.segarkanTotal()">'+
  '<p>Kembalian: <b id="pp-kembalian">Rp0</b></p>'+
  '<div class="row"><button onclick="PP.checkout()">Selesaikan transaksi</button></div>'+
- '<p class="muted">QRIS/e-wallet/transfer/VA/kartu: terima pembayaran seperti biasa, transaksi tercatat “menunggu konfirmasi pemilik” sampai admin memastikan uang masuk. Poin pelanggan diberikan setelah pembayaran terkonfirmasi dan lunas. Belum ada potongan/biaya gateway.</p>'+
+ '<p class="muted">QRIS/e-wallet/transfer/VA/kartu: terima pembayaran seperti biasa, transaksi tercatat “menunggu konfirmasi pemilik” sampai admin memastikan uang masuk. Poin pelanggan diberikan setelah pembayaran terkonfirmasi dan lunas. Pembayaran diterima langsung oleh pemilik usaha dan dikonfirmasi manual.</p>'+
  '<h3>Riwayat transaksi POS</h3>'+riwayatHtml(admin)+
  '</details>'+
 

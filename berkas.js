@@ -6,9 +6,9 @@
   'use strict';
 
   /* SATU-SATUNYA tempat menaikkan versi katalog/APK.
-     Parent: ubah angka ini saja (mis. '1.0.18'), lalu katalog, tautan APK,
+     Parent: ubah angka ini saja (mis. '1.0.19'), lalu katalog, tautan APK,
      dan teks bagikan ikut berubah. Nama rilis GitHub mengikuti pola v<versi>-apk. */
-  window.SEWAN_VERSI_APK = '1.0.18';
+  window.SEWAN_VERSI_APK = '1.0.19';
   window.SEWAN_SITUS = 'https://mencedel51-spec.github.io/sewanapp-store/';
   window.sewanUrlApk = function (slug) {
     return 'https://github.com/mencedel51-spec/sewanapp-store/releases/download/v' +
