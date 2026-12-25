@@ -354,26 +354,6 @@ const seed={
   "url": "aplikasi/toko-sembako-stok.html"
  },
  {
-  "id": "CUCIAC-001",
-  "name": "Jasa Cuci AC",
-  "cat": "Bisnis dan keuangan",
-  "status": "Siap pakai",
-  "platform": "Web + APK Android",
-  "version": "1.0.0",
-  "price": 29000,
-  "desc": "Order cuci, servis, isi freon, dan bongkar pasang AC: jadwal teknisi, foto sebelum/sesudah, garansi, dan laporan otomatis.",
-  "features": [
-   "Nama pelanggan diketuk ke riwayatnya saja",
-   "Jadwal teknisi dan status order",
-   "Foto AC sebelum dan sesudah",
-   "DP, sisa bayar, QRIS konfirmasi manual",
-   "Pengingat cuci berikutnya via WhatsApp",
-   "Garansi servis dan laporan otomatis"
-  ],
-  "specs": "Siap pakai di browser HP dan tersedia versi APK Android. Login email untuk trial dan sinkron antar HP. Trial 7 hari, lalu Rp29.000 per bulan.",
-  "url": "aplikasi/jasa-cuci-ac.html"
- },
- {
   "id": "PENGUMUMAN-001",
   "name": "Pengumuman RW",
   "cat": "Administrasi",
@@ -399,9 +379,9 @@ const seed={
 let db;
 try{db=JSON.parse(localStorage.getItem(KEY))||structuredClone(seed)}catch(e){db=structuredClone(seed)}
 // Katalog 25 Des 2026 malam: semua aplikasi siap pakai, aplikasi bengkel dihapus.
-// 26 Des 2026: Jadwal Ronda RT, Jadwal Pengajian, Lapor Lampu Jalan, Bank Sampah, dan Les Privat Jadwal dihapus atas perintah Riki (tidak terpakai/tidak perlu/tidak berguna).
+// 26 Des 2026: Jadwal Ronda RT, Jadwal Pengajian, Lapor Lampu Jalan, Bank Sampah, Les Privat Jadwal, dan Jasa Cuci AC dihapus atas perintah Riki (tidak terpakai/tidak perlu/tidak berguna/dihapus saja).
 // Katalog lama tersimpan di browser pengunjung dimigrasikan: produk dikenal diganti versi
-// siap pakai, aplikasi bengkel, Jadwal Ronda RT, Jadwal Pengajian, Lapor Lampu Jalan, Bank Sampah, dan Les Privat Jadwal hilang, produk baru ditambahkan,
+// siap pakai, aplikasi bengkel, Jadwal Ronda RT, Jadwal Pengajian, Lapor Lampu Jalan, Bank Sampah, Les Privat Jadwal, dan Jasa Cuci AC hilang, produk baru ditambahkan,
 // Absen Karyawan/Murid tetap teratas.
 (function(){
  if(!db||typeof db!=='object')db=structuredClone(seed);
@@ -416,7 +396,7 @@ try{db=JSON.parse(localStorage.getItem(KEY))||structuredClone(seed)}catch(e){db=
  const seedById={};seed.products.forEach(p=>seedById[p.id]=p);
  const seen=new Set();
  db.products=db.products.filter(p=>{
-  if(!p||p.id==='BENGKEL-001'||p.id==='RONDA-001'||p.id==='PENGAJIAN-001'||p.id==='LAMPU-001'||p.id==='SAMPAH-001'||p.id==='LES-001'||p.url==='aplikasi/jadwal-ronda.html'||p.url==='aplikasi/jadwal-pengajian.html'||p.url==='aplikasi/lapor-lampu-jalan.html'||p.url==='aplikasi/bank-sampah.html'||p.url==='aplikasi/les-privat-jadwal.html'||p.name==='Jadwal Ronda RT'||p.name==='Jadwal Pengajian'||p.name==='Lapor Lampu Jalan'||p.name==='Bank Sampah'||p.name==='Les Privat Jadwal'){berubah=true;return false}
+  if(!p||p.id==='BENGKEL-001'||p.id==='RONDA-001'||p.id==='PENGAJIAN-001'||p.id==='LAMPU-001'||p.id==='SAMPAH-001'||p.id==='LES-001'||p.id==='CUCIAC-001'||p.url==='aplikasi/jadwal-ronda.html'||p.url==='aplikasi/jadwal-pengajian.html'||p.url==='aplikasi/lapor-lampu-jalan.html'||p.url==='aplikasi/bank-sampah.html'||p.url==='aplikasi/les-privat-jadwal.html'||p.url==='aplikasi/jasa-cuci-ac.html'||p.name==='Jadwal Ronda RT'||p.name==='Jadwal Pengajian'||p.name==='Lapor Lampu Jalan'||p.name==='Bank Sampah'||p.name==='Les Privat Jadwal'||p.name==='Jasa Cuci AC'){berubah=true;return false}
   const target=ganti[p.id]||p.id;
   if(seedById[target]){if(seen.has(target)){berubah=true;return false}seen.add(target)}
   return true;
