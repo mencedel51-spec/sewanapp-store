@@ -65,7 +65,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-bottom:1px
 
 <section id="view-faq" class="hidden">
 <div class="panel"><h2>Tanya Jawab</h2>
-<p><b>Bagaimana cara trial?</b><br>Ketuk tombol trial pada aplikasi yang sudah tersedia, lalu kirim pesan WhatsApp yang terisi otomatis. Pemilik mengaktifkan trial 7 hari secara manual.</p>
+<p><b>Bagaimana cara trial?</b><br>Ketuk tombol Coba trial 7 hari pada aplikasi yang sudah tersedia, lalu daftar dengan email di dalam aplikasi. Trial berjalan 7 hari sejak akun dibuat. Aktivasi setelah trial diverifikasi manual lewat WhatsApp.</p>
 <p><b>Berapa harganya setelah trial?</b><br>Rp29.000 per bulan untuk tiap aplikasi. Bila tidak lanjut, fitur premium terkunci setelah trial atau masa aktif selesai.</p>
 <p><b>Bagaimana cara membayar?</b><br>Pembayaran diverifikasi manual oleh pemilik lewat WhatsApp. Tidak ada pembayaran otomatis di halaman ini.</p>
 <p><b>Kapan aplikasi dikirim?</b><br>Setelah pembayaran diverifikasi, pemilik mengirim berkas APK atau tautan unduhan beserta petunjuk pemasangan.</p>
@@ -334,38 +334,40 @@ const seed={
   "specs": "Belum dibuat. Trial 7 hari, lalu Rp29.000 per bulan."
  },
  {
-  "id": "SALON-001",
-  "name": "Salon Muslimah Booking",
-  "cat": "Bisnis dan keuangan",
-  "status": "Ide",
-  "platform": "Belum ditentukan",
-  "version": "-",
+  "id": "ABSEN-KARYAWAN-001",
+  "name": "Absen Karyawan",
+  "cat": "Administrasi",
+  "status": "Dalam pengujian",
+  "platform": "Web (browser HP)",
+  "version": "0.1 contoh",
   "price": 29000,
-  "desc": "Booking perawatan dan jadwal pelanggan.",
+  "desc": "Absen masuk dan pulang karyawan, status hadir, terlambat, izin, dan sakit.",
   "features": [
-   "Daftar layanan dan harga",
-   "Booking jam",
-   "Pengingat pelanggan",
-   "Rekap harian"
+   "Daftar karyawan dan jabatan",
+   "Absen masuk/pulang hari ini",
+   "Status hadir, terlambat, izin, sakit",
+   "Rekap harian dan bulanan, unduh CSV"
   ],
-  "specs": "Belum dibuat. Trial 7 hari, lalu Rp29.000 per bulan."
+  "specs": "Contoh web sudah ada dan bisa dicoba. Belum APK, login email dan sinkron antar HP sudah tersambung. Trial 7 hari, lalu Rp29.000 per bulan.",
+  "url": "aplikasi/absen-karyawan.html"
  },
  {
-  "id": "KONTRAKAN-001",
-  "name": "Kontrakan Kos",
-  "cat": "Bisnis dan keuangan",
-  "status": "Ide",
-  "platform": "Belum ditentukan",
-  "version": "-",
+  "id": "ABSEN-MURID-001",
+  "name": "Absen Murid",
+  "cat": "Pendidikan",
+  "status": "Dalam pengujian",
+  "platform": "Web (browser HP)",
+  "version": "0.1 contoh",
   "price": 29000,
-  "desc": "Data kamar, penyewa, dan jatuh tempo bayar.",
+  "desc": "Absensi murid per kelas: hadir, izin, sakit, dan alpa.",
   "features": [
-   "Kamar kosong/terisi",
-   "Jatuh tempo sewa",
-   "Tanda bayar per bulan",
-   "Catatan kerusakan"
+   "Daftar murid dan kelas",
+   "Absen hadir, izin, sakit, alpa",
+   "Cari murid dan saring per kelas",
+   "Rekap per murid dan per kelas, unduh CSV"
   ],
-  "specs": "Belum dibuat. Trial 7 hari, lalu Rp29.000 per bulan."
+  "specs": "Contoh web sudah ada dan bisa dicoba. Belum APK, login email dan sinkron antar HP sudah tersambung. Trial 7 hari, lalu Rp29.000 per bulan.",
+  "url": "aplikasi/absen-murid.html"
  },
  {
   "id": "ANTAR-001",
@@ -455,6 +457,12 @@ const seed={
 };
 let db;
 try{db=JSON.parse(localStorage.getItem(KEY))||structuredClone(seed)}catch(e){db=structuredClone(seed)}
+// Katalog 25 Des 2026: Salon Muslimah Booking -> Absen Karyawan, Kontrakan Kos -> Absen Murid.
+(function(){const ganti={'SALON-001':'ABSEN-KARYAWAN-001','KONTRAKAN-001':'ABSEN-MURID-001'};let berubah=false;
+ db.products=db.products.map(p=>{const baru=seed.products.find(x=>x.id===(ganti[p.id]||p.id));
+  if(baru&&(p.id!==baru.id||JSON.stringify(p)!==JSON.stringify(baru))&&(ganti[p.id]||['ABSEN-KARYAWAN-001','ABSEN-MURID-001'].includes(p.id))){berubah=true;return structuredClone(baru)}return p});
+ ['ABSEN-KARYAWAN-001','ABSEN-MURID-001'].forEach(id=>{if(!db.products.some(p=>p.id===id)){db.products.push(structuredClone(seed.products.find(p=>p.id===id)));berubah=true}});
+ if(berubah)localStorage.setItem(KEY,JSON.stringify(db));})();
 function save(){localStorage.setItem(KEY,JSON.stringify(db))}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function rupiah(n){return n==null||n===''?'Harga belum ditetapkan':'Rp'+Number(n).toLocaleString('id-ID')+'/bulan'}
@@ -474,7 +482,7 @@ function render(){
   <h3>${esc(p.name)}</h3><div class="muted">${esc(p.cat)} · ${esc(p.platform)} · versi ${esc(p.version)}</div>
   <p style="margin:0">${esc(p.desc)}</p><div class="price">${rupiah(p.price)}</div><div class="muted">Trial 7 hari</div>
   <div class="row"><button class="secondary" onclick="detail('${esc(p.id)}')">Lihat detail</button>
-  ${(p.status==='Ide'||p.status==='Tidak tersedia')?'<button class="secondary" disabled>Belum tersedia</button>':`<button class="primary" onclick="orderWa('${esc(p.id)}')">Trial 7 hari via WhatsApp</button>`}</div></article>`).join('')
+  ${(p.status==='Ide'||p.status==='Tidak tersedia')?'<button class="secondary" disabled>Belum tersedia</button>':(p.url?`<a href="${esc(p.url)}"><button class="primary">Coba trial 7 hari</button></a>`:`<button class="primary" onclick="orderWa('${esc(p.id)}')">Trial 7 hari via WhatsApp</button>`)}</div></article>`).join('')
   ||'<div class="panel">Tidak ada produk yang cocok.</div>';
 }
 function detail(id){const p=db.products.find(x=>x.id===id);if(!p)return;
@@ -483,7 +491,7 @@ function detail(id){const p=db.products.find(x=>x.id===id);if(!p)return;
  <b>Fitur</b><ul>${(p.features||[]).map(f=>`<li>${esc(f)}</li>`).join('')}</ul>
  <b>Spesifikasi sebenarnya</b><p>${esc(p.specs||'-')}</p>
  <p class="price">${rupiah(p.price)} <span class="muted">· Trial 7 hari</span></p>
- <div class="row">${(p.status==='Ide'||p.status==='Tidak tersedia')?'<button class="secondary" disabled>Belum tersedia</button>':`<button class="primary" onclick="orderWa('${esc(p.id)}')">Trial 7 hari via WhatsApp</button>`}
+ <div class="row">${(p.status==='Ide'||p.status==='Tidak tersedia')?'<button class="secondary" disabled>Belum tersedia</button>':(p.url?`<a href="${esc(p.url)}"><button class="primary">Coba trial 7 hari</button></a><button class="secondary" onclick="orderWa('${esc(p.id)}')">Aktivasi via WhatsApp</button>`:`<button class="primary" onclick="orderWa('${esc(p.id)}')">Trial 7 hari via WhatsApp</button>`)}
  <button class="secondary" onclick="document.getElementById('detail').close()">Tutup</button></div>`;
  document.getElementById('detail').showModal();}
 function orderWa(id){const p=db.products.find(x=>x.id===id);if(!p)return;

@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Absen Murid — SewanApp Store</title>
+<style>
+:root{--e:#006B4F;--mint:#20BD91;--d:#172A35;--bg:#eef7f3;--card:#fff;--muted:#52646d;--line:#d7e3dd;--input:#fff;--soft:#e8f6f0;--danger:#b42318}
+@media(prefers-color-scheme:dark){:root{--e:#20BD91;--d:#eef7f3;--bg:#101d24;--card:#172A35;--muted:#b8c7cd;--line:#33505d;--input:#10222b;--soft:#173d33;--danger:#ff8a80}}
+*{box-sizing:border-box}body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;background:var(--bg);color:var(--d)}
+header{background:linear-gradient(135deg,#006B4F,#0a8a68);color:#fff;padding:18px}header h1{margin:0;font-size:23px}header p{margin:4px 0 0;opacity:.92}
+main{max-width:760px;margin:auto;padding:14px}.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0;box-shadow:0 1px 5px #0001}
+h2{margin:0 0 10px;font-size:19px}input,select{width:100%;padding:11px;margin:5px 0;border:1px solid var(--line);border-radius:10px;font-size:16px;background:var(--input);color:var(--d)}
+button{background:#006B4F;color:#fff;border:0;padding:10px 13px;border-radius:10px;font-weight:700;margin:3px;cursor:pointer}button.alt{background:var(--card);color:var(--e);border:1px solid var(--e)}button.danger{background:var(--danger);color:#fff}button.pilih{outline:3px solid var(--mint)}button:disabled,input:disabled,select:disabled{opacity:.55;cursor:not-allowed}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}.item{padding:12px 0;border-bottom:1px solid var(--line)}.item:last-child{border-bottom:0}
+.muted{color:var(--muted);font-size:14px}.badge{display:inline-block;padding:2px 9px;border-radius:99px;background:var(--soft);color:var(--e);font-size:13px;font-weight:700}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:8px}.stat{background:var(--soft);border-radius:12px;padding:10px;text-align:center}.stat b{display:block;font-size:22px;color:var(--e)}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{border-bottom:1px solid var(--line);padding:8px 5px;text-align:left}label{font-size:13px;font-weight:700}
+</style></head><body>
+<header><h1>Absen Murid</h1><p>SewanApp Store · Trial 7 hari · Rp29.000/bulan</p></header>
+<main>
+<section class="card"><h2>Absensi hari ini</h2>
+<label>Tanggal absensi <input id="tanggal" type="date" onchange="render()"></label>
+<div class="stats" id="rekapHarian"></div></section>
+
+<section class="card"><h2>Tambah murid</h2>
+<input id="nama" placeholder="Nama murid">
+<input id="kelas" placeholder="Kelas, misalnya 4A">
+<button onclick="tambah()">Tambah murid</button></section>
+
+<section class="card"><h2>Daftar murid</h2>
+<input id="cari" type="search" placeholder="Cari nama atau kelas…" oninput="render()">
+<select id="filterKelas" onchange="render()"></select>
+<div id="daftar"></div></section>
+
+<section class="card"><h2>Rekap bulanan</h2>
+<label>Bulan <input id="bulan" type="month" onchange="render()"></label>
+<h3>Per kelas</h3><div id="rekapKelas"></div>
+<h3>Per murid</h3><div id="rekapBulanan"></div>
+<button class="alt" onclick="unduhCsv()">Unduh rekap CSV</button></section>
+
+<section class="card"><button class="danger" onclick="resetData()">Hapus semua data di HP ini</button>
+<p class="muted">Daftar untuk trial 7 hari lewat kartu Akun di atas. Setelah login, data tersinkron antar HP dengan akun yang sama. Hari ke-8 aplikasi menjadi mode lihat saja sampai aktivasi Rp29.000/bulan via WhatsApp, data tidak dihapus.</p></section>
+</main>
+<script>
+const KEY='sewanapp-absen-murid-v1';
+const hariIni=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+let db;
+try{db=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){db=null}
+if(!db||!Array.isArray(db.murid))db={murid:[{id:1,nama:'Contoh: Aisyah Putri',kelas:'4A'},{id:2,nama:'Contoh: Rizki Pratama',kelas:'4A'}],absen:{}};
+if(!db.absen)db.absen={};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+tanggal.value=hariIni();bulan.value=hariIni().slice(0,7);
+function simpan(){localStorage.setItem(KEY,JSON.stringify(db));render();if(window.SewanSync)SewanSync.push()}
+function tambah(){const n=nama.value.trim(),k=kelas.value.trim();if(!n||!k)return alert('Isi nama murid dan kelas.');db.murid.push({id:Date.now()+Math.floor(Math.random()*1000),nama:n,kelas:k});nama.value='';simpan()}
+function tandai(id,status){const t=tanggal.value;if(!db.absen[t])db.absen[t]={};db.absen[t][id]=db.absen[t][id]===status?'':status;simpan()}
+function hapus(id){if(confirm('Hapus murid ini? Riwayat absensinya tetap tersimpan.')){db.murid=db.murid.filter(m=>m.id!==id);simpan()}}
+function resetData(){if(confirm('Hapus semua data Absen Murid di HP ini?')){localStorage.removeItem(KEY);location.reload()}}
+function hitungBulan(id){const h={hadir:0,izin:0,sakit:0,alpa:0};Object.keys(db.absen).filter(t=>t.startsWith(bulan.value)).forEach(t=>{const s=db.absen[t][id];if(h[s]!=null)h[s]++});return h}
+function unduhCsv(){
+ const rows=[['Nama','Kelas','Hadir','Izin','Sakit','Alpa']].concat(db.murid.map(m=>{const h=hitungBulan(m.id);return[m.nama,m.kelas,h.hadir,h.izin,h.sakit,h.alpa]}));
+ const csv=rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(',')).join('\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='rekap-absen-murid-'+bulan.value+'.csv';a.click();URL.revokeObjectURL(a.href);
+}
+function render(){
+ const hari=db.absen[tanggal.value]||{};
+ const hitung={hadir:0,izin:0,sakit:0,alpa:0,belum:0};
+ db.murid.forEach(m=>{const s=hari[m.id];if(hitung[s]!=null)hitung[s]++;else hitung.belum++});
+ rekapHarian.innerHTML=[['Hadir',hitung.hadir],['Izin',hitung.izin],['Sakit',hitung.sakit],['Alpa',hitung.alpa],['Belum absen',hitung.belum]].map(x=>`<div class="stat"><b>${x[1]}</b>${x[0]}</div>`).join('');
+ const kelasList=[...new Set(db.murid.map(m=>m.kelas))].sort();
+ const fk=filterKelas.value;
+ filterKelas.innerHTML='<option value="">Semua kelas</option>'+kelasList.map(k=>`<option ${k===fk?'selected':''}>${esc(k)}</option>`).join('');
+ const q=cari.value.trim().toLowerCase();
+ const list=db.murid.filter(m=>(!filterKelas.value||m.kelas===filterKelas.value)&&(!q||(m.nama+' '+m.kelas).toLowerCase().includes(q)));
+ daftar.innerHTML=list.map(m=>{const s=hari[m.id]||'';return `<div class="item">
+  <b>${esc(m.nama)}</b> <span class="badge">Kelas ${esc(m.kelas)}</span> ${s?`<span class="badge">${esc(s)}</span>`:''}
+  <div class="row">${['hadir','izin','sakit','alpa'].map(x=>`<button class="${s===x?'pilih':''}" onclick="tandai(${m.id},'${x}')">${x[0].toUpperCase()+x.slice(1)}</button>`).join('')}</div>
+  <button class="alt" onclick="hapus(${m.id})">Hapus murid</button></div>`}).join('')||'<p class="muted">Tidak ada murid yang cocok.</p>';
+ rekapKelas.innerHTML=kelasList.length?'<table><tr><th>Kelas</th><th>Murid</th><th>Hadir</th><th>Izin</th><th>Sakit</th><th>Alpa</th></tr>'+
+  kelasList.map(k=>{const anggota=db.murid.filter(m=>m.kelas===k);const total={hadir:0,izin:0,sakit:0,alpa:0};anggota.forEach(m=>{const h=hitungBulan(m.id);Object.keys(total).forEach(x=>total[x]+=h[x])});
+   return `<tr><td><b>${esc(k)}</b></td><td>${anggota.length}</td><td>${total.hadir}</td><td>${total.izin}</td><td>${total.sakit}</td><td>${total.alpa}</td></tr>`}).join('')+'</table>'
+  :'<p class="muted">Belum ada kelas.</p>';
+ rekapBulanan.innerHTML=db.murid.length?'<table><tr><th>Murid</th><th>Hadir</th><th>Izin</th><th>Sakit</th><th>Alpa</th></tr>'+
+  db.murid.map(m=>{const h=hitungBulan(m.id);return `<tr><td><b>${esc(m.nama)}</b><br><span class="muted">Kelas ${esc(m.kelas)}</span></td><td>${h.hadir}</td><td>${h.izin}</td><td>${h.sakit}</td><td>${h.alpa}</td></tr>`}).join('')+'</table>'
+  :'<p class="muted">Belum ada murid.</p>';
+}
+render();
+</script><script src="../server-sinkron/config.js"></script><script src="../server-sinkron/sinkron.js"></script>
+<script>SewanSync.init({app:'absen-murid',storageKey:KEY,get:function(){return db},set:function(d){db=d&&Array.isArray(d.murid)?d:db;if(!db.absen)db.absen={};localStorage.setItem(KEY,JSON.stringify(db));render()}});</script>
+</body></html>

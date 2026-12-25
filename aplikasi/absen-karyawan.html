@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Absen Karyawan — SewanApp Store</title>
+<style>
+:root{--e:#006B4F;--mint:#20BD91;--d:#172A35;--bg:#eef7f3;--card:#fff;--muted:#52646d;--line:#d7e3dd;--input:#fff;--soft:#e8f6f0;--danger:#b42318}
+@media(prefers-color-scheme:dark){:root{--e:#20BD91;--d:#eef7f3;--bg:#101d24;--card:#172A35;--muted:#b8c7cd;--line:#33505d;--input:#10222b;--soft:#173d33;--danger:#ff8a80}}
+*{box-sizing:border-box}body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;background:var(--bg);color:var(--d)}
+header{background:linear-gradient(135deg,#006B4F,#0a8a68);color:#fff;padding:18px}header h1{margin:0;font-size:23px}header p{margin:4px 0 0;opacity:.92}
+main{max-width:760px;margin:auto;padding:14px}.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0;box-shadow:0 1px 5px #0001}
+h2{margin:0 0 10px;font-size:19px}input,select{width:100%;padding:11px;margin:5px 0;border:1px solid var(--line);border-radius:10px;font-size:16px;background:var(--input);color:var(--d)}
+button{background:#006B4F;color:#fff;border:0;padding:10px 13px;border-radius:10px;font-weight:700;margin:3px;cursor:pointer}button.alt{background:var(--card);color:var(--e);border:1px solid var(--e)}button.danger{background:var(--danger);color:#fff}button:disabled,input:disabled,select:disabled{opacity:.55;cursor:not-allowed}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}.item{padding:12px 0;border-bottom:1px solid var(--line)}.item:last-child{border-bottom:0}
+.muted{color:var(--muted);font-size:14px}.badge{display:inline-block;padding:2px 9px;border-radius:99px;background:var(--soft);color:var(--e);font-size:13px;font-weight:700}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:8px}.stat{background:var(--soft);border-radius:12px;padding:10px;text-align:center}.stat b{display:block;font-size:22px;color:var(--e)}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{border-bottom:1px solid var(--line);padding:8px 5px;text-align:left}label{font-size:13px;font-weight:700}
+</style></head><body>
+<header><h1>Absen Karyawan</h1><p>SewanApp Store · Trial 7 hari · Rp29.000/bulan</p></header>
+<main>
+<section class="card"><h2>Absensi hari ini</h2>
+<label>Tanggal absensi <input id="tanggal" type="date" onchange="render()"></label>
+<div class="stats" id="rekapHarian"></div></section>
+
+<section class="card"><h2>Tambah karyawan</h2>
+<input id="nama" placeholder="Nama karyawan">
+<input id="jabatan" placeholder="Jabatan / bagian (boleh kosong)">
+<button onclick="tambah()">Tambah karyawan</button></section>
+
+<section class="card"><h2>Daftar karyawan</h2>
+<input id="cari" type="search" placeholder="Cari nama atau jabatan…" oninput="render()">
+<div id="daftar"></div></section>
+
+<section class="card"><h2>Rekap bulanan</h2>
+<label>Bulan <input id="bulan" type="month" onchange="render()"></label>
+<div id="rekapBulanan"></div>
+<button class="alt" onclick="unduhCsv()">Unduh rekap CSV</button></section>
+
+<section class="card"><button class="danger" onclick="resetData()">Hapus semua data di HP ini</button>
+<p class="muted">Daftar untuk trial 7 hari lewat kartu Akun di atas. Setelah login, data tersinkron antar HP dengan akun yang sama. Hari ke-8 aplikasi menjadi mode lihat saja sampai aktivasi Rp29.000/bulan via WhatsApp, data tidak dihapus.</p></section>
+</main>
+<script>
+const KEY='sewanapp-absen-karyawan-v1';
+const hariIni=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+let db;
+try{db=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){db=null}
+if(!db||!Array.isArray(db.karyawan))db={karyawan:[{id:1,nama:'Contoh: Budi Santoso',jabatan:'Kasir'},{id:2,nama:'Contoh: Sari Wulandari',jabatan:'Admin'}],absen:{}};
+if(!db.absen)db.absen={};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+tanggal.value=hariIni();bulan.value=hariIni().slice(0,7);
+function simpan(){localStorage.setItem(KEY,JSON.stringify(db));render();if(window.SewanSync)SewanSync.push()}
+function catatan(id){const t=tanggal.value;if(!db.absen[t])db.absen[t]={};if(!db.absen[t][id])db.absen[t][id]={status:'',masuk:'',pulang:''};return db.absen[t][id]}
+function lihat(id){return (db.absen[tanggal.value]||{})[id]||{status:'',masuk:'',pulang:''}}
+function tambah(){const n=nama.value.trim();if(!n)return alert('Isi nama karyawan.');db.karyawan.push({id:Date.now()+Math.floor(Math.random()*1000),nama:n,jabatan:jabatan.value.trim()});nama.value=jabatan.value='';simpan()}
+function jamSekarang(){const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
+function absenMasuk(id){const a=catatan(id);a.masuk=jamSekarang();if(!a.status)a.status='hadir';simpan()}
+function absenPulang(id){const a=catatan(id);a.pulang=jamSekarang();if(!a.status)a.status='hadir';simpan()}
+function ubah(id,field,value){catatan(id)[field]=value;simpan()}
+function hapus(id){if(confirm('Hapus karyawan ini? Riwayat absensinya tetap tersimpan.')){db.karyawan=db.karyawan.filter(k=>k.id!==id);simpan()}}
+function resetData(){if(confirm('Hapus semua data Absen Karyawan di HP ini?')){localStorage.removeItem(KEY);location.reload()}}
+function hitungBulan(id){const h={hadir:0,terlambat:0,izin:0,sakit:0};Object.keys(db.absen).filter(t=>t.startsWith(bulan.value)).forEach(t=>{const a=db.absen[t][id];if(a&&h[a.status]!=null)h[a.status]++});return h}
+function unduhCsv(){
+ const rows=[['Nama','Jabatan','Hadir','Terlambat','Izin','Sakit']].concat(db.karyawan.map(k=>{const h=hitungBulan(k.id);return[k.nama,k.jabatan||'',h.hadir,h.terlambat,h.izin,h.sakit]}));
+ const csv=rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(',')).join('\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='rekap-absen-karyawan-'+bulan.value+'.csv';a.click();URL.revokeObjectURL(a.href);
+}
+function render(){
+ const hitung={hadir:0,terlambat:0,izin:0,sakit:0,belum:0};
+ db.karyawan.forEach(k=>{const s=lihat(k.id).status;if(hitung[s]!=null)hitung[s]++;else hitung.belum++});
+ rekapHarian.innerHTML=[['Hadir',hitung.hadir],['Terlambat',hitung.terlambat],['Izin',hitung.izin],['Sakit',hitung.sakit],['Belum absen',hitung.belum]].map(x=>`<div class="stat"><b>${x[1]}</b>${x[0]}</div>`).join('');
+ const q=cari.value.trim().toLowerCase();
+ const list=db.karyawan.filter(k=>!q||(k.nama+' '+(k.jabatan||'')).toLowerCase().includes(q));
+ daftar.innerHTML=list.map(k=>{const a=lihat(k.id);return `<div class="item">
+  <b>${esc(k.nama)}</b> ${a.status?`<span class="badge">${esc(a.status)}</span>`:''}<br><span class="muted">${esc(k.jabatan||'Tanpa jabatan')}</span>
+  <div class="row"><button onclick="absenMasuk(${k.id})">Absen masuk</button><button class="alt" onclick="absenPulang(${k.id})">Absen pulang</button></div>
+  <div class="row"><label>Status<select onchange="ubah(${k.id},'status',this.value)">
+   <option value="" ${!a.status?'selected':''}>Belum absen</option>
+   ${['hadir','terlambat','izin','sakit'].map(s=>`<option value="${s}" ${a.status===s?'selected':''}>${s[0].toUpperCase()+s.slice(1)}</option>`).join('')}</select></label>
+  <label>Jam masuk<input type="time" value="${esc(a.masuk)}" onchange="ubah(${k.id},'masuk',this.value)"></label>
+  <label>Jam pulang<input type="time" value="${esc(a.pulang)}" onchange="ubah(${k.id},'pulang',this.value)"></label></div>
+  <button class="alt" onclick="hapus(${k.id})">Hapus karyawan</button></div>`}).join('')||'<p class="muted">Tidak ada karyawan yang cocok.</p>';
+ rekapBulanan.innerHTML=db.karyawan.length?'<table><tr><th>Karyawan</th><th>Hadir</th><th>Terlambat</th><th>Izin</th><th>Sakit</th></tr>'+
+  db.karyawan.map(k=>{const h=hitungBulan(k.id);return `<tr><td><b>${esc(k.nama)}</b><br><span class="muted">${esc(k.jabatan||'')}</span></td><td>${h.hadir}</td><td>${h.terlambat}</td><td>${h.izin}</td><td>${h.sakit}</td></tr>`}).join('')+'</table>'
+  :'<p class="muted">Belum ada karyawan.</p>';
+}
+render();
+</script><script src="../server-sinkron/config.js"></script><script src="../server-sinkron/sinkron.js"></script>
+<script>SewanSync.init({app:'absen-karyawan',storageKey:KEY,get:function(){return db},set:function(d){db=d&&Array.isArray(d.karyawan)?d:db;if(!db.absen)db.absen={};localStorage.setItem(KEY,JSON.stringify(db));render()}});</script>
+</body></html>
