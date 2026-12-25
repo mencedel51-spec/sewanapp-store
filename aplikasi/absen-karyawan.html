@@ -13,6 +13,27 @@ button{background:#006B4F;color:#fff;border:0;padding:10px 13px;border-radius:10
 .muted{color:var(--muted);font-size:14px}.badge{display:inline-block;padding:2px 9px;border-radius:99px;background:var(--soft);color:var(--e);font-size:13px;font-weight:700}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:8px}.stat{background:var(--soft);border-radius:12px;padding:10px;text-align:center}.stat b{display:block;font-size:22px;color:var(--e)}
 table{width:100%;border-collapse:collapse;font-size:14px}th,td{border-bottom:1px solid var(--line);padding:8px 5px;text-align:left}label{font-size:13px;font-weight:700}
+
+/* Anti-luber layar HP sempit */
+html,body{max-width:100%;overflow-x:hidden}
+main,.card,section,div{max-width:100%}
+img,video,canvas{max-width:100%;height:auto}
+input,select,textarea,button{max-width:100%;min-width:0}
+button{white-space:normal;overflow-wrap:anywhere}
+.row{flex-wrap:wrap}.row>*{flex:1 1 130px;min-width:0}
+table{width:100%;max-width:100%;table-layout:fixed}
+th,td{overflow-wrap:anywhere;word-break:break-word}
+p,h1,h2,h3,b,span,label{overflow-wrap:anywhere}
+.stats{grid-template-columns:repeat(auto-fit,minmax(88px,1fr))}
+@media(max-width:420px){main{padding:10px}.card{padding:12px}header{padding:16px 14px}button{padding:10px 8px}}
+
+.nama-kartu{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--soft);color:var(--d);border:1px solid var(--line);border-radius:12px;padding:14px;margin:6px 0;font-size:16px}
+.nama-kartu .panah{margin-left:auto;color:var(--e);font-size:20px}
+.foto-thumb{width:104px;max-width:42vw;border-radius:10px;border:1px solid var(--line);cursor:pointer}
+.rekap-kartu{border:1px solid var(--line);border-radius:12px;padding:12px;margin:8px 0}
+.rekap-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(76px,1fr));gap:6px;margin-top:8px}
+.rekap-grid div{background:var(--soft);border-radius:9px;padding:7px;text-align:center;font-size:13px}
+.rekap-grid b{display:block;font-size:17px;color:var(--e)}
 </style></head><body>
 <header><h1>Absen Karyawan</h1><p>SewanApp Store · Trial 7 hari · Rp29.000/bulan</p></header>
 <main>
@@ -25,7 +46,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{border-bottom:1px
 <input id="jabatan" placeholder="Jabatan / bagian (boleh kosong)">
 <button onclick="tambah()">Tambah karyawan</button></section>
 
-<section class="card"><h2>Daftar karyawan</h2>
+<section class="card"><h2 id="judulDaftar">Daftar karyawan — ketuk nama</h2>
 <input id="cari" type="search" placeholder="Cari nama atau jabatan…" oninput="render()">
 <div id="daftar"></div></section>
 
@@ -49,13 +70,18 @@ tanggal.value=hariIni();bulan.value=hariIni().slice(0,7);
 function simpan(){localStorage.setItem(KEY,JSON.stringify(db));render();if(window.SewanSync)SewanSync.push()}
 function catatan(id){if(!tanggal.value)tanggal.value=hariIni();const t=tanggal.value;if(!db.absen[t])db.absen[t]={};if(!db.absen[t][id])db.absen[t][id]={status:'',masuk:'',pulang:''};return db.absen[t][id]}
 function lihat(id){return (db.absen[tanggal.value]||{})[id]||{status:'',masuk:'',pulang:''}}
-let editId=null;
+let editId=null,detailId=null;
 function tambah(){const n=nama.value.trim();if(!n)return alert('Isi nama karyawan.');if(editId!=null){const k=db.karyawan.find(x=>x.id===editId);if(k){k.nama=n;k.jabatan=jabatan.value.trim();delete k.contoh}editId=null;document.querySelector('button[onclick="tambah()"]').textContent='Tambah karyawan';}else db.karyawan.push({id:Date.now()+Math.floor(Math.random()*1000),nama:n,jabatan:jabatan.value.trim()});nama.value=jabatan.value='';simpan()}
 function editKaryawan(id){const k=db.karyawan.find(x=>x.id===id);if(!k)return;editId=id;nama.value=k.nama;jabatan.value=k.jabatan||'';document.querySelector('button[onclick="tambah()"]').textContent='Simpan perubahan';nama.scrollIntoView({behavior:'smooth'})}
 function hapusContoh(){if(!db.karyawan.some(k=>k.contoh||/^Contoh:/.test(k.nama)))return alert('Data contoh sudah tidak ada.');if(confirm('Hapus data contoh saja?')){db.karyawan=db.karyawan.filter(k=>!(k.contoh||/^Contoh:/.test(k.nama)));simpan()}}
 function jamSekarang(){const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
 function absenMasuk(id){const a=catatan(id);a.masuk=jamSekarang();if(!a.status)a.status='hadir';simpan()}
 function absenPulang(id){const a=catatan(id);a.pulang=jamSekarang();if(!a.status)a.status='hadir';simpan()}
+function bukaDetail(id){detailId=id;render();document.getElementById('judulDaftar').scrollIntoView({behavior:'smooth'})}
+function kembaliDaftar(){detailId=null;render()}
+function fotoAbsen(id,jenis){const k=db.karyawan.find(x=>x.id===id);if(!k)return;AbsenFoto.ambil('Foto absen '+jenis+' — '+k.nama,(jenis==='masuk'?'Masuk':'Pulang')+' · '+k.nama,function(hasil){const a=catatan(id);if(jenis==='masuk'){a.fotoMasuk=hasil;a.masuk=jamSekarang()}else{a.fotoPulang=hasil;a.pulang=jamSekarang()}if(!a.status)a.status='hadir';simpan()})}
+function hapusFoto(id,jenis){if(confirm('Hapus foto absen '+jenis+' ini?')){delete catatan(id)[jenis==='masuk'?'fotoMasuk':'fotoPulang'];simpan()}}
+function blokFoto(id,jenis,foto){return foto&&foto.data?`<div><img class="foto-thumb" src="${foto.data}" alt="Foto absen ${jenis}" onclick="AbsenFoto.lihat(db.absen[tanggal.value][${id}].${jenis==='masuk'?'fotoMasuk':'fotoPulang'}.data,'Foto ${jenis}')"><br><span class="muted">${esc(foto.label||'')}</span><div class="row"><button class="alt" onclick="fotoAbsen(${id},'${jenis}')">Ganti foto ${jenis}</button><button class="alt" onclick="hapusFoto(${id},'${jenis}')">Hapus foto</button></div></div>`:''}
 function ubah(id,field,value){catatan(id)[field]=value;simpan()}
 function hapus(id){if(confirm('Hapus karyawan ini? Riwayat absensinya tetap tersimpan.')){db.karyawan=db.karyawan.filter(k=>k.id!==id);simpan()}}
 function resetData(){if(confirm('Hapus SEMUA data Absen Karyawan? Bila sudah login, data kosong ini juga tersinkron ke akunmu.')){db={karyawan:[],absen:{}};simpan()}}
@@ -70,18 +96,32 @@ function render(){
  db.karyawan.forEach(k=>{const s=lihat(k.id).status;if(hitung[s]!=null)hitung[s]++;else hitung.belum++});
  rekapHarian.innerHTML=[['Hadir',hitung.hadir],['Terlambat',hitung.terlambat],['Izin',hitung.izin],['Sakit',hitung.sakit],['Alpa',hitung.alpa],['Cuti',hitung.cuti],['Belum absen',hitung.belum]].map(x=>`<div class="stat"><b>${x[1]}</b>${x[0]}</div>`).join('');
  const q=cari.value.trim().toLowerCase();
- const list=db.karyawan.filter(k=>!q||(k.nama+' '+(k.jabatan||'')).toLowerCase().includes(q));
- daftar.innerHTML=list.map(k=>{const a=lihat(k.id);return `<div class="item">
-  <b>${esc(k.nama)}</b> ${a.status?`<span class="badge">${esc(a.status)}</span>`:''}<br><span class="muted">${esc(k.jabatan||'Tanpa jabatan')}</span>
+ cari.style.display=detailId==null?'':'none';
+ if(detailId!=null){
+  const k=db.karyawan.find(x=>x.id===detailId);
+  if(!k){detailId=null;return render()}
+  judulDaftar.textContent='Absensi '+k.nama;
+  const a=lihat(k.id);
+  const h=hitungBulan(k.id);
+  daftar.innerHTML=`<button class="alt" onclick="kembaliDaftar()">← Kembali ke daftar nama</button>
+  <div class="item"><b style="font-size:19px">${esc(k.nama)}</b> ${a.status?`<span class="badge">${esc(a.status)}</span>`:''}<br><span class="muted">${esc(k.jabatan||'Tanpa jabatan')} · ${esc(tanggal.value)}</span>
   <div class="row"><button onclick="absenMasuk(${k.id})">Absen masuk</button><button class="alt" onclick="absenPulang(${k.id})">Absen pulang</button></div>
+  <div class="row"><button onclick="fotoAbsen(${k.id},'masuk')">📷 Foto absen masuk</button><button onclick="fotoAbsen(${k.id},'pulang')">📷 Foto absen pulang</button></div>
+  ${blokFoto(k.id,'masuk',a.fotoMasuk)}${blokFoto(k.id,'pulang',a.fotoPulang)}
   <div class="row"><label>Status<select onchange="ubah(${k.id},'status',this.value)">
    <option value="" ${!a.status?'selected':''}>Belum absen</option>
-   ${['hadir','terlambat','izin','sakit','alpa','cuti'].map(s=>`<option value="${s}" ${a.status===s?'selected':''}>${s[0].toUpperCase()+s.slice(1)}</option>`).join('')}</select></label>
+   ${['hadir','terlambat','izin','sakit','alpa','cuti'].map(x=>`<option value="${x}" ${a.status===x?'selected':''}>${x[0].toUpperCase()+x.slice(1)}</option>`).join('')}</select></label>
   <label>Jam masuk<input type="time" value="${esc(a.masuk)}" onchange="ubah(${k.id},'masuk',this.value)"></label>
   <label>Jam pulang<input type="time" value="${esc(a.pulang)}" onchange="ubah(${k.id},'pulang',this.value)"></label></div>
-  <div class="row"><button class="alt" onclick="editKaryawan(${k.id})">Edit</button><button class="alt" onclick="hapus(${k.id})">Hapus karyawan</button></div></div>`}).join('')||'<p class="muted">Tidak ada karyawan yang cocok.</p>';
- rekapBulanan.innerHTML=db.karyawan.length?'<table><tr><th>Karyawan</th><th>Hadir</th><th>Terlambat</th><th>Izin</th><th>Sakit</th><th>Alpa</th><th>Cuti</th><th>Jam kerja</th></tr>'+
-  db.karyawan.map(k=>{const h=hitungBulan(k.id);return `<tr><td><b>${esc(k.nama)}</b><br><span class="muted">${esc(k.jabatan||'')}</span></td><td>${h.hadir}</td><td>${h.terlambat}</td><td>${h.izin}</td><td>${h.sakit}</td><td>${h.alpa}</td><td>${h.cuti}</td><td>${h.jam}</td></tr>`}).join('')+'</table>'
+  <h3>Rekap bulan ini — ${esc(k.nama)}</h3>
+  <div class="rekap-grid">${[['Hadir',h.hadir],['Terlambat',h.terlambat],['Izin',h.izin],['Sakit',h.sakit],['Alpa',h.alpa],['Cuti',h.cuti],['Jam kerja',h.jam]].map(x=>`<div><b>${x[1]}</b>${x[0]}</div>`).join('')}</div>
+  <div class="row"><button class="alt" onclick="editKaryawan(${k.id})">Edit</button><button class="alt" onclick="hapus(${k.id})">Hapus karyawan</button></div></div>`;
+ }else{
+  judulDaftar.textContent='Daftar karyawan — ketuk nama';
+  const list=db.karyawan.filter(k=>!q||(k.nama+' '+(k.jabatan||'')).toLowerCase().includes(q));
+  daftar.innerHTML=list.map(k=>{const a=lihat(k.id);return `<button class="nama-kartu" onclick="bukaDetail(${k.id})"><span><b>${esc(k.nama)}</b><br><span class="muted">${esc(k.jabatan||'Tanpa jabatan')}${a.status?' · '+esc(a.status):' · belum absen'}${a.masuk?' · masuk '+esc(a.masuk):''}${a.pulang?' · pulang '+esc(a.pulang):''}</span></span><span class="panah">›</span></button>`}).join('')||'<p class="muted">Tidak ada karyawan yang cocok.</p>';
+ }
+ rekapBulanan.innerHTML=db.karyawan.length?db.karyawan.map(k=>{const h=hitungBulan(k.id);return `<div class="rekap-kartu"><b>${esc(k.nama)}</b><br><span class="muted">${esc(k.jabatan||'Tanpa jabatan')}</span><div class="rekap-grid">${[['Hadir',h.hadir],['Terlambat',h.terlambat],['Izin',h.izin],['Sakit',h.sakit],['Alpa',h.alpa],['Cuti',h.cuti],['Jam kerja',h.jam]].map(x=>`<div><b>${x[1]}</b>${x[0]}</div>`).join('')}</div></div>`}).join('')
   :'<p class="muted">Belum ada karyawan.</p>';
 }
 
@@ -95,6 +135,6 @@ function unduhCsvShare(csv,namaFile,judul){
 function bagikanWaTeks(teks){window.open('https://wa.me/?text='+encodeURIComponent(teks),'_blank')}
 function bagikanWa(){const baris=['*Absen Karyawan '+tanggal.value+'*'];db.karyawan.forEach(k=>{const a=lihat(k.id);baris.push('- '+k.nama+': '+(a.status||'belum absen')+(a.masuk?' masuk '+a.masuk:'')+(a.pulang?' pulang '+a.pulang:''))});bagikanWaTeks(baris.join('\n'))}
 render();
-</script><script src="../server-sinkron/config.js"></script><script src="../server-sinkron/sinkron.js"></script>
+</script><script src="foto-absen.js"></script><script src="../server-sinkron/config.js"></script><script src="../server-sinkron/sinkron.js"></script>
 <script>SewanSync.init({app:'absen-karyawan',storageKey:KEY,get:function(){return db},set:function(d){db=d&&Array.isArray(d.karyawan)?d:db;if(!db.absen)db.absen={};localStorage.setItem(KEY,JSON.stringify(db));render()}});</script>
 </body></html>

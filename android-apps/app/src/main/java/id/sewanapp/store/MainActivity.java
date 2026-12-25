@@ -1,5 +1,7 @@
 package id.sewanapp.store;
+import android.Manifest;
 import android.app.Activity;
+import android.content.pm.PackageManager;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
@@ -11,6 +13,9 @@ import java.io.*;
 import java.nio.charset.StandardCharsets;
 public class MainActivity extends Activity {
     private WebView web; private ProgressBar bar;
+    private PermissionRequest pendingPermission;
+    private ValueCallback<Uri[]> fileCallback;
+    private static final int REQ_CAMERA = 41, REQ_FILE = 42;
     public class Bridge {
         @JavascriptInterface public void saveCsv(String name, String content) {
             runOnUiThread(() -> shareFile(name, content));
@@ -47,6 +52,31 @@ public class MainActivity extends Activity {
             @Override public void onProgressChanged(WebView v, int p) {
                 bar.setProgress(p); bar.setVisibility(p >= 100 ? android.view.View.GONE : android.view.View.VISIBLE);
             }
+            @Override public void onPermissionRequest(final PermissionRequest request) {
+                runOnUiThread(() -> {
+                    boolean video = false;
+                    for (String r : request.getResources())
+                        if (PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(r)) video = true;
+                    if (!video) { request.deny(); return; }
+                    if (checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
+                        request.grant(new String[]{PermissionRequest.RESOURCE_VIDEO_CAPTURE});
+                    } else {
+                        pendingPermission = request;
+                        requestPermissions(new String[]{Manifest.permission.CAMERA}, REQ_CAMERA);
+                    }
+                });
+            }
+            @Override public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb,
+                    FileChooserParams params) {
+                if (fileCallback != null) fileCallback.onReceiveValue(null);
+                fileCallback = cb;
+                Intent i = new Intent(Intent.ACTION_GET_CONTENT);
+                i.addCategory(Intent.CATEGORY_OPENABLE);
+                i.setType("image/*");
+                try { startActivityForResult(Intent.createChooser(i, "Pilih foto"), REQ_FILE); }
+                catch (Exception e) { fileCallback = null; return false; }
+                return true;
+            }
         });
         web.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
@@ -75,5 +105,24 @@ public class MainActivity extends Activity {
         if (b != null) web.restoreState(b); else web.loadUrl(BuildConfig.APP_URL);
     }
     @Override protected void onSaveInstanceState(Bundle b) { super.onSaveInstanceState(b); web.saveState(b); }
+    @Override public void onRequestPermissionsResult(int code, String[] perms, int[] grants) {
+        super.onRequestPermissionsResult(code, perms, grants);
+        if (code == REQ_CAMERA && pendingPermission != null) {
+            if (grants.length > 0 && grants[0] == PackageManager.PERMISSION_GRANTED)
+                pendingPermission.grant(new String[]{PermissionRequest.RESOURCE_VIDEO_CAPTURE});
+            else pendingPermission.deny();
+            pendingPermission = null;
+        }
+    }
+    @Override protected void onActivityResult(int code, int result, Intent data) {
+        super.onActivityResult(code, result, data);
+        if (code == REQ_FILE && fileCallback != null) {
+            Uri[] hasil = null;
+            if (result == RESULT_OK && data != null && data.getData() != null)
+                hasil = new Uri[]{data.getData()};
+            fileCallback.onReceiveValue(hasil);
+            fileCallback = null;
+        }
+    }
     @Override public void onBackPressed() { if (web.canGoBack()) web.goBack(); else super.onBackPressed(); }
 }

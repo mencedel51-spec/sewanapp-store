@@ -12,6 +12,19 @@ button{background:var(--e);color:#fff;border:0;padding:10px 13px;border-radius:1
 @media(prefers-color-scheme:dark){:root{--e:#20BD91;--d:#eef7f3;--bg:#101d24}
 .card{background:#172A35}input,select{background:#10222b;color:#eef7f3;border-color:#33505d}
 button.alt{background:#172A35}.muted{color:#b8c7cd}.item{border-bottom-color:#33505d}}
+
+/* Anti-luber layar HP sempit */
+html,body{max-width:100%;overflow-x:hidden}
+main,.card,section,div{max-width:100%}
+img,video,canvas{max-width:100%;height:auto}
+input,select,textarea,button{max-width:100%;min-width:0}
+button{white-space:normal;overflow-wrap:anywhere}
+.row{flex-wrap:wrap}.row>*{flex:1 1 130px;min-width:0}
+table{width:100%;max-width:100%;table-layout:fixed}
+th,td{overflow-wrap:anywhere;word-break:break-word}
+p,h1,h2,h3,b,span,label{overflow-wrap:anywhere}
+.stats{grid-template-columns:repeat(auto-fit,minmax(88px,1fr))}
+@media(max-width:420px){main{padding:10px}.card{padding:12px}header{padding:16px 14px}button{padding:10px 8px}}
 </style></head><body>
 <header><h1>Laundry Kiloan</h1><p>SewanApp Store · Trial 7 hari · Rp29.000/bulan</p></header>
 <main>

@@ -35,6 +35,19 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-bottom:1px
 @media(prefers-color-scheme:dark){:root{--latar:#101d24;--kartu:#172A35;--teks:#eef7f3;--redup:#b8c7cd;--garis:#33505d}
 input,select,textarea{background:#10222b;color:#eef7f3}button.secondary{background:#173d33;color:#20BD91}
 .status{background:#173d33;color:#20BD91}.note{background:#4a3a10;border-color:#8a6100;color:#ffd97a}dialog{background:#172A35;color:#eef7f3}}
+
+/* Anti-luber layar HP sempit */
+html,body{max-width:100%;overflow-x:hidden}
+main,.card,section,div{max-width:100%}
+img,video,canvas{max-width:100%;height:auto}
+input,select,textarea,button{max-width:100%;min-width:0}
+button{white-space:normal;overflow-wrap:anywhere}
+.row{flex-wrap:wrap}.row>*{flex:1 1 130px;min-width:0}
+table{width:100%;max-width:100%;table-layout:fixed}
+th,td{overflow-wrap:anywhere;word-break:break-word}
+p,h1,h2,h3,b,span,label{overflow-wrap:anywhere}
+.stats{grid-template-columns:repeat(auto-fit,minmax(88px,1fr))}
+@media(max-width:420px){main{padding:10px}.card{padding:12px}header{padding:16px 14px}button{padding:10px 8px}}
 </style>
 </head>
 <body>

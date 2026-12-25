@@ -3,7 +3,7 @@
    Selama CONFIG kosong, aplikasi tetap jalan lokal di HP ini saja. */
 window.SewanSync = (function () {
   var CONFIG = { url: window.SEWANAPP_SUPABASE_URL || '', anonKey: window.SEWANAPP_SUPABASE_KEY || '' };
-  var sb = null, opts = null, user = null, timer = null, statusEl = null, terkunci = false;
+  var sb = null, opts = null, user = null, timer = null, statusEl = null, terkunci = false, saluran = null, pollTimer = null;
 
   function setStatus(t) { if (statusEl) statusEl.textContent = t; }
   function tsKey() { return opts.storageKey + '-sync-ts'; }
@@ -70,7 +70,7 @@ window.SewanSync = (function () {
       sb.from('licenses').insert({ user_id: user.id, app_slug: opts.app })
         .then(function () { return cekLisensi(); })
         .then(function (info) { setStatus(info); return tarik(); })
-        .then(function () { setStatus('Tersinkron sebagai ' + user.email + '. Data sama di semua HP yang login akun ini.'); })
+        .then(function () { mulaiRealtime(); setStatus('Tersinkron realtime sebagai ' + user.email + '. Data sama di semua HP yang login akun ini.'); })
         .catch(function (e) { setStatus('Sinkron gagal: ' + (e.message || e)); });
     });
   }
@@ -113,7 +113,7 @@ window.SewanSync = (function () {
       });
   }
 
-  function tarik() {
+  function tarik(cekSaja) {
     return sb.from('app_data').select('data,updated_at')
       .eq('user_id', user.id).eq('app_slug', opts.app).maybeSingle()
       .then(function (r) {
@@ -121,10 +121,39 @@ window.SewanSync = (function () {
         if (r.data && r.data.updated_at > localTs()) {
           opts.set(r.data.data);
           localStorage.setItem(tsKey(), r.data.updated_at);
-        } else {
+          setStatus('Data terbaru diterima realtime sebagai ' + user.email + '.');
+        } else if (!cekSaja) {
           return dorong(true);
         }
       });
+  }
+
+  function mulaiRealtime() {
+    // Realtime Supabase: perubahan app_data akun ini langsung ditarik.
+    try {
+      saluran = sb.channel('sewanapp-' + opts.app + '-' + user.id)
+        .on('postgres_changes',
+          { event: '*', schema: 'public', table: 'app_data',
+            filter: 'user_id=eq.' + user.id },
+          function (payload) {
+            var row = payload && payload.new;
+            if (row && row.app_slug === opts.app && row.updated_at > localTs()) {
+              opts.set(row.data);
+              localStorage.setItem(tsKey(), row.updated_at);
+              setStatus('Data terbaru diterima realtime sebagai ' + user.email + '.');
+            } else {
+              tarik(true).catch(function () {});
+            }
+          })
+        .subscribe();
+    } catch (e) { /* polling di bawah jadi cadangan */ }
+    // Cadangan bila Realtime belum aktif di proyek: cek berkala saat halaman terlihat.
+    clearInterval(pollTimer);
+    pollTimer = setInterval(function () {
+      if (user && !terkunci && document.visibilityState === 'visible') {
+        tarik(true).catch(function () {});
+      }
+    }, 10000);
   }
 
   function dorong(segera) {

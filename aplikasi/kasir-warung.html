@@ -20,6 +20,19 @@ nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid 
 button.alt{background:#172A35}.muted{color:#b8c7cd}.item{border-bottom-color:#33505d}
 nav{background:#172A35;border-top-color:#33505d}nav button{color:#b8c7cd}}
 @media print{nav,header,.tab{display:none!important}#tab-kasir{display:block!important}#tab-kasir .card{display:none!important}#tab-kasir .card:nth-child(2){display:block!important}}
+
+/* Anti-luber layar HP sempit */
+html,body{max-width:100%;overflow-x:hidden}
+main,.card,section,div{max-width:100%}
+img,video,canvas{max-width:100%;height:auto}
+input,select,textarea,button{max-width:100%;min-width:0}
+button{white-space:normal;overflow-wrap:anywhere}
+.row{flex-wrap:wrap}.row>*{flex:1 1 130px;min-width:0}
+table{width:100%;max-width:100%;table-layout:fixed}
+th,td{overflow-wrap:anywhere;word-break:break-word}
+p,h1,h2,h3,b,span,label{overflow-wrap:anywhere}
+.stats{grid-template-columns:repeat(auto-fit,minmax(88px,1fr))}
+@media(max-width:420px){main{padding:10px}.card{padding:12px}header{padding:16px 14px}button{padding:10px 8px}}
 </style></head><body>
 <header><h1>Kasir Warung + Utang</h1><p>SewanApp Store · Trial 7 hari · Rp29.000/bulan</p></header>
 <main>
