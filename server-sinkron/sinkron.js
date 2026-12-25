@@ -7,6 +7,51 @@ window.SewanSync = (function () {
   function setSinkron(v) { statusSinkron = v; try { window.dispatchEvent(new CustomEvent('sewan-sync-status', { detail: v })); } catch (e) {} }
 
   function setStatus(t) { if (statusEl) statusEl.textContent = t; }
+
+  /* --- Pesan login/daftar bahasa Indonesia + deteksi salah ketik email --- */
+  var DOMAIN_SALAH_KETIK = {
+    'gmaio.com': 'gmail.com', 'gmial.com': 'gmail.com', 'gmal.com': 'gmail.com',
+    'gmail.con': 'gmail.com', 'gmail.cm': 'gmail.com', 'gmail.co': 'gmail.com',
+    'gnail.com': 'gmail.com', 'gamil.com': 'gmail.com', 'gmaill.com': 'gmail.com',
+    'gmail.com.com': 'gmail.com', 'yahoo.con': 'yahoo.com', 'yaho.com': 'yahoo.com',
+    'yahooo.com': 'yahoo.com', 'yahoo.co': 'yahoo.com', 'hotmail.con': 'hotmail.com',
+    'hotmial.com': 'hotmail.com', 'outlook.con': 'outlook.com', 'outlok.com': 'outlook.com',
+    'icloud.con': 'icloud.com', 'iclod.com': 'icloud.com'
+  };
+  function saranEmail(email) {
+    var at = email.lastIndexOf('@'); if (at < 1) return '';
+    var domain = email.slice(at + 1).toLowerCase();
+    var benar = DOMAIN_SALAH_KETIK[domain];
+    return benar ? email.slice(0, at + 1) + benar : '';
+  }
+  function beriTahu(pesan) {
+    setStatus(pesan);
+    if (typeof window.sewanAlert === 'function') window.sewanAlert(pesan);
+  }
+  function pesanErrorAuth(error, daftar, email) {
+    var m = ((error && error.message) || '').toLowerCase();
+    var saran = saranEmail(email || '');
+    var akhiranSaran = saran ? ' Emailmu sepertinya salah ketik, maksudmu ' + saran + '?' : '';
+    if (m.indexOf('invalid login credentials') >= 0 || m.indexOf('invalid credentials') >= 0)
+      return 'Email atau kata sandi salah. Periksa lagi ejaan email dan kata sandimu, atau ketuk Daftar baru (trial 7 hari) bila belum punya akun.' + akhiranSaran;
+    if (m.indexOf('email not confirmed') >= 0 || m.indexOf('not confirmed') >= 0)
+      return 'Email belum terverifikasi. Cek kotak masuk emailmu, ketuk tautan konfirmasi dari SewanApp Store, lalu login lagi. Cek juga folder spam atau promosi.';
+    if (m.indexOf('already registered') >= 0 || m.indexOf('already been registered') >= 0 || m.indexOf('user already exists') >= 0)
+      return 'Email ini sudah terdaftar. Ketuk Login dengan kata sandi yang pernah kamu buat.';
+    if (m.indexOf('password should be') >= 0 || m.indexOf('weak password') >= 0 || m.indexOf('password is too weak') >= 0)
+      return 'Kata sandi terlalu pendek atau terlalu lemah. Buat kata sandi minimal 6 huruf, lebih aman campur huruf dan angka.';
+    if (m.indexOf('invalid email') >= 0 || m.indexOf('unable to validate email') >= 0 || m.indexOf('email address') >= 0)
+      return 'Format email belum benar. Contoh email yang benar: nama@gmail.com.' + akhiranSaran;
+    if (m.indexOf('rate limit') >= 0 || m.indexOf('too many') >= 0)
+      return 'Terlalu banyak percobaan dalam waktu singkat. Tunggu beberapa menit, lalu coba lagi.';
+    if (m.indexOf('failed to fetch') >= 0 || m.indexOf('network') >= 0 || m.indexOf('load failed') >= 0)
+      return 'Koneksi internet bermasalah. Periksa internetmu, lalu coba lagi. Data lokal tetap aman.';
+    if (m.indexOf('signup') >= 0 && m.indexOf('disabled') >= 0)
+      return 'Pendaftaran akun baru sedang ditutup sementara. Coba lagi nanti, atau hubungi pemilik lewat WhatsApp.';
+    return daftar
+      ? 'Pendaftaran belum berhasil. Periksa lagi email dan kata sandimu, lalu coba lagi.' + akhiranSaran
+      : 'Login belum berhasil. Periksa lagi email dan kata sandimu, atau ketuk Daftar baru (trial 7 hari) bila belum punya akun.' + akhiranSaran;
+  }
   function tsKey() { return opts.storageKey + '-sync-ts'; }
   function localTs() { return localStorage.getItem(tsKey()) || ''; }
 
@@ -29,8 +74,8 @@ window.SewanSync = (function () {
     }
     sec.innerHTML = '<h2>Akun &amp; sinkron antar HP</h2>' +
       '<p class="muted" id="syncStatus">Memuat layanan sinkron… Bila sudah termuat, login dengan email yang sama di HP lain agar data sama.</p>' +
-      '<div id="syncForm"><input id="syncEmail" type="email" placeholder="Email">' +
-      '<input id="syncPass" type="password" placeholder="Kata sandi (min. 6 huruf)">' +
+      '<div id="syncForm"><input id="syncEmail" type="email" placeholder="Email, contoh: nama@gmail.com" autocomplete="email" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false">' +
+      '<input id="syncPass" type="password" placeholder="Kata sandi (min. 6 huruf)" autocomplete="current-password">' +
       '<div class="row"><button id="syncLogin">Login</button>' +
       '<button class="alt" id="syncDaftar">Daftar baru (trial 7 hari)</button></div></div>' +
       '<button class="alt" id="syncKeluar" style="display:none">Keluar akun</button>';
@@ -45,21 +90,45 @@ window.SewanSync = (function () {
   }
 
   function auth(daftar, sec) {
-    var email = sec.querySelector('#syncEmail').value.trim();
-    var pass = sec.querySelector('#syncPass').value;
-    if (!email || pass.length < 6) return sewanAlert('Isi email dan kata sandi min. 6 huruf.');
-    if (!sb) { setStatus('Layanan sinkron belum termuat. Periksa internet, tunggu sebentar, lalu coba lagi. Data lokal tetap aman.'); return; }
+    var emailEl = sec.querySelector('#syncEmail');
+    var passEl = sec.querySelector('#syncPass');
+    var email = emailEl.value.trim().toLowerCase();
+    var pass = passEl.value;
+    if (!email) { beriTahu('Isi email dulu. Contoh email yang benar: nama@gmail.com.'); emailEl.focus(); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+      var saranFormat = saranEmail(email);
+      beriTahu('Format email belum benar. Contoh email yang benar: nama@gmail.com.' +
+        (saranFormat ? ' Maksudmu ' + saranFormat + '?' : ''));
+      emailEl.focus(); return;
+    }
+    if (!pass) { beriTahu('Isi kata sandi dulu, minimal 6 huruf.'); passEl.focus(); return; }
+    if (pass.length < 6) { beriTahu('Kata sandi terlalu pendek, minimal 6 huruf.'); passEl.focus(); return; }
+    var saran = saranEmail(email);
+    if (saran && typeof window.sewanConfirm === 'function') {
+      setStatus('Email sepertinya salah ketik. Maksudmu ' + saran + '?');
+      window.sewanConfirm('Email sepertinya salah ketik.\n\nMaksudmu ' + saran + '?\n\nKetuk Ya untuk memakai email itu, atau Batal untuk membetulkan sendiri.', function () {
+        emailEl.value = saran;
+        auth(daftar, sec);
+      });
+      return;
+    }
+    if (!sb) { beriTahu('Layanan sinkron belum termuat. Periksa internet, tunggu sebentar, lalu coba lagi. Data lokal tetap aman.'); return; }
     setStatus(daftar ? 'Mendaftar…' : 'Login…');
     var p = daftar ? sb.auth.signUp({ email: email, password: pass })
                    : sb.auth.signInWithPassword({ email: email, password: pass });
     p.then(function (r) {
-      if (r.error) { setStatus('Gagal: ' + r.error.message); return; }
+      if (r.error) { beriTahu(pesanErrorAuth(r.error, daftar, email)); return; }
       if (daftar && !r.data.session) {
-        setStatus('Pendaftaran diterima. Cek email untuk konfirmasi, lalu login.');
+        var identities = r.data.user && r.data.user.identities;
+        if (identities && identities.length === 0) {
+          beriTahu('Email ini sudah terdaftar. Ketuk Login dengan kata sandi yang pernah kamu buat.');
+          return;
+        }
+        beriTahu('Pendaftaran diterima. Cek kotak masuk emailmu, ketuk tautan konfirmasi dari SewanApp Store, lalu kembali ke sini dan ketuk Login. Cek juga folder spam atau promosi.');
         return;
       }
       mulaiSesi(sec);
-    });
+    }).catch(function (e) { beriTahu(pesanErrorAuth(e, daftar, email)); });
   }
 
   function mulaiSesi(sec) {
@@ -72,7 +141,7 @@ window.SewanSync = (function () {
         .then(function () { return cekLisensi(); })
         .then(function (info) { setStatus(info); return tarik(); })
         .then(function () { mulaiRealtime(); setStatus('Tersinkron realtime sebagai ' + user.email + '. Data sama di semua HP yang login akun ini.'); })
-        .catch(function (e) { setStatus('Sinkron gagal: ' + (e.message || e)); });
+        .catch(function () { setStatus('Sinkron belum berhasil. Periksa internet, lalu coba lagi. Data lokal tetap aman.'); });
     });
   }
 
@@ -164,7 +233,7 @@ window.SewanSync = (function () {
       return sb.from('app_data').upsert({
         user_id: user.id, app_slug: opts.app, data: opts.get(), updated_at: now
       }).then(function (r) {
-        if (r.error) { setSinkron('gagal'); setStatus('Belum tersinkron: ' + r.error.message); return; }
+        if (r.error) { setSinkron('gagal'); setStatus('Belum tersinkron. Periksa internet, data akan dicoba kirim lagi. Data lokal tetap aman.'); return; }
         localStorage.setItem(tsKey(), now); setSinkron('tersinkron');
       });
     };

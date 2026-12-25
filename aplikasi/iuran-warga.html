@@ -69,6 +69,6 @@ function bagikanWaTeks(teks){window.open('https://wa.me/?text='+encodeURICompone
 function unduhCsv(){const rows=[['Nama','Iuran','Status bulan '+bulan.value]].concat(db.warga.map(w=>[w.nama,w.nominal,db.bayar[kunci(w.id)]?'Lunas':'Belum']));unduhCsvShare(rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(',')).join('\n'),'rekap-iuran-'+bulan.value+'.csv','Rekap Iuran Warga')}
 function bagikanWa(){const lunas=db.warga.filter(w=>db.bayar[kunci(w.id)]),belum=db.warga.filter(w=>!db.bayar[kunci(w.id)]);bagikanWaTeks(['*Iuran Warga '+bulan.value+'*','Terkumpul: '+rp(lunas.reduce((s,w)=>s+w.nominal,0)),'Lunas ('+lunas.length+'): '+(lunas.map(w=>w.nama).join(', ')||'-'),'Belum ('+belum.length+'): '+(belum.map(w=>w.nama).join(', ')||'-')].join('\n'))}
 render();
-</script><script src="../server-sinkron/config.js"></script><script src="../server-sinkron/sinkron.js"></script>
+</script><script src="../server-sinkron/config.js"></script><script src="../server-sinkron/sinkron.js?v=20261225e"></script>
 <script>SewanSync.init({app:'iuran-warga',storageKey:KEY,get:function(){return db},set:function(d){if(d&&Array.isArray(d.warga)){db=d;if(!db.bayar)db.bayar={}}localStorage.setItem(KEY,JSON.stringify(db));render()}});</script>
 </body></html>

@@ -166,6 +166,6 @@ function render(){
  riwayat.innerHTML=db.riwayat.slice(0,30).map(x=>`<div class="item"><span>${esc(x.nama)} ${x.utang?'<span class="badge">utang</span>':''} ${x.metode?'<span class="badge">'+esc(x.metode)+'</span>':''}<br><span class="muted">${esc(x.isi)}</span></span><span><b>${rp(x.total)}</b>${x.id?` <button class="alt" onclick="batalTransaksi(${x.id})">Batalkan</button>`:''}</span></div>`).join('')||'<p class="muted">Belum ada penjualan.</p>';
 }
 render();terapkanModeKaryawan();
-</script><script src="../server-sinkron/config.js"></script><script src="../server-sinkron/sinkron.js"></script>
+</script><script src="../server-sinkron/config.js"></script><script src="../server-sinkron/sinkron.js?v=20261225e"></script>
 <script>SewanSync.init({app:'kasir-warung',storageKey:KEY,get:function(){return db},set:function(d){if(d&&Array.isArray(d.barang))db=d;db.keranjang=db.keranjang||[];db.utang=db.utang||[];db.riwayat=db.riwayat||[];db.pengeluaran=db.pengeluaran||[];db.barang.forEach(b=>{if(!b.kat)b.kat='Lainnya'});localStorage.setItem(KEY,JSON.stringify(db));render()}});</script>
 </body></html>

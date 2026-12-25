@@ -246,6 +246,6 @@ function unduhCsvShare(csv,namaFile,judul){sewanUnduhCsv(csv,namaFile,judul)}
 function bagikanWaTeks(teks){window.open('https://wa.me/?text='+encodeURIComponent(teks),'_blank')}
 function bagikanWa(){const hari=db.absen[tanggal.value]||{};const baris=['*Absen Murid '+tanggal.value+'*'];['hadir','terlambat','izin','sakit','alpa'].forEach(s=>{const daftar=db.murid.filter(m=>hari[m.id]===s);baris.push(s[0].toUpperCase()+s.slice(1)+' ('+daftar.length+'): '+(daftar.map(m=>m.nama+' ('+m.kelas+')').join(', ')||'-'))});const belum=db.murid.filter(m=>!hari[m.id]);baris.push('Belum absen ('+belum.length+'): '+(belum.map(m=>m.nama).join(', ')||'-'));bagikanWaTeks(baris.join('\n'))}
 render();
-</script><script src="foto-absen.js"></script><script src="../server-sinkron/config.js"></script><script src="../server-sinkron/sinkron.js"></script>
+</script><script src="foto-absen.js"></script><script src="../server-sinkron/config.js"></script><script src="../server-sinkron/sinkron.js?v=20261225e"></script>
 <script>SewanSync.init({app:'absen-murid',storageKey:KEY,get:function(){return db},set:function(d){db=d&&Array.isArray(d.murid)?d:db;if(!db.absen)db.absen={};if(!db.foto)db.foto={};if(!Array.isArray(db.kegiatan))db.kegiatan=[];if(typeof db.sekolah!=='string')db.sekolah='';localStorage.setItem(KEY,JSON.stringify(db));render()}});</script>
 </body></html>

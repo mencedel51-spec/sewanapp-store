@@ -76,6 +76,6 @@ function bagikanWaTeks(teks){window.open('https://wa.me/?text='+encodeURICompone
 function unduhCsv(){const rows=[['Nama','Layanan','Kg','Tarif','Total','Status','Bayar','Estimasi','Waktu']].concat(db.order.map(o=>[o.nama,o.layanan,o.kg,o.tarif,Math.round(o.kg*o.tarif),STATUS[o.status],o.bayar,o.estimasi||'',new Date(o.waktu).toLocaleString('id-ID')]));unduhCsvShare(rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(',')).join('\n'),'rekap-laundry.csv','Rekap Laundry Kiloan')}
 function bagikanWa(){bagikanWaTeks(['*Laundry Kiloan*','Order tercatat: '+db.order.length,'Siap diambil: '+db.order.filter(o=>o.status===3).map(o=>o.nama).join(', '),'Belum bayar: '+rp(db.order.filter(o=>o.bayar!=='lunas').reduce((s,o)=>s+o.kg*o.tarif,0))].join('\n'))}
 render();
-</script><script src="../server-sinkron/config.js"></script><script src="../server-sinkron/sinkron.js"></script>
+</script><script src="../server-sinkron/config.js"></script><script src="../server-sinkron/sinkron.js?v=20261225e"></script>
 <script>SewanSync.init({app:'laundry-kiloan',storageKey:KEY,get:function(){return db},set:function(d){if(d&&Array.isArray(d.order))db=d;localStorage.setItem(KEY,JSON.stringify(db));render()}});</script>
 </body></html>

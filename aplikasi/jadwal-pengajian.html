@@ -42,6 +42,6 @@ p,h1,h2,h3,b,span,label{overflow-wrap:anywhere}
 </main>
 <script>window.APP_CONFIG={"slug": "jadwal-pengajian", "title": "Jadwal Pengajian", "sub": "Jadwal pengajian, penceramah, dan jumlah hadir.", "statusField": "status", "waLabel": "Bagikan jadwal WA", "dateField": "tanggal", "dueField": "tanggal", "fields": [{"id": "acara", "label": "Nama acara", "type": "text", "required": true}, {"id": "tanggal", "label": "Tanggal", "type": "date", "required": true}, {"id": "waktu", "label": "Waktu", "type": "text", "placeholder": "Contoh: 19.30 WIB"}, {"id": "penceramah", "label": "Penceramah", "type": "text"}, {"id": "tempat", "label": "Tempat", "type": "text"}, {"id": "hadir", "label": "Jumlah hadir", "type": "number", "satuan": "orang"}, {"id": "status", "label": "Status", "type": "select", "options": ["Terjadwal", "Selesai", "Ditunda"]}], "contoh": [{"acara": "Contoh: Pengajian malam Jumat", "tanggal": "2026-12-25", "waktu": "19.30 WIB", "penceramah": "Ust. Contoh", "tempat": "Musholla", "hadir": 0, "status": "Terjadwal"}]};</script>
 <script src="umum.js"></script>
-<script src="../server-sinkron/config.js"></script><script src="../server-sinkron/sinkron.js"></script>
+<script src="../server-sinkron/config.js"></script><script src="../server-sinkron/sinkron.js?v=20261225e"></script>
 <script>SewanSync.init({app:'jadwal-pengajian',storageKey:__sewanApp.KEY,get:function(){return __sewanApp.db},set:function(d){if(d&&Array.isArray(d.items)){__sewanApp.db=d;localStorage.setItem(__sewanApp.KEY,JSON.stringify(d));__sewanApp.render()}}});</script>
 </body></html>
