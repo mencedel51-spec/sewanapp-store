@@ -49,10 +49,12 @@ window.AbsenFoto = (function () {
       '<p id="fotoPesan" class="muted">Meminta izin kamera…</p>' +
       '<div class="row" style="display:flex;gap:8px;flex-wrap:wrap">' +
       '<button id="fotoJepret" style="flex:1 1 140px" disabled>Ambil foto</button>' +
-      '<button id="fotoGaleri" class="alt" style="flex:1 1 140px">Unggah dari galeri</button>' +
+      '<button id="fotoGaleri" class="alt" style="flex:1 1 140px"></button>' +
       '<button id="fotoBatal" class="alt" style="flex:1 1 140px">Batal</button></div>' +
-      '<input id="fotoFile" type="file" accept="image/*" capture="environment" style="display:none"></div>';
+      '<input id="fotoFile" type="file" accept="image/*" style="display:none"></div>';
     overlay.querySelector('h2').textContent = judul;
+    overlay.querySelector('#fotoGaleri').textContent = profil ? 'Pilih foto profil dari galeri' : 'Pilih foto absensi dari galeri';
+    overlay.querySelector('#fotoFile').setAttribute('aria-label', profil ? 'Pilih foto profil dari galeri' : 'Pilih foto absensi dari galeri');
     document.body.appendChild(overlay);
     var video = overlay.querySelector('video');
     var pesan = overlay.querySelector('#fotoPesan');
@@ -73,7 +75,7 @@ window.AbsenFoto = (function () {
     };
 
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      pesan.textContent = 'Kamera langsung tidak tersedia di browser ini. Pakai tombol Unggah dari galeri.';
+      pesan.textContent = 'Kamera langsung tidak tersedia di browser ini. Pakai tombol Pilih foto dari galeri.';
       return;
     }
     navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false })
@@ -84,7 +86,7 @@ window.AbsenFoto = (function () {
         jepret.disabled = false;
       })
       .catch(function () {
-        pesan.textContent = 'Izin kamera ditolak atau kamera tidak tersedia. Izinkan kamera di pengaturan browser/aplikasi, atau pakai tombol Unggah dari galeri.';
+        pesan.textContent = 'Izin kamera ditolak atau kamera tidak tersedia. Izinkan kamera di pengaturan browser/aplikasi, atau pakai tombol Pilih foto dari galeri.';
       });
   }
 

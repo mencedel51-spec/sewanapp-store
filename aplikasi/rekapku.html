@@ -48,9 +48,11 @@ body.cetak-struk #strukCetak{display:block!important;font-family:monospace;white
 <div><label>Harga modal (Rp)</label><input id="p-modal" type="number" min="0" inputmode="numeric" placeholder="25000"></div></div>
 <div class="row"><div><label>Stok (kosongkan bila tidak dihitung)</label><input id="p-stok" type="number" min="0" step="any" inputmode="decimal" placeholder="20"></div>
 <div><label>Kategori</label><input id="p-kategori" type="text" placeholder="Contoh: Hijab"></div></div>
-<label>Foto produk (opsional)</label>
-<input id="p-foto" type="file" accept="image/*" onchange="pilihFotoProduk(this)">
-<div id="fotoProdukPratinjau"></div>
+<label for="p-foto">Foto produk (opsional)</label>
+<p class="muted">Foto ini tampil pada daftar dan katalog produk supaya pembeli mudah mengenali produk. Boleh dikosongkan.</p>
+<input id="p-foto" type="file" accept="image/*" aria-label="Pilih foto produk" style="display:none" onchange="pilihFotoProduk(this)">
+<button type="button" class="alt" id="tombolFotoProduk" onclick="document.getElementById('p-foto').click()">Pilih foto produk</button>
+<div id="fotoProdukPratinjau"><p class="muted">Belum ada foto produk dipilih.</p></div>
 <label>Status produk</label>
 <select id="p-aktif"><option value="1">Aktif (dijual)</option><option value="0">Nonaktif (disembunyikan dari katalog)</option></select>
 <button id="tombolProduk" onclick="simpanProduk()">Tambah produk</button>
@@ -197,8 +199,12 @@ window.pilihFotoProduk=function(input){
 };
 function tampilFotoProdukForm(){
  document.getElementById('fotoProdukPratinjau').innerHTML=fotoProdukBaru?
-  '<img class="foto" src="'+fotoProdukBaru+'" alt="Foto produk">'+
-  '<button type="button" class="alt" onclick="hapusFotoProdukForm()">Hapus foto</button><div style="clear:both"></div>':'';
+  '<img class="foto" src="'+fotoProdukBaru+'" alt="Pratinjau foto produk">'+
+  '<p class="muted">Foto produk dipilih. Ketuk Ganti foto produk untuk mengganti, atau Hapus foto untuk mengosongkan.</p>'+
+  '<button type="button" class="alt" onclick="hapusFotoProdukForm()">Hapus foto</button><div style="clear:both"></div>':
+  '<p class="muted">Belum ada foto produk dipilih.</p>';
+ var tombol=document.getElementById('tombolFotoProduk');
+ if(tombol)tombol.textContent=fotoProdukBaru?'Ganti foto produk':'Pilih foto produk';
 }
 window.hapusFotoProdukForm=function(){fotoProdukBaru='';document.getElementById('p-foto').value='';tampilFotoProdukForm()};
 function kosongkanFormProduk(){
