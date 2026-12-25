@@ -74,4 +74,67 @@
       if (window.sewanAlert) sewanAlert('Foto tidak bisa disimpan di browser ini. Ketuk foto untuk memperbesar, lalu tangkap layar.');
     }
   };
+  var MANFAAT = {
+    'absen-karyawan':'Absen masuk-pulang karyawan dengan foto realtime, pantauan bos, lembur, dan rekap bulanan.',
+    'absen-murid':'Absensi murid per kelas dengan foto hadir realtime dan rekap bulanan per murid.',
+    'rekapku':'Rekap pesanan UMKM dari chat, status bayar, dan laporan penjualan.',
+    'kasir-warung':'Kasir warung, stok, utang pelanggan, struk, dan tutup kasir harian.',
+    'cctv-warga':'Catatan titik dan status kamera CCTV warga dalam satu daftar.',
+    'jadwal-ronda':'Jadwal ronda RT dan pengingat giliran jaga warga.',
+    'iuran-warga':'Catatan iuran warga, status lunas, dan rekap bulanan.',
+    'posyandu-anak':'Data anak posyandu, jadwal timbang, dan pengingat orang tua.',
+    'jadwal-pengajian':'Jadwal pengajian dan pengingat acara untuk jamaah.',
+    'lapor-lampu-jalan':'Laporan lampu jalan rusak dan status tindak lanjutnya.',
+    'bank-sampah':'Catatan setoran bank sampah dan saldo warga otomatis.',
+    'arisan-warga':'Daftar peserta arisan, iuran, dan giliran penerima.',
+    'les-privat-jadwal':'Jadwal les privat dan pengingat untuk orang tua murid.',
+    'laundry-kiloan':'Order laundry kiloan, status cucian, dan kabar pelanggan.',
+    'stok-gudang':'Stok gudang, opname, peringatan menipis, dan daftar kulakan.',
+    'warung-makan-menu':'Menu warung makan dan catatan pesanan pembeli.',
+    'toko-sembako-stok':'Stok toko sembako dengan peringatan barang menipis.',
+    'jasa-cuci-ac':'Order jasa cuci AC dan pengingat cuci berikutnya.',
+    'pengumuman-rw':'Pengumuman RW dan jadwal kegiatan warga.'
+  };
+  window.sewanBagikanAplikasi = function (nama, manfaat, slug) {
+    var dasar = 'https://mencedel51-spec.github.io/sewanapp-store/';
+    var teks = nama + ' — SewanApp Store\n' + (manfaat || MANFAAT[slug] || 'Aplikasi siap pakai untuk usaha dan warga.') +
+      '\nTrial gratis 7 hari, lanjut Rp29.000/bulan bila cocok.' +
+      '\nCoba trial: ' + dasar + 'aplikasi/' + slug + '.html' +
+      '\nUnduh APK Android: https://github.com/mencedel51-spec/sewanapp-store/releases/download/v1.0.4-apk/' + slug + '.apk' +
+      '\nKatalog semua aplikasi: ' + dasar;
+    if (window.SewanAndroid && SewanAndroid.shareText) {
+      try { SewanAndroid.shareText(nama, teks); return; } catch (e) {}
+    }
+    if (navigator.share) {
+      navigator.share({ title: nama + ' — SewanApp Store', text: teks }).catch(function () {});
+      return;
+    }
+    function salinManual() {
+      if (window.sewanAlert) sewanAlert('Salin teks ini untuk dibagikan:\n\n' + teks);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(teks).then(function () {
+        if (window.sewanAlert) sewanAlert('Teks bagikan ' + nama + ' sudah disalin. Tempel di WhatsApp atau aplikasi lain.');
+      }, salinManual);
+    } else salinManual();
+  };
+  /* Tombol Bagikan otomatis di tiap halaman aplikasi */
+  document.addEventListener('DOMContentLoaded', function () {
+    var m = location.pathname.match(/\/aplikasi\/([a-z0-9-]+)\.html/);
+    if (!m || document.getElementById('sewan-bagikan-aplikasi')) return;
+    var slug = m[1];
+    var nama = (document.title || slug).split('—')[0].trim();
+    var wadah = document.createElement('div');
+    wadah.style.cssText = 'max-width:760px;margin:10px auto 0;padding:0 14px;box-sizing:border-box';
+    var b = document.createElement('button');
+    b.id = 'sewan-bagikan-aplikasi'; b.type = 'button';
+    b.textContent = '↗ Bagikan aplikasi ini';
+    b.style.cssText = 'width:100%;min-height:48px;padding:12px;border-radius:12px;border:1px solid #006B4F;background:transparent;color:inherit;font-size:16px;font-weight:700;cursor:pointer;box-sizing:border-box;white-space:normal;overflow-wrap:anywhere';
+    b.onclick = function () { window.sewanBagikanAplikasi(nama, null, slug); };
+    wadah.appendChild(b);
+    var header = document.querySelector('header');
+    if (header && header.parentNode) header.parentNode.insertBefore(wadah, header.nextSibling);
+    else document.body.insertBefore(wadah, document.body.firstChild);
+  });
+
 })();

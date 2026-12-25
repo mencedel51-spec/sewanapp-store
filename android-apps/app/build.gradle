@@ -5,8 +5,8 @@ android{
     defaultConfig{
         minSdk 24
         targetSdk 34
-        versionCode 4
-        versionName '1.0.3'
+        versionCode 5
+        versionName '1.0.4'
     }
     signingConfigs{
         release{
@@ -29,14 +29,14 @@ android{
             dimension 'app'
             applicationId 'id.sewanapp.absenkaryawan'
             resValue 'string','app_name','Absen Karyawan'
-            buildConfigField 'String','APP_URL','"https://mencedel51-spec.github.io/sewanapp-store/aplikasi/absen-karyawan.html?v=103"'
+            buildConfigField 'String','APP_URL','"https://mencedel51-spec.github.io/sewanapp-store/aplikasi/absen-karyawan.html?v=104"'
             buildConfigField 'String','APP_SLUG','"absen-karyawan"'
         }
         absenMurid {
             dimension 'app'
             applicationId 'id.sewanapp.absenmurid'
             resValue 'string','app_name','Absen Murid'
-            buildConfigField 'String','APP_URL','"https://mencedel51-spec.github.io/sewanapp-store/aplikasi/absen-murid.html?v=103"'
+            buildConfigField 'String','APP_URL','"https://mencedel51-spec.github.io/sewanapp-store/aplikasi/absen-murid.html?v=104"'
             buildConfigField 'String','APP_SLUG','"absen-murid"'
         }
         rekapku {

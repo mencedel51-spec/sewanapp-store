@@ -40,6 +40,19 @@ public class MainActivity extends Activity {
                 }
             });
         }
+        @JavascriptInterface public void shareText(String title, String text) {
+            runOnUiThread(() -> {
+                try {
+                    Intent i = new Intent(Intent.ACTION_SEND);
+                    i.setType("text/plain");
+                    i.putExtra(Intent.EXTRA_SUBJECT, title);
+                    i.putExtra(Intent.EXTRA_TEXT, text);
+                    startActivity(Intent.createChooser(i, "Bagikan aplikasi"));
+                } catch (Exception e) {
+                    Toast.makeText(MainActivity.this, "Bagikan tidak tersedia di HP ini", Toast.LENGTH_LONG).show();
+                }
+            });
+        }
         @JavascriptInterface public void saveImage(String name, String base64) {
             runOnUiThread(() -> saveImageToGallery(name, base64));
         }
