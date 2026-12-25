@@ -3,7 +3,8 @@
    Selama CONFIG kosong, aplikasi tetap jalan lokal di HP ini saja. */
 window.SewanSync = (function () {
   var CONFIG = { url: window.SEWANAPP_SUPABASE_URL || '', anonKey: window.SEWANAPP_SUPABASE_KEY || '' };
-  var sb = null, opts = null, user = null, timer = null, statusEl = null, terkunci = false, saluran = null, pollTimer = null;
+  var sb = null, opts = null, user = null, timer = null, statusEl = null, terkunci = false, saluran = null, pollTimer = null, statusSinkron = 'lokal';
+  function setSinkron(v) { statusSinkron = v; try { window.dispatchEvent(new CustomEvent('sewan-sync-status', { detail: v })); } catch (e) {} }
 
   function setStatus(t) { if (statusEl) statusEl.textContent = t; }
   function tsKey() { return opts.storageKey + '-sync-ts'; }
@@ -46,7 +47,7 @@ window.SewanSync = (function () {
   function auth(daftar, sec) {
     var email = sec.querySelector('#syncEmail').value.trim();
     var pass = sec.querySelector('#syncPass').value;
-    if (!email || pass.length < 6) return alert('Isi email dan kata sandi min. 6 huruf.');
+    if (!email || pass.length < 6) return sewanAlert('Isi email dan kata sandi min. 6 huruf.');
     if (!sb) { setStatus('Layanan sinkron belum termuat. Periksa internet, tunggu sebentar, lalu coba lagi. Data lokal tetap aman.'); return; }
     setStatus(daftar ? 'Mendaftar…' : 'Login…');
     var p = daftar ? sb.auth.signUp({ email: email, password: pass })
@@ -63,7 +64,7 @@ window.SewanSync = (function () {
 
   function mulaiSesi(sec) {
     sb.auth.getUser().then(function (r) {
-      user = r.data && r.data.user; if (!user) return;
+      user = r.data && r.data.user; if (!user) return; setSinkron('menunggu');
       sec.querySelector('#syncForm').style.display = 'none';
       sec.querySelector('#syncKeluar').style.display = '';
       // Buat trial 7 hari bila belum ada (dijaga RLS, tidak bisa diperpanjang sendiri).
@@ -120,7 +121,7 @@ window.SewanSync = (function () {
         if (r.error) throw r.error;
         if (r.data && r.data.updated_at > localTs()) {
           opts.set(r.data.data);
-          localStorage.setItem(tsKey(), r.data.updated_at);
+          localStorage.setItem(tsKey(), r.data.updated_at); setSinkron('tersinkron');
           setStatus('Data terbaru diterima realtime sebagai ' + user.email + '.');
         } else if (!cekSaja) {
           return dorong(true);
@@ -139,7 +140,7 @@ window.SewanSync = (function () {
             var row = payload && payload.new;
             if (row && row.app_slug === opts.app && row.updated_at > localTs()) {
               opts.set(row.data);
-              localStorage.setItem(tsKey(), row.updated_at);
+              localStorage.setItem(tsKey(), row.updated_at); setSinkron('tersinkron');
               setStatus('Data terbaru diterima realtime sebagai ' + user.email + '.');
             } else {
               tarik(true).catch(function () {});
@@ -163,12 +164,12 @@ window.SewanSync = (function () {
       return sb.from('app_data').upsert({
         user_id: user.id, app_slug: opts.app, data: opts.get(), updated_at: now
       }).then(function (r) {
-        if (r.error) { setStatus('Belum tersinkron: ' + r.error.message); return; }
-        localStorage.setItem(tsKey(), now);
+        if (r.error) { setSinkron('gagal'); setStatus('Belum tersinkron: ' + r.error.message); return; }
+        localStorage.setItem(tsKey(), now); setSinkron('tersinkron');
       });
     };
     if (segera) return run();
-    clearTimeout(timer); timer = setTimeout(run, 800); // gabung ketikan cepat
+    setSinkron('menunggu'); clearTimeout(timer); timer = setTimeout(run, 800); // gabung ketikan cepat
     return Promise.resolve();
   }
 
@@ -188,6 +189,8 @@ window.SewanSync = (function () {
       }).catch(function () { setStatus('Gagal memuat layanan sinkron. Data lokal tetap aman.'); });
     },
     push: function () { if (sb && user && !terkunci) dorong(false); },
+    sudahLogin: function () { return !!user; },
+    statusSinkron: function () { return user ? statusSinkron : 'lokal'; },
     terkunci: function () { return terkunci; }
   };
 })();

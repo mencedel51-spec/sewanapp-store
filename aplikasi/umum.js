@@ -24,8 +24,8 @@ function bacaForm(){
   if(f.computed)continue;
   const el=document.getElementById('f-'+f.id);
   let v=el?el.value.trim():'';
-  if(f.required&&!v){alert('Isi '+f.label.toLowerCase()+' dulu.');return null}
-  if(f.type==='number'||f.type==='money'){v=v===''?0:Number(v);if(isNaN(v)||v<0){alert(f.label+' harus angka 0 atau lebih.');return null}}
+  if(f.required&&!v){sewanAlert('Isi '+f.label.toLowerCase()+' dulu.');return null}
+  if(f.type==='number'||f.type==='money'){v=v===''?0:Number(v);if(isNaN(v)||v<0){sewanAlert(f.label+' harus angka 0 atau lebih.');return null}}
   item[f.id]=v;
  }
  return item;
@@ -66,15 +66,15 @@ window.ubah=function(id,field,value){
  const item=db.items.find(x=>x.id===id);if(!item)return;
  item[field]=value;delete item.contoh;simpan();
 };
-window.hapus=function(id){if(confirm('Hapus data ini?')){db.items=db.items.filter(x=>x.id!==id);if(editId===id)window.batalEdit();simpan()}};
+window.hapus=function(id){sewanConfirm('Hapus data ini?',()=>{db.items=db.items.filter(x=>x.id!==id);if(editId===id)window.batalEdit();simpan()})};
 window.hapusContoh=function(){
- if(!db.items.some(x=>x.contoh)){alert('Data contoh sudah tidak ada.');return}
- if(confirm('Hapus data contoh saja? Data yang kamu isi sendiri tetap aman.')){
-  db.items=db.items.filter(x=>!x.contoh);simpan();}
+ if(!db.items.some(x=>x.contoh)){sewanAlert('Data contoh sudah tidak ada.');return}
+ sewanConfirm('Hapus data contoh saja? Data yang kamu isi sendiri tetap aman.',()=>{
+  db.items=db.items.filter(x=>!x.contoh);simpan();})
 };
 window.resetData=function(){
- if(confirm('Hapus SEMUA data '+C.title+' di HP ini? Bila sudah login, data kosong ini juga tersinkron ke akunmu.')){
-  db={items:[]};editId=null;kosongkanForm();perbaruiTombolForm();simpan();}
+ sewanConfirm('Hapus SEMUA data '+C.title+' di HP ini? Bila sudah login, data kosong ini juga tersinkron ke akunmu.',()=>{
+  db={items:[]};editId=null;kosongkanForm();perbaruiTombolForm();simpan();})
 };
 function csvTeks(){
  const rows=[C.fields.map(f=>f.label)].concat(db.items.map(item=>C.fields.map(f=>{
@@ -84,18 +84,7 @@ function csvTeks(){
   if(/^[=+\-@]/.test(t))t="'"+t;
   return '"'+t+'"';}).join(';')).join('\n');
 }
-window.unduhCsv=function(){
- const csv=csvTeks(), nama=C.slug+'.csv';
- if(window.SewanAndroid&&SewanAndroid.saveCsv){SewanAndroid.saveCsv(nama,csv);return}
- try{
-  const f=new File([csv],nama,{type:'text/csv'});
-  if(navigator.canShare&&navigator.canShare({files:[f]})){
-   navigator.share({files:[f],title:'Rekap '+C.title}).catch(()=>{});return;
-  }
- }catch(e){}
- const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
- a.download=nama;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
-};
+window.unduhCsv=function(){sewanUnduhCsv(csvTeks(),C.slug+'.csv','Rekap '+C.title)};
 function ringkasanTeks(){
  const baris=['*'+C.title+' — SewanApp Store*','Total data: '+db.items.length];
  if(C.statusField){
@@ -141,7 +130,7 @@ window.ingatkanWa=function(id){
  window.open('https://wa.me/'+tujuan+'?text='+encodeURIComponent(teks),'_blank');
 };
 window.tempelChat=function(){
- const t=document.getElementById('chatTempel');if(!t||!t.value.trim())return alert('Tempel chat pesanan dulu.');
+ const t=document.getElementById('chatTempel');if(!t||!t.value.trim())return sewanAlert('Tempel chat pesanan dulu.');
  const teks=t.value;
  const totalMatch=teks.replace(/\./g,'').match(/(?:total|rp)\s*:?\s*(\d{4,})/i);
  const namaMatch=teks.match(/(?:nama|dari)\s*:?\s*([A-Za-z ]{2,30})/i);
@@ -149,7 +138,7 @@ window.tempelChat=function(){
  set('nama',namaMatch?namaMatch[1].trim():'');
  set('barang',teks.split('\n').map(s=>s.trim()).filter(s=>s&&!/^(assalamualaikum|halo|hai|nama|dari|total|rp)\b/i.test(s)).slice(0,3).join(', '));
  set('total',totalMatch?totalMatch[1]:'');
- alert('Formulir terisi dari chat. Periksa lagi sebelum menekan Tambah.');
+ sewanAlert('Formulir terisi dari chat. Periksa lagi sebelum menekan Tambah.');
 };
 function formHtml(){
  return C.fields.filter(f=>!f.computed).map(f=>{
@@ -248,7 +237,7 @@ if(C.statusField){
   const wa=document.createElement('button');wa.id='bagikanWaBtn';wa.className='alt';
   wa.textContent='Bagikan rekap WA';wa.onclick=window.bagikanWa;csvBtn.after(wa);
   const cetak=document.createElement('button');cetak.className='alt';
-  cetak.textContent='Cetak rekap';cetak.onclick=()=>window.print();wa.after(cetak);
+  cetak.textContent='Cetak rekap';cetak.onclick=()=>sewanCetak();wa.after(cetak);
  }
  const resetBtn=document.querySelector('button[onclick="resetData()"]');
  if(resetBtn&&!document.getElementById('hapusContohBtn')){

@@ -49,7 +49,7 @@ p,h1,h2,h3,b,span,label{overflow-wrap:anywhere}
 .stats{grid-template-columns:repeat(auto-fit,minmax(88px,1fr))}
 @media(max-width:420px){main{padding:10px}.card{padding:12px}header{padding:16px 14px}button{padding:10px 8px}}
 </style>
-</head>
+<script src="dialog.js"></script><script src="berkas.js"></script></head>
 <body>
 <header><div class="wrap">
 <span class="badge">Trial 7 hari · Rp29.000/bulan</span>
@@ -523,7 +523,7 @@ function render(){
   <h3>${esc(p.name)}</h3><div class="muted">${esc(p.cat)} · ${esc(p.platform)} · versi ${esc(p.version)}</div>
   <p style="margin:0">${esc(p.desc)}</p><div class="price">${rupiah(p.price)}</div><div class="muted">Trial 7 hari</div>
   <div class="row"><button class="secondary" onclick="detail('${esc(p.id)}')">Lihat detail</button>
-  ${p.url?`<a href="${esc(p.url)}"><button class="primary">Coba trial 7 hari</button></a>`:`<button class="primary" onclick="orderWa('${esc(p.id)}')">Trial 7 hari via WhatsApp</button>`}${p.url?`<a href="${(p.url.includes('absen-karyawan')||p.url.includes('absen-murid'))?'https://github.com/mencedel51-spec/sewanapp-store/releases/download/v1.0.1-apk/'+esc(p.url.split('/').pop().replace('.html','.apk')):'https://github.com/mencedel51-spec/sewanapp-store/releases/download/v1.0.0-apk/'+esc(p.url.split('/').pop().replace('.html','.apk'))}"><button class="secondary">Unduh APK</button></a>`:''}</div></article>`).join('')
+  ${p.url?`<a href="${esc(p.url)}"><button class="primary">Coba trial 7 hari</button></a>`:`<button class="primary" onclick="orderWa('${esc(p.id)}')">Trial 7 hari via WhatsApp</button>`}${p.url?`<a href="${'https://github.com/mencedel51-spec/sewanapp-store/releases/download/v1.0.2-apk/'+esc(p.url.split('/').pop().replace('.html','.apk'))}"><button class="secondary">Unduh APK</button></a>`:''}</div></article>`).join('')
   ||'<div class="panel">Tidak ada produk yang cocok.</div>';
 }
 function detail(id){const p=db.products.find(x=>x.id===id);if(!p)return;
@@ -532,12 +532,12 @@ function detail(id){const p=db.products.find(x=>x.id===id);if(!p)return;
  <b>Fitur</b><ul>${(p.features||[]).map(f=>`<li>${esc(f)}</li>`).join('')}</ul>
  <b>Spesifikasi sebenarnya</b><p>${esc(p.specs||'-')}</p>
  <p class="price">${rupiah(p.price)} <span class="muted">· Trial 7 hari</span></p>
- <div class="row">${p.url?`<a href="${esc(p.url)}"><button class="primary">Coba trial 7 hari</button></a><button class="secondary" onclick="orderWa('${esc(p.id)}')">Aktivasi via WhatsApp</button>${p.url?`<a href="${(p.url.includes('absen-karyawan')||p.url.includes('absen-murid'))?'https://github.com/mencedel51-spec/sewanapp-store/releases/download/v1.0.1-apk/'+esc(p.url.split('/').pop().replace('.html','.apk')):'https://github.com/mencedel51-spec/sewanapp-store/releases/download/v1.0.0-apk/'+esc(p.url.split('/').pop().replace('.html','.apk'))}"><button class="secondary">Unduh APK</button></a>`:''}`:`<button class="primary" onclick="orderWa('${esc(p.id)}')">Trial 7 hari via WhatsApp</button>`}
+ <div class="row">${p.url?`<a href="${esc(p.url)}"><button class="primary">Coba trial 7 hari</button></a><button class="secondary" onclick="orderWa('${esc(p.id)}')">Aktivasi via WhatsApp</button>${p.url?`<a href="${'https://github.com/mencedel51-spec/sewanapp-store/releases/download/v1.0.2-apk/'+esc(p.url.split('/').pop().replace('.html','.apk'))}"><button class="secondary">Unduh APK</button></a>`:''}`:`<button class="primary" onclick="orderWa('${esc(p.id)}')">Trial 7 hari via WhatsApp</button>`}
  <button class="secondary" onclick="document.getElementById('detail').removeAttribute('open')">Tutup</button></div>`;
  const dlg=document.getElementById('detail');if(dlg.showModal)dlg.showModal();else dlg.setAttribute('open','');}
 function orderWa(id){const p=db.products.find(x=>x.id===id);if(!p)return;
- if(!db.config.wa){alert('Nomor WhatsApp pemilik belum diisi di Admin. Pembelian belum dibuka.');return}
- if(p.price==null){alert('Harga belum ditetapkan pemilik. Pembelian belum dibuka.');return}
+ if(!db.config.wa){sewanAlert('Nomor WhatsApp pemilik belum diisi di Admin. Pembelian belum dibuka.');return}
+ if(p.price==null){sewanAlert('Harga belum ditetapkan pemilik. Pembelian belum dibuka.');return}
  const msg=`Halo, saya ingin aktivasi aplikasi ini setelah trial 7 hari:%0A%0ANama aplikasi: ${encodeURIComponent(p.name)}%0AID produk: ${encodeURIComponent(p.id)}%0AVersi: ${encodeURIComponent(p.version)}%0AHarga setelah trial: ${encodeURIComponent(rupiah(p.price))}%0APlatform: ${encodeURIComponent(p.platform)}%0ANama pembeli: `;
  db.orders.unshift({at:new Date().toISOString(),product:p.name,id:p.id,price:p.price,status:'Pesanan masuk'});
  save();let waNum=db.config.wa.replace(/\D/g,''); if(waNum.startsWith('0'))waNum='62'+waNum.slice(1); window.open('https://wa.me/'+waNum+'?text='+msg,'_blank');}
@@ -550,12 +550,12 @@ function renderAdmin(){
  adminOrders.innerHTML=db.orders.length?'<table><tr><th>Waktu</th><th>Produk</th><th>Status</th></tr>'+
   db.orders.map(o=>`<tr><td>${esc(new Date(o.at).toLocaleString('id-ID'))}</td><td>${esc(o.product)}</td><td>${esc(o.status)}</td></tr>`).join('')+'</table>'
   :'<p class="muted">Belum ada pesanan tercatat di HP ini.</p>';}
-function saveConfig(){db.config={name:cfgName.value.trim()||seed.config.name,tagline:cfgTagline.value.trim(),wa:cfgWa.value.replace(/\D/g,'')};save();render();alert('Pengaturan tersimpan di HP ini.')}
+function saveConfig(){db.config={name:cfgName.value.trim()||seed.config.name,tagline:cfgTagline.value.trim(),wa:cfgWa.value.replace(/\D/g,'')};save();render();sewanAlert('Pengaturan tersimpan di HP ini.')}
 function clearForm(){['pId','pName','pCat','pPlatform','pVersion','pPrice','pDesc','pFeatures'].forEach(i=>document.getElementById(i).value='');pStatus.value='Siap pakai'}
 function editProduct(id){const p=db.products.find(x=>x.id===id);if(!p)return;
  pId.value=p.id;pName.value=p.name;pCat.value=p.cat;pStatus.value=p.status;pPlatform.value=p.platform;
  pVersion.value=p.version;pPrice.value=p.price??'';pDesc.value=p.desc;pFeatures.value=(p.features||[]).join('\n');document.getElementById('pName').scrollIntoView({behavior:'smooth',block:'center'})}
-function saveProduct(){if(!pName.value.trim()){alert('Nama produk wajib diisi.');return}
+function saveProduct(){if(!pName.value.trim()){sewanAlert('Nama produk wajib diisi.');return}
  const id=pId.value||('PRODUK-'+Date.now());
  const p={id,name:pName.value.trim(),cat:pCat.value.trim()||'Aplikasi khusus',status:pStatus.value,
   platform:pPlatform.value.trim()||'-',version:pVersion.value.trim()||'-',
@@ -563,8 +563,8 @@ function saveProduct(){if(!pName.value.trim()){alert('Nama produk wajib diisi.')
   features:pFeatures.value.split('\n').map(s=>s.trim()).filter(Boolean),specs:''};
  if(!db.categories.includes(p.cat))db.categories.push(p.cat);
  const i=db.products.findIndex(x=>x.id===id);if(i>=0){p.specs=db.products[i].specs||'';p.url=db.products[i].url;db.products[i]=p}else db.products.unshift(p);
- save();clearForm();render();renderAdmin();alert('Produk tersimpan di HP ini. Belum dipublikasikan.')}
-function deleteProduct(id){if(!confirm('Hapus produk ini dari HP ini?'))return;db.products=db.products.filter(p=>p.id!==id);save();render();renderAdmin()}
+ save();clearForm();render();renderAdmin();sewanAlert('Produk tersimpan di HP ini. Belum dipublikasikan.')}
+function deleteProduct(id){sewanConfirm('Hapus produk ini dari HP ini?',()=>{db.products=db.products.filter(p=>p.id!==id);save();render();renderAdmin()})}
 function exportData(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(db,null,2)],{type:'application/json'}));a.download='cadangan-toko-aplikasi.json';a.click()}
 render();
 </script>

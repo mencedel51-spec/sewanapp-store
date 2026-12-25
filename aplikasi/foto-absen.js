@@ -17,32 +17,34 @@ window.AbsenFoto = (function () {
       String(d.getSeconds()).padStart(2, '0');
   }
 
-  function prosesSumber(sumber, lebarAsli, tinggiAsli, label, cb) {
-    var maks = 720, skala = Math.min(1, maks / Math.max(lebarAsli, tinggiAsli));
+  function prosesSumber(sumber, lebarAsli, tinggiAsli, label, cb, profil) {
+    var maks = profil ? 420 : 720, skala = Math.min(1, maks / Math.max(lebarAsli, tinggiAsli));
     var w = Math.max(1, Math.round(lebarAsli * skala));
     var h = Math.max(1, Math.round(tinggiAsli * skala));
     var c = document.createElement('canvas'); c.width = w; c.height = h;
     var x = c.getContext('2d');
     x.drawImage(sumber, 0, 0, w, h);
-    var teks = label + ' · ' + capWaktu();
-    var tinggiBar = Math.max(34, Math.round(h * 0.09));
-    x.fillStyle = 'rgba(0,60,44,.88)'; x.fillRect(0, h - tinggiBar, w, tinggiBar);
-    x.fillStyle = '#fff'; x.font = 'bold ' + Math.max(15, Math.round(w / 26)) + 'px system-ui,sans-serif';
-    x.textBaseline = 'middle';
-    x.fillText(teks, 12, h - tinggiBar / 2, w - 24);
+    var teks = profil ? label : label + ' · ' + capWaktu();
+    if (!profil) {
+      var tinggiBar = Math.max(34, Math.round(h * 0.09));
+      x.fillStyle = 'rgba(0,60,44,.88)'; x.fillRect(0, h - tinggiBar, w, tinggiBar);
+      x.fillStyle = '#fff'; x.font = 'bold ' + Math.max(15, Math.round(w / 26)) + 'px system-ui,sans-serif';
+      x.textBaseline = 'middle';
+      x.fillText(teks, 12, h - tinggiBar / 2, w - 24);
+    }
     var data = c.toDataURL('image/jpeg', 0.72);
     tutup();
     cb({ data: data, waktu: new Date().toISOString(), label: teks });
   }
 
-  function ambil(judul, label, cb) {
+  function ambil(judul, label, cb, profil) {
     tutup();
     overlay = document.createElement('div');
     overlay.style.cssText = 'position:fixed;inset:0;background:rgba(10,25,20,.94);z-index:200;display:flex;align-items:center;justify-content:center;padding:14px;box-sizing:border-box';
     overlay.innerHTML =
       '<div style="background:var(--card,#fff);color:var(--d,#172A35);border-radius:16px;padding:16px;width:100%;max-width:460px;max-height:94vh;overflow:auto;box-sizing:border-box">' +
       '<h2 style="margin:0 0 6px;font-size:19px"></h2>' +
-      '<p class="muted" style="margin:0 0 10px">Foto diberi cap tanggal dan jam saat diambil, lalu tersimpan bersama catatan absensi. Foto hanya tersinkron ke akun yang login.</p>' +
+      profil ? '<p class="muted" style="margin:0 0 10px">Foto profil tampil di daftar nama, detail, dan pantauan bos. Foto hanya tersinkron ke akun yang login.</p>' : '<p class="muted" style="margin:0 0 10px">Foto diberi cap tanggal dan jam saat diambil, lalu tersimpan bersama catatan absensi. Foto hanya tersinkron ke akun yang login.</p>' +
       '<video playsinline autoplay muted style="width:100%;border-radius:12px;background:#000;display:none"></video>' +
       '<p id="fotoPesan" class="muted">Meminta izin kamera…</p>' +
       '<div class="row" style="display:flex;gap:8px;flex-wrap:wrap">' +
@@ -62,12 +64,12 @@ window.AbsenFoto = (function () {
     file.onchange = function () {
       var f = file.files && file.files[0]; if (!f) return;
       var img = new Image();
-      img.onload = function () { prosesSumber(img, img.naturalWidth, img.naturalHeight, label, cb); URL.revokeObjectURL(img.src); };
+      img.onload = function () { prosesSumber(img, img.naturalWidth, img.naturalHeight, label, cb, profil); URL.revokeObjectURL(img.src); };
       img.onerror = function () { pesan.textContent = 'Foto dari galeri tidak bisa dibaca. Coba foto lain.'; };
       img.src = URL.createObjectURL(f);
     };
     jepret.onclick = function () {
-      if (video.videoWidth) prosesSumber(video, video.videoWidth, video.videoHeight, label, cb);
+      if (video.videoWidth) prosesSumber(video, video.videoWidth, video.videoHeight, label, cb, profil);
     };
 
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {

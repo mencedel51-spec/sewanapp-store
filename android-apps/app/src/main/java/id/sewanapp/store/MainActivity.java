@@ -5,6 +5,14 @@ import android.content.pm.PackageManager;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.Build;
+import android.os.Environment;
+import android.content.ContentValues;
+import android.provider.MediaStore;
+import android.print.PrintAttributes;
+import android.print.PrintDocumentAdapter;
+import android.print.PrintManager;
+import android.util.Base64;
 import android.view.ViewGroup;
 import android.webkit.*;
 import android.widget.*;
@@ -19,6 +27,53 @@ public class MainActivity extends Activity {
     public class Bridge {
         @JavascriptInterface public void saveCsv(String name, String content) {
             runOnUiThread(() -> shareFile(name, content));
+        }
+        @JavascriptInterface public void printPage(String title) {
+            runOnUiThread(() -> {
+                try {
+                    PrintManager pm = (PrintManager) getSystemService(PRINT_SERVICE);
+                    PrintDocumentAdapter adapter = web.createPrintDocumentAdapter(title);
+                    pm.print(title, adapter, new PrintAttributes.Builder().build());
+                } catch (Exception e) {
+                    Toast.makeText(MainActivity.this, "Cetak tidak tersedia di HP ini", Toast.LENGTH_LONG).show();
+                }
+            });
+        }
+        @JavascriptInterface public void saveImage(String name, String base64) {
+            runOnUiThread(() -> saveImageToGallery(name, base64));
+        }
+    }
+    private void saveImageToGallery(String name, String base64) {
+        try {
+            byte[] bytes = Base64.decode(base64, Base64.DEFAULT);
+            String safe = name.replaceAll("[^A-Za-z0-9._-]", "_");
+            if (!safe.endsWith(".jpg")) safe += ".jpg";
+            if (Build.VERSION.SDK_INT >= 29) {
+                ContentValues values = new ContentValues();
+                values.put(MediaStore.Images.Media.DISPLAY_NAME, safe);
+                values.put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg");
+                values.put(MediaStore.Images.Media.RELATIVE_PATH,
+                        Environment.DIRECTORY_PICTURES + "/SewanAppStore");
+                Uri uri = getContentResolver().insert(
+                        MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values);
+                if (uri == null) throw new IOException("Galeri menolak berkas");
+                try (OutputStream o = getContentResolver().openOutputStream(uri)) {
+                    o.write(bytes);
+                }
+                Toast.makeText(this, "Foto tersimpan di galeri (Pictures/SewanAppStore)",
+                        Toast.LENGTH_LONG).show();
+            } else {
+                File dir = new File(getCacheDir(), "shared"); dir.mkdirs();
+                File f = new File(dir, safe);
+                try (FileOutputStream o = new FileOutputStream(f)) { o.write(bytes); }
+                Uri uri = FileProvider.getUriForFile(this, getPackageName() + ".fileprovider", f);
+                Intent i = new Intent(Intent.ACTION_SEND);
+                i.setType("image/jpeg"); i.putExtra(Intent.EXTRA_STREAM, uri);
+                i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                startActivity(Intent.createChooser(i, "Simpan / bagikan foto"));
+            }
+        } catch (Exception e) {
+            Toast.makeText(this, "Gagal menyimpan foto ke galeri", Toast.LENGTH_LONG).show();
         }
     }
     private void shareFile(String name, String content) {

@@ -34,7 +34,8 @@ p,h1,h2,h3,b,span,label{overflow-wrap:anywhere}
 .rekap-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(76px,1fr));gap:6px;margin-top:8px}
 .rekap-grid div{background:var(--soft);border-radius:9px;padding:7px;text-align:center;font-size:13px}
 .rekap-grid b{display:block;font-size:17px;color:var(--e)}
-</style></head><body>
+.foto-tersimpan{background:var(--soft);border:1px solid var(--mint);border-radius:10px;padding:10px;margin:8px 0;font-weight:700;color:var(--e)}
+</style><script src="../dialog.js"></script><script src="../berkas.js"></script></head><body>
 <header><h1>Absen Murid</h1><p>SewanApp Store · Trial 7 hari · Rp29.000/bulan</p></header>
 <main>
 <section class="card"><h2>Absensi hari ini</h2>
@@ -55,7 +56,7 @@ p,h1,h2,h3,b,span,label{overflow-wrap:anywhere}
 <label>Bulan <input id="bulan" type="month" onchange="render()"></label>
 <h3>Per kelas</h3><div id="rekapKelas"></div>
 <h3>Per murid</h3><div id="rekapBulanan"></div>
-<button class="alt" onclick="unduhCsv()">Unduh rekap CSV</button><button class="alt" onclick="bagikanWa()">Bagikan rekap WA</button><button class="alt" onclick="window.print()">Cetak rekap</button></section>
+<button class="alt" onclick="unduhCsv()">Unduh rekap CSV</button><button class="alt" onclick="bagikanWa()">Bagikan rekap WA</button><button class="alt" onclick="sewanCetak()">Cetak rekap</button></section>
 
 <section class="card"><button class="alt" onclick="hapusContoh()">Hapus data contoh saja</button><button class="danger" onclick="resetData()">Hapus semua data di HP ini</button>
 <p class="muted">Daftar untuk trial 7 hari lewat kartu Akun di atas. Setelah login, data tersinkron antar HP dengan akun yang sama. Hari ke-8 aplikasi menjadi mode lihat saja sampai aktivasi Rp29.000/bulan via WhatsApp, data tidak dihapus.</p></section>
@@ -71,23 +72,26 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 tanggal.value=hariIni();bulan.value=hariIni().slice(0,7);
 function simpan(){localStorage.setItem(KEY,JSON.stringify(db));render();if(window.SewanSync)SewanSync.push()}
 let editId=null,detailId=null;
-function tambah(){const n=nama.value.trim(),k=kelas.value.trim();if(!n||!k)return alert('Isi nama murid dan kelas.');if(editId!=null){const m=db.murid.find(x=>x.id===editId);if(m){m.nama=n;m.kelas=k;m.wa=waOrtu.value.replace(/\D/g,'');delete m.contoh}editId=null;document.querySelector('button[onclick="tambah()"]').textContent='Tambah murid';}else db.murid.push({id:Date.now()+Math.floor(Math.random()*1000),nama:n,kelas:k,wa:waOrtu.value.replace(/\D/g,'')});nama.value=waOrtu.value='';simpan()}
+function tambah(){const n=nama.value.trim(),k=kelas.value.trim();if(!n||!k)return sewanAlert('Isi nama murid dan kelas.');if(editId!=null){const m=db.murid.find(x=>x.id===editId);if(m){m.nama=n;m.kelas=k;m.wa=waOrtu.value.replace(/\D/g,'');delete m.contoh}editId=null;document.querySelector('button[onclick="tambah()"]').textContent='Tambah murid';}else db.murid.push({id:Date.now()+Math.floor(Math.random()*1000),nama:n,kelas:k,wa:waOrtu.value.replace(/\D/g,'')});nama.value=waOrtu.value='';simpan()}
 function editMurid(id){const m=db.murid.find(x=>x.id===id);if(!m)return;editId=id;nama.value=m.nama;kelas.value=m.kelas;waOrtu.value=m.wa||'';document.querySelector('button[onclick="tambah()"]').textContent='Simpan perubahan';nama.scrollIntoView({behavior:'smooth'})}
 function semuaHadir(){const t=tanggal.value;if(!db.absen[t])db.absen[t]={};db.murid.filter(m=>!filterKelas.value||m.kelas===filterKelas.value).forEach(m=>{if(!db.absen[t][m.id])db.absen[t][m.id]='hadir'});simpan()}
-function hapusContoh(){if(!db.murid.some(m=>m.contoh||/^Contoh:/.test(m.nama)))return alert('Data contoh sudah tidak ada.');if(confirm('Hapus data contoh saja?')){db.murid=db.murid.filter(m=>!(m.contoh||/^Contoh:/.test(m.nama)));simpan()}}
+function hapusContoh(){if(!db.murid.some(m=>m.contoh||/^Contoh:/.test(m.nama)))return sewanAlert('Data contoh sudah tidak ada.');sewanConfirm('Hapus data contoh saja?',()=>{db.murid=db.murid.filter(m=>!(m.contoh||/^Contoh:/.test(m.nama)));simpan()})}
 function bukaDetail(id){detailId=id;render();document.getElementById('judulDaftar').scrollIntoView({behavior:'smooth'})}
 function kembaliDaftar(){detailId=null;render()}
 function fotoHadir(id){const m=db.murid.find(x=>x.id===id);if(!m)return;AbsenFoto.ambil('Foto absen hadir — '+m.nama,'Hadir · '+m.nama+' · Kelas '+m.kelas,function(hasil){const t=tanggal.value;if(!db.absen[t])db.absen[t]={};if(!db.foto[t])db.foto[t]={};db.absen[t][id]='hadir';db.foto[t][id]=hasil;simpan()})}
-function hapusFoto(id){if(confirm('Hapus foto absen murid ini?')){if(db.foto[tanggal.value])delete db.foto[tanggal.value][id];simpan()}}
+function hapusFoto(id){sewanConfirm('Hapus foto absen murid ini?',()=>{if(db.foto[tanggal.value])delete db.foto[tanggal.value][id];simpan()})}
 function tandai(id,status){const t=tanggal.value;if(!db.absen[t])db.absen[t]={};db.absen[t][id]=db.absen[t][id]===status?'':status;simpan()}
-function hapus(id){if(confirm('Hapus murid ini? Riwayat absensinya tetap tersimpan.')){db.murid=db.murid.filter(m=>m.id!==id);simpan()}}
-function resetData(){if(confirm('Hapus SEMUA data Absen Murid? Bila sudah login, data kosong ini juga tersinkron ke akunmu.')){db={murid:[],absen:{}};simpan()}}
+function hapus(id){sewanConfirm('Hapus murid ini? Riwayat absensinya tetap tersimpan.',()=>{db.murid=db.murid.filter(m=>m.id!==id);simpan()})}
+function resetData(){sewanConfirm('Hapus SEMUA data Absen Murid? Bila sudah login, data kosong ini juga tersinkron ke akunmu.',()=>{db={murid:[],absen:{}};simpan()})}
 function hitungBulan(id){const h={hadir:0,terlambat:0,izin:0,sakit:0,alpa:0};if(!bulan.value)return h;Object.keys(db.absen).filter(t=>t.startsWith(bulan.value)).forEach(t=>{const s=db.absen[t][id];if(h[s]!=null)h[s]++});return h}
 function unduhCsv(){
  const rows=[['Nama','Kelas','Hadir','Terlambat','Izin','Sakit','Alpa','% Hadir']].concat(db.murid.map(m=>{const h=hitungBulan(m.id);const tot=h.hadir+h.terlambat+h.izin+h.sakit+h.alpa;return[m.nama,m.kelas,h.hadir,h.terlambat,h.izin,h.sakit,h.alpa,tot?Math.round((h.hadir+h.terlambat)/tot*100):0]}));
  const csv=rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(';')).join('\n');
  unduhCsvShare(csv,'rekap-absen-murid-'+bulan.value+'.csv','Rekap Absen Murid');
 }
+function statusFotoTeks(){return window.SewanSync&&SewanSync.sudahLogin()?(SewanSync.statusSinkron()==='tersinkron'?'tersimpan dan tersinkron':SewanSync.statusSinkron()==='gagal'?'tersimpan di HP ini, belum tersinkron':'tersimpan, sedang menyinkronkan…'):'tersimpan di HP ini'}
+function simpanFotoHp(id){const foto=(db.foto[tanggal.value]||{})[id];const m=db.murid.find(x=>x.id===id);if(foto&&foto.data)sewanSimpanFoto(foto.data,'absen-hadir-'+(m?m.nama:'murid').replace(/[^A-Za-z0-9]+/g,'-')+'-'+tanggal.value+'.jpg')}
+window.addEventListener('sewan-sync-status',()=>render());
 function render(){
  const hari=db.absen[tanggal.value]||{};
  const hitung={hadir:0,terlambat:0,izin:0,sakit:0,alpa:0,belum:0};
@@ -107,7 +111,7 @@ function render(){
   <div class="item"><b style="font-size:19px">${esc(m.nama)}</b> <span class="badge">Kelas ${esc(m.kelas)}</span> ${st?`<span class="badge">${esc(st)}</span>`:''}<br><span class="muted">${esc(tanggal.value)}</span>
   <div class="row">${['hadir','terlambat','izin','sakit','alpa'].map(x=>`<button class="${st===x?'pilih':''}" onclick="tandai(${m.id},'${x}')">${x[0].toUpperCase()+x.slice(1)}</button>`).join('')}</div>
   <div class="row"><button onclick="fotoHadir(${m.id})">📷 Foto absen hadir</button></div>
-  ${foto&&foto.data?`<div><img class="foto-thumb" src="${foto.data}" alt="Foto absen hadir" onclick="AbsenFoto.lihat(db.foto[tanggal.value][${m.id}].data,'Foto hadir ${esc(m.nama)}')"><br><span class="muted">${esc(foto.label||'')}</span><div class="row"><button class="alt" onclick="fotoHadir(${m.id})">Ganti foto</button><button class="alt" onclick="hapusFoto(${m.id})">Hapus foto</button></div></div>`:''}
+  ${foto&&foto.data?`<div><img class="foto-thumb" src="${foto.data}" alt="Foto absen hadir" onclick="AbsenFoto.lihat(db.foto[tanggal.value][${m.id}].data,'Foto hadir ${esc(m.nama)}')"><div class="foto-tersimpan">✓ Foto absen hadir ${statusFotoTeks()}<br><span class="muted">${esc(foto.label||'')}</span></div><div class="row"><button class="alt" onclick="simpanFotoHp(${m.id})">Simpan foto ke HP</button><button class="alt" onclick="fotoHadir(${m.id})">Ganti foto</button><button class="alt" onclick="hapusFoto(${m.id})">Hapus foto</button></div></div>`:''}
   <h3>Rekap bulan ini — ${esc(m.nama)}</h3>
   <div class="rekap-grid">${[['Hadir',h.hadir],['Terlambat',h.terlambat],['Izin',h.izin],['Sakit',h.sakit],['Alpa',h.alpa]].map(x=>`<div><b>${x[1]}</b>${x[0]}</div>`).join('')}</div>
   <div class="row"><button class="alt" onclick="editMurid(${m.id})">Edit</button><button class="alt" onclick="hapus(${m.id})">Hapus murid</button></div></div>`;
@@ -122,13 +126,7 @@ function render(){
   :'<p class="muted">Belum ada murid.</p>';
 }
 
-function unduhCsvShare(csv,namaFile,judul){
- csv='\ufeff'+csv;
- try{const f=new File([csv],namaFile,{type:'text/csv'});
-  if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:judul}).catch(()=>{});return}}catch(e){}
- const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
- a.download=namaFile;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
-}
+function unduhCsvShare(csv,namaFile,judul){sewanUnduhCsv(csv,namaFile,judul)}
 function bagikanWaTeks(teks){window.open('https://wa.me/?text='+encodeURIComponent(teks),'_blank')}
 function bagikanWa(){const hari=db.absen[tanggal.value]||{};const baris=['*Absen Murid '+tanggal.value+'*'];['hadir','terlambat','izin','sakit','alpa'].forEach(s=>{const daftar=db.murid.filter(m=>hari[m.id]===s);baris.push(s[0].toUpperCase()+s.slice(1)+' ('+daftar.length+'): '+(daftar.map(m=>m.nama+' ('+m.kelas+')').join(', ')||'-'))});const belum=db.murid.filter(m=>!hari[m.id]);baris.push('Belum absen ('+belum.length+'): '+(belum.map(m=>m.nama).join(', ')||'-'));bagikanWaTeks(baris.join('\n'))}
 render();

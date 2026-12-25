@@ -25,7 +25,7 @@ th,td{overflow-wrap:anywhere;word-break:break-word}
 p,h1,h2,h3,b,span,label{overflow-wrap:anywhere}
 .stats{grid-template-columns:repeat(auto-fit,minmax(88px,1fr))}
 @media(max-width:420px){main{padding:10px}.card{padding:12px}header{padding:16px 14px}button{padding:10px 8px}}
-</style></head><body>
+</style><script src="../dialog.js"></script><script src="../berkas.js"></script></head><body>
 <header><h1>Iuran Warga</h1><p>SewanApp Store · Trial 7 hari · Rp29.000/bulan</p></header>
 <main>
 <section class="card"><h2>Rekap bulan ini</h2><div class="big" id="rekap">Rp0</div><p class="muted" id="detail"></p>
@@ -33,7 +33,7 @@ p,h1,h2,h3,b,span,label{overflow-wrap:anywhere}
 <section class="card"><h2>Tambah warga</h2>
 <input id="nama" placeholder="Nama warga"><div class="row"><input id="nominal" type="number" inputmode="numeric" placeholder="Iuran per bulan"><input id="wa" inputmode="tel" placeholder="No. WhatsApp (boleh kosong)"></div>
 <button onclick="tambah()">Tambah warga</button></section>
-<section class="card"><h2>Daftar warga</h2><input id="cari" type="search" placeholder="Cari nama warga…" oninput="render()"><select id="saring" onchange="render()"><option value="">Semua</option><option value="lunas">Lunas saja</option><option value="belum">Belum bayar saja</option></select><div id="daftar"></div><button class="alt" onclick="unduhCsv()">Unduh rekap CSV</button><button class="alt" onclick="bagikanWa()">Bagikan rekap WA</button><button class="alt" onclick="window.print()">Cetak rekap</button></section>
+<section class="card"><h2>Daftar warga</h2><input id="cari" type="search" placeholder="Cari nama warga…" oninput="render()"><select id="saring" onchange="render()"><option value="">Semua</option><option value="lunas">Lunas saja</option><option value="belum">Belum bayar saja</option></select><div id="daftar"></div><button class="alt" onclick="unduhCsv()">Unduh rekap CSV</button><button class="alt" onclick="bagikanWa()">Bagikan rekap WA</button><button class="alt" onclick="sewanCetak()">Cetak rekap</button></section>
 <section class="card"><button class="alt" onclick="hapusContoh()">Hapus data contoh saja</button><button class="danger" onclick="resetData()">Hapus semua data di HP ini</button>
 <p class="muted">Daftar untuk trial 7 hari lewat kartu Akun di atas. Setelah login, data tersinkron antar HP dengan akun yang sama. Hari ke-8 aplikasi menjadi mode lihat saja sampai aktivasi Rp29.000/bulan via WhatsApp, data tidak dihapus. Tersedia juga versi APK dari katalog SewanApp Store.</p></section>
 </main>
@@ -45,13 +45,13 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 bulan.value=new Date().getFullYear()+'-'+String(new Date().getMonth()+1).padStart(2,'0');
 function simpan(){localStorage.setItem(KEY,JSON.stringify(db));render();if(window.SewanSync)SewanSync.push()}
 let editId=null;
-function tambah(){const n=nama.value.trim(),v=+nominal.value;if(!n||v<=0)return alert('Isi nama dan nominal iuran.');if(editId!=null){const w=db.warga.find(x=>x.id===editId);if(w){w.nama=n;w.nominal=v;w.wa=wa.value.replace(/\D/g,'');delete w.contoh}editId=null;document.querySelector('button[onclick="tambah()"]').textContent='Tambah warga';}else db.warga.push({id:Date.now(),nama:n,nominal:v,wa:wa.value.replace(/\D/g,'')});nama.value=nominal.value=wa.value='';simpan()}
+function tambah(){const n=nama.value.trim(),v=+nominal.value;if(!n||v<=0)return sewanAlert('Isi nama dan nominal iuran.');if(editId!=null){const w=db.warga.find(x=>x.id===editId);if(w){w.nama=n;w.nominal=v;w.wa=wa.value.replace(/\D/g,'');delete w.contoh}editId=null;document.querySelector('button[onclick="tambah()"]').textContent='Tambah warga';}else db.warga.push({id:Date.now(),nama:n,nominal:v,wa:wa.value.replace(/\D/g,'')});nama.value=nominal.value=wa.value='';simpan()}
 function editWarga(id){const w=db.warga.find(x=>x.id===id);if(!w)return;editId=id;nama.value=w.nama;nominal.value=w.nominal;wa.value=w.wa||'';document.querySelector('button[onclick="tambah()"]').textContent='Simpan perubahan';nama.scrollIntoView({behavior:'smooth'})}
-function hapusContoh(){if(!db.warga.some(w=>w.contoh||/^Contoh:/.test(w.nama)))return alert('Data contoh sudah tidak ada.');if(confirm('Hapus data contoh saja?')){db.warga=db.warga.filter(w=>!(w.contoh||/^Contoh:/.test(w.nama)));simpan()}}
+function hapusContoh(){if(!db.warga.some(w=>w.contoh||/^Contoh:/.test(w.nama)))return sewanAlert('Data contoh sudah tidak ada.');sewanConfirm('Hapus data contoh saja?',()=>{db.warga=db.warga.filter(w=>!(w.contoh||/^Contoh:/.test(w.nama)));simpan()})}
 function kunci(id){return bulan.value+'-'+id}
 function tandai(id){db.bayar[kunci(id)]=!db.bayar[kunci(id)];simpan()}
-function hapus(id){if(confirm('Hapus warga ini?')){db.warga=db.warga.filter(w=>w.id!==id);simpan()}}
-function resetData(){if(confirm('Hapus SEMUA data Iuran Warga? Bila sudah login, data kosong ini juga tersinkron ke akunmu.')){db={warga:[],bayar:{}};simpan()}}
+function hapus(id){sewanConfirm('Hapus warga ini?',()=>{db.warga=db.warga.filter(w=>w.id!==id);simpan()})}
+function resetData(){sewanConfirm('Hapus SEMUA data Iuran Warga? Bila sudah login, data kosong ini juga tersinkron ke akunmu.',()=>{db={warga:[],bayar:{}};simpan()})}
 function render(){
  const lunas=db.warga.filter(w=>db.bayar[kunci(w.id)]),belum=db.warga.filter(w=>!db.bayar[kunci(w.id)]);
  rekap.textContent=rp(lunas.reduce((s,w)=>s+w.nominal,0))+' terkumpul';
@@ -64,13 +64,7 @@ function render(){
   <button class="alt" onclick="editWarga(${w.id})">Edit</button><button class="alt" onclick="hapus(${w.id})">Hapus</button></span></div>`}).join('')||'<p class="muted">Belum ada warga.</p>';
 }
 
-function unduhCsvShare(csv,namaFile,judul){
- csv='\ufeff'+csv;
- try{const f=new File([csv],namaFile,{type:'text/csv'});
-  if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:judul}).catch(()=>{});return}}catch(e){}
- const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
- a.download=namaFile;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
-}
+function unduhCsvShare(csv,namaFile,judul){sewanUnduhCsv(csv,namaFile,judul)}
 function bagikanWaTeks(teks){window.open('https://wa.me/?text='+encodeURIComponent(teks),'_blank')}
 function unduhCsv(){const rows=[['Nama','Iuran','Status bulan '+bulan.value]].concat(db.warga.map(w=>[w.nama,w.nominal,db.bayar[kunci(w.id)]?'Lunas':'Belum']));unduhCsvShare(rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(',')).join('\n'),'rekap-iuran-'+bulan.value+'.csv','Rekap Iuran Warga')}
 function bagikanWa(){const lunas=db.warga.filter(w=>db.bayar[kunci(w.id)]),belum=db.warga.filter(w=>!db.bayar[kunci(w.id)]);bagikanWaTeks(['*Iuran Warga '+bulan.value+'*','Terkumpul: '+rp(lunas.reduce((s,w)=>s+w.nominal,0)),'Lunas ('+lunas.length+'): '+(lunas.map(w=>w.nama).join(', ')||'-'),'Belum ('+belum.length+'): '+(belum.map(w=>w.nama).join(', ')||'-')].join('\n'))}
