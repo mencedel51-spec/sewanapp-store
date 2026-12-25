@@ -221,11 +221,11 @@ window.SewanSync = (function () {
     if (document.getElementById('syncLock')) return;
     var d = document.createElement('div'); d.id = 'syncLock';
     d.style.cssText = 'position:fixed;inset:0;background:rgba(23,42,53,.82);z-index:99;display:flex;align-items:center;justify-content:center;padding:20px';
-    d.innerHTML = '<div style="background:#fff;border-radius:20px;padding:26px;max-width:420px;text-align:center">' +
-      '<h2 style="margin:0 0 8px;color:#006B4F">Trial 7 hari selesai</h2>' +
+    d.innerHTML = '<div style="background:var(--card,#fff);color:var(--d,#172A35);border-radius:20px;padding:26px;width:100%;max-width:420px;box-sizing:border-box;text-align:center">' +
+      '<h2 style="margin:0 0 8px;color:var(--e,#006B4F)">Trial 7 hari selesai</h2>' +
       '<p>Data kamu aman dan tidak dihapus. Untuk lanjut memakai aplikasi ini, aktifkan Rp29.000 per bulan.</p>' +
       '<a href="https://wa.me/6289675521808?text=' + encodeURIComponent('Halo Kak, saya mau aktivasi aplikasi SewanApp Store Rp29.000/bulan. Email saya: ' + (user ? user.email : '')) + '" style="display:block;background:#006B4F;color:#fff;padding:14px;border-radius:12px;font-weight:700;text-decoration:none;margin:14px 0">Aktivasi via WhatsApp</a>' +
-      '<button id="syncLockLihat" style="background:#fff;color:#006B4F;border:1px solid #006B4F;padding:12px;border-radius:12px;font-weight:700;width:100%">Lihat data saja</button></div>';
+      '<button id="syncLockLihat" style="background:var(--card,#fff);color:var(--e,#006B4F);border:1px solid var(--e,#006B4F);padding:12px;border-radius:12px;font-weight:700;width:100%">Lihat data saja</button></div>';
     document.body.appendChild(d);
     d.querySelector('#syncLockLihat').onclick = function () {
       d.remove();

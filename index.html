@@ -7,7 +7,7 @@
 <script>if(location.hash.indexOf("type=recovery")>=0||location.hash.indexOf("error_description=")>=0){location.replace("aplikasi/absen-karyawan.html"+location.hash);}</script>
 <meta name="description" content="SewanApp Store: aplikasi sederhana untuk usaha dan warga. Rp29.000 per bulan, trial 7 hari untuk tiap aplikasi.">
 <style>
-:root{--hijau:#006B4F;--mint:#20BD91;--gelap:#172A35;--latar:#f4f7f5;--kartu:#fff;--teks:#172A35;--redup:#5b6b73;--garis:#dce6e0}
+:root{color-scheme:light dark;--hijau:#006B4F;--mint:#20BD91;--gelap:#172A35;--latar:#f4f7f5;--kartu:#fff;--teks:#172A35;--redup:#5b6b73;--garis:#dce6e0;--e:var(--hijau);--card:var(--kartu);--d:var(--teks);--input:var(--kartu);--line:var(--garis)}
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--latar);color:var(--teks)}
 header{background:linear-gradient(135deg,var(--hijau),#0a8a68);color:#fff;padding:22px 18px 26px}
 .wrap{max-width:980px;margin:0 auto;padding:0 16px}
@@ -17,7 +17,7 @@ h1{margin:10px 0 6px;font-size:30px;line-height:1.15}header p{margin:0;opacity:.
 nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}nav button{border:0;border-radius:999px;padding:9px 14px;font-weight:700;cursor:pointer;background:#fff;color:var(--hijau)}
 nav button.ghost{background:rgba(255,255,255,.15);color:#fff}
 main{padding:18px 0 40px}.panel{background:var(--kartu);border:1px solid var(--garis);border-radius:16px;padding:16px;margin:14px 0}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:14px}
 .card{background:var(--kartu);border:1px solid var(--garis);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:8px}
 .icon{width:54px;height:54px;border-radius:14px;background:linear-gradient(135deg,var(--hijau),var(--mint));color:#fff;display:grid;place-items:center;font-size:24px;font-weight:800}
 .card h3{margin:0;font-size:19px}.muted{color:var(--redup);font-size:14px}.status{align-self:flex-start;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:#e8f6f0;color:var(--hijau)}
@@ -33,9 +33,9 @@ dialog{border:0;border-radius:18px;max-width:560px;width:calc(100% - 28px);paddi
 .modal{padding:20px}.modal h2{margin:0 0 6px}ul{padding-left:20px}footer{color:var(--redup);font-size:13px;padding:22px 0 34px}
 .hidden{display:none!important}.note{background:#fff8e1;border:1px solid #f0d98c;border-radius:12px;padding:12px;font-size:14px}
 table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-bottom:1px solid var(--garis);padding:8px;text-align:left;vertical-align:top}
-@media(prefers-color-scheme:dark){:root{--latar:#101d24;--kartu:#172A35;--teks:#eef7f3;--redup:#b8c7cd;--garis:#33505d}
+@media(prefers-color-scheme:dark){:root{--latar:#101d24;--kartu:#172A35;--teks:#eef7f3;--redup:#b8c7cd;--garis:#33505d;--e:#20BD91}
 input,select,textarea{background:#10222b;color:#eef7f3}button.secondary{background:#173d33;color:#20BD91}
-.status{background:#173d33;color:#20BD91}.note{background:#4a3a10;border-color:#8a6100;color:#ffd97a}dialog{background:#172A35;color:#eef7f3}}
+.status{background:#173d33;color:#20BD91}.status.uji{background:#4a3a10;color:#ffd97a}.status.tidak{background:#4a1712;color:#ffb4ab}button.danger{background:#4a1712;color:#ffb4ab}.note{background:#4a3a10;border-color:#8a6100;color:#ffd97a}dialog{background:#172A35;color:#eef7f3}}
 
 /* Anti-luber layar HP sempit */
 html,body{max-width:100%;overflow-x:hidden}
@@ -525,7 +525,7 @@ function render(){
   <h3>${esc(p.name)}</h3><div class="muted">${esc(p.cat)} · ${esc(p.platform)} · versi ${esc(p.version)}</div>
   <p style="margin:0">${esc(p.desc)}</p><div class="price">${rupiah(p.price)}</div><div class="muted">Trial 7 hari</div>
   <div class="row"><button class="secondary" onclick="detail('${esc(p.id)}')">Lihat detail</button>
-  ${p.url?`<a href="${esc(p.url)}"><button class="primary">Coba trial 7 hari</button></a>`:`<button class="primary" onclick="orderWa('${esc(p.id)}')">Trial 7 hari via WhatsApp</button>`}${p.url?`<a href="${'https://github.com/mencedel51-spec/sewanapp-store/releases/download/v1.0.5-apk/'+esc(p.url.split('/').pop().replace('.html','.apk'))}"><button class="secondary">Unduh APK</button></a><button class="secondary" onclick="bagikanProduk('${esc(p.id)}')">↗ Bagikan</button>`:''}</div></article>`).join('')
+  ${p.url?`<a href="${esc(p.url)}"><button class="primary">Coba trial 7 hari</button></a>`:`<button class="primary" onclick="orderWa('${esc(p.id)}')">Trial 7 hari via WhatsApp</button>`}${p.url?`<a href="${'https://github.com/mencedel51-spec/sewanapp-store/releases/download/v1.0.6-apk/'+esc(p.url.split('/').pop().replace('.html','.apk'))}"><button class="secondary">Unduh APK</button></a><button class="secondary" onclick="bagikanProduk('${esc(p.id)}')">↗ Bagikan</button>`:''}</div></article>`).join('')
   ||'<div class="panel">Tidak ada produk yang cocok.</div>';
 }
 function detail(id){const p=db.products.find(x=>x.id===id);if(!p)return;
@@ -534,7 +534,7 @@ function detail(id){const p=db.products.find(x=>x.id===id);if(!p)return;
  <b>Fitur</b><ul>${(p.features||[]).map(f=>`<li>${esc(f)}</li>`).join('')}</ul>
  <b>Spesifikasi sebenarnya</b><p>${esc(p.specs||'-')}</p>
  <p class="price">${rupiah(p.price)} <span class="muted">· Trial 7 hari</span></p>
- <div class="row">${p.url?`<a href="${esc(p.url)}"><button class="primary">Coba trial 7 hari</button></a><button class="secondary" onclick="orderWa('${esc(p.id)}')">Aktivasi via WhatsApp</button>${p.url?`<a href="${'https://github.com/mencedel51-spec/sewanapp-store/releases/download/v1.0.5-apk/'+esc(p.url.split('/').pop().replace('.html','.apk'))}"><button class="secondary">Unduh APK</button></a><button class="secondary" onclick="bagikanProduk('${esc(p.id)}')">↗ Bagikan</button>`:''}`:`<button class="primary" onclick="orderWa('${esc(p.id)}')">Trial 7 hari via WhatsApp</button>`}
+ <div class="row">${p.url?`<a href="${esc(p.url)}"><button class="primary">Coba trial 7 hari</button></a><button class="secondary" onclick="orderWa('${esc(p.id)}')">Aktivasi via WhatsApp</button>${p.url?`<a href="${'https://github.com/mencedel51-spec/sewanapp-store/releases/download/v1.0.6-apk/'+esc(p.url.split('/').pop().replace('.html','.apk'))}"><button class="secondary">Unduh APK</button></a><button class="secondary" onclick="bagikanProduk('${esc(p.id)}')">↗ Bagikan</button>`:''}`:`<button class="primary" onclick="orderWa('${esc(p.id)}')">Trial 7 hari via WhatsApp</button>`}
  <button class="secondary" onclick="document.getElementById('detail').removeAttribute('open')">Tutup</button></div>`;
  const dlg=document.getElementById('detail');if(dlg.showModal)dlg.showModal();else dlg.setAttribute('open','');}
 function bagikanProduk(id){const p=db.products.find(x=>x.id===id);if(!p||!p.url)return;sewanBagikanAplikasi(p.name,p.desc,p.url.split('/').pop().replace('.html',''))}
