@@ -115,6 +115,42 @@ const seed={
  categories:['Produktivitas','Bisnis dan keuangan','Pendidikan','Administrasi','Multimedia dan desain','Hiburan','Utilitas Android','Otomatisasi','Aplikasi profesional','Aplikasi khusus'],
  products:[
  {
+  "id": "ABSEN-KARYAWAN-001",
+  "name": "Absen Karyawan",
+  "cat": "Administrasi",
+  "status": "Dalam pengujian",
+  "platform": "Web (browser HP)",
+  "version": "0.1 contoh",
+  "price": 29000,
+  "desc": "Absen masuk dan pulang karyawan, status hadir, terlambat, izin, dan sakit.",
+  "features": [
+   "Daftar karyawan dan jabatan",
+   "Absen masuk/pulang hari ini",
+   "Status hadir, terlambat, izin, sakit",
+   "Rekap harian dan bulanan, unduh CSV"
+  ],
+  "specs": "Contoh web sudah ada dan bisa dicoba. Belum APK, login email dan sinkron antar HP sudah tersambung. Trial 7 hari, lalu Rp29.000 per bulan.",
+  "url": "aplikasi/absen-karyawan.html"
+ },
+ {
+  "id": "ABSEN-MURID-001",
+  "name": "Absen Murid",
+  "cat": "Pendidikan",
+  "status": "Dalam pengujian",
+  "platform": "Web (browser HP)",
+  "version": "0.1 contoh",
+  "price": 29000,
+  "desc": "Absensi murid per kelas: hadir, izin, sakit, dan alpa.",
+  "features": [
+   "Daftar murid dan kelas",
+   "Absen hadir, izin, sakit, alpa",
+   "Cari murid dan saring per kelas",
+   "Rekap per murid dan per kelas, unduh CSV"
+  ],
+  "specs": "Contoh web sudah ada dan bisa dicoba. Belum APK, login email dan sinkron antar HP sudah tersambung. Trial 7 hari, lalu Rp29.000 per bulan.",
+  "url": "aplikasi/absen-murid.html"
+ },
+ {
   "id": "REKAPKU-001",
   "name": "RekapKu UMKM",
   "cat": "Bisnis dan keuangan",
@@ -334,42 +370,6 @@ const seed={
   "specs": "Belum dibuat. Trial 7 hari, lalu Rp29.000 per bulan."
  },
  {
-  "id": "ABSEN-KARYAWAN-001",
-  "name": "Absen Karyawan",
-  "cat": "Administrasi",
-  "status": "Dalam pengujian",
-  "platform": "Web (browser HP)",
-  "version": "0.1 contoh",
-  "price": 29000,
-  "desc": "Absen masuk dan pulang karyawan, status hadir, terlambat, izin, dan sakit.",
-  "features": [
-   "Daftar karyawan dan jabatan",
-   "Absen masuk/pulang hari ini",
-   "Status hadir, terlambat, izin, sakit",
-   "Rekap harian dan bulanan, unduh CSV"
-  ],
-  "specs": "Contoh web sudah ada dan bisa dicoba. Belum APK, login email dan sinkron antar HP sudah tersambung. Trial 7 hari, lalu Rp29.000 per bulan.",
-  "url": "aplikasi/absen-karyawan.html"
- },
- {
-  "id": "ABSEN-MURID-001",
-  "name": "Absen Murid",
-  "cat": "Pendidikan",
-  "status": "Dalam pengujian",
-  "platform": "Web (browser HP)",
-  "version": "0.1 contoh",
-  "price": 29000,
-  "desc": "Absensi murid per kelas: hadir, izin, sakit, dan alpa.",
-  "features": [
-   "Daftar murid dan kelas",
-   "Absen hadir, izin, sakit, alpa",
-   "Cari murid dan saring per kelas",
-   "Rekap per murid dan per kelas, unduh CSV"
-  ],
-  "specs": "Contoh web sudah ada dan bisa dicoba. Belum APK, login email dan sinkron antar HP sudah tersambung. Trial 7 hari, lalu Rp29.000 per bulan.",
-  "url": "aplikasi/absen-murid.html"
- },
- {
   "id": "STOK-001",
   "name": "Stok & Gudang",
   "cat": "Bisnis dan keuangan",
@@ -464,6 +464,12 @@ try{db=JSON.parse(localStorage.getItem(KEY))||structuredClone(seed)}catch(e){db=
   if(baru&&(p.id!==baru.id||JSON.stringify(p)!==JSON.stringify(baru))&&(ganti[p.id]||['ABSEN-KARYAWAN-001','ABSEN-MURID-001','STOK-001'].includes(p.id))){berubah=true;return structuredClone(baru)}return p});
  ['ABSEN-KARYAWAN-001','ABSEN-MURID-001','STOK-001'].forEach(id=>{if(!db.products.some(p=>p.id===id)){db.products.push(structuredClone(seed.products.find(p=>p.id===id)));berubah=true}});
  if(berubah)localStorage.setItem(KEY,JSON.stringify(db));})();
+// Absen Karyawan dan Absen Murid selalu di urutan paling atas katalog,
+// termasuk katalog lama yang tersimpan di browser pengunjung.
+(function(){const atas=['ABSEN-KARYAWAN-001','ABSEN-MURID-001'];
+ const depan=atas.map(id=>db.products.find(p=>p.id===id)).filter(Boolean);
+ const urut=[...depan,...db.products.filter(p=>!atas.includes(p.id))];
+ if(JSON.stringify(urut.map(p=>p.id))!==JSON.stringify(db.products.map(p=>p.id))){db.products=urut;localStorage.setItem(KEY,JSON.stringify(db))}})();
 function save(){localStorage.setItem(KEY,JSON.stringify(db))}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function rupiah(n){return n==null||n===''?'Harga belum ditetapkan':'Rp'+Number(n).toLocaleString('id-ID')+'/bulan'}
