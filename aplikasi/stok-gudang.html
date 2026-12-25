@@ -35,7 +35,7 @@ input,select,textarea,button{max-width:100%;min-width:0}
 button{white-space:normal;overflow-wrap:anywhere}
 p,h1,h2,h3,b,span,label{overflow-wrap:anywhere}
 @media(max-width:420px){main{padding:10px}.card{padding:12px}header{padding:16px 14px}button{padding:10px 8px}.stats{grid-template-columns:repeat(auto-fit,minmax(88px,1fr))}}
-</style><script src="../dialog.js?v=20261226a"></script><script src="../berkas.js?v=20261226a"></script></head><body>
+</style><script src="../dialog.js?v=20261226a"></script><script src="../berkas.js?v=20261226a"></script><script src="pemindai.js?v=20261226a"></script></head><body>
 <header><h1>Stok &amp; Gudang</h1><p>SewanApp Store · Trial 7 hari · Rp29.000/bulan</p></header>
 <main>
 <section class="card"><h2>Ringkasan gudang</h2><div class="stats" id="ringkasan"></div>
@@ -47,8 +47,6 @@ p,h1,h2,h3,b,span,label{overflow-wrap:anywhere}
 <div class="row"><input id="barcodeManual" inputmode="numeric" placeholder="Contoh: 8991234567890" onkeydown="if(event.key==='Enter')cariBarcodeManual()">
 <button onclick="cariBarcodeManual()">Cari barcode</button></div>
 <button class="alt" id="btnPindai" onclick="pindaiBarcode()">📷 Pindai barcode kamera</button>
-<button class="alt" id="btnStopPindai" style="display:none" onclick="stopPindai()">Berhenti memindai</button>
-<video id="videoPindai" class="pindai" style="display:none" playsinline muted></video>
 <p class="muted" id="statusPindai"></p></section>
 
 <section class="card" id="formCard"><h2 id="judulForm">Tambah barang</h2>
@@ -350,7 +348,6 @@ function simpanOpname(){
 }
 
 /* ---------- barcode ---------- */
-let pindaiStream=null,pindaiTimer=null;
 function prosesBarcode(kode){
  kode=String(kode||'').trim();
  if(!kode)return sewanAlert('Isi atau pindai barcode dulu.');
@@ -369,40 +366,8 @@ function prosesBarcode(kode){
  });
 }
 function cariBarcodeManual(){prosesBarcode(barcodeManual.value)}
-async function pindaiBarcode(){
- const status=statusPindai;
- if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
-  status.textContent='Kamera tidak tersedia di browser ini. Ketik barcode manual di atas.';return;
- }
- if(!('BarcodeDetector' in window)){
-  status.textContent='HP/browser ini belum mendukung pindai barcode otomatis. Ketik barcode manual, atau coba APK terbaru.';return;
- }
- try{
-  pindaiStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
-  const video=videoPindai;video.srcObject=pindaiStream;video.style.display='';
-  btnStopPindai.style.display='';btnPindai.style.display='none';
-  status.textContent='Arahkan kamera ke barcode barang…';
-  await video.play();
-  const det=new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e','code_128','code_39','qr_code']});
-  const cek=async()=>{
-   if(!pindaiStream)return;
-   try{
-    const hasil=await det.detect(video);
-    if(hasil&&hasil.length){const kode=hasil[0].rawValue;stopPindai();prosesBarcode(kode);return}
-   }catch(e){}
-   pindaiTimer=setTimeout(cek,350);
-  };
-  cek();
- }catch(e){
-  stopPindai();
-  status.textContent='Izin kamera ditolak atau kamera tidak bisa dibuka. Izinkan kamera, atau ketik barcode manual.';
- }
-}
-function stopPindai(){
- if(pindaiTimer)clearTimeout(pindaiTimer);pindaiTimer=null;
- if(pindaiStream){pindaiStream.getTracks().forEach(t=>t.stop());pindaiStream=null}
- videoPindai.srcObject=null;videoPindai.style.display='none';
- btnStopPindai.style.display='none';btnPindai.style.display='';
+function pindaiBarcode(){
+ PemindaiBarcode.buka({judul:'Pindai barcode barang',onHasil:function(kode){prosesBarcode(kode)}});
 }
 </script>
 <script>

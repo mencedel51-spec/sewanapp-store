@@ -441,6 +441,6 @@ function btBase64(bytes){let s='';for(let i=0;i<bytes.length;i+=8192)s+=String.f
 function btInit(){btMuatPengaturan();const inp=btEl('btNamaWarung');if(inp)inp.value=btPengaturan.namaWarung||'';btTampilKertas();window.__btSiap=true;btSegarkan();window.addEventListener('focus',()=>btSegarkan());document.addEventListener('visibilitychange',()=>{if(!document.hidden)btSegarkan()})}
 /* === Akhir printer struk Bluetooth === */
 tampilFotoBarangForm();render();terapkanModeKaryawan();btInit();
-</script><script src="kasir-fitur.js?v=20261226b"></script><script src="../server-sinkron/config.js"></script><script src="../server-sinkron/sinkron.js?v=20261226a"></script>
+</script><script src="pemindai.js?v=20261226a"></script><script src="kasir-fitur.js?v=20261226c"></script><script src="../server-sinkron/config.js"></script><script src="../server-sinkron/sinkron.js?v=20261226a"></script>
 <script>SewanSync.init({app:'kasir-warung',storageKey:KEY,get:function(){return db},set:function(d){if(d&&Array.isArray(d.barang))db=d;db.keranjang=db.keranjang||[];db.utang=db.utang||[];db.riwayat=db.riwayat||[];db.pengeluaran=db.pengeluaran||[];if(window.pastikanFiturKasir)pastikanFiturKasir();db.barang.forEach(b=>{if(!b.kat)b.kat='Lainnya'});localStorage.setItem(KEY,JSON.stringify(db));render()}});</script>
 </body></html>

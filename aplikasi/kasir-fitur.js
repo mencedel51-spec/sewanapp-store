@@ -88,7 +88,6 @@ window.ingatkanPelanggan=function(nama){
 ingatkan=function(nama,jumlah){ingatkanPelanggan(nama)};
 
 /* ---------- Barcode ---------- */
-let scanStream=null,scanTimer=null;
 window.prosesBarcode=function(kode){
   kode=String(kode||'').trim();if(!kode)return sewanAlert('Isi atau pindai barcode dulu.');
   const b=db.barang.find(x=>String(x.barcode||'').trim()===kode);
@@ -100,25 +99,9 @@ window.prosesBarcode=function(kode){
   });
 };
 window.cariBarcodeManual=function(){prosesBarcode(el('barcodeManual').value)};
-window.stopScanBarcode=function(){
-  if(scanTimer)clearInterval(scanTimer);scanTimer=null;
-  if(scanStream)scanStream.getTracks().forEach(t=>t.stop());scanStream=null;
-  const v=el('videoScan');if(v){v.srcObject=null;v.style.display='none'}
-  if(el('tombolStopScan'))el('tombolStopScan').style.display='none';
-};
-window.scanBarcodeKamera=async function(){
-  const status=el('statusScan');
-  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){status.textContent='Kamera tidak tersedia di browser ini. Ketik barcode manual di atas.';return}
-  if(!('BarcodeDetector' in window)){status.textContent='HP/browser ini belum mendukung pindai barcode otomatis. Ketik barcode manual, atau coba APK terbaru.';return}
-  try{
-    scanStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
-    const v=el('videoScan');v.style.display='block';v.srcObject=scanStream;await v.play();
-    el('tombolStopScan').style.display='';status.textContent='Arahkan kamera ke barcode barang…';
-    const det=new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e','code_128','code_39','qr_code']});
-    scanTimer=setInterval(async()=>{
-      try{const hasil=await det.detect(v);if(hasil&&hasil.length){const kode=hasil[0].rawValue;stopScanBarcode();prosesBarcode(kode)}}catch(e){}
-    },350);
-  }catch(e){stopScanBarcode();status.textContent='Izin kamera ditolak atau kamera tidak bisa dibuka. Izinkan kamera, atau ketik barcode manual.'}
+window.stopScanBarcode=function(){if(window.PemindaiBarcode)PemindaiBarcode.tutup()};
+window.scanBarcodeKamera=function(){
+  PemindaiBarcode.buka({judul:'Pindai barcode barang',onHasil:function(kode){prosesBarcode(kode)}});
 };
 
 /* ---------- Tutup kasir ---------- */
@@ -271,8 +254,7 @@ function pasangUI(){
   beranda.insertBefore(cabang,beranda.firstChild);
   const scan=kartu(`<h2>Barcode barang</h2><p class="muted">Pindai barcode dengan kamera, atau ketik manual. Barang yang dikenal langsung masuk keranjang.</p>
     <label for="barcodeManual">Barcode manual</label><div class="row"><input id="barcodeManual" inputmode="numeric" placeholder="Contoh: 8991234567890" onkeydown="if(event.key==='Enter')cariBarcodeManual()"><button onclick="cariBarcodeManual()">Cari barcode</button></div>
-    <div class="row"><button class="alt" onclick="scanBarcodeKamera()">Pindai dengan kamera</button><button class="alt" id="tombolStopScan" style="display:none" onclick="stopScanBarcode()">Berhenti memindai</button></div>
-    <video id="videoScan" playsinline muted style="display:none;width:100%;border-radius:14px;margin-top:10px"></video>
+    <div class="row"><button class="alt" onclick="scanBarcodeKamera()">📷 Pindai dengan kamera</button></div>
     <p class="muted" id="statusScan" aria-live="polite"></p>`);
   scan.id='kartuScan';kasir.insertBefore(scan,kasir.firstChild);
   /* Kolom tambahan di keranjang */
