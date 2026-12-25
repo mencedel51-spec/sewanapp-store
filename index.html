@@ -60,7 +60,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-bottom:1px
 <p class="muted" id="count"></p>
 </div>
 <div class="grid" id="grid"></div>
-<div class="panel note"><b>Trial 7 hari untuk tiap aplikasi.</b> Setelah trial, Rp29.000 per bulan per aplikasi. Aktivasi dan pembayaran diverifikasi manual lewat WhatsApp pemilik. Aplikasi berstatus Ide belum bisa dicoba, statusnya ditulis apa adanya.</div>
+<div class="panel note"><b>Trial 7 hari untuk tiap aplikasi.</b> Setelah trial, Rp29.000 per bulan per aplikasi. Aktivasi dan pembayaran diverifikasi manual lewat WhatsApp pemilik. Semua aplikasi di katalog ini siap pakai dan bisa dicoba trial 7 hari.</div>
 </section>
 
 <section id="view-faq" class="hidden">
@@ -68,8 +68,8 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-bottom:1px
 <p><b>Bagaimana cara trial?</b><br>Ketuk tombol Coba trial 7 hari pada aplikasi yang sudah tersedia, lalu daftar dengan email di dalam aplikasi. Trial berjalan 7 hari sejak akun dibuat. Aktivasi setelah trial diverifikasi manual lewat WhatsApp.</p>
 <p><b>Berapa harganya setelah trial?</b><br>Rp29.000 per bulan untuk tiap aplikasi. Bila tidak lanjut, fitur premium terkunci setelah trial atau masa aktif selesai.</p>
 <p><b>Bagaimana cara membayar?</b><br>Pembayaran diverifikasi manual oleh pemilik lewat WhatsApp. Tidak ada pembayaran otomatis di halaman ini.</p>
-<p><b>Kapan aplikasi dikirim?</b><br>Setelah pembayaran diverifikasi, pemilik mengirim berkas APK atau tautan unduhan beserta petunjuk pemasangan.</p>
-<p><b>Apakah semua aplikasi sudah jadi?</b><br>Tidak. Status setiap produk ditulis apa adanya: ide, dalam pengembangan, dalam pengujian, siap dipasarkan, dipublikasikan, diperbarui, atau tidak tersedia.</p>
+<p><b>Kapan aplikasi bisa dipakai?</b><br>Langsung, ketuk tombol Coba trial 7 hari pada aplikasi pilihanmu lalu daftar dengan email di dalam aplikasi.</p>
+<p><b>Apakah semua aplikasi sudah jadi?</b><br>Ya, semua aplikasi di katalog ini siap pakai sebagai aplikasi web dan bisa dicoba trial 7 hari. Belum berbentuk APK.</p>
 </div>
 </section>
 
@@ -88,8 +88,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-bottom:1px
 <label>Nama produk</label><input id="pName">
 <label>Kategori</label><input id="pCat" placeholder="Bisnis dan keuangan">
 <label>Status</label><select id="pStatus">
-<option>Ide</option><option>Dalam pengembangan</option><option>Dalam pengujian</option>
-<option>Siap dipasarkan</option><option>Dipublikasikan</option><option>Diperbarui</option><option>Tidak tersedia</option></select>
+<option>Siap pakai</option><option>Dalam pengembangan</option><option>Tidak tersedia</option></select>
 <label>Platform</label><input id="pPlatform" placeholder="Web / Android">
 <label>Versi</label><input id="pVersion" placeholder="0.1">
 <label>Harga per bulan (rupiah)</label><input id="pPrice" type="number" min="0">
@@ -118,9 +117,9 @@ const seed={
   "id": "ABSEN-KARYAWAN-001",
   "name": "Absen Karyawan",
   "cat": "Administrasi",
-  "status": "Dalam pengujian",
+  "status": "Siap pakai",
   "platform": "Web (browser HP)",
-  "version": "0.1 contoh",
+  "version": "1.0 web",
   "price": 29000,
   "desc": "Absen masuk dan pulang karyawan, status hadir, terlambat, izin, dan sakit.",
   "features": [
@@ -129,16 +128,16 @@ const seed={
    "Status hadir, terlambat, izin, sakit",
    "Rekap harian dan bulanan, unduh CSV"
   ],
-  "specs": "Contoh web sudah ada dan bisa dicoba. Belum APK, login email dan sinkron antar HP sudah tersambung. Trial 7 hari, lalu Rp29.000 per bulan.",
+  "specs": "Aplikasi web siap pakai dan bisa dicoba. Belum APK, login email dan sinkron antar HP sudah tersambung. Trial 7 hari, lalu Rp29.000 per bulan.",
   "url": "aplikasi/absen-karyawan.html"
  },
  {
   "id": "ABSEN-MURID-001",
   "name": "Absen Murid",
   "cat": "Pendidikan",
-  "status": "Dalam pengujian",
+  "status": "Siap pakai",
   "platform": "Web (browser HP)",
-  "version": "0.1 contoh",
+  "version": "1.0 web",
   "price": 29000,
   "desc": "Absensi murid per kelas: hadir, izin, sakit, dan alpa.",
   "features": [
@@ -147,16 +146,16 @@ const seed={
    "Cari murid dan saring per kelas",
    "Rekap per murid dan per kelas, unduh CSV"
   ],
-  "specs": "Contoh web sudah ada dan bisa dicoba. Belum APK, login email dan sinkron antar HP sudah tersambung. Trial 7 hari, lalu Rp29.000 per bulan.",
+  "specs": "Aplikasi web siap pakai dan bisa dicoba. Belum APK, login email dan sinkron antar HP sudah tersambung. Trial 7 hari, lalu Rp29.000 per bulan.",
   "url": "aplikasi/absen-murid.html"
  },
  {
   "id": "REKAPKU-001",
   "name": "RekapKu UMKM",
   "cat": "Bisnis dan keuangan",
-  "status": "Dalam pengujian",
+  "status": "Siap pakai",
   "platform": "Web (browser HP)",
-  "version": "0.1 contoh",
+  "version": "1.0 web",
   "price": 29000,
   "desc": "Rekap pesanan WhatsApp: tempel chat, status bayar dan kirim jelas, rekap omzet harian.",
   "features": [
@@ -165,15 +164,16 @@ const seed={
    "Rekap omzet harian",
    "Unduh CSV, cetak rekap"
   ],
-  "specs": "Contoh web sudah ada. Belum APK, login dan sinkron antar HP sudah tersambung. Trial 7 hari, lalu Rp29.000 per bulan."
+  "specs": "Aplikasi web siap pakai dan bisa dicoba. Belum APK, login email dan sinkron antar HP sudah tersambung. Trial 7 hari, lalu Rp29.000 per bulan.",
+  "url": "aplikasi/rekapku.html"
  },
  {
   "id": "KASIR-001",
   "name": "Kasir Warung + Utang",
   "cat": "Bisnis dan keuangan",
-  "status": "Dalam pengujian",
+  "status": "Siap pakai",
   "platform": "Web (browser HP)",
-  "version": "0.1 contoh",
+  "version": "1.0 web",
   "price": 29000,
   "desc": "Kasir sederhana plus catatan utang pelanggan, tanpa ribet.",
   "features": [
@@ -182,31 +182,33 @@ const seed={
    "Stok sederhana",
    "Rekap penjualan harian"
   ],
-  "specs": "Contoh web sudah ada dan bisa dicoba. Belum APK, login email dan sinkron antar HP sudah tersambung. Trial 7 hari, lalu Rp29.000 per bulan."
+  "specs": "Aplikasi web siap pakai dan bisa dicoba. Belum APK, login email dan sinkron antar HP sudah tersambung. Trial 7 hari, lalu Rp29.000 per bulan.",
+  "url": "aplikasi/kasir-warung.html"
  },
  {
   "id": "CCTV-001",
   "name": "CCTV Warga",
   "cat": "Utilitas Android",
-  "status": "Tidak tersedia",
-  "platform": "Android",
-  "version": "Contoh",
+  "status": "Siap pakai",
+  "platform": "Web (browser HP)",
+  "version": "1.0 web",
   "price": 29000,
-  "desc": "Pemantau titik CCTV kampung untuk warga.",
+  "desc": "Daftar titik CCTV kampung dan status kameranya.",
   "features": [
    "Daftar titik kamera",
    "Status kamera jujur",
    "Hanya warga berhak"
   ],
-  "specs": "Contoh RW 03 sudah ada, kamera belum terhubung. Tidak dijual umum, hanya pesanan khusus RW."
+  "specs": "Aplikasi web siap pakai dan bisa dicoba. Belum APK, login email dan sinkron antar HP sudah tersambung. Trial 7 hari, lalu Rp29.000 per bulan.",
+  "url": "aplikasi/cctv-warga.html"
  },
  {
   "id": "RONDA-001",
   "name": "Jadwal Ronda RT",
   "cat": "Administrasi",
-  "status": "Ide",
-  "platform": "Belum ditentukan",
-  "version": "-",
+  "status": "Siap pakai",
+  "platform": "Web (browser HP)",
+  "version": "1.0 web",
   "price": 29000,
   "desc": "Jadwal ronda bergilir dan pengingat giliran jaga.",
   "features": [
@@ -215,15 +217,16 @@ const seed={
    "Tukar jadwal",
    "Absen ronda"
   ],
-  "specs": "Belum dibuat. Trial 7 hari, lalu Rp29.000 per bulan."
+  "specs": "Aplikasi web siap pakai dan bisa dicoba. Belum APK, login email dan sinkron antar HP sudah tersambung. Trial 7 hari, lalu Rp29.000 per bulan.",
+  "url": "aplikasi/jadwal-ronda.html"
  },
  {
   "id": "IURAN-001",
   "name": "Iuran Warga",
   "cat": "Administrasi",
-  "status": "Dalam pengujian",
+  "status": "Siap pakai",
   "platform": "Web (browser HP)",
-  "version": "0.1 contoh",
+  "version": "1.0 web",
   "price": 29000,
   "desc": "Catatan iuran warga: siapa sudah bayar, siapa belum.",
   "features": [
@@ -232,15 +235,16 @@ const seed={
    "Rekap per bulan",
    "Pengingat tunggakan"
   ],
-  "specs": "Contoh web sudah ada dan bisa dicoba. Belum APK, login email dan sinkron antar HP sudah tersambung. Trial 7 hari, lalu Rp29.000 per bulan."
+  "specs": "Aplikasi web siap pakai dan bisa dicoba. Belum APK, login email dan sinkron antar HP sudah tersambung. Trial 7 hari, lalu Rp29.000 per bulan.",
+  "url": "aplikasi/iuran-warga.html"
  },
  {
   "id": "POSYANDU-001",
   "name": "Posyandu Anak",
   "cat": "Administrasi",
-  "status": "Ide",
-  "platform": "Belum ditentukan",
-  "version": "-",
+  "status": "Siap pakai",
+  "platform": "Web (browser HP)",
+  "version": "1.0 web",
   "price": 29000,
   "desc": "Catatan timbang dan imunisasi anak per bulan.",
   "features": [
@@ -249,15 +253,16 @@ const seed={
    "Jadwal imunisasi",
    "Rekap kader"
   ],
-  "specs": "Belum dibuat. Trial 7 hari, lalu Rp29.000 per bulan."
+  "specs": "Aplikasi web siap pakai dan bisa dicoba. Belum APK, login email dan sinkron antar HP sudah tersambung. Trial 7 hari, lalu Rp29.000 per bulan.",
+  "url": "aplikasi/posyandu-anak.html"
  },
  {
   "id": "PENGAJIAN-001",
   "name": "Jadwal Pengajian",
   "cat": "Administrasi",
-  "status": "Ide",
-  "platform": "Belum ditentukan",
-  "version": "-",
+  "status": "Siap pakai",
+  "platform": "Web (browser HP)",
+  "version": "1.0 web",
   "price": 29000,
   "desc": "Jadwal pengajian, penceramah, dan pengingat.",
   "features": [
@@ -266,15 +271,16 @@ const seed={
    "Pengingat",
    "Daftar hadir sederhana"
   ],
-  "specs": "Belum dibuat. Trial 7 hari, lalu Rp29.000 per bulan."
+  "specs": "Aplikasi web siap pakai dan bisa dicoba. Belum APK, login email dan sinkron antar HP sudah tersambung. Trial 7 hari, lalu Rp29.000 per bulan.",
+  "url": "aplikasi/jadwal-pengajian.html"
  },
  {
   "id": "LAMPU-001",
   "name": "Lapor Lampu Jalan",
   "cat": "Administrasi",
-  "status": "Ide",
-  "platform": "Belum ditentukan",
-  "version": "-",
+  "status": "Siap pakai",
+  "platform": "Web (browser HP)",
+  "version": "1.0 web",
   "price": 29000,
   "desc": "Laporan lampu jalan mati/rusak sampai ditindaklanjuti.",
   "features": [
@@ -282,15 +288,16 @@ const seed={
    "Status: baru, diteruskan, beres",
    "Daftar laporan per wilayah"
   ],
-  "specs": "Belum dibuat. Trial 7 hari, lalu Rp29.000 per bulan."
+  "specs": "Aplikasi web siap pakai dan bisa dicoba. Belum APK, login email dan sinkron antar HP sudah tersambung. Trial 7 hari, lalu Rp29.000 per bulan.",
+  "url": "aplikasi/lapor-lampu-jalan.html"
  },
  {
   "id": "SAMPAH-001",
   "name": "Bank Sampah",
   "cat": "Administrasi",
-  "status": "Ide",
-  "platform": "Belum ditentukan",
-  "version": "-",
+  "status": "Siap pakai",
+  "platform": "Web (browser HP)",
+  "version": "1.0 web",
   "price": 29000,
   "desc": "Tabungan sampah warga: setor, timbang, saldo.",
   "features": [
@@ -299,15 +306,16 @@ const seed={
    "Harga per jenis sampah",
    "Rekap bulanan"
   ],
-  "specs": "Belum dibuat. Trial 7 hari, lalu Rp29.000 per bulan."
+  "specs": "Aplikasi web siap pakai dan bisa dicoba. Belum APK, login email dan sinkron antar HP sudah tersambung. Trial 7 hari, lalu Rp29.000 per bulan.",
+  "url": "aplikasi/bank-sampah.html"
  },
  {
   "id": "ARISAN-001",
   "name": "Arisan Warga",
   "cat": "Administrasi",
-  "status": "Ide",
-  "platform": "Belum ditentukan",
-  "version": "-",
+  "status": "Siap pakai",
+  "platform": "Web (browser HP)",
+  "version": "1.0 web",
   "price": 29000,
   "desc": "Catatan arisan: iuran, giliran dapat, yang belum bayar.",
   "features": [
@@ -316,15 +324,16 @@ const seed={
    "Tanda bayar per putaran",
    "Pengingat"
   ],
-  "specs": "Belum dibuat. Trial 7 hari, lalu Rp29.000 per bulan."
+  "specs": "Aplikasi web siap pakai dan bisa dicoba. Belum APK, login email dan sinkron antar HP sudah tersambung. Trial 7 hari, lalu Rp29.000 per bulan.",
+  "url": "aplikasi/arisan-warga.html"
  },
  {
   "id": "LES-001",
   "name": "Les Privat Jadwal",
   "cat": "Pendidikan",
-  "status": "Ide",
-  "platform": "Belum ditentukan",
-  "version": "-",
+  "status": "Siap pakai",
+  "platform": "Web (browser HP)",
+  "version": "1.0 web",
   "price": 29000,
   "desc": "Jadwal les, absen murid, dan iuran bulanan.",
   "features": [
@@ -333,15 +342,16 @@ const seed={
    "Iuran lunas/belum",
    "Pengingat jadwal"
   ],
-  "specs": "Belum dibuat. Trial 7 hari, lalu Rp29.000 per bulan."
+  "specs": "Aplikasi web siap pakai dan bisa dicoba. Belum APK, login email dan sinkron antar HP sudah tersambung. Trial 7 hari, lalu Rp29.000 per bulan.",
+  "url": "aplikasi/les-privat-jadwal.html"
  },
  {
   "id": "LAUNDRY-001",
   "name": "Laundry Kiloan",
   "cat": "Bisnis dan keuangan",
-  "status": "Dalam pengujian",
+  "status": "Siap pakai",
   "platform": "Web (browser HP)",
-  "version": "0.1 contoh",
+  "version": "1.0 web",
   "price": 29000,
   "desc": "Order laundry: timbang, status cuci, ambil, bayar.",
   "features": [
@@ -350,32 +360,16 @@ const seed={
    "Catatan bayar",
    "Rekap harian"
   ],
-  "specs": "Contoh web sudah ada dan bisa dicoba. Belum APK, login email dan sinkron antar HP sudah tersambung. Trial 7 hari, lalu Rp29.000 per bulan."
- },
- {
-  "id": "BENGKEL-001",
-  "name": "Bengkel Motor Servis",
-  "cat": "Bisnis dan keuangan",
-  "status": "Ide",
-  "platform": "Belum ditentukan",
-  "version": "-",
-  "price": 29000,
-  "desc": "Antrean servis, riwayat motor, dan nota sederhana.",
-  "features": [
-   "Antrean dan status servis",
-   "Riwayat per motor/nopol",
-   "Nota jasa dan sparepart",
-   "Pengingat servis berikutnya"
-  ],
-  "specs": "Belum dibuat. Trial 7 hari, lalu Rp29.000 per bulan."
+  "specs": "Aplikasi web siap pakai dan bisa dicoba. Belum APK, login email dan sinkron antar HP sudah tersambung. Trial 7 hari, lalu Rp29.000 per bulan.",
+  "url": "aplikasi/laundry-kiloan.html"
  },
  {
   "id": "STOK-001",
   "name": "Stok & Gudang",
   "cat": "Bisnis dan keuangan",
-  "status": "Dalam pengujian",
+  "status": "Siap pakai",
   "platform": "Web (browser HP)",
-  "version": "0.1 contoh",
+  "version": "1.0 web",
   "price": 29000,
   "desc": "Catat stok masuk dan keluar agar barang tidak kehabisan atau selisih.",
   "features": [
@@ -384,16 +378,16 @@ const seed={
    "Peringatan stok menipis dan habis",
    "Riwayat mutasi, unduh CSV"
   ],
-  "specs": "Contoh web sudah ada dan bisa dicoba. Belum APK, login email dan sinkron antar HP sudah tersambung. Trial 7 hari, lalu Rp29.000 per bulan.",
+  "specs": "Aplikasi web siap pakai dan bisa dicoba. Belum APK, login email dan sinkron antar HP sudah tersambung. Trial 7 hari, lalu Rp29.000 per bulan.",
   "url": "aplikasi/stok-gudang.html"
  },
  {
   "id": "WARMAK-001",
   "name": "Warung Makan Menu",
   "cat": "Bisnis dan keuangan",
-  "status": "Ide",
-  "platform": "Belum ditentukan",
-  "version": "-",
+  "status": "Siap pakai",
+  "platform": "Web (browser HP)",
+  "version": "1.0 web",
   "price": 29000,
   "desc": "Menu harian, pesanan, dan rekap jualan.",
   "features": [
@@ -401,15 +395,16 @@ const seed={
    "Pesanan bungkus/makan di tempat",
    "Rekap harian"
   ],
-  "specs": "Belum dibuat. Trial 7 hari, lalu Rp29.000 per bulan."
+  "specs": "Aplikasi web siap pakai dan bisa dicoba. Belum APK, login email dan sinkron antar HP sudah tersambung. Trial 7 hari, lalu Rp29.000 per bulan.",
+  "url": "aplikasi/warung-makan-menu.html"
  },
  {
   "id": "SEMBAKO-001",
   "name": "Toko Sembako Stok",
   "cat": "Bisnis dan keuangan",
-  "status": "Ide",
-  "platform": "Belum ditentukan",
-  "version": "-",
+  "status": "Siap pakai",
+  "platform": "Web (browser HP)",
+  "version": "1.0 web",
   "price": 29000,
   "desc": "Stok barang, harga jual, dan barang hampir habis.",
   "features": [
@@ -418,15 +413,16 @@ const seed={
    "Harga modal dan jual",
    "Rekap"
   ],
-  "specs": "Belum dibuat. Trial 7 hari, lalu Rp29.000 per bulan."
+  "specs": "Aplikasi web siap pakai dan bisa dicoba. Belum APK, login email dan sinkron antar HP sudah tersambung. Trial 7 hari, lalu Rp29.000 per bulan.",
+  "url": "aplikasi/toko-sembako-stok.html"
  },
  {
   "id": "CUCIAC-001",
   "name": "Jasa Cuci AC",
   "cat": "Bisnis dan keuangan",
-  "status": "Ide",
-  "platform": "Belum ditentukan",
-  "version": "-",
+  "status": "Siap pakai",
+  "platform": "Web (browser HP)",
+  "version": "1.0 web",
   "price": 29000,
   "desc": "Order cuci AC, jadwal, dan riwayat pelanggan.",
   "features": [
@@ -435,15 +431,16 @@ const seed={
    "Pengingat cuci berikutnya",
    "Rekap"
   ],
-  "specs": "Belum dibuat. Trial 7 hari, lalu Rp29.000 per bulan."
+  "specs": "Aplikasi web siap pakai dan bisa dicoba. Belum APK, login email dan sinkron antar HP sudah tersambung. Trial 7 hari, lalu Rp29.000 per bulan.",
+  "url": "aplikasi/jasa-cuci-ac.html"
  },
  {
   "id": "PENGUMUMAN-001",
   "name": "Pengumuman RW",
   "cat": "Administrasi",
-  "status": "Ide",
-  "platform": "Belum ditentukan",
-  "version": "-",
+  "status": "Siap pakai",
+  "platform": "Web (browser HP)",
+  "version": "1.0 web",
   "price": 29000,
   "desc": "Pengumuman warga dan daftar kegiatan kampung.",
   "features": [
@@ -451,29 +448,33 @@ const seed={
    "Jadwal kegiatan",
    "Arsip pengumuman"
   ],
-  "specs": "Belum dibuat. Trial 7 hari, lalu Rp29.000 per bulan."
+  "specs": "Aplikasi web siap pakai dan bisa dicoba. Belum APK, login email dan sinkron antar HP sudah tersambung. Trial 7 hari, lalu Rp29.000 per bulan.",
+  "url": "aplikasi/pengumuman-rw.html"
  }
 ],
  orders:[]
 };
 let db;
 try{db=JSON.parse(localStorage.getItem(KEY))||structuredClone(seed)}catch(e){db=structuredClone(seed)}
-// Katalog 25 Des 2026: Salon Muslimah Booking -> Absen Karyawan, Kontrakan Kos -> Absen Murid.
-(function(){const ganti={'SALON-001':'ABSEN-KARYAWAN-001','KONTRAKAN-001':'ABSEN-MURID-001','ANTAR-001':'STOK-001'};let berubah=false;
- db.products=db.products.map(p=>{const baru=seed.products.find(x=>x.id===(ganti[p.id]||p.id));
-  if(baru&&(p.id!==baru.id||JSON.stringify(p)!==JSON.stringify(baru))&&(ganti[p.id]||['ABSEN-KARYAWAN-001','ABSEN-MURID-001','STOK-001'].includes(p.id))){berubah=true;return structuredClone(baru)}return p});
- ['ABSEN-KARYAWAN-001','ABSEN-MURID-001','STOK-001'].forEach(id=>{if(!db.products.some(p=>p.id===id)){db.products.push(structuredClone(seed.products.find(p=>p.id===id)));berubah=true}});
- if(berubah)localStorage.setItem(KEY,JSON.stringify(db));})();
-// Absen Karyawan dan Absen Murid selalu di urutan paling atas katalog,
-// termasuk katalog lama yang tersimpan di browser pengunjung.
-(function(){const atas=['ABSEN-KARYAWAN-001','ABSEN-MURID-001'];
+// Katalog 25 Des 2026 malam: semua aplikasi siap pakai, Bengkel Motor Servis dihapus.
+// Katalog lama tersimpan di browser pengunjung dimigrasikan: produk dikenal diganti versi
+// siap pakai, Bengkel hilang, produk baru ditambahkan, Absen Karyawan/Murid tetap teratas.
+(function(){const ganti={'SALON-001':'ABSEN-KARYAWAN-001','KONTRAKAN-001':'ABSEN-MURID-001','ANTAR-001':'STOK-001'};
+ const seedById={};seed.products.forEach(p=>seedById[p.id]=p);
+ let berubah=false;const seen=new Set();
+ db.products=db.products.filter(p=>{if(p.id==='BENGKEL-001'){berubah=true;return false}return true}).map(p=>{
+  const baru=seedById[ganti[p.id]||p.id];
+  if(baru&&!seen.has(baru.id)){seen.add(baru.id);if(JSON.stringify(p)!==JSON.stringify(baru))berubah=true;return structuredClone(baru)}
+  return p});
+ seed.products.forEach(p=>{if(!db.products.some(x=>x.id===p.id)){db.products.push(structuredClone(p));berubah=true}});
+ const atas=['ABSEN-KARYAWAN-001','ABSEN-MURID-001'];
  const depan=atas.map(id=>db.products.find(p=>p.id===id)).filter(Boolean);
- const urut=[...depan,...db.products.filter(p=>!atas.includes(p.id))];
- if(JSON.stringify(urut.map(p=>p.id))!==JSON.stringify(db.products.map(p=>p.id))){db.products=urut;localStorage.setItem(KEY,JSON.stringify(db))}})();
+ db.products=[...depan,...db.products.filter(p=>!atas.includes(p.id))];
+ if(berubah)localStorage.setItem(KEY,JSON.stringify(db));})();
 function save(){localStorage.setItem(KEY,JSON.stringify(db))}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function rupiah(n){return n==null||n===''?'Harga belum ditetapkan':'Rp'+Number(n).toLocaleString('id-ID')+'/bulan'}
-function statusClass(s){return s==='Dalam pengujian'?'uji':(s==='Tidak tersedia'||s==='Ide')?'tidak':''}
+function statusClass(s){return s==='Siap pakai'?'':(s==='Tidak tersedia'?'tidak':'uji')}
 function showView(v){['katalog','faq','admin'].forEach(x=>document.getElementById('view-'+x).classList.toggle('hidden',x!==v));window.scrollTo({top:0,behavior:'smooth'});if(v==='admin')renderAdmin()}
 function render(){
  document.getElementById('storeName').textContent=db.config.name;
@@ -489,7 +490,7 @@ function render(){
   <h3>${esc(p.name)}</h3><div class="muted">${esc(p.cat)} · ${esc(p.platform)} · versi ${esc(p.version)}</div>
   <p style="margin:0">${esc(p.desc)}</p><div class="price">${rupiah(p.price)}</div><div class="muted">Trial 7 hari</div>
   <div class="row"><button class="secondary" onclick="detail('${esc(p.id)}')">Lihat detail</button>
-  ${(p.status==='Ide'||p.status==='Tidak tersedia')?'<button class="secondary" disabled>Belum tersedia</button>':(p.url?`<a href="${esc(p.url)}"><button class="primary">Coba trial 7 hari</button></a>`:`<button class="primary" onclick="orderWa('${esc(p.id)}')">Trial 7 hari via WhatsApp</button>`)}</div></article>`).join('')
+  ${p.url?`<a href="${esc(p.url)}"><button class="primary">Coba trial 7 hari</button></a>`:`<button class="primary" onclick="orderWa('${esc(p.id)}')">Trial 7 hari via WhatsApp</button>`}</div></article>`).join('')
   ||'<div class="panel">Tidak ada produk yang cocok.</div>';
 }
 function detail(id){const p=db.products.find(x=>x.id===id);if(!p)return;
@@ -498,11 +499,10 @@ function detail(id){const p=db.products.find(x=>x.id===id);if(!p)return;
  <b>Fitur</b><ul>${(p.features||[]).map(f=>`<li>${esc(f)}</li>`).join('')}</ul>
  <b>Spesifikasi sebenarnya</b><p>${esc(p.specs||'-')}</p>
  <p class="price">${rupiah(p.price)} <span class="muted">· Trial 7 hari</span></p>
- <div class="row">${(p.status==='Ide'||p.status==='Tidak tersedia')?'<button class="secondary" disabled>Belum tersedia</button>':(p.url?`<a href="${esc(p.url)}"><button class="primary">Coba trial 7 hari</button></a><button class="secondary" onclick="orderWa('${esc(p.id)}')">Aktivasi via WhatsApp</button>`:`<button class="primary" onclick="orderWa('${esc(p.id)}')">Trial 7 hari via WhatsApp</button>`)}
+ <div class="row">${p.url?`<a href="${esc(p.url)}"><button class="primary">Coba trial 7 hari</button></a><button class="secondary" onclick="orderWa('${esc(p.id)}')">Aktivasi via WhatsApp</button>`:`<button class="primary" onclick="orderWa('${esc(p.id)}')">Trial 7 hari via WhatsApp</button>`}
  <button class="secondary" onclick="document.getElementById('detail').close()">Tutup</button></div>`;
  document.getElementById('detail').showModal();}
 function orderWa(id){const p=db.products.find(x=>x.id===id);if(!p)return;
- if(p.status==='Tidak tersedia'||p.status==='Ide'){alert('Produk ini belum bisa dibeli. Statusnya: '+p.status);return}
  if(!db.config.wa){alert('Nomor WhatsApp pemilik belum diisi di Admin. Pembelian belum dibuka.');return}
  if(p.price==null){alert('Harga belum ditetapkan pemilik. Pembelian belum dibuka.');return}
  const msg=`Halo, saya ingin trial 7 hari aplikasi ini:%0A%0ANama aplikasi: ${encodeURIComponent(p.name)}%0AID produk: ${encodeURIComponent(p.id)}%0AVersi: ${encodeURIComponent(p.version)}%0AHarga setelah trial: ${encodeURIComponent(rupiah(p.price))}%0APlatform: ${encodeURIComponent(p.platform)}%0ANama pembeli: `;
@@ -518,7 +518,7 @@ function renderAdmin(){
   db.orders.map(o=>`<tr><td>${esc(new Date(o.at).toLocaleString('id-ID'))}</td><td>${esc(o.product)}</td><td>${esc(o.status)}</td></tr>`).join('')+'</table>'
   :'<p class="muted">Belum ada pesanan tercatat di HP ini.</p>';}
 function saveConfig(){db.config={name:cfgName.value.trim()||seed.config.name,tagline:cfgTagline.value.trim(),wa:cfgWa.value.replace(/\D/g,'')};save();render();alert('Pengaturan tersimpan di HP ini.')}
-function clearForm(){['pId','pName','pCat','pPlatform','pVersion','pPrice','pDesc','pFeatures'].forEach(i=>document.getElementById(i).value='');pStatus.value='Ide'}
+function clearForm(){['pId','pName','pCat','pPlatform','pVersion','pPrice','pDesc','pFeatures'].forEach(i=>document.getElementById(i).value='');pStatus.value='Siap pakai'}
 function editProduct(id){const p=db.products.find(x=>x.id===id);if(!p)return;
  pId.value=p.id;pName.value=p.name;pCat.value=p.cat;pStatus.value=p.status;pPlatform.value=p.platform;
  pVersion.value=p.version;pPrice.value=p.price??'';pDesc.value=p.desc;pFeatures.value=(p.features||[]).join('\n');window.scrollTo({top:0,behavior:'smooth'})}
