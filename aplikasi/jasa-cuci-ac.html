@@ -2,46 +2,436 @@
 <html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Jasa Cuci AC — SewanApp Store</title>
 <style>
-:root{color-scheme:light dark;--e:#006B4F;--mint:#20BD91;--d:#172A35;--bg:#eef7f3;--card:#fff;--muted:#52646d;--line:#d7e3dd;--input:#fff;--soft:#e8f6f0;--danger:#b42318;--warn:#fff4d6;--warntext:#8a6100}
-@media(prefers-color-scheme:dark){:root{--e:#20BD91;--d:#eef7f3;--bg:#101d24;--card:#172A35;--muted:#b8c7cd;--line:#33505d;--input:#10222b;--soft:#173d33;--danger:#b42318;--warn:#4a3a10;--warntext:#ffd97a}.badge.habis{background:#4a1712;color:#ffb4ab}}
+:root{color-scheme:light dark;--e:#006B4F;--mint:#20BD91;--d:#172A35;--bg:#eef7f3;--card:#fff;--muted:#52646d;--line:#d7e3dd;--input:#fff;--soft:#e8f6f0;--danger:#b42318;--warn:#fff4d6;--warntext:#8a6100;--bad:#fde8e8;--badtext:#9b2226}
+@media(prefers-color-scheme:dark){:root{--e:#20BD91;--d:#eef7f3;--bg:#101d24;--card:#172A35;--muted:#b8c7cd;--line:#33505d;--input:#10222b;--soft:#173d33;--danger:#b42318;--warn:#4a3a10;--warntext:#ffd97a;--bad:#4a1712;--badtext:#ffb4ab}}
 *{box-sizing:border-box}body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;background:var(--bg);color:var(--d)}
 header{background:linear-gradient(135deg,#006B4F,#0a8a68);color:#fff;padding:18px}header h1{margin:0;font-size:23px}header p{margin:4px 0 0;opacity:.92}
 main{max-width:760px;margin:auto;padding:14px}.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0;box-shadow:0 1px 5px #0001}
-h2{margin:0 0 10px;font-size:19px}input,select{width:100%;padding:11px;margin:5px 0;border:1px solid var(--line);border-radius:10px;font-size:16px;background:var(--input);color:var(--d)}
-button{background:#006B4F;color:#fff;border:0;padding:10px 13px;border-radius:10px;font-weight:700;margin:3px;cursor:pointer}button.alt{background:var(--card);color:var(--e);border:1px solid var(--e)}button.danger{background:var(--danger);color:#fff}button:disabled,input:disabled,select:disabled{opacity:.55;cursor:not-allowed}
-.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}.item{padding:12px 0;border-bottom:1px solid var(--line)}.item:last-child{border-bottom:0}
-.muted{color:var(--muted);font-size:14px}.badge{display:inline-block;padding:2px 9px;border-radius:99px;background:var(--soft);color:var(--e);font-size:13px;font-weight:700}.badge.warn{background:var(--warn);color:var(--warntext)}.badge.habis{background:#fde8e8;color:#9b2226}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:8px}.stat{background:var(--soft);border-radius:12px;padding:10px;text-align:center}.stat b{display:block;font-size:22px;color:var(--e)}
-label{font-size:13px;font-weight:700}
-
-/* Anti-luber layar HP sempit */
+h2{margin:0 0 10px;font-size:19px}h3{margin:14px 0 6px;font-size:16px}
+input,select,textarea{width:100%;padding:11px;margin:5px 0;border:1px solid var(--line);border-radius:10px;font-size:16px;background:var(--input);color:var(--d)}
+button{background:#006B4F;color:#fff;border:0;padding:10px 13px;border-radius:10px;font-weight:700;margin:3px;cursor:pointer;font-size:15px}
+button.alt{background:var(--card);color:var(--e);border:1px solid var(--e)}button.danger{background:var(--danger);color:#fff}
+button:disabled,input:disabled,select:disabled{opacity:.55;cursor:not-allowed}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1 1 130px;min-width:0}
+.item{padding:12px 0;border-bottom:1px solid var(--line)}.item:last-child{border-bottom:0}
+.muted{color:var(--muted);font-size:14px}.big{font-size:17px;font-weight:800;color:var(--e)}
+.badge{display:inline-block;padding:2px 9px;border-radius:99px;background:var(--soft);color:var(--e);font-size:13px;font-weight:700;margin:2px 2px 2px 0}
+.badge.warn{background:var(--warn);color:var(--warntext)}.badge.habis{background:var(--bad);color:var(--badtext)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:8px}.stat{background:var(--soft);border-radius:12px;padding:10px;text-align:center}.stat b{display:block;font-size:19px;color:var(--e)}
+label{font-size:13px;font-weight:700;display:block;margin-top:6px}
+.nama-kartu{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--card);color:var(--d);border:1px solid var(--line);border-radius:12px;padding:12px;margin:6px 0}
+.nama-kartu img{width:52px;height:52px;object-fit:cover;border-radius:10px;flex:0 0 auto}
+.nama-kartu .inisial{width:52px;height:52px;border-radius:10px;background:var(--soft);color:var(--e);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;flex:0 0 auto}
+.nama-kartu .isi{flex:1;min-width:0}.nama-kartu .panah{font-size:22px;color:var(--muted)}
+.foto-besar{width:100%;max-height:300px;object-fit:contain;border-radius:12px;margin:8px 0;background:var(--soft)}
+.foto-kecil{width:110px;height:110px;object-fit:cover;border-radius:10px;margin:6px 0}
+.peringatan-box{background:var(--warn);color:var(--warntext);border-radius:12px;padding:10px 12px;margin:10px 0;font-weight:600}
+pre.laporan{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--soft);border-radius:12px;padding:12px;font-family:inherit;font-size:14px}
 html,body{max-width:100%;overflow-x:hidden}
 main,.card,section,div{max-width:100%}
 img,video,canvas{max-width:100%;height:auto}
 input,select,textarea,button{max-width:100%;min-width:0}
 button{white-space:normal;overflow-wrap:anywhere}
-.row{flex-wrap:wrap}.row>*{flex:1 1 130px;min-width:0}
-table{width:100%;max-width:100%;table-layout:fixed}
-th,td{overflow-wrap:anywhere;word-break:break-word}
 p,h1,h2,h3,b,span,label{overflow-wrap:anywhere}
-.stats{grid-template-columns:repeat(auto-fit,minmax(88px,1fr))}
-@media(max-width:420px){main{padding:10px}.card{padding:12px}header{padding:16px 14px}button{padding:10px 8px}}
-</style><script src="../dialog.js?v=20261226a"></script><script src="../berkas.js?v=20261226a"></script></head><body>
-<header><h1>Jasa Cuci AC</h1><p>SewanApp Store · Trial 7 hari · Rp29.000/bulan</p></header>
+@media(max-width:420px){main{padding:10px}.card{padding:12px}header{padding:16px 14px}button{padding:10px 8px}.stats{grid-template-columns:repeat(auto-fit,minmax(88px,1fr))}}
+</style><script src="../dialog.js?v=20261226a"></script><script src="../berkas.js?v=20261226b"></script><script src="pemindai.js?v=20261226a"></script></head><body>
+<script src="../dialog.js?v=20261226a"></script><script src="../berkas.js?v=20261226b"></script></head><body>
+<header><h1 id="judulUsaha">Jasa Cuci AC</h1><p>SewanApp Store · Trial 7 hari · Rp29.000/bulan</p></header>
 <main>
-<section class="card"><h2>Ringkasan</h2><p class="muted">Order cuci AC, jadwal kunjungan, dan riwayat pelanggan.</p><div class="stats" id="ringkasan"></div></section>
-<section class="card"><h2>Tambah data</h2><div id="formulir"></div>
-<button onclick="tambah()">Tambah</button></section>
-<section class="card"><h2>Daftar</h2>
-<input id="cari" type="search" placeholder="Cari…" oninput="__sewanApp.render()">
-<select id="saring" onchange="__sewanApp.render()"><option value="">Semua status</option></select>
-<div id="daftar"></div>
-<button class="alt" onclick="unduhCsv()">Unduh CSV</button></section>
-<section class="card"><button class="danger" onclick="resetData()">Hapus semua data di HP ini</button>
+<section class="card"><h2>Ringkasan usaha</h2><div class="stats" id="ringkasan"></div><div id="peringatan"></div></section>
+
+<section class="card" id="formCard"><h2 id="judulForm">Tambah order AC</h2>
+<label for="nama">Nama pelanggan</label><input id="nama" placeholder="Mis. Bu Ani">
+<div class="row"><div><label for="wa">WhatsApp pelanggan</label><input id="wa" type="tel" inputmode="tel" placeholder="08…"></div>
+<div><label for="alamat">Alamat</label><input id="alamat" placeholder="Jalan / RT / patokan"></div></div>
+<div class="row"><div><label for="layanan">Layanan</label><select id="layanan"><option>Cuci AC</option><option>Servis AC</option><option>Isi freon</option><option>Bongkar pasang AC</option><option>Lainnya</option></select></div>
+<div><label for="unit">Jumlah unit AC</label><input id="unit" type="number" min="0" step="any" inputmode="numeric" value="1"></div></div>
+<div class="row"><div><label for="tanggal">Tanggal jadwal</label><input id="tanggal" type="date"></div>
+<div><label for="jam">Jam kunjungan</label><input id="jam" type="time"></div>
+<div><label for="teknisi">Teknisi</label><input id="teknisi" placeholder="Nama teknisi"></div></div>
+<div class="row"><div><label for="biaya">Biaya (Rp)</label><input id="biaya" type="number" min="0" step="any" inputmode="numeric" placeholder="0" oninput="pratinjauBayar()"></div>
+<div><label for="dibayar">Sudah dibayar / DP (Rp)</label><input id="dibayar" type="number" min="0" step="any" inputmode="numeric" placeholder="0" oninput="pratinjauBayar()"></div>
+<div><label for="metode">Metode bayar</label><select id="metode" onchange="pratinjauBayar()"><option>Tunai</option><option>QRIS</option><option>Transfer</option></select></div></div>
+<p class="big" id="teksBayar"></p>
+<div class="row"><div><label for="status">Status order</label><select id="status"><option>Baru</option><option>Dijadwalkan</option><option>Dikerjakan</option><option>Selesai</option><option>Batal</option></select></div>
+<div><label for="berikutnya">Cuci berikutnya (pengingat)</label><input id="berikutnya" type="date"></div>
+<div><label for="garansi">Garansi servis (hari)</label><input id="garansi" type="number" min="0" step="1" inputmode="numeric" value="30"></div></div>
+<label for="catatan">Catatan</label><input id="catatan" placeholder="Mis. AC 1 PK kamar depan, bocor air">
+<label>Foto AC sebelum dikerjakan (opsional)</label>
+<p class="muted">Bukti keadaan AC saat teknisi datang. Boleh dikosongkan, diganti, atau dihapus.</p>
+<input id="fotoSebelumFile" type="file" accept="image/*" aria-label="Pilih foto AC sebelum dikerjakan" style="display:none" onchange="pilihFoto(this,'sebelum')">
+<button type="button" class="alt" id="btnFotoSebelum" onclick="document.getElementById('fotoSebelumFile').click()">Pilih foto sebelum</button>
+<button type="button" class="alt" id="btnHapusFotoSebelum" style="display:none" onclick="hapusFotoForm('sebelum')">Hapus foto sebelum</button>
+<div id="pratinjauSebelum"></div>
+<label>Foto AC sesudah dikerjakan (opsional)</label>
+<p class="muted">Bukti hasil pekerjaan untuk pelanggan. Boleh dikosongkan, diganti, atau dihapus.</p>
+<input id="fotoSesudahFile" type="file" accept="image/*" aria-label="Pilih foto AC sesudah dikerjakan" style="display:none" onchange="pilihFoto(this,'sesudah')">
+<button type="button" class="alt" id="btnFotoSesudah" onclick="document.getElementById('fotoSesudahFile').click()">Pilih foto sesudah</button>
+<button type="button" class="alt" id="btnHapusFotoSesudah" style="display:none" onclick="hapusFotoForm('sesudah')">Hapus foto sesudah</button>
+<div id="pratinjauSesudah"></div>
+<button onclick="tambah()" id="btnSimpan">Tambah order</button>
+<button class="alt" id="btnBatalEdit" style="display:none" onclick="batalEdit()">Batal edit</button></section>
+
+<section class="card"><h2>Pelanggan — ketuk nama</h2>
+<p class="muted">Ketuk nama pelanggan untuk melihat riwayat order pelanggan itu saja.</p>
+<div id="daftarPelanggan"></div></section>
+
+<section class="card" id="detailCard" style="display:none"><div id="detailPelanggan"></div></section>
+
+<section class="card"><h2>Daftar order</h2>
+<input id="cari" type="search" placeholder="Cari nama, alamat, teknisi, layanan…" oninput="render()">
+<select id="saring" onchange="render()"><option value="">Semua status</option><option>Baru</option><option>Dijadwalkan</option><option>Dikerjakan</option><option>Selesai</option><option>Batal</option><option value="belum">Belum lunas saja</option><option value="jatuh">Jatuh tempo cuci berikutnya</option></select>
+<div id="daftar"></div></section>
+
+<section class="card"><h2>Laporan otomatis</h2>
+<p class="muted">Laporan terbentuk sendiri: omzet, order, belum bayar, dan jatuh tempo cuci berikutnya. Tidak perlu dibuat manual.</p>
+<pre class="laporan" id="isiLaporan"></pre>
+<button onclick="laporanWa()">Kirim laporan ke WhatsApp</button>
+<button class="alt" onclick="salinLaporan()">Salin laporan</button>
+<button class="alt" onclick="laporanCsv()">Unduh laporan CSV</button>
+<button class="alt" onclick="cetakLaporan()">Cetak laporan</button></section>
+
+<section class="card"><h2>Pengaturan usaha</h2>
+<div class="row"><div><label for="usahaNama">Nama usaha</label><input id="usahaNama" placeholder="Mis. Sewan AC Sejuk" onchange="simpanUsaha()"></div>
+<div><label for="usahaJam">Jam buka</label><input id="usahaJam" placeholder="Mis. 08.00–20.00" onchange="simpanUsaha()"></div>
+<div><label for="usahaWa">WhatsApp usaha</label><input id="usahaWa" type="tel" inputmode="tel" placeholder="08…" onchange="simpanUsaha()"></div></div>
+<label>Gambar QRIS usaha (opsional)</label>
+<p class="muted">Pelanggan memindai QRIS ini, lalu pemilik usaha mengonfirmasi manual setelah uang benar-benar masuk. Aplikasi tidak memeriksa uang masuk otomatis, jangan anggap lunas hanya dari klaim sudah bayar.</p>
+<input id="qrisFile" type="file" accept="image/*" aria-label="Pilih gambar QRIS usaha" style="display:none" onchange="pilihQris(this)">
+<button type="button" class="alt" id="btnQris" onclick="document.getElementById('qrisFile').click()">Pilih gambar QRIS</button>
+<button type="button" class="alt" id="btnHapusQris" style="display:none" onclick="hapusQris()">Hapus QRIS</button>
+<div id="pratinjauQris"></div></section>
+
+<section class="card"><button class="alt" onclick="hapusContoh()">Hapus data contoh saja</button>
+<button class="danger" onclick="resetData()">Hapus semua data di HP ini</button>
 <p class="muted">Daftar untuk trial 7 hari lewat kartu Akun di atas. Setelah login, data tersinkron antar HP dengan akun yang sama. Hari ke-8 aplikasi menjadi mode lihat saja sampai aktivasi Rp29.000/bulan via WhatsApp, data tidak dihapus. Tersedia juga versi APK dari katalog SewanApp Store.</p></section>
 </main>
-<script>window.APP_CONFIG={"slug": "jasa-cuci-ac", "title": "Jasa Cuci AC", "sub": "Order cuci AC, jadwal kunjungan, dan riwayat pelanggan.", "statusField": "status", "amountField": "biaya", "amountLabel": "Pendapatan tercatat", "waLabel": "Ingatkan WA", "dateField": "tanggal", "dueField": "berikutnya", "fields": [{"id": "nama", "label": "Nama pelanggan", "type": "text", "required": true}, {"id": "alamat", "label": "Alamat", "type": "text"}, {"id": "tanggal", "label": "Tanggal kunjungan", "type": "date"}, {"id": "unit", "label": "Jumlah unit AC", "type": "number", "satuan": "unit"}, {"id": "biaya", "label": "Biaya (Rp)", "type": "money"}, {"id": "status", "label": "Status", "type": "select", "options": ["Order masuk", "Terjadwal", "Selesai", "Sudah bayar"]}, {"id": "berikutnya", "label": "Cuci berikutnya", "type": "date"}, {"id": "wa", "label": "No. WhatsApp pelanggan", "type": "text", "placeholder": "08xxxxxxxxxx"}], "contoh": [{"nama": "Contoh: Pak Haji", "alamat": "Kampung Sewan", "tanggal": "2026-12-27", "unit": 2, "biaya": 150000, "status": "Terjadwal", "berikutnya": ""}]};</script>
-<script src="umum.js"></script>
+<script>
+const KEY='sewanapp-jasa-cuci-ac-v1';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rp=n=>'Rp'+Math.round(Number(n||0)).toLocaleString('id-ID');
+const hariIni=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const tglIndo=t=>{if(!t)return'';const d=new Date(String(t).slice(0,10)+'T00:00:00');return isNaN(d)?String(t):d.toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'})};
+const uid=()=>Date.now()*1000+Math.floor(Math.random()*1000);
+const STATUS=['Baru','Dijadwalkan','Dikerjakan','Selesai','Batal'];
+let db,editId=null,detailNama=null,fotoTmp={sebelum:'',sesudah:''};
+function contohData(){
+ const besok=new Date();besok.setDate(besok.getDate()+1);
+ const tgl=besok.getFullYear()+'-'+String(besok.getMonth()+1).padStart(2,'0')+'-'+String(besok.getDate()).padStart(2,'0');
+ const lalu=new Date();lalu.setDate(lalu.getDate()-80);
+ const tglLalu=lalu.getFullYear()+'-'+String(lalu.getMonth()+1).padStart(2,'0')+'-'+String(lalu.getDate()).padStart(2,'0');
+ const dekat=new Date();dekat.setDate(dekat.getDate()+5);
+ const tglDekat=dekat.getFullYear()+'-'+String(dekat.getMonth()+1).padStart(2,'0')+'-'+String(dekat.getDate()).padStart(2,'0');
+ return {order:[
+  {id:1,contoh:true,nama:'Contoh: Pak Haji',alamat:'Kampung Sewan',wa:'',layanan:'Cuci AC',tanggal:tgl,jam:'09:00',teknisi:'Riki',unit:2,biaya:150000,dibayar:50000,metode:'Tunai',status:'Dijadwalkan',berikutnya:'',garansi:30,catatan:'AC kamar dan ruang tamu',fotoSebelum:'',fotoSesudah:'',qrisMenunggu:false},
+  {id:2,contoh:true,nama:'Contoh: Bu Ani',alamat:'Sewan Rawa Bali',wa:'',layanan:'Cuci AC',tanggal:tglLalu,jam:'10:00',teknisi:'Riki',unit:1,biaya:75000,dibayar:75000,metode:'QRIS',status:'Selesai',berikutnya:tglDekat,garansi:30,catatan:'',fotoSebelum:'',fotoSesudah:'',qrisMenunggu:false}
+ ],usaha:{nama:'',jamBuka:'',wa:''},qris:''};
+}
+function normalOrder(o){
+ if(o.id==null)o.id=uid();
+ o.nama=String(o.nama||'Pelanggan tanpa nama');o.alamat=o.alamat||'';o.wa=o.wa||'';
+ o.layanan=o.layanan||'Cuci AC';o.tanggal=o.tanggal||'';o.jam=o.jam||'';o.teknisi=o.teknisi||'';
+ o.unit=Math.max(0,Number(o.unit||0));o.biaya=Math.max(0,Number(o.biaya||0));
+ o.dibayar=Math.max(0,Number(o.dibayar||0));o.metode=o.metode||'Tunai';
+ if(o.status==='Order masuk')o.status='Baru';
+ if(o.status==='Terjadwal')o.status='Dijadwalkan';
+ if(o.status==='Sudah bayar'){o.status='Selesai';if(!o.dibayar)o.dibayar=o.biaya;}
+ if(!STATUS.includes(o.status))o.status='Baru';
+ o.berikutnya=o.berikutnya||'';o.garansi=Math.max(0,Number(o.garansi==null?30:o.garansi));
+ o.catatan=o.catatan||'';o.fotoSebelum=o.fotoSebelum||'';o.fotoSesudah=o.fotoSesudah||'';
+ o.qrisMenunggu=!!o.qrisMenunggu;
+ return o;
+}
+function migrasi(d){
+ if(!d||typeof d!=='object')return contohData();
+ if(!Array.isArray(d.order)&&Array.isArray(d.items)){
+  d={order:d.items.map(x=>({id:x.id,contoh:x.contoh,nama:x.nama,alamat:x.alamat,wa:x.wa,
+   tanggal:x.tanggal,unit:x.unit,biaya:x.biaya,status:x.status,berikutnya:x.berikutnya})),
+   usaha:{nama:'',jamBuka:'',wa:''},qris:''};
+ }
+ if(!Array.isArray(d.order))return contohData();
+ d.order=d.order.map(normalOrder);
+ d.usaha=d.usaha||{nama:'',jamBuka:'',wa:''};
+ d.usaha.nama=d.usaha.nama||'';d.usaha.jamBuka=d.usaha.jamBuka||'';d.usaha.wa=d.usaha.wa||'';
+ d.qris=d.qris||'';
+ return d;
+}
+try{const mentah=localStorage.getItem(KEY);db=mentah?migrasi(JSON.parse(mentah)):contohData()}catch(e){db=contohData()}
+function simpan(){localStorage.setItem(KEY,JSON.stringify(db));render();if(window.SewanSync)SewanSync.push()}
+function orderById(id){return db.order.find(o=>String(o.id)===String(id))}
+const sisa=o=>Math.max(0,o.biaya-o.dibayar);
+const statusBayar=o=>o.qrisMenunggu?'QRIS menunggu konfirmasi':(sisa(o)<=0?(o.biaya>0?'Lunas':'Belum ada biaya'):(o.dibayar>0?'Bayar sebagian':'Belum bayar'));
+function selisihHari(t){if(!t)return 9999;const a=new Date(hariIni()+'T00:00:00'),b=new Date(String(t).slice(0,10)+'T00:00:00');return Math.round((b-a)/86400000)}
+const jatuhTempo=o=>o.status!=='Batal'&&o.berikutnya&&selisihHari(o.berikutnya)<=7;
+function waNomor(n){let s=String(n||'').replace(/\D/g,'');if(s.startsWith('0'))s='62'+s.slice(1);return s}
+function bukaWa(nomor,teks){const n=waNomor(nomor);window.open('https://wa.me/'+n+'?text='+encodeURIComponent(teks),'_blank')}
+function garansiSampai(o){if(!o.tanggal||!o.garansi)return'';const d=new Date(o.tanggal+'T00:00:00');d.setDate(d.getDate()+o.garansi);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function pratinjauBayar(){
+ const biaya=Number(document.getElementById('biaya').value||0),dibayar=Number(document.getElementById('dibayar').value||0);
+ const metode=document.getElementById('metode').value;
+ document.getElementById('teksBayar').textContent='Sisa pembayaran: '+rp(Math.max(0,biaya-dibayar))+(metode==='QRIS'?' · QRIS dicatat menunggu konfirmasi pemilik usaha, belum lunas sampai uang benar-benar masuk.':'');
+}
+function kompresFoto(file,cb){
+ const img=new Image(),url=URL.createObjectURL(file);
+ img.onload=()=>{const maks=720,skala=Math.min(1,maks/Math.max(img.width,img.height));
+  const c=document.createElement('canvas');c.width=Math.round(img.width*skala);c.height=Math.round(img.height*skala);
+  c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);
+  cb(c.toDataURL('image/jpeg',0.82));};
+ img.onerror=()=>{URL.revokeObjectURL(url);sewanAlert('Foto tidak bisa dibaca. Coba foto lain.')};
+ img.src=url;
+}
+function tampilFotoForm(){
+ [['sebelum','pratinjauSebelum','btnFotoSebelum','btnHapusFotoSebelum','Foto AC sebelum dikerjakan'],
+  ['sesudah','pratinjauSesudah','btnFotoSesudah','btnHapusFotoSesudah','Foto AC sesudah dikerjakan']].forEach(([k,div,btn,hapus,label])=>{
+  document.getElementById(div).innerHTML=fotoTmp[k]?'<p class="muted">'+label+':</p><img class="foto-kecil" src="'+fotoTmp[k]+'" alt="'+label+'">':'';
+  document.getElementById(btn).textContent=fotoTmp[k]?'Ganti foto '+k:'Pilih foto '+k;
+  document.getElementById(hapus).style.display=fotoTmp[k]?'':'none';
+ });
+}
+function pilihFoto(input,k){const f=input.files&&input.files[0];input.value='';if(!f)return;
+ kompresFoto(f,data=>{fotoTmp[k]=data;tampilFotoForm()});}
+function hapusFotoForm(k){fotoTmp[k]='';tampilFotoForm()}
+function pilihQris(input){const f=input.files&&input.files[0];input.value='';if(!f)return;
+ kompresFoto(f,data=>{db.qris=data;simpan();sewanAlert('Gambar QRIS usaha tersimpan.')});}
+function hapusQris(){if(!db.qris){sewanAlert('Gambar QRIS belum ada.');return}
+ sewanConfirm('Hapus gambar QRIS usaha?',()=>{db.qris='';simpan()});}
+function simpanFotoOrder(id,k){
+ const o=orderById(id);if(!o)return;
+ const foto=k==='sebelum'?o.fotoSebelum:o.fotoSesudah;
+ if(!foto){sewanAlert('Foto '+k+' belum ada. Edit order lalu pilih fotonya.');return}
+ if(window.sewanSimpanFoto)sewanSimpanFoto(foto,'foto-ac-'+k+'-'+o.nama.replace(/\W+/g,'-')+'.jpg');
+ else sewanAlert('Simpan foto tidak tersedia di browser ini.');
+}
+function kosongForm(){
+ ['nama','wa','alamat','teknisi','catatan'].forEach(id=>document.getElementById(id).value='');
+ document.getElementById('layanan').value='Cuci AC';document.getElementById('unit').value='1';
+ document.getElementById('tanggal').value=hariIni();document.getElementById('jam').value='';
+ document.getElementById('biaya').value='';document.getElementById('dibayar').value='';
+ document.getElementById('metode').value='Tunai';document.getElementById('status').value='Baru';
+ document.getElementById('berikutnya').value='';document.getElementById('garansi').value='30';
+ fotoTmp={sebelum:'',sesudah:''};tampilFotoForm();pratinjauBayar();
+}
+function tambah(){
+ const nama=document.getElementById('nama').value.trim();
+ if(!nama){sewanAlert('Isi nama pelanggan dulu.');return}
+ const biaya=Number(document.getElementById('biaya').value||0);
+ const dibayar=Number(document.getElementById('dibayar').value||0);
+ if(biaya<0||dibayar<0){sewanAlert('Biaya dan pembayaran tidak boleh negatif.');return}
+ const metode=document.getElementById('metode').value;
+ const data={nama,wa:document.getElementById('wa').value.trim(),alamat:document.getElementById('alamat').value.trim(),
+  layanan:document.getElementById('layanan').value,unit:Number(document.getElementById('unit').value||0),
+  tanggal:document.getElementById('tanggal').value,jam:document.getElementById('jam').value,
+  teknisi:document.getElementById('teknisi').value.trim(),biaya,dibayar:Math.min(dibayar,biaya||dibayar),metode,
+  status:document.getElementById('status').value,berikutnya:document.getElementById('berikutnya').value,
+  garansi:Number(document.getElementById('garansi').value||0),catatan:document.getElementById('catatan').value.trim(),
+  fotoSebelum:fotoTmp.sebelum,fotoSesudah:fotoTmp.sesudah,
+  qrisMenunggu:metode==='QRIS'&&dibayar>0&&dibayar>=biaya};
+ if(editId!=null){const o=orderById(editId);if(o)Object.assign(o,data);editId=null;
+  document.getElementById('judulForm').textContent='Tambah order AC';
+  document.getElementById('btnSimpan').textContent='Tambah order';
+  document.getElementById('btnBatalEdit').style.display='none';
+ }else db.order.push(normalOrder(Object.assign({id:uid()},data)));
+ kosongForm();simpan();
+ sewanAlert(data.qrisMenunggu?'Order tersimpan. Pembayaran QRIS dicatat menunggu konfirmasi pemilik usaha, belum lunas sampai uang benar-benar masuk.':'Order tersimpan.');
+}
+function editOrder(id){const o=orderById(id);if(!o)return;editId=o.id;
+ document.getElementById('nama').value=o.nama;document.getElementById('wa').value=o.wa;
+ document.getElementById('alamat').value=o.alamat;document.getElementById('layanan').value=o.layanan;
+ document.getElementById('unit').value=o.unit;document.getElementById('tanggal').value=o.tanggal;
+ document.getElementById('jam').value=o.jam;document.getElementById('teknisi').value=o.teknisi;
+ document.getElementById('biaya').value=o.biaya||'';document.getElementById('dibayar').value=o.dibayar||'';
+ document.getElementById('metode').value=o.metode;document.getElementById('status').value=o.status;
+ document.getElementById('berikutnya').value=o.berikutnya;document.getElementById('garansi').value=o.garansi;
+ document.getElementById('catatan').value=o.catatan;
+ fotoTmp={sebelum:o.fotoSebelum,sesudah:o.fotoSesudah};tampilFotoForm();pratinjauBayar();
+ document.getElementById('judulForm').textContent='Edit order '+o.nama;
+ document.getElementById('btnSimpan').textContent='Simpan perubahan';
+ document.getElementById('btnBatalEdit').style.display='';
+ document.getElementById('formCard').scrollIntoView({behavior:'smooth'});
+}
+function batalEdit(){editId=null;document.getElementById('judulForm').textContent='Tambah order AC';
+ document.getElementById('btnSimpan').textContent='Tambah order';
+ document.getElementById('btnBatalEdit').style.display='none';kosongForm();}
+function hapusOrder(id){const o=orderById(id);if(!o)return;
+ sewanConfirm('Hapus order '+o.nama+' ('+o.layanan+')?',()=>{db.order=db.order.filter(x=>String(x.id)!==String(id));simpan()});}
+function ubahStatus(id,arah){const o=orderById(id);if(!o)return;
+ const urutan=['Baru','Dijadwalkan','Dikerjakan','Selesai'];
+ let i=urutan.indexOf(o.status);
+ if(o.status==='Batal'){if(arah>0){o.status='Baru';simpan()}else sewanAlert('Order batal. Ketuk Status lanjut untuk mengaktifkan lagi.');return}
+ i+=arah;
+ if(i<0){sewanAlert('Status sudah paling awal: Baru.');return}
+ if(i>=urutan.length){sewanAlert('Status sudah Selesai.');return}
+ o.status=urutan[i];
+ if(o.status==='Selesai'&&!o.berikutnya){const d=new Date();d.setDate(d.getDate()+90);
+  o.berikutnya=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+ simpan();}
+function batalkanOrder(id){const o=orderById(id);if(!o)return;
+ sewanConfirm('Batalkan order '+o.nama+'?',()=>{o.status='Batal';simpan()});}
+function bayarSebagian(id){const o=orderById(id);if(!o)return;
+ if(sisa(o)<=0&&!o.qrisMenunggu){sewanAlert('Order '+o.nama+' sudah lunas.');return}
+ sewanPrompt('Bayar berapa untuk '+o.nama+'? Sisa '+rp(sisa(o))+'. Tulis angka saja, mis. 50000',nilai=>{
+  const n=Number(String(nilai).replace(/[^\d]/g,''));
+  if(!n||n<=0){sewanAlert('Nominal pembayaran tidak terbaca. Tulis angka saja.');return}
+  o.dibayar=Math.min(o.biaya,o.dibayar+n);o.qrisMenunggu=false;simpan();
+  sewanAlert('Pembayaran tercatat. Sisa '+o.nama+': '+rp(sisa(o))+'.');
+ });}
+function tandaiLunas(id){const o=orderById(id);if(!o)return;
+ if(sisa(o)<=0&&!o.qrisMenunggu){sewanAlert('Order '+o.nama+' sudah lunas.');return}
+ sewanConfirm('Tandai order '+o.nama+' lunas '+rp(o.biaya)+'?',()=>{o.dibayar=o.biaya;o.qrisMenunggu=false;simpan()});}
+function konfirmasiQris(id){const o=orderById(id);if(!o)return;
+ if(!o.qrisMenunggu){sewanAlert('Tidak ada pembayaran QRIS menunggu konfirmasi untuk order ini.');return}
+ sewanConfirm('Uang QRIS '+o.nama+' sebesar '+rp(o.dibayar)+' benar-benar sudah masuk?',()=>{
+  o.qrisMenunggu=false;simpan();sewanAlert('QRIS terkonfirmasi. Order '+o.nama+' sekarang '+statusBayar(o).toLowerCase()+'.');});}
+function waPelanggan(id){const o=orderById(id);if(!o)return;
+ if(!waNomor(o.wa)){sewanAlert('Nomor WhatsApp '+o.nama+' belum diisi. Edit order lalu isi nomornya.');return}
+ const usaha=db.usaha.nama||'Jasa Cuci AC';
+ bukaWa(o.wa,'Halo '+o.nama+', ini '+usaha+'. Order '+o.layanan+' ('+o.unit+' unit) statusnya '+o.status+
+  (o.tanggal?', jadwal '+tglIndo(o.tanggal)+(o.jam?' pukul '+o.jam:''):'')+
+  '. Biaya '+rp(o.biaya)+', sisa pembayaran '+rp(sisa(o))+'. Terima kasih.');}
+function ingatkanBerikutnya(id){const o=orderById(id);if(!o)return;
+ if(!o.berikutnya){sewanAlert('Tanggal cuci berikutnya '+o.nama+' belum diisi. Edit order lalu isi tanggalnya.');return}
+ if(!waNomor(o.wa)){sewanAlert('Nomor WhatsApp '+o.nama+' belum diisi. Edit order lalu isi nomornya.');return}
+ const usaha=db.usaha.nama||'Jasa Cuci AC';
+ bukaWa(o.wa,'Halo '+o.nama+', ini '+usaha+'. AC Bapak/Ibu sudah waktunya dicuci lagi sekitar '+tglIndo(o.berikutnya)+
+  '. Mau dijadwalkan kapan? '+(db.usaha.jamBuka?'Kami buka '+db.usaha.jamBuka+'.':'')+' Terima kasih.');}
+function lihatPelanggan(nama){detailNama=nama;render();
+ document.getElementById('detailCard').scrollIntoView({behavior:'smooth'});}
+function tutupDetail(){detailNama=null;render()}
+function simpanUsaha(){
+ db.usaha.nama=document.getElementById('usahaNama').value.trim();
+ db.usaha.jamBuka=document.getElementById('usahaJam').value.trim();
+ db.usaha.wa=document.getElementById('usahaWa').value.trim();
+ localStorage.setItem(KEY,JSON.stringify(db));if(window.SewanSync)SewanSync.push();render();
+}
+function hapusContoh(){
+ if(!db.order.some(o=>o.contoh)){sewanAlert('Data contoh sudah tidak ada.');return}
+ sewanConfirm('Hapus data contoh saja? Data yang kamu isi sendiri tetap aman.',()=>{
+  db.order=db.order.filter(o=>!o.contoh);detailNama=null;simpan();});}
+function resetData(){
+ sewanConfirm('Hapus SEMUA data Jasa Cuci AC di HP ini? Bila sudah login, data kosong ini juga tersinkron ke akunmu.',()=>{
+  db={order:[],usaha:{nama:'',jamBuka:'',wa:''},qris:''};detailNama=null;batalEdit();simpan();});}
+function teksLaporan(){
+ const aktif=db.order.filter(o=>o.status!=='Batal');
+ const bulanIni=hariIni().slice(0,7);
+ const omzetBulan=aktif.filter(o=>String(o.tanggal).slice(0,7)===bulanIni&&!o.qrisMenunggu).reduce((s,o)=>s+o.dibayar,0);
+ const belum=aktif.filter(o=>sisa(o)>0||o.qrisMenunggu);
+ const jatuh=aktif.filter(jatuhTempo);
+ const perLayanan={};aktif.forEach(o=>{perLayanan[o.layanan]=(perLayanan[o.layanan]||0)+1});
+ let t='LAPORAN JASA CUCI AC'+(db.usaha.nama?' — '+db.usaha.nama:'')+'\n'+tglIndo(hariIni())+'\n';
+ t+='Order aktif: '+aktif.length+'\n';
+ t+='Omzet tercatat bulan ini: '+rp(omzetBulan)+'\n';
+ t+='Belum lunas: '+belum.length+' order, sisa '+rp(belum.reduce((s,o)=>s+sisa(o),0))+'\n';
+ t+='Jatuh tempo cuci berikutnya (7 hari): '+jatuh.length+' pelanggan\n';
+ const lay=Object.entries(perLayanan).sort((a,b)=>b[1]-a[1]);
+ if(lay.length)t+='Layanan: '+lay.map(([k,v])=>k+' '+v).join(', ')+'\n';
+ if(belum.length){t+='\nBelum lunas:\n'+belum.map(o=>'- '+o.nama+' ('+o.layanan+'): sisa '+rp(sisa(o))+(o.qrisMenunggu?' (QRIS menunggu konfirmasi)':'')).join('\n')+'\n';}
+ if(jatuh.length){t+='\nJatuh tempo cuci berikutnya:\n'+jatuh.map(o=>'- '+o.nama+': '+tglIndo(o.berikutnya)).join('\n')+'\n';}
+ if(!aktif.length)t+='\nLaporan kosong: belum ada order tercatat.';
+ return t;
+}
+function laporanWa(){
+ if(!db.order.length){sewanAlert('Belum ada order. Tambah order dulu, laporan terbentuk otomatis.');return}
+ bukaWa(db.usaha.wa,teksLaporan());}
+function salinLaporan(){
+ const t=teksLaporan();
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(()=>sewanAlert('Laporan sudah disalin. Tempel di WhatsApp atau aplikasi lain.'),()=>sewanAlert(t));
+ else sewanAlert(t);}
+function laporanCsv(){
+ if(!db.order.length){sewanAlert('Belum ada order untuk diunduh.');return}
+ const baris=[['Nama','WhatsApp','Alamat','Layanan','Tanggal','Jam','Teknisi','Unit','Biaya','Dibayar','Sisa','Metode','Status','Status bayar','Cuci berikutnya','Garansi hari']];
+ db.order.forEach(o=>baris.push([o.nama,o.wa,o.alamat,o.layanan,o.tanggal,o.jam,o.teknisi,o.unit,o.biaya,o.dibayar,sisa(o),o.metode,o.status,statusBayar(o),o.berikutnya,o.garansi]));
+ const csv=baris.map(r=>r.map(x=>'"'+String(x??'').replace(/"/g,'""')+'"').join(';')).join('\n');
+ if(window.sewanUnduhCsv)sewanUnduhCsv(csv,'laporan-jasa-cuci-ac.csv','Laporan Jasa Cuci AC');
+ else sewanAlert('Unduh CSV tidak tersedia di browser ini.');}
+function cetakLaporan(){
+ if(!db.order.length){sewanAlert('Belum ada order untuk dicetak.');return}
+ if(window.sewanCetak)sewanCetak('Laporan Jasa Cuci AC');
+ else sewanAlert('Cetak tidak tersedia di browser ini. Unduh laporan CSV saja.');}
+function kartuOrder(o){
+ const badgeJatuh=jatuhTempo(o)?'<span class="badge warn">Jatuh tempo cuci berikutnya</span>':'';
+ const garansi=garansiSampai(o);
+ return '<div class="item"><b>'+esc(o.nama)+'</b> <span class="badge">'+esc(o.layanan)+'</span> <span class="badge">'+esc(o.status)+'</span> '+badgeJatuh+
+ '<div class="muted">'+(o.tanggal?tglIndo(o.tanggal)+(o.jam?' pukul '+esc(o.jam):''):'Belum dijadwalkan')+
+ (o.teknisi?' · Teknisi '+esc(o.teknisi):'')+' · '+o.unit+' unit'+(o.alamat?' · '+esc(o.alamat):'')+'</div>'+
+ '<div>Biaya <b>'+rp(o.biaya)+'</b> · Dibayar '+rp(o.dibayar)+' · Sisa <b>'+rp(sisa(o))+'</b> · '+esc(o.metode)+' · '+esc(statusBayar(o))+'</div>'+
+ (o.berikutnya?'<div class="muted">Cuci berikutnya: '+tglIndo(o.berikutnya)+'</div>':'')+
+ (garansi?'<div class="muted">Garansi servis '+o.garansi+' hari, sampai '+tglIndo(garansi)+'</div>':'')+
+ (o.catatan?'<div class="muted">'+esc(o.catatan)+'</div>':'')+
+ (o.fotoSebelum?'<p class="muted">Foto AC sebelum dikerjakan:</p><img class="foto-kecil" src="'+o.fotoSebelum+'" alt="Foto AC sebelum dikerjakan">':'')+
+ (o.fotoSesudah?'<p class="muted">Foto AC sesudah dikerjakan:</p><img class="foto-kecil" src="'+o.fotoSesudah+'" alt="Foto AC sesudah dikerjakan">':'')+
+ '<div><button class="alt" onclick="ubahStatus('+o.id+',1)">Status lanjut</button>'+
+ '<button class="alt" onclick="ubahStatus('+o.id+',-1)">Status mundur</button>'+
+ '<button class="alt" onclick="waPelanggan('+o.id+')">WA pelanggan</button>'+
+ '<button class="alt" onclick="ingatkanBerikutnya('+o.id+')">Ingatkan cuci berikutnya WA</button>'+
+ '<button class="alt" onclick="bayarSebagian('+o.id+')">Bayar sebagian</button>'+
+ '<button class="alt" onclick="tandaiLunas('+o.id+')">Tandai lunas</button>'+
+ (o.qrisMenunggu?'<button onclick="konfirmasiQris('+o.id+')">Konfirmasi QRIS masuk</button>':'')+
+ (o.fotoSebelum?'<button class="alt" onclick="simpanFotoOrder('+o.id+',\'sebelum\')">Simpan foto sebelum ke HP</button>':'')+
+ (o.fotoSesudah?'<button class="alt" onclick="simpanFotoOrder('+o.id+',\'sesudah\')">Simpan foto sesudah ke HP</button>':'')+
+ '<button class="alt" onclick="editOrder('+o.id+')">Edit</button>'+
+ (o.status!=='Batal'?'<button class="alt" onclick="batalkanOrder('+o.id+')">Batalkan</button>':'')+
+ '<button class="danger" onclick="hapusOrder('+o.id+')">Hapus</button></div></div>';
+}
+function render(){
+ const aktif=db.order.filter(o=>o.status!=='Batal');
+ const belum=aktif.filter(o=>sisa(o)>0||o.qrisMenunggu);
+ const jatuh=aktif.filter(jatuhTempo);
+ const bulanIni=hariIni().slice(0,7);
+ const omzet=aktif.filter(o=>String(o.tanggal).slice(0,7)===bulanIni&&!o.qrisMenunggu).reduce((s,o)=>s+o.dibayar,0);
+ document.getElementById('ringkasan').innerHTML=
+  '<div class="stat"><b>'+aktif.length+'</b>Order aktif</div>'+
+  '<div class="stat"><b>'+rp(omzet)+'</b>Omzet bulan ini</div>'+
+  '<div class="stat"><b>'+belum.length+'</b>Belum lunas</div>'+
+  '<div class="stat"><b>'+jatuh.length+'</b>Jatuh tempo cuci</div>';
+ let peringatan='';
+ if(jatuh.length)peringatan+='<div class="peringatan-box">⏰ '+jatuh.length+' pelanggan jatuh tempo cuci berikutnya: '+jatuh.map(o=>esc(o.nama)+' ('+tglIndo(o.berikutnya)+')').join(', ')+'. Ketuk Ingatkan cuci berikutnya WA di ordernya.</div>';
+ if(belum.length)peringatan+='<div class="peringatan-box">💰 '+belum.length+' order belum lunas, sisa '+rp(belum.reduce((s,o)=>s+sisa(o),0))+'.'+(belum.some(o=>o.qrisMenunggu)?' Ada QRIS menunggu konfirmasi pemilik usaha.':'')+'</div>';
+ if(!db.order.length)peringatan+='<div class="peringatan-box">Belum ada order. Isi formulir Tambah order AC di bawah, ringkasan dan laporan terbentuk otomatis.</div>';
+ document.getElementById('peringatan').innerHTML=peringatan;
+ /* daftar pelanggan */
+ const perNama={};
+ db.order.forEach(o=>{(perNama[o.nama]=perNama[o.nama]||[]).push(o)});
+ const namaList=Object.keys(perNama).sort((a,b)=>a.localeCompare(b,'id'));
+ document.getElementById('daftarPelanggan').innerHTML=namaList.length?namaList.map(nama=>{
+  const list=perNama[nama],sisaTotal=list.filter(o=>o.status!=='Batal').reduce((s,o)=>s+sisa(o),0);
+  return '<button class="nama-kartu" onclick="lihatPelanggan('+JSON.stringify(nama).replace(/"/g,'&quot;')+')">'+
+   '<span class="inisial">'+esc(nama.replace(/^Contoh:\s*/,'').charAt(0).toUpperCase()||'?')+'</span>'+
+   '<span class="isi"><b>'+esc(nama)+'</b><br><span class="muted">'+list.length+' order'+(sisaTotal>0?' · sisa '+rp(sisaTotal):' · lunas')+'</span></span>'+
+   '<span class="panah">›</span></button>';
+ }).join(''):'<p class="muted">Belum ada pelanggan. Tambah order dulu.</p>';
+ /* detail pelanggan */
+ const detailCard=document.getElementById('detailCard');
+ if(detailNama&&perNama[detailNama]){
+  const list=perNama[detailNama].slice().sort((a,b)=>String(b.tanggal).localeCompare(String(a.tanggal)));
+  const total=list.filter(o=>o.status!=='Batal').reduce((s,o)=>s+o.biaya,0);
+  const sisaTotal=list.filter(o=>o.status!=='Batal').reduce((s,o)=>s+sisa(o),0);
+  detailCard.style.display='';
+  document.getElementById('detailPelanggan').innerHTML='<h2>'+esc(detailNama)+'</h2>'+
+   '<p class="muted">Riwayat order pelanggan ini saja · '+list.length+' order · total biaya '+rp(total)+' · sisa pembayaran '+rp(sisaTotal)+'</p>'+
+   list.map(kartuOrder).join('')+
+   '<button class="alt" onclick="tutupDetail()">← Kembali ke daftar pelanggan</button>';
+ }else{detailCard.style.display='none';if(detailNama)detailNama=null;}
+ /* daftar order */
+ const cari=(document.getElementById('cari').value||'').toLowerCase();
+ const saring=document.getElementById('saring').value;
+ let list=db.order.slice().sort((a,b)=>String(a.tanggal||'9999').localeCompare(String(b.tanggal||'9999')));
+ if(cari)list=list.filter(o=>[o.nama,o.alamat,o.teknisi,o.layanan,o.wa].join(' ').toLowerCase().includes(cari));
+ if(saring==='belum')list=list.filter(o=>o.status!=='Batal'&&(sisa(o)>0||o.qrisMenunggu));
+ else if(saring==='jatuh')list=list.filter(jatuhTempo);
+ else if(saring)list=list.filter(o=>o.status===saring);
+ document.getElementById('daftar').innerHTML=list.length?list.map(kartuOrder).join(''):
+  '<p class="muted">'+(db.order.length?'Tidak ada order yang cocok dengan pencarian/saringan.':'Belum ada order. Tambah order di formulir atas.')+'</p>';
+ document.getElementById('isiLaporan').textContent=teksLaporan();
+ document.getElementById('judulUsaha').textContent=db.usaha.nama||'Jasa Cuci AC';
+ if(document.activeElement.id!=='usahaNama')document.getElementById('usahaNama').value=db.usaha.nama;
+ if(document.activeElement.id!=='usahaJam')document.getElementById('usahaJam').value=db.usaha.jamBuka;
+ if(document.activeElement.id!=='usahaWa')document.getElementById('usahaWa').value=db.usaha.wa;
+ document.getElementById('pratinjauQris').innerHTML=db.qris?'<p class="muted">Gambar QRIS usaha:</p><img class="foto-besar" src="'+db.qris+'" alt="Gambar QRIS usaha">':'';
+ document.getElementById('btnQris').textContent=db.qris?'Ganti gambar QRIS':'Pilih gambar QRIS';
+ document.getElementById('btnHapusQris').style.display=db.qris?'':'none';
+}
+kosongForm();render();
+</script>
 <script src="../server-sinkron/config.js"></script><script src="../server-sinkron/sinkron.js?v=20261226a"></script>
-<script>SewanSync.init({app:'jasa-cuci-ac',storageKey:__sewanApp.KEY,get:function(){return __sewanApp.db},set:function(d){if(d&&Array.isArray(d.items)){__sewanApp.db=d;localStorage.setItem(__sewanApp.KEY,JSON.stringify(d));__sewanApp.render()}}});</script>
+<script>SewanSync.init({app:'jasa-cuci-ac',storageKey:KEY,get:function(){return db},set:function(d){if(!d)return;db=migrasi(d);localStorage.setItem(KEY,JSON.stringify(db));render()}});</script>
 </body></html>

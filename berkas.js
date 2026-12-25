@@ -92,8 +92,8 @@
     'stok-gudang':'Stok gudang lengkap: barcode, opname, rak, nilai stok, kedaluwarsa, kulakan WA, dan laporan otomatis.',
     'warung-makan-menu':'Menu warung makan dan catatan pesanan pembeli.',
     'toko-sembako-stok':'Stok sembako lengkap: barcode, satuan dus-renteng-sachet, harga modal/ecer/grosir, laba otomatis, opname, kedaluwarsa, kulakan WA agen, dan laporan otomatis.',
-    'jasa-cuci-ac':'Order jasa cuci AC dan pengingat cuci berikutnya.',
-    'pengumuman-rw':'Pengumuman RW dan jadwal kegiatan warga.'
+    'jasa-cuci-ac':'Order cuci/servis/freon/bongkar pasang AC, jadwal teknisi, foto sebelum/sesudah, garansi, pengingat WhatsApp, laporan otomatis.',
+    'pengumuman-rw':'Pengumuman warga berkategori dengan foto, penanda hari ini, bagikan WhatsApp, arsip, dan laporan otomatis.'
   };
   window.sewanBagikanAplikasi = function (nama, manfaat, slug) {
     var dasar = 'https://mencedel51-spec.github.io/sewanapp-store/';
