@@ -260,24 +260,6 @@ const seed={
   "url": "aplikasi/posyandu-anak.html"
  },
  {
-  "id": "PENGAJIAN-001",
-  "name": "Jadwal Pengajian",
-  "cat": "Administrasi",
-  "status": "Siap pakai",
-  "platform": "Web + APK Android",
-  "version": "1.0.0",
-  "price": 29000,
-  "desc": "Jadwal pengajian, penceramah, dan pengingat.",
-  "features": [
-   "Jadwal mingguan/bulanan",
-   "Nama penceramah",
-   "Bagikan jadwal via WhatsApp",
-   "Catatan jumlah hadir"
-  ],
-  "specs": "Siap pakai di browser HP dan tersedia versi APK Android. Login email untuk trial dan sinkron antar HP. Trial 7 hari, lalu Rp29.000 per bulan.",
-  "url": "aplikasi/jadwal-pengajian.html"
- },
- {
   "id": "LAMPU-001",
   "name": "Lapor Lampu Jalan",
   "cat": "Administrasi",
@@ -460,9 +442,9 @@ const seed={
 let db;
 try{db=JSON.parse(localStorage.getItem(KEY))||structuredClone(seed)}catch(e){db=structuredClone(seed)}
 // Katalog 25 Des 2026 malam: semua aplikasi siap pakai, aplikasi bengkel dihapus.
-// 26 Des 2026: Jadwal Ronda RT dihapus atas perintah Riki (tidak terpakai).
+// 26 Des 2026: Jadwal Ronda RT dan Jadwal Pengajian dihapus atas perintah Riki (tidak terpakai/tidak perlu).
 // Katalog lama tersimpan di browser pengunjung dimigrasikan: produk dikenal diganti versi
-// siap pakai, aplikasi bengkel dan Jadwal Ronda RT hilang, produk baru ditambahkan,
+// siap pakai, aplikasi bengkel, Jadwal Ronda RT, dan Jadwal Pengajian hilang, produk baru ditambahkan,
 // Absen Karyawan/Murid tetap teratas.
 (function(){
  if(!db||typeof db!=='object')db=structuredClone(seed);
@@ -477,7 +459,7 @@ try{db=JSON.parse(localStorage.getItem(KEY))||structuredClone(seed)}catch(e){db=
  const seedById={};seed.products.forEach(p=>seedById[p.id]=p);
  const seen=new Set();
  db.products=db.products.filter(p=>{
-  if(!p||p.id==='BENGKEL-001'||p.id==='RONDA-001'||p.url==='aplikasi/jadwal-ronda.html'||p.name==='Jadwal Ronda RT'){berubah=true;return false}
+  if(!p||p.id==='BENGKEL-001'||p.id==='RONDA-001'||p.id==='PENGAJIAN-001'||p.url==='aplikasi/jadwal-ronda.html'||p.url==='aplikasi/jadwal-pengajian.html'||p.name==='Jadwal Ronda RT'||p.name==='Jadwal Pengajian'){berubah=true;return false}
   const target=ganti[p.id]||p.id;
   if(seedById[target]){if(seen.has(target)){berubah=true;return false}seen.add(target)}
   return true;
