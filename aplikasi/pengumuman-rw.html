@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pengumuman RW — SewanApp Store</title>
+<style>
+:root{--e:#006B4F;--mint:#20BD91;--d:#172A35;--bg:#eef7f3;--card:#fff;--muted:#52646d;--line:#d7e3dd;--input:#fff;--soft:#e8f6f0;--danger:#b42318;--warn:#fff4d6;--warntext:#8a6100}
+@media(prefers-color-scheme:dark){:root{--e:#20BD91;--d:#eef7f3;--bg:#101d24;--card:#172A35;--muted:#b8c7cd;--line:#33505d;--input:#10222b;--soft:#173d33;--danger:#ff8a80;--warn:#4a3a10;--warntext:#ffd97a}}
+*{box-sizing:border-box}body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;background:var(--bg);color:var(--d)}
+header{background:linear-gradient(135deg,#006B4F,#0a8a68);color:#fff;padding:18px}header h1{margin:0;font-size:23px}header p{margin:4px 0 0;opacity:.92}
+main{max-width:760px;margin:auto;padding:14px}.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0;box-shadow:0 1px 5px #0001}
+h2{margin:0 0 10px;font-size:19px}input,select{width:100%;padding:11px;margin:5px 0;border:1px solid var(--line);border-radius:10px;font-size:16px;background:var(--input);color:var(--d)}
+button{background:#006B4F;color:#fff;border:0;padding:10px 13px;border-radius:10px;font-weight:700;margin:3px;cursor:pointer}button.alt{background:var(--card);color:var(--e);border:1px solid var(--e)}button.danger{background:var(--danger);color:#fff}button:disabled,input:disabled,select:disabled{opacity:.55;cursor:not-allowed}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}.item{padding:12px 0;border-bottom:1px solid var(--line)}.item:last-child{border-bottom:0}
+.muted{color:var(--muted);font-size:14px}.badge{display:inline-block;padding:2px 9px;border-radius:99px;background:var(--soft);color:var(--e);font-size:13px;font-weight:700}.badge.warn{background:var(--warn);color:var(--warntext)}.badge.habis{background:#fde8e8;color:#9b2226}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:8px}.stat{background:var(--soft);border-radius:12px;padding:10px;text-align:center}.stat b{display:block;font-size:22px;color:var(--e)}
+label{font-size:13px;font-weight:700}
+</style></head><body>
+<header><h1>Pengumuman RW</h1><p>SewanApp Store · Trial 7 hari · Rp29.000/bulan</p></header>
+<main>
+<section class="card"><h2>Ringkasan</h2><p class="muted">Pengumuman warga dan jadwal kegiatan kampung.</p><div class="stats" id="ringkasan"></div></section>
+<section class="card"><h2>Tambah data</h2><div id="formulir"></div>
+<button onclick="tambah()">Tambah</button></section>
+<section class="card"><h2>Daftar</h2>
+<input id="cari" type="search" placeholder="Cari…" oninput="__sewanApp.render()">
+<select id="saring" onchange="__sewanApp.render()"><option value="">Semua status</option></select>
+<div id="daftar"></div>
+<button class="alt" onclick="unduhCsv()">Unduh CSV</button></section>
+<section class="card"><button class="danger" onclick="resetData()">Hapus semua data di HP ini</button>
+<p class="muted">Daftar untuk trial 7 hari lewat kartu Akun di atas. Setelah login, data tersinkron antar HP dengan akun yang sama. Hari ke-8 aplikasi menjadi mode lihat saja sampai aktivasi Rp29.000/bulan via WhatsApp, data tidak dihapus. Aplikasi web, belum APK.</p></section>
+</main>
+<script>window.APP_CONFIG={"slug": "pengumuman-rw", "title": "Pengumuman RW", "sub": "Pengumuman warga dan jadwal kegiatan kampung.", "statusField": "status", "fields": [{"id": "judul", "label": "Judul pengumuman", "type": "text", "required": true}, {"id": "isi", "label": "Isi pengumuman", "type": "text", "required": true}, {"id": "tanggal", "label": "Tanggal kegiatan", "type": "date"}, {"id": "tempat", "label": "Tempat", "type": "text"}, {"id": "status", "label": "Status", "type": "select", "options": ["Aktif", "Selesai", "Arsip"]}], "contoh": [{"judul": "Contoh: Kerja bakti", "isi": "Warga diajak membersihkan selokan", "tanggal": "2026-12-27", "tempat": "Balai warga", "status": "Aktif"}]};</script>
+<script src="umum.js"></script>
+<script src="../server-sinkron/config.js"></script><script src="../server-sinkron/sinkron.js"></script>
+<script>SewanSync.init({app:'pengumuman-rw',storageKey:__sewanApp.KEY,get:function(){return __sewanApp.db},set:function(d){if(d&&Array.isArray(d.items)){__sewanApp.db=d;localStorage.setItem(__sewanApp.KEY,JSON.stringify(d));__sewanApp.render()}}});</script>
+</body></html>
