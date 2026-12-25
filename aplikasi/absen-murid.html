@@ -52,11 +52,11 @@ p,h1,h2,h3,b,span,label{overflow-wrap:anywhere}
 <select id="filterKelas" onchange="render()"></select><button class="alt" onclick="semuaHadir()">Tandai semua hadir</button>
 <div id="daftar"></div></section>
 
-<section class="card"><h2>Rekap bulanan</h2>
+<section class="card"><h2>Rekap bulanan — ketuk nama</h2>
 <label>Bulan <input id="bulan" type="month" onchange="render()"></label>
-<h3>Per kelas</h3><div id="rekapKelas"></div>
-<h3>Per murid</h3><div id="rekapBulanan"></div>
-<button class="alt" onclick="unduhCsv()">Unduh rekap CSV</button><button class="alt" onclick="bagikanWa()">Bagikan rekap WA</button><button class="alt" onclick="sewanCetak()">Cetak rekap</button></section>
+<p class="muted">Ketuk satu nama untuk melihat seluruh riwayat murid itu saja pada bulan terpilih.</p>
+<div id="rekapBulanan"></div>
+<button class="alt" onclick="unduhCsv()">Unduh rekap CSV semua murid</button><button class="alt" onclick="bagikanWaRekap()">Bagikan rekap WA semua murid</button><button class="alt" onclick="sewanCetak()">Cetak rekap</button></section>
 
 <section class="card"><button class="alt" onclick="hapusContoh()">Hapus data contoh saja</button><button class="danger" onclick="resetData()">Hapus semua data di HP ini</button>
 <p class="muted">Daftar untuk trial 7 hari lewat kartu Akun di atas. Setelah login, data tersinkron antar HP dengan akun yang sama. Hari ke-8 aplikasi menjadi mode lihat saja sampai aktivasi Rp29.000/bulan via WhatsApp, data tidak dihapus.</p></section>
@@ -71,7 +71,7 @@ if(!db.absen)db.absen={};if(!db.foto)db.foto={};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 tanggal.value=hariIni();bulan.value=hariIni().slice(0,7);
 function simpan(){localStorage.setItem(KEY,JSON.stringify(db));render();if(window.SewanSync)SewanSync.push()}
-let editId=null,detailId=null;
+let editId=null,detailId=null,rekapDetailId=null;
 function tambah(){const n=nama.value.trim(),k=kelas.value.trim();if(!n||!k)return sewanAlert('Isi nama murid dan kelas.');if(editId!=null){const m=db.murid.find(x=>x.id===editId);if(m){m.nama=n;m.kelas=k;m.wa=waOrtu.value.replace(/\D/g,'');delete m.contoh}editId=null;document.querySelector('button[onclick="tambah()"]').textContent='Tambah murid';}else db.murid.push({id:Date.now()+Math.floor(Math.random()*1000),nama:n,kelas:k,wa:waOrtu.value.replace(/\D/g,'')});nama.value=waOrtu.value='';simpan()}
 function editMurid(id){const m=db.murid.find(x=>x.id===id);if(!m)return;editId=id;nama.value=m.nama;kelas.value=m.kelas;waOrtu.value=m.wa||'';document.querySelector('button[onclick="tambah()"]').textContent='Simpan perubahan';nama.scrollIntoView({behavior:'smooth'})}
 function semuaHadir(){const t=tanggal.value;if(!db.absen[t])db.absen[t]={};db.murid.filter(m=>!filterKelas.value||m.kelas===filterKelas.value).forEach(m=>{if(!db.absen[t][m.id])db.absen[t][m.id]='hadir'});simpan()}
@@ -81,10 +81,28 @@ function kembaliDaftar(){detailId=null;render()}
 function fotoHadir(id){const m=db.murid.find(x=>x.id===id);if(!m)return;AbsenFoto.ambil('Foto absen hadir — '+m.nama,'Hadir · '+m.nama+' · Kelas '+m.kelas,function(hasil){const t=tanggal.value;if(!db.absen[t])db.absen[t]={};if(!db.foto[t])db.foto[t]={};db.absen[t][id]='hadir';db.foto[t][id]=hasil;simpan()})}
 function hapusFoto(id){sewanConfirm('Hapus foto absen murid ini?',()=>{if(db.foto[tanggal.value])delete db.foto[tanggal.value][id];simpan()})}
 function tandai(id,status){const t=tanggal.value;if(!db.absen[t])db.absen[t]={};db.absen[t][id]=db.absen[t][id]===status?'':status;simpan()}
-function hapus(id){sewanConfirm('Hapus murid ini? Riwayat absensinya tetap tersimpan.',()=>{db.murid=db.murid.filter(m=>m.id!==id);simpan()})}
-function resetData(){sewanConfirm('Hapus SEMUA data Absen Murid? Bila sudah login, data kosong ini juga tersinkron ke akunmu.',()=>{db={murid:[],absen:{}};simpan()})}
+function hapus(id){sewanConfirm('Hapus murid ini? Riwayat absensinya tetap tersimpan.',()=>{db.murid=db.murid.filter(m=>m.id!==id);if(detailId===id)detailId=null;if(rekapDetailId===id)rekapDetailId=null;simpan()})}
+function resetData(){sewanConfirm('Hapus SEMUA data Absen Murid? Bila sudah login, data kosong ini juga tersinkron ke akunmu.',()=>{db={murid:[],absen:{},foto:{}};detailId=null;rekapDetailId=null;simpan()})}
 function hitungBulan(id){const h={hadir:0,terlambat:0,izin:0,sakit:0,alpa:0};if(!bulan.value)return h;Object.keys(db.absen).filter(t=>t.startsWith(bulan.value)).forEach(t=>{const s=db.absen[t][id];if(h[s]!=null)h[s]++});return h}
-function unduhCsv(){
+function bukaRekap(id){rekapDetailId=id;render();document.getElementById('rekapBulanan').scrollIntoView({behavior:'smooth'})}
+function kembaliRekap(){rekapDetailId=null;render()}
+function riwayatBulan(id){return Object.keys(db.absen).filter(t=>t.startsWith(bulan.value)&&(db.absen[t]||{})[id]).sort().map(t=>({tanggal:t,status:db.absen[t][id],foto:(db.foto[t]||{})[id]}))}
+function bagikanWaRekap(idPilihan){
+ const daftar=idPilihan!=null?db.murid.filter(m=>m.id===idPilihan):db.murid;
+ const baris=['*Rekap bulanan Absen Murid '+bulan.value+'*'];
+ daftar.forEach(m=>{const h=hitungBulan(m.id);baris.push('- '+m.nama+' ('+m.kelas+'): hadir '+h.hadir+', terlambat '+h.terlambat+', izin '+h.izin+', sakit '+h.sakit+', alpa '+h.alpa)});
+ bagikanWaTeks(baris.join('\n'));
+}
+function unduhCsv(idPilihan){
+ if(idPilihan!=null){
+  const m=db.murid.find(x=>x.id===idPilihan);if(!m)return;
+  const h=hitungBulan(m.id);const tot=h.hadir+h.terlambat+h.izin+h.sakit+h.alpa;
+  const rows=[['Nama',m.nama],['Kelas',m.kelas],['Bulan',bulan.value],['Hadir',h.hadir],['Terlambat',h.terlambat],['Izin',h.izin],['Sakit',h.sakit],['Alpa',h.alpa],['% Hadir',tot?Math.round((h.hadir+h.terlambat)/tot*100):0],[],
+  ['Tanggal','Status','Foto hadir']]
+  .concat(riwayatBulan(m.id).map(r=>[r.tanggal,r.status||'',r.foto&&r.foto.data?'Ada':'']));
+  unduhCsvShare(rows.map(r=>r.map(x=>'"'+String(x??'').replace(/"/g,'""')+'"').join(';')).join('\n'),'rekap-'+m.nama.replace(/[^A-Za-z0-9]+/g,'-')+'-'+bulan.value+'.csv','Rekap '+m.nama);
+  return;
+ }
  const rows=[['Nama','Kelas','Hadir','Terlambat','Izin','Sakit','Alpa','% Hadir']].concat(db.murid.map(m=>{const h=hitungBulan(m.id);const tot=h.hadir+h.terlambat+h.izin+h.sakit+h.alpa;return[m.nama,m.kelas,h.hadir,h.terlambat,h.izin,h.sakit,h.alpa,tot?Math.round((h.hadir+h.terlambat)/tot*100):0]}));
  const csv=rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(';')).join('\n');
  unduhCsvShare(csv,'rekap-absen-murid-'+bulan.value+'.csv','Rekap Absen Murid');
@@ -120,10 +138,21 @@ function render(){
   const list=db.murid.filter(m=>(!filterKelas.value||m.kelas===filterKelas.value)&&(!q||(m.nama+' '+m.kelas).toLowerCase().includes(q)));
   daftar.innerHTML=list.map(m=>{const st=hari[m.id]||'';return `<button class="nama-kartu" onclick="bukaDetail(${m.id})"><span><b>${esc(m.nama)}</b><br><span class="muted">Kelas ${esc(m.kelas)}${st?' · '+esc(st):' · belum absen'}</span></span><span class="panah">›</span></button>`}).join('')||'<p class="muted">Tidak ada murid yang cocok.</p>';
  }
- rekapKelas.innerHTML=kelasList.length?kelasList.map(k=>{const anggota=db.murid.filter(m=>m.kelas===k);const total={hadir:0,terlambat:0,izin:0,sakit:0,alpa:0};anggota.forEach(m=>{const h=hitungBulan(m.id);Object.keys(total).forEach(x=>total[x]+=h[x])});return `<div class="rekap-kartu"><b>Kelas ${esc(k)}</b> <span class="muted">${anggota.length} murid</span><div class="rekap-grid">${[['Hadir',total.hadir],['Terlambat',total.terlambat],['Izin',total.izin],['Sakit',total.sakit],['Alpa',total.alpa]].map(x=>`<div><b>${x[1]}</b>${x[0]}</div>`).join('')}</div></div>`}).join('')
-  :'<p class="muted">Belum ada kelas.</p>';
- rekapBulanan.innerHTML=db.murid.length?db.murid.map(m=>{const h=hitungBulan(m.id);return `<div class="rekap-kartu"><b>${esc(m.nama)}</b><br><span class="muted">Kelas ${esc(m.kelas)}</span><div class="rekap-grid">${[['Hadir',h.hadir],['Terlambat',h.terlambat],['Izin',h.izin],['Sakit',h.sakit],['Alpa',h.alpa]].map(x=>`<div><b>${x[1]}</b>${x[0]}</div>`).join('')}</div></div>`}).join('')
-  :'<p class="muted">Belum ada murid.</p>';
+ if(rekapDetailId!=null&&!db.murid.some(m=>m.id===rekapDetailId))rekapDetailId=null;
+ if(rekapDetailId!=null){
+  const m=db.murid.find(x=>x.id===rekapDetailId);const h=hitungBulan(m.id);const riwayat=riwayatBulan(m.id);
+  rekapBulanan.innerHTML=`<button class="alt" onclick="kembaliRekap()">← Kembali ke daftar nama rekap</button>
+  <div class="item"><b style="font-size:19px">${esc(m.nama)}</b> <span class="badge">Kelas ${esc(m.kelas)}</span><br><span class="muted">bulan ${esc(bulan.value)}</span>
+  <div class="rekap-grid">${[['Hadir',h.hadir],['Terlambat',h.terlambat],['Izin',h.izin],['Sakit',h.sakit],['Alpa',h.alpa]].map(x=>`<div><b>${x[1]}</b>${x[0]}</div>`).join('')}</div>
+  <h3>Seluruh riwayat ${esc(m.nama)} — ${esc(bulan.value)}</h3>
+  ${riwayat.length?riwayat.map(r=>`<div class="rekap-kartu"><b>${esc(r.tanggal)}</b> <span class="badge">${esc(r.status||'belum absen')}</span>
+   ${r.foto&&r.foto.data?`<div><img class="foto-thumb" src="${r.foto.data}" alt="Foto hadir ${esc(r.tanggal)}" onclick="AbsenFoto.lihat(db.foto['${r.tanggal}'][${m.id}].data,'Foto hadir ${esc(m.nama)} ${esc(r.tanggal)}')"><br><span class="muted">Foto hadir ✓ ${esc(r.foto.label||'')}</span></div>`:''}
+   </div>`).join(''):'<p class="muted">Belum ada riwayat absensi nama ini pada bulan terpilih.</p>'}
+  <div class="row"><button class="alt" onclick="unduhCsv(${m.id})">Unduh CSV ${esc(m.nama)}</button><button class="alt" onclick="bagikanWaRekap(${m.id})">Bagikan WA ${esc(m.nama)}</button><button class="alt" onclick="sewanCetak()">Cetak rekap</button></div></div>`;
+ }else{
+  rekapBulanan.innerHTML=db.murid.length?db.murid.map(m=>`<button class="nama-kartu" onclick="bukaRekap(${m.id})"><span><b>${esc(m.nama)}</b><br><span class="muted">Kelas ${esc(m.kelas)}</span></span><span class="panah">›</span></button>`).join('')
+   :'<p class="muted">Belum ada murid.</p>';
+ }
 }
 
 function unduhCsvShare(csv,namaFile,judul){sewanUnduhCsv(csv,namaFile,judul)}
