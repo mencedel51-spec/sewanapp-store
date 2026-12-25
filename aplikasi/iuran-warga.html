@@ -34,6 +34,20 @@ button{background:#0a8a66}button.danger{background:#b42318}}
 </style><script src="../dialog.js?v=20261226a"></script><script src="../berkas.js?v=20261226a"></script></head><body>
 <header><h1>Iuran Warga</h1><p>SewanApp Store · Trial 7 hari · Rp29.000/bulan</p></header>
 <main>
+<section class="card" id="bendaharaCard"><h2>🧾 Bendahara</h2>
+<p class="muted">Semua pekerjaan bendahara ada di sini: catat pembayaran warga, konfirmasi QRIS, kas masuk &amp; keluar yang terhitung otomatis, laporan bulanan, dan pengingat tunggakan.</p>
+<div class="stats">
+<div class="stat"><b id="bSaldo">Rp0</b><span>Saldo kas</span></div>
+<div class="stat"><b id="bMenunggu">0</b><span>Menunggu konfirmasi QRIS</span></div>
+<div class="stat"><b id="bTunggakan">Rp0</b><span>Tunggakan bulan ini</span></div>
+</div>
+<button onclick="keBagian('bayarCard')">Catat pembayaran warga</button>
+<button class="alt" onclick="keBagian('menungguJudul')">Pembayaran menunggu konfirmasi</button>
+<button class="alt" onclick="keBagian('kasCard')">Kas masuk &amp; keluar</button>
+<button class="alt" onclick="keBagian('laporanCard')">Laporan bulanan</button>
+<button class="alt" onclick="keBagian('daftarCard')">Pengingat tunggakan warga</button>
+</section>
+
 <section class="card"><h2>Rekap bulan ini</h2>
 <label>Bulan <input id="bulan" type="month" onchange="render()"></label>
 <div class="stats">
@@ -47,7 +61,7 @@ button{background:#0a8a66}button.danger{background:#b42318}}
 
 <section class="card" id="detailCard" style="display:none"></section>
 
-<section class="card"><h2>Daftar warga — ketuk nama</h2>
+<section class="card" id="daftarCard"><h2>Daftar warga — ketuk nama</h2>
 <input id="cari" type="search" placeholder="Cari nama warga…" oninput="render()">
 <select id="saring" onchange="render()"><option value="">Semua</option><option value="lunas">Lunas saja</option><option value="sebagian">Bayar sebagian</option><option value="belum">Belum bayar saja</option><option value="bebas">Dibebaskan</option></select>
 <div id="daftar"></div>
@@ -71,11 +85,11 @@ button{background:#0a8a66}button.danger{background:#b42318}}
 <label>Tanggal bayar <input id="bayarTanggal" type="date"></label></div>
 <label>Cara bayar <select id="bayarMetode"><option>Tunai</option><option>QRIS</option><option>Transfer</option></select></label>
 <p class="muted">Pembayaran QRIS tercatat <b>menunggu konfirmasi bendahara</b> dan belum dihitung lunas sampai bendahara mengetuk Konfirmasi. Aplikasi tidak memeriksa uang masuk secara otomatis.</p>
-<label>Foto bukti pembayaran (opsional) <input id="bayarBukti" type="file" accept="image/*" onchange="pilihFoto(this,'buktiBayar','pratinjauBukti')"></label>
+<label>Foto bukti pembayaran (opsional)</label><input id="bayarBukti" type="file" accept="image/*" aria-label="Pilih foto bukti pembayaran" style="display:none" onchange="pilihFoto(this,'buktiBayar','pratinjauBukti')"><button type="button" class="alt" id="btnBayarBukti" onclick="document.getElementById('bayarBukti').click()">Pilih foto bukti pembayaran</button>
 <div id="pratinjauBukti"></div>
 <button onclick="catatBayar()">Simpan pembayaran</button>
 <div id="kwitansi"></div>
-<h3>Pembayaran menunggu konfirmasi bendahara</h3><div id="menunggu"></div>
+<h3 id="menungguJudul">Pembayaran menunggu konfirmasi bendahara</h3><div id="menunggu"></div>
 </section>
 
 <section class="card"><h2>Jenis iuran</h2>
@@ -88,14 +102,16 @@ button{background:#0a8a66}button.danger{background:#b42318}}
 
 <section class="card"><h2>QRIS RT/RW</h2>
 <label>Nama penerima QRIS <input id="qrisNama" placeholder="Mis. Kas RT 06"></label>
-<label>Gambar QRIS RT/RW <input id="qrisFile" type="file" accept="image/*" onchange="pilihFoto(this,'gambarQris','pratinjauQris')"></label>
+<label>Gambar QRIS RT/RW</label><input id="qrisFile" type="file" accept="image/*" aria-label="Pilih gambar QRIS RT/RW" style="display:none" onchange="pilihFoto(this,'gambarQris','pratinjauQris')"><button type="button" class="alt" id="btnQrisFile" onclick="document.getElementById('qrisFile').click()">Pilih gambar QRIS</button>
 <div id="pratinjauQris"></div>
 <button onclick="simpanQris()">Simpan QRIS</button><button class="alt" onclick="tampilQrisBesar()">Tampilkan QRIS untuk warga</button><button class="alt" onclick="simpanFotoQris()">Simpan gambar QRIS ke HP</button><button class="danger" onclick="hapusQris()">Hapus QRIS</button>
 <div id="qrisBesar"></div>
 <p class="muted">Warga memindai QRIS ini lalu bendahara mencatat pembayarannya dan mengonfirmasi manual setelah uang benar-benar masuk. Jangan anggap lunas hanya dari klaim sudah bayar.</p>
 </section>
 
-<section class="card"><h2>Kas masuk &amp; keluar</h2>
+<section class="card" id="kasCard"><h2>Kas masuk &amp; keluar</h2>
+<p class="muted"><b>Dihitung otomatis.</b> Saldo kas = iuran terkumpul + pemasukan lain - pengeluaran. Angka berubah langsung setiap pembayaran warga tercatat/dikonfirmasi dan setiap kas ditambah atau dihapus, tidak perlu dihitung manual.</p>
+<p class="muted" id="kasPenjelasan"></p>
 <div class="stats">
 <div class="stat"><b id="kasIuran">Rp0</b><span>Iuran terkumpul (semua waktu)</span></div>
 <div class="stat"><b id="kasMasuk">Rp0</b><span>Pemasukan lain</span></div>
@@ -106,13 +122,13 @@ button{background:#0a8a66}button.danger{background:#b42318}}
 <label>Tanggal <input id="kasTanggal" type="date"></label></div>
 <div class="row"><label>Keterangan <input id="kasKeterangan" placeholder="Mis. Beli lampu jalan"></label>
 <label>Jumlah (Rp) <input id="kasJumlah" type="number" inputmode="numeric"></label></div>
-<label>Foto bukti kas (opsional) <input id="kasBukti" type="file" accept="image/*" onchange="pilihFoto(this,'buktiKas','pratinjauKas')"></label>
+<label>Foto bukti kas (opsional)</label><input id="kasBukti" type="file" accept="image/*" aria-label="Pilih foto bukti kas" style="display:none" onchange="pilihFoto(this,'buktiKas','pratinjauKas')"><button type="button" class="alt" id="btnKasBukti" onclick="document.getElementById('kasBukti').click()">Pilih foto bukti kas</button>
 <div id="pratinjauKas"></div>
 <button onclick="catatKas()">Simpan kas</button>
 <div id="daftarKas"></div>
 </section>
 
-<section class="card"><h2>Laporan otomatis bulanan</h2>
+<section class="card" id="laporanCard"><h2>Laporan otomatis bulanan</h2>
 <p class="muted">Laporan terbentuk otomatis dari data bulan terpilih di atas, tidak perlu dibuat manual.</p>
 <pre class="laporan" id="laporanTeks"></pre>
 <button onclick="kirimLaporanWa()">Kirim laporan ke WhatsApp</button><button class="alt" onclick="salinLaporan()">Salin laporan</button><button class="alt" onclick="unduhCsv()">Unduh rekap CSV</button><button class="alt" onclick="sewanCetak('Laporan Iuran Warga')">Cetak laporan</button>
@@ -192,6 +208,7 @@ function tunggakan(w,sampai){
 }
 function totalIuranTerkumpul(){return db.pembayaran.filter(p=>p.status==='terkonfirmasi').reduce((s,p)=>s+(+p.jumlah||0),0)}
 function saldoKas(){return totalIuranTerkumpul()+db.kas.reduce((s,k)=>s+(k.jenis==='masuk'?1:-1)*(+k.jumlah||0),0)}
+function keBagian(id){const el=$(id);if(el)el.scrollIntoView({behavior:'smooth',block:'start'})}
 function badge(status){const t={lunas:'Lunas',sebagian:'Bayar sebagian',belum:'Belum bayar',bebas:'Dibebaskan'};return '<span class="badge '+status+'">'+t[status]+'</span>'}
 
 /* ---------- Foto ---------- */
@@ -204,6 +221,7 @@ function pilihFoto(input,variabel,pratinjauId){
   const url=c.toDataURL('image/jpeg',0.8);
   if(variabel==='buktiBayar')buktiBayar=url;else if(variabel==='buktiKas')buktiKas=url;else gambarQris=url;
   $(pratinjauId).innerHTML='<img class="bukti" src="'+url+'" alt="Pratinjau foto"><button class="alt" onclick="hapusFotoPilihan(\''+variabel+'\',\''+pratinjauId+'\')">Hapus foto pilihan</button>';
+  const tombol={buktiBayar:'btnBayarBukti',buktiKas:'btnKasBukti',gambarQris:'btnQrisFile'}[variabel];const label={buktiBayar:'Ganti foto bukti pembayaran',buktiKas:'Ganti foto bukti kas',gambarQris:'Ganti gambar QRIS'}[variabel];if($(tombol))$(tombol).textContent=label;
  };img.onerror=()=>sewanAlert('Foto tidak bisa dibaca. Coba foto lain.');img.src=r.result};
  r.onerror=()=>sewanAlert('Foto tidak bisa dibaca. Coba foto lain.');
  r.readAsDataURL(f);
@@ -213,6 +231,7 @@ function hapusFotoPilihan(variabel,pratinjauId){
  else if(variabel==='buktiKas'){buktiKas='';$('kasBukti').value=''}
  else{gambarQris='';$('qrisFile').value=''}
  $(pratinjauId).innerHTML='';
+ const tombol={buktiBayar:'btnBayarBukti',buktiKas:'btnKasBukti',gambarQris:'btnQrisFile'}[variabel];const label={buktiBayar:'Pilih foto bukti pembayaran',buktiKas:'Pilih foto bukti kas',gambarQris:'Pilih gambar QRIS'}[variabel];if($(tombol))$(tombol).textContent=label;
 }
 function lihatBukti(id){
  const p=db.pembayaran.find(x=>String(x.id)===String(id))||db.kas.find(x=>String(x.id)===String(id));
@@ -318,16 +337,16 @@ function catatBayar(){
   jumlah:jumlah,tanggal:$('bayarTanggal').value||hariIni(),metode:metode,
   status:metode==='QRIS'?'menunggu':'terkonfirmasi',bukti:buktiBayar,catatan:''};
  db.pembayaran.push(p);kwitansiId=p.id;
- buktiBayar='';$('bayarBukti').value='';$('pratinjauBukti').innerHTML='';
+ buktiBayar='';$('bayarBukti').value='';$('pratinjauBukti').innerHTML='';$('btnBayarBukti').textContent='Pilih foto bukti pembayaran';
  simpan();
  sewanAlert(metode==='QRIS'
   ?'Pembayaran QRIS '+rp(jumlah)+' dari '+w.nama+' tercatat MENUNGGU konfirmasi bendahara. Belum dihitung lunas sampai bendahara mengonfirmasi uang benar-benar masuk.'
-  :'Pembayaran '+rp(jumlah)+' dari '+w.nama+' tersimpan dan terkonfirmasi.');
+  :'Pembayaran '+rp(jumlah)+' dari '+w.nama+' tersimpan dan terkonfirmasi. Kas masuk & keluar terhitung otomatis, saldo kas sekarang '+rp(saldoKas())+'.');
 }
 function konfirmasiBayar(id){
  const p=db.pembayaran.find(x=>String(x.id)===String(id));if(!p)return sewanAlert('Pembayaran tidak ditemukan.');
  const w=wargaById(p.wargaId);
- sewanConfirm('Konfirmasi pembayaran '+rp(p.jumlah)+' dari '+(w?w.nama:'warga')+'? Pastikan uang benar-benar sudah masuk.',()=>{p.status='terkonfirmasi';simpan();sewanAlert('Pembayaran terkonfirmasi bendahara dan sekarang dihitung lunas.')});
+ sewanConfirm('Konfirmasi pembayaran '+rp(p.jumlah)+' dari '+(w?w.nama:'warga')+'? Pastikan uang benar-benar sudah masuk.',()=>{p.status='terkonfirmasi';simpan();sewanAlert('Pembayaran terkonfirmasi bendahara dan sekarang dihitung lunas. Saldo kas terhitung otomatis menjadi '+rp(saldoKas())+'.')});
 }
 function hapusBayar(id){
  const p=db.pembayaran.find(x=>String(x.id)===String(id));if(!p)return sewanAlert('Pembayaran tidak ditemukan.');
@@ -392,7 +411,7 @@ function simpanQris(){
  const nama=$('qrisNama').value.trim();
  if(!gambarQris&&!db.qris.gambar)return sewanAlert('Pilih gambar QRIS RT/RW dulu.');
  if(gambarQris)db.qris.gambar=gambarQris;
- db.qris.nama=nama;gambarQris='';$('qrisFile').value='';$('pratinjauQris').innerHTML='';
+ db.qris.nama=nama;gambarQris='';$('qrisFile').value='';$('pratinjauQris').innerHTML='';$('btnQrisFile').textContent='Pilih gambar QRIS';
  simpan();sewanAlert('QRIS RT/RW tersimpan'+(nama?' atas nama '+nama:'')+'.');
 }
 function tampilQrisBesar(){
@@ -415,7 +434,7 @@ function catatKas(){
  if(!ket)return sewanAlert('Isi keterangan kas dulu.');
  if(!(jumlah>0))return sewanAlert('Isi jumlah kas lebih dari Rp0.');
  db.kas.push({id:idBaru(),jenis:$('kasJenis').value,tanggal:$('kasTanggal').value||hariIni(),keterangan:ket,jumlah:jumlah,bukti:buktiKas});
- buktiKas='';$('kasBukti').value='';$('pratinjauKas').innerHTML='';$('kasKeterangan').value=$('kasJumlah').value='';
+ buktiKas='';$('kasBukti').value='';$('pratinjauKas').innerHTML='';$('btnKasBukti').textContent='Pilih foto bukti kas';$('kasKeterangan').value=$('kasJumlah').value='';
  simpan();sewanAlert('Kas tersimpan. Saldo kas sekarang '+rp(saldoKas())+'.');
 }
 function hapusKas(id){
@@ -479,7 +498,7 @@ function unduhCsv(){
 function render(){
  const bln=$('bulan').value||bulanIni();const d=dataLaporan();
  $('stTerkumpul').textContent=rp(d.terkumpul);$('stTunggakan').textContent=rp(d.tunggakanBulan);
- $('stSaldo').textContent=rp(d.saldo);$('stBelum').textContent=d.belum+d.sebagian;
+ $('stSaldo').textContent=rp(d.saldo);$('bSaldo').textContent=rp(d.saldo);$('bMenunggu').textContent=db.pembayaran.filter(p=>p.status==='menunggu').length;$('bTunggakan').textContent=rp(d.tunggakanBulan);$('stBelum').textContent=d.belum+d.sebagian;
  $('peringatan').innerHTML=d.menunggakLama.length
   ?'<div class="peringatan">⚠ '+d.menunggakLama.length+' warga menunggak 2 bulan atau lebih: '
    +d.menunggakLama.map(x=>esc(x.w.nama)+' '+rp(x.t.total)+' ('+x.t.bulan+' bulan)').join(' · ')+'</div>':'';
@@ -525,6 +544,10 @@ function render(){
  $('kasMasuk').textContent=rp(db.kas.filter(k=>k.jenis==='masuk').reduce((s,k)=>s+(+k.jumlah||0),0));
  $('kasKeluar').textContent=rp(db.kas.filter(k=>k.jenis==='keluar').reduce((s,k)=>s+(+k.jumlah||0),0));
  $('kasSaldo').textContent=rp(saldoKas());
+ const adaBayar=db.pembayaran.some(p=>p.status==='terkonfirmasi');
+ $('kasPenjelasan').textContent=(!adaBayar&&!db.kas.length)
+  ?'Masih Rp0 karena belum ada pembayaran iuran tercatat. Catat pembayaran warga di atas, angka ini berubah otomatis.'
+  :'Saldo '+rp(saldoKas())+' = iuran terkumpul '+rp(totalIuranTerkumpul())+' + pemasukan lain '+rp(db.kas.filter(k=>k.jenis==='masuk').reduce((s,k)=>s+(+k.jumlah||0),0))+' - pengeluaran '+rp(db.kas.filter(k=>k.jenis==='keluar').reduce((s,k)=>s+(+k.jumlah||0),0))+'.';
  $('daftarKas').innerHTML=db.kas.slice().sort((a,b)=>String(b.tanggal).localeCompare(String(a.tanggal)))
   .map(k=>'<div class="item"><b>'+(k.jenis==='masuk'?'+':'−')+rp(k.jumlah)+'</b> · '+esc(k.keterangan)
    +'<br><span class="muted">'+esc(k.tanggal)+' · '+(k.jenis==='masuk'?'Pemasukan lain':'Pengeluaran')+'</span>'
