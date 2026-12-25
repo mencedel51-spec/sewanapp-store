@@ -32,9 +32,9 @@ label{font-size:13px;font-weight:700}
 <div id="daftar"></div></section>
 
 <section class="card"><h2>Riwayat mutasi</h2><div id="riwayat"></div>
-<button class="alt" onclick="unduhCsv()">Unduh riwayat CSV</button></section>
+<button class="alt" onclick="unduhCsv()">Unduh riwayat CSV</button><button class="alt" onclick="bagikanWa()">Daftar kulakan WA</button><button class="alt" onclick="window.print()">Cetak rekap</button></section>
 
-<section class="card"><button class="danger" onclick="resetData()">Hapus semua data di HP ini</button>
+<section class="card"><button class="alt" onclick="hapusContoh()">Hapus data contoh saja</button><button class="danger" onclick="resetData()">Hapus semua data di HP ini</button>
 <p class="muted">Daftar untuk trial 7 hari lewat kartu Akun di atas. Setelah login, data tersinkron antar HP dengan akun yang sama. Hari ke-8 aplikasi menjadi mode lihat saja sampai aktivasi Rp29.000/bulan via WhatsApp, data tidak dihapus.</p></section>
 </main>
 <script>
@@ -46,8 +46,10 @@ if(!Array.isArray(db.mutasi))db.mutasi=[];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function simpan(){localStorage.setItem(KEY,JSON.stringify(db));render();if(window.SewanSync)SewanSync.push()}
 function catat(barang,jenis,jumlah,keterangan){db.mutasi.unshift({id:Date.now()+Math.floor(Math.random()*1000),waktu:new Date().toISOString(),barangId:barang.id,nama:barang.nama,jenis:jenis,jumlah:jumlah,sisa:barang.stok,satuan:barang.satuan,keterangan:keterangan||''})}
+let editId=null;
 function tambah(){const n=nama.value.trim(),stok=Math.max(0,Math.floor(+stokAwal.value||0));
  if(!n)return alert('Isi nama barang.');
+ if(editId!=null){const b=db.barang.find(x=>x.id===editId);if(b){b.nama=n;b.satuan=satuan.value.trim()||'pcs';b.batas=Math.max(0,Math.floor(+batas.value||0));delete b.contoh;if(stok!==b.stok){const selisih=stok-b.stok;b.stok=stok;catat(b,selisih>0?'masuk':'keluar',Math.abs(selisih),'Penyesuaian stok (opname)')}}editId=null;document.querySelector('button[onclick="tambah()"]').textContent='Tambah barang';nama.value=stokAwal.value=satuan.value=batas.value='';simpan();return}
  const b={id:Date.now()+Math.floor(Math.random()*1000),nama:n,stok:stok,satuan:satuan.value.trim()||'pcs',batas:Math.max(0,Math.floor(+batas.value||0))};
  db.barang.push(b);catat(b,'masuk',stok,'Stok awal');
  nama.value=stokAwal.value=satuan.value=batas.value='';simpan()}
@@ -59,11 +61,13 @@ function mutasi(id,arah){
  if(arah<0&&jumlah>b.stok)return alert('Stok hanya '+b.stok+' '+b.satuan+', tidak bisa dikurangi '+jumlah+'.');
  b.stok+=arah*jumlah;catat(b,arah>0?'masuk':'keluar',jumlah,ket.value.trim());simpan()}
 function hapus(id){if(confirm('Hapus barang ini? Riwayat mutasinya tetap tersimpan.')){db.barang=db.barang.filter(b=>b.id!==id);simpan()}}
-function resetData(){if(confirm('Hapus semua data Stok & Gudang di HP ini?')){localStorage.removeItem(KEY);location.reload()}}
+function editBarang(id){const b=db.barang.find(x=>x.id===id);if(!b)return;editId=id;nama.value=b.nama;stokAwal.value=b.stok;satuan.value=b.satuan;batas.value=b.batas;document.querySelector('button[onclick="tambah()"]').textContent='Simpan perubahan / opname';nama.scrollIntoView({behavior:'smooth'})}
+function hapusContoh(){if(!db.barang.some(b=>b.contoh||/^Contoh:/.test(b.nama)))return alert('Data contoh sudah tidak ada.');if(confirm('Hapus data contoh saja?')){db.barang=db.barang.filter(b=>!(b.contoh||/^Contoh:/.test(b.nama)));simpan()}}
+function resetData(){if(confirm('Hapus SEMUA data Stok & Gudang? Bila sudah login, data kosong ini juga tersinkron ke akunmu.')){db={barang:[],mutasi:[]};simpan()}}
 function unduhCsv(){
  const rows=[['Waktu','Barang','Jenis','Jumlah','Sisa stok','Satuan','Keterangan']].concat(db.mutasi.map(m=>[new Date(m.waktu).toLocaleString('id-ID'),m.nama,m.jenis,m.jumlah,m.sisa,m.satuan,m.keterangan]));
  const csv=rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(',')).join('\n');
- const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='riwayat-stok-gudang.csv';a.click();URL.revokeObjectURL(a.href)}
+ unduhCsvShare(csv,'riwayat-stok-gudang.csv','Riwayat Stok & Gudang')}
 function render(){
  const menipis=db.barang.filter(b=>b.stok>0&&b.stok<=b.batas),habis=db.barang.filter(b=>b.stok<=0);
  ringkasan.innerHTML=[['Jenis barang',db.barang.length],['Stok menipis',menipis.length],['Stok habis',habis.length],['Mutasi tercatat',db.mutasi.length]].map(x=>`<div class="stat"><b>${x[1]}</b>${x[0]}</div>`).join('');
@@ -77,10 +81,20 @@ function render(){
   <input id="ket-${b.id}" placeholder="Keterangan (boleh kosong)"></div>
   <div class="row"><button onclick="mutasi(${b.id},1)">Stok masuk +</button>
   <button class="alt" onclick="mutasi(${b.id},-1)">Stok keluar −</button></div>
-  <button class="alt" onclick="hapus(${b.id})">Hapus barang</button></div>`).join('')||'<p class="muted">Tidak ada barang yang cocok.</p>';
+  <div class="row"><button class="alt" onclick="editBarang(${b.id})">Edit / opname</button><button class="alt" onclick="hapus(${b.id})">Hapus barang</button></div></div>`).join('')||'<p class="muted">Tidak ada barang yang cocok.</p>';
  riwayat.innerHTML=db.mutasi.slice(0,30).map(m=>`<div class="item"><b>${esc(m.nama)}</b> <span class="badge">${m.jenis==='masuk'?'Masuk +':'Keluar −'}${m.jumlah} ${esc(m.satuan)}</span><br>
   <span class="muted">${esc(new Date(m.waktu).toLocaleString('id-ID'))} · sisa ${m.sisa} ${esc(m.satuan)}${m.keterangan?' · '+esc(m.keterangan):''}</span></div>`).join('')||'<p class="muted">Belum ada mutasi.</p>';
 }
+
+function unduhCsvShare(csv,namaFile,judul){
+ csv='\ufeff'+csv;
+ try{const f=new File([csv],namaFile,{type:'text/csv'});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:judul}).catch(()=>{});return}}catch(e){}
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+ a.download=namaFile;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+}
+function bagikanWaTeks(teks){window.open('https://wa.me/?text='+encodeURIComponent(teks),'_blank')}
+function bagikanWa(){const perlu=db.barang.filter(b=>b.stok<=b.batas);bagikanWaTeks(['*Daftar kulakan Stok & Gudang*'].concat(perlu.length?perlu.map(b=>'- '+b.nama+': sisa '+b.stok+' '+b.satuan):['Stok aman, belum ada yang menipis.']).join('\n'))}
 render();
 </script><script src="../server-sinkron/config.js"></script><script src="../server-sinkron/sinkron.js"></script>
 <script>SewanSync.init({app:'stok-gudang',storageKey:KEY,get:function(){return db},set:function(d){db=d&&Array.isArray(d.barang)?d:db;if(!Array.isArray(db.mutasi))db.mutasi=[];localStorage.setItem(KEY,JSON.stringify(db));render()}});</script>

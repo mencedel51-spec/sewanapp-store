@@ -9,6 +9,9 @@ input,select{width:100%;padding:11px;margin:5px 0;border:1px solid #cbd5d1;borde
 button{background:var(--e);color:#fff;border:0;padding:10px 13px;border-radius:10px;font-weight:600;margin:3px}button.alt{background:#fff;color:var(--e);border:1px solid var(--e)}button.danger{background:#b42318}
 .row{display:flex;gap:8px}.row>*{flex:1}.item{display:flex;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid #eee}
 .big{font-size:22px;font-weight:800;color:var(--e)}.muted{color:#5b6b72;font-size:14px}.lunas{background:#d9f5ea;color:var(--e);padding:2px 8px;border-radius:99px}.belum{background:#ffe4e0;color:#b42318;padding:2px 8px;border-radius:99px}
+@media(prefers-color-scheme:dark){:root{--e:#20BD91;--d:#eef7f3;--bg:#101d24}
+.card{background:#172A35}input,select{background:#10222b;color:#eef7f3;border-color:#33505d}
+button.alt{background:#172A35}.muted{color:#b8c7cd}.item{border-bottom-color:#33505d}}
 </style></head><body>
 <header><h1>Iuran Warga</h1><p>SewanApp Store · Trial 7 hari · Rp29.000/bulan</p></header>
 <main>
@@ -17,33 +20,48 @@ button{background:var(--e);color:#fff;border:0;padding:10px 13px;border-radius:1
 <section class="card"><h2>Tambah warga</h2>
 <input id="nama" placeholder="Nama warga"><div class="row"><input id="nominal" type="number" inputmode="numeric" placeholder="Iuran per bulan"><input id="wa" inputmode="tel" placeholder="No. WhatsApp (boleh kosong)"></div>
 <button onclick="tambah()">Tambah warga</button></section>
-<section class="card"><h2>Daftar warga</h2><div id="daftar"></div></section>
-<section class="card"><button class="danger" onclick="resetData()">Hapus semua data contoh</button>
-<p class="muted">Daftar untuk trial 7 hari lewat kartu Akun di atas. Setelah login, data tersinkron antar HP dengan akun yang sama. Hari ke-8 aplikasi menjadi mode lihat saja sampai aktivasi Rp29.000/bulan via WhatsApp, data tidak dihapus. Aplikasi web, belum APK.</p></section>
+<section class="card"><h2>Daftar warga</h2><input id="cari" type="search" placeholder="Cari nama warga…" oninput="render()"><select id="saring" onchange="render()"><option value="">Semua</option><option value="lunas">Lunas saja</option><option value="belum">Belum bayar saja</option></select><div id="daftar"></div><button class="alt" onclick="unduhCsv()">Unduh rekap CSV</button><button class="alt" onclick="bagikanWa()">Bagikan rekap WA</button><button class="alt" onclick="window.print()">Cetak rekap</button></section>
+<section class="card"><button class="alt" onclick="hapusContoh()">Hapus data contoh saja</button><button class="danger" onclick="resetData()">Hapus semua data di HP ini</button>
+<p class="muted">Daftar untuk trial 7 hari lewat kartu Akun di atas. Setelah login, data tersinkron antar HP dengan akun yang sama. Hari ke-8 aplikasi menjadi mode lihat saja sampai aktivasi Rp29.000/bulan via WhatsApp, data tidak dihapus. Tersedia juga versi APK dari katalog SewanApp Store.</p></section>
 </main>
 <script>
 const KEY='sewanapp-iuran-v1';
 let db=JSON.parse(localStorage.getItem(KEY)||'null')||{warga:[{id:1,nama:'Contoh: Pak Budi',nominal:20000,wa:''},{id:2,nama:'Contoh: Bu Sari',nominal:20000,wa:''}],bayar:{}};
 const rp=n=>'Rp'+Math.round(n||0).toLocaleString('id-ID');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-bulan.value=new Date().toISOString().slice(0,7);
+bulan.value=new Date().getFullYear()+'-'+String(new Date().getMonth()+1).padStart(2,'0');
 function simpan(){localStorage.setItem(KEY,JSON.stringify(db));render();if(window.SewanSync)SewanSync.push()}
-function tambah(){const n=nama.value.trim(),v=+nominal.value;if(!n||v<=0)return alert('Isi nama dan nominal iuran.');db.warga.push({id:Date.now(),nama:n,nominal:v,wa:wa.value.replace(/\D/g,'')});nama.value=nominal.value=wa.value='';simpan()}
+let editId=null;
+function tambah(){const n=nama.value.trim(),v=+nominal.value;if(!n||v<=0)return alert('Isi nama dan nominal iuran.');if(editId!=null){const w=db.warga.find(x=>x.id===editId);if(w){w.nama=n;w.nominal=v;w.wa=wa.value.replace(/\D/g,'');delete w.contoh}editId=null;document.querySelector('button[onclick="tambah()"]').textContent='Tambah warga';}else db.warga.push({id:Date.now(),nama:n,nominal:v,wa:wa.value.replace(/\D/g,'')});nama.value=nominal.value=wa.value='';simpan()}
+function editWarga(id){const w=db.warga.find(x=>x.id===id);if(!w)return;editId=id;nama.value=w.nama;nominal.value=w.nominal;wa.value=w.wa||'';document.querySelector('button[onclick="tambah()"]').textContent='Simpan perubahan';nama.scrollIntoView({behavior:'smooth'})}
+function hapusContoh(){if(!db.warga.some(w=>w.contoh||/^Contoh:/.test(w.nama)))return alert('Data contoh sudah tidak ada.');if(confirm('Hapus data contoh saja?')){db.warga=db.warga.filter(w=>!(w.contoh||/^Contoh:/.test(w.nama)));simpan()}}
 function kunci(id){return bulan.value+'-'+id}
 function tandai(id){db.bayar[kunci(id)]=!db.bayar[kunci(id)];simpan()}
 function hapus(id){if(confirm('Hapus warga ini?')){db.warga=db.warga.filter(w=>w.id!==id);simpan()}}
-function resetData(){if(confirm('Hapus semua data Iuran di HP ini?')){localStorage.removeItem(KEY);location.reload()}}
+function resetData(){if(confirm('Hapus SEMUA data Iuran Warga? Bila sudah login, data kosong ini juga tersinkron ke akunmu.')){db={warga:[],bayar:{}};simpan()}}
 function render(){
  const lunas=db.warga.filter(w=>db.bayar[kunci(w.id)]),belum=db.warga.filter(w=>!db.bayar[kunci(w.id)]);
  rekap.textContent=rp(lunas.reduce((s,w)=>s+w.nominal,0))+' terkumpul';
  detail.textContent=lunas.length+' lunas · '+belum.length+' belum · tunggakan '+rp(belum.reduce((s,w)=>s+w.nominal,0));
- daftar.innerHTML=db.warga.map(w=>{const ok=!!db.bayar[kunci(w.id)];const pesan=encodeURIComponent('Assalamualaikum '+w.nama+', mengingatkan iuran bulan ini sebesar '+rp(w.nominal)+'. Terima kasih.');
+ const q=(document.getElementById('cari').value||'').toLowerCase(),sf=document.getElementById('saring').value;
+ daftar.innerHTML=db.warga.filter(w=>(!q||w.nama.toLowerCase().includes(q))&&(!sf||(sf==='lunas')===!!db.bayar[kunci(w.id)])).map(w=>{const ok=!!db.bayar[kunci(w.id)];const pesan=encodeURIComponent('Assalamualaikum '+w.nama+', mengingatkan iuran bulan ini sebesar '+rp(w.nominal)+'. Terima kasih.');
   return `<div class="item"><span><b>${esc(w.nama)}</b> <span class="${ok?'lunas':'belum'}">${ok?'Lunas':'Belum'}</span><br><span class="muted">${rp(w.nominal)}/bulan</span></span>
   <span><button class="${ok?'alt':''}" onclick="tandai(${w.id})">${ok?'Batalkan lunas':'Tandai lunas'}</button>
   ${!ok&&w.wa?`<a href="https://wa.me/${w.wa.startsWith('0')?'62'+w.wa.slice(1):w.wa}?text=${pesan}" target="_blank"><button class="alt">Ingatkan WA</button></a>`:''}
-  <button class="alt" onclick="hapus(${w.id})">Hapus</button></span></div>`}).join('')||'<p class="muted">Belum ada warga.</p>';
+  <button class="alt" onclick="editWarga(${w.id})">Edit</button><button class="alt" onclick="hapus(${w.id})">Hapus</button></span></div>`}).join('')||'<p class="muted">Belum ada warga.</p>';
 }
+
+function unduhCsvShare(csv,namaFile,judul){
+ csv='\ufeff'+csv;
+ try{const f=new File([csv],namaFile,{type:'text/csv'});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:judul}).catch(()=>{});return}}catch(e){}
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+ a.download=namaFile;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+}
+function bagikanWaTeks(teks){window.open('https://wa.me/?text='+encodeURIComponent(teks),'_blank')}
+function unduhCsv(){const rows=[['Nama','Iuran','Status bulan '+bulan.value]].concat(db.warga.map(w=>[w.nama,w.nominal,db.bayar[kunci(w.id)]?'Lunas':'Belum']));unduhCsvShare(rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(',')).join('\n'),'rekap-iuran-'+bulan.value+'.csv','Rekap Iuran Warga')}
+function bagikanWa(){const lunas=db.warga.filter(w=>db.bayar[kunci(w.id)]),belum=db.warga.filter(w=>!db.bayar[kunci(w.id)]);bagikanWaTeks(['*Iuran Warga '+bulan.value+'*','Terkumpul: '+rp(lunas.reduce((s,w)=>s+w.nominal,0)),'Lunas ('+lunas.length+'): '+(lunas.map(w=>w.nama).join(', ')||'-'),'Belum ('+belum.length+'): '+(belum.map(w=>w.nama).join(', ')||'-')].join('\n'))}
 render();
 </script><script src="../server-sinkron/config.js"></script><script src="../server-sinkron/sinkron.js"></script>
-<script>SewanSync.init({app:'iuran-warga',storageKey:KEY,get:function(){return db},set:function(d){db=d;localStorage.setItem(KEY,JSON.stringify(db));render()}});</script>
+<script>SewanSync.init({app:'iuran-warga',storageKey:KEY,get:function(){return db},set:function(d){if(d&&Array.isArray(d.warga)){db=d;if(!db.bayar)db.bayar={}}localStorage.setItem(KEY,JSON.stringify(db));render()}});</script>
 </body></html>

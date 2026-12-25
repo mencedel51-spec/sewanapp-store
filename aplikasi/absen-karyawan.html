@@ -32,9 +32,9 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{border-bottom:1px
 <section class="card"><h2>Rekap bulanan</h2>
 <label>Bulan <input id="bulan" type="month" onchange="render()"></label>
 <div id="rekapBulanan"></div>
-<button class="alt" onclick="unduhCsv()">Unduh rekap CSV</button></section>
+<button class="alt" onclick="unduhCsv()">Unduh rekap CSV</button><button class="alt" onclick="bagikanWa()">Bagikan rekap WA</button><button class="alt" onclick="window.print()">Cetak rekap</button></section>
 
-<section class="card"><button class="danger" onclick="resetData()">Hapus semua data di HP ini</button>
+<section class="card"><button class="alt" onclick="hapusContoh()">Hapus data contoh saja</button><button class="danger" onclick="resetData()">Hapus semua data di HP ini</button>
 <p class="muted">Daftar untuk trial 7 hari lewat kartu Akun di atas. Setelah login, data tersinkron antar HP dengan akun yang sama. Hari ke-8 aplikasi menjadi mode lihat saja sampai aktivasi Rp29.000/bulan via WhatsApp, data tidak dihapus.</p></section>
 </main>
 <script>
@@ -49,18 +49,21 @@ tanggal.value=hariIni();bulan.value=hariIni().slice(0,7);
 function simpan(){localStorage.setItem(KEY,JSON.stringify(db));render();if(window.SewanSync)SewanSync.push()}
 function catatan(id){const t=tanggal.value;if(!db.absen[t])db.absen[t]={};if(!db.absen[t][id])db.absen[t][id]={status:'',masuk:'',pulang:''};return db.absen[t][id]}
 function lihat(id){return (db.absen[tanggal.value]||{})[id]||{status:'',masuk:'',pulang:''}}
-function tambah(){const n=nama.value.trim();if(!n)return alert('Isi nama karyawan.');db.karyawan.push({id:Date.now()+Math.floor(Math.random()*1000),nama:n,jabatan:jabatan.value.trim()});nama.value=jabatan.value='';simpan()}
+let editId=null;
+function tambah(){const n=nama.value.trim();if(!n)return alert('Isi nama karyawan.');if(editId!=null){const k=db.karyawan.find(x=>x.id===editId);if(k){k.nama=n;k.jabatan=jabatan.value.trim();delete k.contoh}editId=null;document.querySelector('button[onclick="tambah()"]').textContent='Tambah karyawan';}else db.karyawan.push({id:Date.now()+Math.floor(Math.random()*1000),nama:n,jabatan:jabatan.value.trim()});nama.value=jabatan.value='';simpan()}
+function editKaryawan(id){const k=db.karyawan.find(x=>x.id===id);if(!k)return;editId=id;nama.value=k.nama;jabatan.value=k.jabatan||'';document.querySelector('button[onclick="tambah()"]').textContent='Simpan perubahan';nama.scrollIntoView({behavior:'smooth'})}
+function hapusContoh(){if(!db.karyawan.some(k=>k.contoh||/^Contoh:/.test(k.nama)))return alert('Data contoh sudah tidak ada.');if(confirm('Hapus data contoh saja?')){db.karyawan=db.karyawan.filter(k=>!(k.contoh||/^Contoh:/.test(k.nama)));simpan()}}
 function jamSekarang(){const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
 function absenMasuk(id){const a=catatan(id);a.masuk=jamSekarang();if(!a.status)a.status='hadir';simpan()}
 function absenPulang(id){const a=catatan(id);a.pulang=jamSekarang();if(!a.status)a.status='hadir';simpan()}
 function ubah(id,field,value){catatan(id)[field]=value;simpan()}
 function hapus(id){if(confirm('Hapus karyawan ini? Riwayat absensinya tetap tersimpan.')){db.karyawan=db.karyawan.filter(k=>k.id!==id);simpan()}}
-function resetData(){if(confirm('Hapus semua data Absen Karyawan di HP ini?')){localStorage.removeItem(KEY);location.reload()}}
+function resetData(){if(confirm('Hapus SEMUA data Absen Karyawan? Bila sudah login, data kosong ini juga tersinkron ke akunmu.')){db={karyawan:[],absen:{}};simpan()}}
 function hitungBulan(id){const h={hadir:0,terlambat:0,izin:0,sakit:0};Object.keys(db.absen).filter(t=>t.startsWith(bulan.value)).forEach(t=>{const a=db.absen[t][id];if(a&&h[a.status]!=null)h[a.status]++});return h}
 function unduhCsv(){
  const rows=[['Nama','Jabatan','Hadir','Terlambat','Izin','Sakit']].concat(db.karyawan.map(k=>{const h=hitungBulan(k.id);return[k.nama,k.jabatan||'',h.hadir,h.terlambat,h.izin,h.sakit]}));
  const csv=rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(',')).join('\n');
- const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='rekap-absen-karyawan-'+bulan.value+'.csv';a.click();URL.revokeObjectURL(a.href);
+ unduhCsvShare(csv,'rekap-absen-karyawan-'+bulan.value+'.csv','Rekap Absen Karyawan');
 }
 function render(){
  const hitung={hadir:0,terlambat:0,izin:0,sakit:0,belum:0};
@@ -76,11 +79,21 @@ function render(){
    ${['hadir','terlambat','izin','sakit'].map(s=>`<option value="${s}" ${a.status===s?'selected':''}>${s[0].toUpperCase()+s.slice(1)}</option>`).join('')}</select></label>
   <label>Jam masuk<input type="time" value="${esc(a.masuk)}" onchange="ubah(${k.id},'masuk',this.value)"></label>
   <label>Jam pulang<input type="time" value="${esc(a.pulang)}" onchange="ubah(${k.id},'pulang',this.value)"></label></div>
-  <button class="alt" onclick="hapus(${k.id})">Hapus karyawan</button></div>`}).join('')||'<p class="muted">Tidak ada karyawan yang cocok.</p>';
+  <div class="row"><button class="alt" onclick="editKaryawan(${k.id})">Edit</button><button class="alt" onclick="hapus(${k.id})">Hapus karyawan</button></div></div>`}).join('')||'<p class="muted">Tidak ada karyawan yang cocok.</p>';
  rekapBulanan.innerHTML=db.karyawan.length?'<table><tr><th>Karyawan</th><th>Hadir</th><th>Terlambat</th><th>Izin</th><th>Sakit</th></tr>'+
   db.karyawan.map(k=>{const h=hitungBulan(k.id);return `<tr><td><b>${esc(k.nama)}</b><br><span class="muted">${esc(k.jabatan||'')}</span></td><td>${h.hadir}</td><td>${h.terlambat}</td><td>${h.izin}</td><td>${h.sakit}</td></tr>`}).join('')+'</table>'
   :'<p class="muted">Belum ada karyawan.</p>';
 }
+
+function unduhCsvShare(csv,namaFile,judul){
+ csv='\ufeff'+csv;
+ try{const f=new File([csv],namaFile,{type:'text/csv'});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:judul}).catch(()=>{});return}}catch(e){}
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+ a.download=namaFile;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+}
+function bagikanWaTeks(teks){window.open('https://wa.me/?text='+encodeURIComponent(teks),'_blank')}
+function bagikanWa(){const baris=['*Absen Karyawan '+tanggal.value+'*'];db.karyawan.forEach(k=>{const a=lihat(k.id);baris.push('- '+k.nama+': '+(a.status||'belum absen')+(a.masuk?' masuk '+a.masuk:'')+(a.pulang?' pulang '+a.pulang:''))});bagikanWaTeks(baris.join('\n'))}
 render();
 </script><script src="../server-sinkron/config.js"></script><script src="../server-sinkron/sinkron.js"></script>
 <script>SewanSync.init({app:'absen-karyawan',storageKey:KEY,get:function(){return db},set:function(d){db=d&&Array.isArray(d.karyawan)?d:db;if(!db.absen)db.absen={};localStorage.setItem(KEY,JSON.stringify(db));render()}});</script>

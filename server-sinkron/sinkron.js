@@ -27,7 +27,7 @@ window.SewanSync = (function () {
       main.insertBefore(sec, main.firstChild); return;
     }
     sec.innerHTML = '<h2>Akun &amp; sinkron antar HP</h2>' +
-      '<p class="muted" id="syncStatus">Belum login. Login dengan email yang sama di HP lain agar data sama.</p>' +
+      '<p class="muted" id="syncStatus">Memuat layanan sinkron… Bila sudah termuat, login dengan email yang sama di HP lain agar data sama.</p>' +
       '<div id="syncForm"><input id="syncEmail" type="email" placeholder="Email">' +
       '<input id="syncPass" type="password" placeholder="Kata sandi (min. 6 huruf)">' +
       '<div class="row"><button id="syncLogin">Login</button>' +
@@ -38,6 +38,7 @@ window.SewanSync = (function () {
     sec.querySelector('#syncLogin').onclick = function () { auth(false, sec); };
     sec.querySelector('#syncDaftar').onclick = function () { auth(true, sec); };
     sec.querySelector('#syncKeluar').onclick = function () {
+      if (!sb) { location.reload(); return; }
       sb.auth.signOut().then(function () { location.reload(); });
     };
   }
@@ -46,6 +47,7 @@ window.SewanSync = (function () {
     var email = sec.querySelector('#syncEmail').value.trim();
     var pass = sec.querySelector('#syncPass').value;
     if (!email || pass.length < 6) return alert('Isi email dan kata sandi min. 6 huruf.');
+    if (!sb) { setStatus('Layanan sinkron belum termuat. Periksa internet, tunggu sebentar, lalu coba lagi. Data lokal tetap aman.'); return; }
     setStatus(daftar ? 'Mendaftar…' : 'Login…');
     var p = daftar ? sb.auth.signUp({ email: email, password: pass })
                    : sb.auth.signInWithPassword({ email: email, password: pass });
@@ -147,6 +149,7 @@ window.SewanSync = (function () {
       if (!CONFIG.url || !CONFIG.anonKey) return;
       loadLib().then(function () {
         sb = window.supabase.createClient(CONFIG.url, CONFIG.anonKey);
+        setStatus('Belum login. Login dengan email yang sama di HP lain agar data sama.');
         sb.auth.getSession().then(function (r) {
           if (r.data && r.data.session) {
             var sec = statusEl && statusEl.closest('section');
