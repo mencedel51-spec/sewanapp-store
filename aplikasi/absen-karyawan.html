@@ -44,12 +44,31 @@ p,h1,h2,h3,b,span,label{overflow-wrap:anywhere}
 .pantau-kartu{border:1px solid var(--line);border-radius:12px;padding:12px;margin:8px 0}
 .pantau-atas{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:none;color:var(--d);border:0;padding:0;margin:0;font-size:16px}
 .foto-kecil{width:64px;max-width:28vw;border-radius:8px;border:1px solid var(--line);cursor:pointer}
+
+.kabar-teks{width:100%;padding:11px;margin:5px 0;border:1px solid var(--line);border-radius:10px;font-size:15px;background:var(--soft);color:var(--d);font-family:inherit;white-space:pre-wrap;overflow-wrap:anywhere}
+.laporan-kosong{border:1px dashed var(--line);border-radius:12px;padding:14px;text-align:center;color:var(--muted)}
 </style><script src="../dialog.js?v=20261225d"></script><script src="../berkas.js?v=20261225d"></script></head><body>
 <header><h1>Absen Karyawan</h1><p id="namaPerusahaanHeader">SewanApp Store · Trial 7 hari · Rp29.000/bulan</p></header>
 <main>
 <section class="card"><h2>Absensi hari ini</h2>
 <label>Tanggal absensi <input id="tanggal" type="date" onchange="render()"></label>
 <div class="stats" id="rekapHarian"></div></section>
+
+
+<section class="card" id="kabarAbsensi"><h2>Kabar absensi siap kirim WhatsApp</h2>
+<p class="muted">Kabar di bawah terbentuk <b>otomatis</b> dari absensi tanggal terpilih di atas. Tidak perlu mengetik manual.</p>
+<label>Nomor WhatsApp bos/admin tujuan <input id="waKabar" type="tel" inputmode="tel" placeholder="Contoh: 081234567890 (boleh kosong)"></label>
+<button class="alt" onclick="simpanWaKabar()">Simpan nomor tujuan</button>
+<textarea id="teksKabar" class="kabar-teks" rows="13" readonly aria-label="Kabar absensi siap kirim"></textarea>
+<div class="row"><button onclick="kirimKabarWa()">Kirim kabar ke WhatsApp</button><button class="alt" onclick="salinKabar()">Salin kabar</button><button class="alt" onclick="bagikanKabar()">Bagikan kabar</button></div>
+<p class="muted">Kabarnya otomatis, pengirimannya tetap perlu ketuk <b>Kirim kabar ke WhatsApp</b> lalu kirim di WhatsApp. WhatsApp tidak bisa dikirim diam-diam tanpa persetujuanmu.</p></section>
+
+<section class="card" id="laporanOtomatis"><h2>Laporan otomatis — harian, mingguan, bulanan</h2>
+<p class="muted">Laporan terhitung <b>otomatis</b> dari data absensi, tidak perlu dibuat manual. Harian mengikuti tanggal absensi, mingguan Senin–Minggu pada minggu tanggal itu, bulanan mengikuti bulan rekap di bawah.</p>
+<div class="row"><label>Periode laporan <select id="laporanPeriode" onchange="render()"><option value="harian">Harian</option><option value="mingguan">Mingguan</option><option value="bulanan">Bulanan</option></select></label>
+<label>Karyawan <select id="laporanOrang" onchange="render()"></select></label></div>
+<div id="isiLaporanOtomatis"></div>
+<div class="row"><button class="alt" onclick="unduhCsvLaporan()">Unduh CSV laporan</button><button class="alt" onclick="kirimLaporanWa()">Kirim laporan ke WhatsApp</button><button class="alt" onclick="cetakLaporan()">Cetak laporan</button></div></section>
 
 <section class="card"><h2>Pengaturan perusahaan</h2>
 <label>Nama perusahaan <input id="perusahaan" placeholder="Contoh: PT Sewan Sejahtera"></label>
@@ -97,7 +116,7 @@ const rp=n=>'Rp'+Math.round(Number(n)||0).toLocaleString('id-ID');
 let db;
 try{db=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){db=null}
 if(!db||!Array.isArray(db.karyawan))db={karyawan:[{id:1,nama:'Contoh: Budi Santoso',jabatan:'Kasir',bergabung:hariIni()},{id:2,nama:'Contoh: Sari Wulandari',jabatan:'Admin',bergabung:hariIni()}],absen:{},pengaturan:{perusahaan:'',jamPulangNormal:'17:00',tarifLembur:15000}};
-function lengkapiDb(){if(!db.absen)db.absen={};if(!db.pengaturan)db.pengaturan={perusahaan:'',jamPulangNormal:'17:00',tarifLembur:15000};if(db.pengaturan.tarifLembur==null)db.pengaturan.tarifLembur=15000;if(!db.pengaturan.jamPulangNormal)db.pengaturan.jamPulangNormal='17:00';if(db.pengaturan.perusahaan==null)db.pengaturan.perusahaan=''}
+function lengkapiDb(){if(!db.absen)db.absen={};if(!db.pengaturan)db.pengaturan={perusahaan:'',jamPulangNormal:'17:00',tarifLembur:15000};if(db.pengaturan.tarifLembur==null)db.pengaturan.tarifLembur=15000;if(!db.pengaturan.jamPulangNormal)db.pengaturan.jamPulangNormal='17:00';if(db.pengaturan.perusahaan==null)db.pengaturan.perusahaan='';if(db.pengaturan.waKabar==null)db.pengaturan.waKabar=''}
 lengkapiDb();
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 tanggal.value=hariIni();bulan.value=hariIni().slice(0,7);bergabung.value=hariIni();
@@ -179,6 +198,101 @@ function unduhCsvPantau(){
 }
 function bagikanWaTeks(teks){window.open('https://wa.me/?text='+encodeURIComponent(teks),'_blank')}
 function bagikanWa(){const baris=['*Absen Karyawan '+tanggal.value+'*'];if(db.pengaturan.perusahaan)baris.push(db.pengaturan.perusahaan);aktif().forEach(k=>{const a=lihat(k.id);baris.push('- '+k.nama+': '+(a.status||'belum absen')+(a.masuk?' masuk '+a.masuk:'')+(a.pulang?' pulang '+a.pulang:'')+(jamLembur(a)?' lembur '+jamLembur(a)+' jam ('+rp(nominalLembur(a))+')':''))});bagikanWaTeks(baris.join('\n'))}
+
+/* ===== Kabar absensi WhatsApp + laporan otomatis ===== */
+const STATUS_LABEL={hadir:'Hadir',terlambat:'Terlambat',izin:'Izin',sakit:'Sakit',alpa:'Alpa',cuti:'Cuti',belum:'Belum absen'};
+function tanggalIndo(t){const d=new Date(t+'T00:00:00');return isNaN(d)?t:d.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}
+function geserTanggal(t,n){const d=new Date(t+'T00:00:00');d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function rentangLaporan(){
+ const periode=laporanPeriode.value||'harian';
+ if(periode==='mingguan'){const d=new Date(tanggal.value+'T00:00:00');const senin=geserTanggal(tanggal.value,-((d.getDay()+6)%7));const minggu=geserTanggal(senin,6);
+  return{periode,mulai:senin,selesai:minggu,label:'Mingguan '+tanggalIndo(senin)+' – '+tanggalIndo(minggu)}}
+ if(periode==='bulanan'){const b=bulan.value||hariIni().slice(0,7);const akhir=new Date(+b.slice(0,4),+b.slice(5,7),0).getDate();
+  return{periode,mulai:b+'-01',selesai:b+'-'+String(akhir).padStart(2,'0'),label:'Bulanan '+new Date(b+'-01T00:00:00').toLocaleDateString('id-ID',{month:'long',year:'numeric'})}}
+ return{periode,mulai:tanggal.value,selesai:tanggal.value,label:'Harian '+tanggalIndo(tanggal.value)};
+}
+function daftarTanggalRentang(r){const out=[];let t=r.mulai;while(t<=r.selesai){out.push(t);t=geserTanggal(t,1)}return out}
+function ringkasanOrang(k,r){
+ const h={hadir:0,terlambat:0,izin:0,sakit:0,alpa:0,cuti:0,belum:0,jam:0,lemburJam:0,lemburNominal:0};
+ daftarTanggalRentang(r).forEach(t=>{const a=(db.absen[t]||{})[k.id];
+  if(a&&h[a.status]!=null)h[a.status]++;else h.belum++;
+  if(a&&a.masuk&&a.pulang){const d=menit(a.pulang)-menit(a.masuk);if(d>0)h.jam+=d/60}
+  if(a){h.lemburJam+=jamLembur(a);h.lemburNominal+=nominalLembur(a)}});
+ h.jam=Math.round(h.jam*10)/10;h.lemburJam=Math.round(h.lemburJam*100)/100;h.lemburNominal=Math.round(h.lemburNominal);return h;
+}
+function orangLaporan(){const v=laporanOrang.value;return v?db.karyawan.filter(k=>String(k.id)===v):aktif()}
+function teksKabarAbsensi(){
+ const baris=['*Kabar Absensi Karyawan*'];
+ if(db.pengaturan.perusahaan)baris.push(db.pengaturan.perusahaan);
+ baris.push(tanggalIndo(tanggal.value),'');
+ const list=aktif();
+ if(!list.length){baris.push('Belum ada karyawan aktif. Tambahkan karyawan dulu di aplikasi Absen Karyawan.');return baris.join('\n')}
+ const perStatus={};Object.keys(STATUS_LABEL).forEach(st=>perStatus[st]=[]);
+ list.forEach(k=>{const a=lihat(k.id);const st=STATUS_LABEL[a.status]?a.status:'belum';
+  let ket=k.nama+(k.jabatan?' ('+k.jabatan+')':'');
+  if(a.masuk||a.pulang)ket+=' — masuk '+(a.masuk||'-')+', pulang '+(a.pulang||'-');
+  if(jamLembur(a))ket+=' — lembur '+jamLembur(a)+' jam ('+rp(nominalLembur(a))+')';
+  perStatus[st].push(ket)});
+ baris.push('Ringkasan: '+Object.keys(STATUS_LABEL).map(st=>STATUS_LABEL[st]+' '+perStatus[st].length).join(' · '),'');
+ Object.keys(STATUS_LABEL).forEach(st=>{baris.push('*'+STATUS_LABEL[st]+' ('+perStatus[st].length+')*');
+  if(perStatus[st].length)perStatus[st].forEach(n=>baris.push('- '+n));else baris.push('-');baris.push('')});
+ const totalLembur=list.reduce((x,k)=>x+nominalLembur(lihat(k.id)),0);
+ if(totalLembur)baris.push('Total uang lembur hari ini: '+rp(totalLembur));
+ baris.push('Dikirim dari aplikasi Absen Karyawan — SewanApp Store');
+ return baris.join('\n').replace(/\n{3,}/g,'\n\n');
+}
+function simpanWaKabar(){db.pengaturan.waKabar=waKabar.value.trim();simpan();
+ sewanAlert(db.pengaturan.waKabar?'Nomor WhatsApp tujuan kabar tersimpan: '+db.pengaturan.waKabar:'Nomor tujuan dikosongkan. Kabar akan dibuka di WhatsApp untuk memilih penerima.')}
+function kirimWaKeTujuan(teks){const n=nomorWa(db.pengaturan.waKabar||waKabar.value);
+ window.open('https://wa.me/'+n+'?text='+encodeURIComponent(teks),'_blank')}
+function kirimKabarWa(){kirimWaKeTujuan(teksKabarAbsensi())}
+function salinTeksKabar(teks){
+ function manual(){sewanAlert('Salin teks ini:\n\n'+teks)}
+ if(navigator.clipboard&&navigator.clipboard.writeText)
+  navigator.clipboard.writeText(teks).then(()=>sewanAlert('Kabar absensi sudah disalin. Tempel di WhatsApp atau aplikasi lain.'),manual);
+ else manual();
+}
+function salinKabar(){salinTeksKabar(teksKabarAbsensi())}
+function bagikanTeksKabar(judul,teks){
+ if(window.SewanAndroid&&SewanAndroid.shareText){try{SewanAndroid.shareText(judul,teks);return}catch(e){}}
+ if(navigator.share){navigator.share({title:judul,text:teks}).catch(()=>{});return}
+ salinTeksKabar(teks);
+}
+function bagikanKabar(){bagikanTeksKabar('Kabar Absensi Karyawan',teksKabarAbsensi())}
+function teksLaporanOtomatis(){
+ const r=rentangLaporan();const list=orangLaporan();
+ const baris=['*Laporan Otomatis Absen Karyawan*'];
+ if(db.pengaturan.perusahaan)baris.push(db.pengaturan.perusahaan);
+ baris.push(r.label,'');
+ if(!list.length){baris.push('Laporan kosong: belum ada karyawan pada periode ini.');return baris.join('\n')}
+ list.forEach(k=>{const h=ringkasanOrang(k,r);
+  baris.push('- '+k.nama+(k.jabatan?' ('+k.jabatan+')':'')+': hadir '+h.hadir+', terlambat '+h.terlambat+', izin '+h.izin+', sakit '+h.sakit+', alpa '+h.alpa+', cuti '+h.cuti+', belum absen '+h.belum+', jam kerja '+h.jam+', lembur '+h.lemburJam+' jam ('+rp(h.lemburNominal)+')')});
+ baris.push('','Laporan terbentuk otomatis dari aplikasi Absen Karyawan — SewanApp Store');
+ return baris.join('\n');
+}
+function unduhCsvLaporan(){
+ const r=rentangLaporan();const list=orangLaporan();
+ const rows=[['Perusahaan',db.pengaturan.perusahaan||''],['Laporan otomatis',r.label],['Mulai',r.mulai],['Selesai',r.selesai],[],
+  ['Nama','Jabatan','Nomor telepon','Hadir','Terlambat','Izin','Sakit','Alpa','Cuti','Belum absen','Jam kerja','Lembur (jam)','Uang lembur']];
+ if(list.length)list.forEach(k=>{const h=ringkasanOrang(k,r);
+  rows.push([k.nama,k.jabatan||'',k.telepon||'',h.hadir,h.terlambat,h.izin,h.sakit,h.alpa,h.cuti,h.belum,h.jam,h.lemburJam,h.lemburNominal])});
+ else rows.push(['Laporan kosong: belum ada karyawan pada periode ini']);
+ sewanUnduhCsv(barisCsv(rows),'laporan-otomatis-absen-karyawan-'+r.periode+'-'+r.mulai+'.csv','Laporan Otomatis Absen Karyawan');
+}
+function kirimLaporanWa(){kirimWaKeTujuan(teksLaporanOtomatis())}
+function cetakLaporan(){sewanCetak('Laporan Otomatis Absen Karyawan '+rentangLaporan().label)}
+function renderKabarLaporan(){
+ if(document.activeElement!==waKabar)waKabar.value=db.pengaturan.waKabar||'';
+ teksKabar.value=teksKabarAbsensi();
+ const pilihan=laporanOrang.value;
+ laporanOrang.innerHTML='<option value="">Semua karyawan aktif</option>'+db.karyawan.map(k=>`<option value="${k.id}" ${String(k.id)===pilihan?'selected':''}>${esc(k.nama)}${k.resign?' (resign)':''}</option>`).join('');
+ const r=rentangLaporan();const list=orangLaporan();
+ isiLaporanOtomatis.innerHTML='<p class="muted"><b>'+esc(r.label)+'</b> · terbentuk otomatis, siap diunduh/dicetak/dikirim.</p>'
+  +(list.length?list.map(k=>{const h=ringkasanOrang(k,r);return `<div class="rekap-kartu"><b>${esc(k.nama)}</b>${labelBaru(k)}${k.resign?' <span class="badge">Resign</span>':''}<br><span class="muted">${esc(k.jabatan||'Tanpa jabatan')}</span>
+   <div class="rekap-grid">${[['Hadir',h.hadir],['Terlambat',h.terlambat],['Izin',h.izin],['Sakit',h.sakit],['Alpa',h.alpa],['Cuti',h.cuti],['Belum absen',h.belum],['Jam kerja',h.jam],['Lembur jam',h.lemburJam],['Uang lembur',rp(h.lemburNominal)]].map(x=>`<div><b>${x[1]}</b>${x[0]}</div>`).join('')}</div></div>`}).join('')
+  :'<div class="laporan-kosong"><b>Laporan kosong.</b><br>Belum ada karyawan pada periode ini. Tambahkan karyawan dan tandai absensinya, laporan akan terisi otomatis.</div>');
+}
+
 window.addEventListener('sewan-sync-status',()=>render());
 function renderPantau(){
  const q=pantauCari.value.trim().toLowerCase();
@@ -200,6 +314,7 @@ function render(){
  aktif().forEach(k=>{const s=lihat(k.id).status;if(hitung[s]!=null)hitung[s]++;else hitung.belum++});
  rekapHarian.innerHTML=[['Hadir',hitung.hadir],['Terlambat',hitung.terlambat],['Izin',hitung.izin],['Sakit',hitung.sakit],['Alpa',hitung.alpa],['Cuti',hitung.cuti],['Belum absen',hitung.belum],['Resign',db.karyawan.filter(k=>k.resign).length]].map(x=>`<div class="stat"><b>${x[1]}</b>${x[0]}</div>`).join('');
  renderPantau();
+ renderKabarLaporan();
  const q=cari.value.trim().toLowerCase();
  cari.style.display=detailId==null?'':'none';
  if(detailId!=null){
