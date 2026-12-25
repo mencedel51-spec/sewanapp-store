@@ -34,9 +34,12 @@ p,h1,h2,h3,b,span,label{overflow-wrap:anywhere}
 .rekap-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(76px,1fr));gap:6px;margin-top:8px}
 .rekap-grid div{background:var(--soft);border-radius:9px;padding:7px;text-align:center;font-size:13px}
 .rekap-grid b{display:block;font-size:17px;color:var(--e)}
+.kegiatan-hari-ini{border:2px solid var(--mint);background:var(--soft)}
+.kegiatan-terdekat{outline:2px dashed var(--mint)}
+textarea{width:100%;padding:11px;margin:5px 0;border:1px solid var(--line);border-radius:10px;font-size:16px;background:var(--input);color:var(--d);font-family:inherit}
 .foto-tersimpan{background:var(--soft);border:1px solid var(--mint);border-radius:10px;padding:10px;margin:8px 0;font-weight:700;color:var(--e)}
 </style><script src="../dialog.js?v=20261225d"></script><script src="../berkas.js?v=20261225d"></script></head><body>
-<header><h1>Absen Murid</h1><p>SewanApp Store · Trial 7 hari · Rp29.000/bulan</p></header>
+<header><h1>Absen Murid</h1><p id="namaSekolahTampil">SewanApp Store · Trial 7 hari · Rp29.000/bulan</p></header>
 <main>
 <section class="card"><h2>Absensi hari ini</h2>
 <label>Tanggal absensi <input id="tanggal" type="date" onchange="render()"></label>
@@ -58,6 +61,26 @@ p,h1,h2,h3,b,span,label{overflow-wrap:anywhere}
 <div id="rekapBulanan"></div>
 <button class="alt" onclick="unduhCsv()">Unduh rekap CSV semua murid</button><button class="alt" onclick="bagikanWaRekap()">Bagikan rekap WA semua murid</button><button class="alt" onclick="cetakRekap()">Cetak rekap</button></section>
 
+<section class="card" id="rencanaKegiatan"><h2>Rencana Kegiatan Sekolah</h2>
+<label>Nama sekolah <input id="namaSekolah" placeholder="Misalnya SD Negeri Sewan 1"></label>
+<button class="alt" onclick="simpanNamaSekolah()">Simpan nama sekolah</button>
+<h3 id="judulFormKegiatan">Tambah kegiatan</h3>
+<input id="kJudul" placeholder="Judul kegiatan, misalnya Upacara Bendera">
+<label>Tanggal kegiatan <input id="kTanggal" type="date"></label>
+<div class="row"><label>Jam mulai <input id="kMulai" type="time"></label><label>Jam selesai <input id="kSelesai" type="time"></label></div>
+<input id="kKelas" placeholder="Kelas / peserta, misalnya Semua kelas">
+<input id="kTempat" placeholder="Tempat, misalnya Lapangan sekolah">
+<input id="kPj" placeholder="Penanggung jawab">
+<textarea id="kKeterangan" rows="2" placeholder="Keterangan (boleh kosong)"></textarea>
+<label>Status <select id="kStatus"><option value="rencana">Rencana</option><option value="berlangsung">Berlangsung</option><option value="selesai">Selesai</option><option value="batal">Batal</option></select></label>
+<div class="row"><button id="btnSimpanKegiatan" onclick="simpanKegiatan()">Tambah kegiatan</button><button class="alt" id="btnBatalEditKegiatan" onclick="batalEditKegiatan()" style="display:none">Batal edit</button></div>
+<h3>Daftar kegiatan</h3>
+<input id="cariKegiatan" type="search" placeholder="Cari judul, kelas, tempat, penanggung jawab…" oninput="render()">
+<div class="row"><label>Saring status <select id="filterStatusKegiatan" onchange="render()"><option value="">Semua status</option><option value="rencana">Rencana</option><option value="berlangsung">Berlangsung</option><option value="selesai">Selesai</option><option value="batal">Batal</option></select></label>
+<label>Saring bulan <input id="filterBulanKegiatan" type="month" onchange="render()"></label></div>
+<div id="daftarKegiatan"></div>
+<div class="row"><button class="alt" onclick="bagikanWaKegiatan()">Bagikan rencana WA ke orang tua</button><button class="alt" onclick="unduhCsvKegiatan()">Unduh CSV kegiatan</button><button class="alt" onclick="cetakKegiatan()">Cetak rencana kegiatan</button></div></section>
+
 <section class="card"><button class="alt" onclick="hapusContoh()">Hapus data contoh saja</button><button class="danger" onclick="resetData()">Hapus semua data di HP ini</button>
 <p class="muted">Daftar untuk trial 7 hari lewat kartu Akun di atas. Setelah login, data tersinkron antar HP dengan akun yang sama. Hari ke-8 aplikasi menjadi mode lihat saja sampai aktivasi Rp29.000/bulan via WhatsApp, data tidak dihapus.</p></section>
 </main>
@@ -67,11 +90,11 @@ const hariIni=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMon
 let db;
 try{db=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){db=null}
 if(!db||!Array.isArray(db.murid))db={murid:[{id:1,nama:'Contoh: Aisyah Putri',kelas:'4A'},{id:2,nama:'Contoh: Rizki Pratama',kelas:'4A'}],absen:{}};
-if(!db.absen)db.absen={};if(!db.foto)db.foto={};
+if(!db.absen)db.absen={};if(!db.foto)db.foto={};if(!Array.isArray(db.kegiatan))db.kegiatan=[];if(typeof db.sekolah!=='string')db.sekolah='';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-tanggal.value=hariIni();bulan.value=hariIni().slice(0,7);
+tanggal.value=hariIni();bulan.value=hariIni().slice(0,7);kTanggal.value=hariIni();
 function simpan(){localStorage.setItem(KEY,JSON.stringify(db));render();if(window.SewanSync)SewanSync.push()}
-let editId=null,detailId=null,rekapDetailId=null;
+let editId=null,detailId=null,rekapDetailId=null,editKegiatanId=null;
 function tambah(){const n=nama.value.trim(),k=kelas.value.trim();if(!n||!k)return sewanAlert('Isi nama murid dan kelas.');if(editId!=null){const m=db.murid.find(x=>x.id===editId);if(m){m.nama=n;m.kelas=k;m.wa=waOrtu.value.replace(/\D/g,'');delete m.contoh}editId=null;document.querySelector('button[onclick="tambah()"]').textContent='Tambah murid';}else db.murid.push({id:Date.now()+Math.floor(Math.random()*1000),nama:n,kelas:k,wa:waOrtu.value.replace(/\D/g,'')});nama.value=waOrtu.value='';simpan()}
 function editMurid(id){const m=db.murid.find(x=>x.id===id);if(!m)return;editId=id;nama.value=m.nama;kelas.value=m.kelas;waOrtu.value=m.wa||'';document.querySelector('button[onclick="tambah()"]').textContent='Simpan perubahan';nama.scrollIntoView({behavior:'smooth'})}
 function semuaHadir(){const t=tanggal.value;if(!db.absen[t])db.absen[t]={};db.murid.filter(m=>!filterKelas.value||m.kelas===filterKelas.value).forEach(m=>{if(!db.absen[t][m.id])db.absen[t][m.id]='hadir'});simpan()}
@@ -82,14 +105,14 @@ function fotoHadir(id){const m=db.murid.find(x=>x.id===id);if(!m)return;AbsenFot
 function hapusFoto(id){sewanConfirm('Hapus foto absen murid ini?',()=>{if(db.foto[tanggal.value])delete db.foto[tanggal.value][id];simpan()})}
 function tandai(id,status){const t=tanggal.value;if(!db.absen[t])db.absen[t]={};db.absen[t][id]=db.absen[t][id]===status?'':status;simpan()}
 function hapus(id){sewanConfirm('Hapus murid ini? Riwayat absensinya tetap tersimpan.',()=>{db.murid=db.murid.filter(m=>m.id!==id);if(detailId===id)detailId=null;if(rekapDetailId===id)rekapDetailId=null;simpan()})}
-function resetData(){sewanConfirm('Hapus SEMUA data Absen Murid? Bila sudah login, data kosong ini juga tersinkron ke akunmu.',()=>{db={murid:[],absen:{},foto:{}};detailId=null;rekapDetailId=null;simpan()})}
+function resetData(){sewanConfirm('Hapus SEMUA data Absen Murid? Bila sudah login, data kosong ini juga tersinkron ke akunmu.',()=>{db={murid:[],absen:{},foto:{},kegiatan:[],sekolah:''};detailId=null;rekapDetailId=null;simpan()})}
 function hitungBulan(id){const h={hadir:0,terlambat:0,izin:0,sakit:0,alpa:0};if(!bulan.value)return h;Object.keys(db.absen).filter(t=>t.startsWith(bulan.value)).forEach(t=>{const s=db.absen[t][id];if(h[s]!=null)h[s]++});return h}
 function bukaRekap(id){rekapDetailId=id;render();document.getElementById('rekapBulanan').scrollIntoView({behavior:'smooth'})}
 function kembaliRekap(){rekapDetailId=null;render()}
 function riwayatBulan(id){return Object.keys(db.absen).filter(t=>t.startsWith(bulan.value)&&(db.absen[t]||{})[id]).sort().map(t=>({tanggal:t,status:db.absen[t][id],foto:(db.foto[t]||{})[id]}))}
 function bagikanWaRekap(idPilihan){
  const daftar=idPilihan!=null?db.murid.filter(m=>m.id===idPilihan):db.murid;
- const baris=['*Rekap bulanan Absen Murid '+bulan.value+'*'];
+ const baris=['*Rekap bulanan Absen Murid '+bulan.value+'*'+(db.sekolah?'\n'+db.sekolah:'')];
  daftar.forEach(m=>{const h=hitungBulan(m.id);baris.push('- '+m.nama+' ('+m.kelas+'): hadir '+h.hadir+', terlambat '+h.terlambat+', izin '+h.izin+', sakit '+h.sakit+', alpa '+h.alpa)});
  bagikanWaTeks(baris.join('\n'));
 }
@@ -99,20 +122,82 @@ function unduhCsv(idPilihan){
  if(idPilihan!=null){
   const m=db.murid.find(x=>x.id===idPilihan);if(!m)return sewanAlert('Belum ada data rekap nama ini.');
   const h=hitungBulan(m.id);const tot=h.hadir+h.terlambat+h.izin+h.sakit+h.alpa;
-  const rows=[['Nama',m.nama],['Kelas',m.kelas],['Bulan',bulan.value],['Hadir',h.hadir],['Terlambat',h.terlambat],['Izin',h.izin],['Sakit',h.sakit],['Alpa',h.alpa],['% Hadir',tot?Math.round((h.hadir+h.terlambat)/tot*100):0],[],
+  const rows=[['Sekolah',db.sekolah||''],['Nama',m.nama],['Kelas',m.kelas],['Bulan',bulan.value],['Hadir',h.hadir],['Terlambat',h.terlambat],['Izin',h.izin],['Sakit',h.sakit],['Alpa',h.alpa],['% Hadir',tot?Math.round((h.hadir+h.terlambat)/tot*100):0],[],
   ['Tanggal','Status','Foto hadir']]
   .concat(riwayatBulan(m.id).map(r=>[r.tanggal,r.status||'',r.foto&&r.foto.data?'Ada':'']));
   unduhCsvShare(rows.map(r=>r.map(x=>'"'+String(x??'').replace(/"/g,'""')+'"').join(';')).join('\n'),'rekap-'+m.nama.replace(/[^A-Za-z0-9]+/g,'-')+'-'+bulan.value+'.csv','Rekap '+m.nama);
   return;
  }
- const rows=[['Nama','Kelas','Hadir','Terlambat','Izin','Sakit','Alpa','% Hadir']].concat(db.murid.map(m=>{const h=hitungBulan(m.id);const tot=h.hadir+h.terlambat+h.izin+h.sakit+h.alpa;return[m.nama,m.kelas,h.hadir,h.terlambat,h.izin,h.sakit,h.alpa,tot?Math.round((h.hadir+h.terlambat)/tot*100):0]}));
+ const rows=[['Sekolah',db.sekolah||''],[],['Nama','Kelas','Hadir','Terlambat','Izin','Sakit','Alpa','% Hadir']].concat(db.murid.map(m=>{const h=hitungBulan(m.id);const tot=h.hadir+h.terlambat+h.izin+h.sakit+h.alpa;return[m.nama,m.kelas,h.hadir,h.terlambat,h.izin,h.sakit,h.alpa,tot?Math.round((h.hadir+h.terlambat)/tot*100):0]}));
  const csv=rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(';')).join('\n');
  unduhCsvShare(csv,'rekap-absen-murid-'+bulan.value+'.csv','Rekap Absen Murid');
 }
 function statusFotoTeks(){return window.SewanSync&&SewanSync.sudahLogin()?(SewanSync.statusSinkron()==='tersinkron'?'tersimpan dan tersinkron':SewanSync.statusSinkron()==='gagal'?'tersimpan di HP ini, belum tersinkron':'tersimpan, sedang menyinkronkan…'):'tersimpan di HP ini'}
 function simpanFotoHp(id){const foto=(db.foto[tanggal.value]||{})[id];const m=db.murid.find(x=>x.id===id);if(foto&&foto.data)sewanSimpanFoto(foto.data,'absen-hadir-'+(m?m.nama:'murid').replace(/[^A-Za-z0-9]+/g,'-')+'-'+tanggal.value+'.jpg')}
 window.addEventListener('sewan-sync-status',()=>render());
+
+const STATUS_KEGIATAN={rencana:'Rencana',berlangsung:'Berlangsung',selesai:'Selesai',batal:'Batal'};
+function simpanNamaSekolah(){db.sekolah=namaSekolah.value.trim();simpan();sewanAlert(db.sekolah?'Nama sekolah tersimpan: '+db.sekolah:'Nama sekolah dikosongkan.')}
+function kosongkanFormKegiatan(){kJudul.value=kKelas.value=kTempat.value=kPj.value=kKeterangan.value='';kMulai.value=kSelesai.value='';kTanggal.value=hariIni();kStatus.value='rencana';editKegiatanId=null;judulFormKegiatan.textContent='Tambah kegiatan';btnSimpanKegiatan.textContent='Tambah kegiatan';btnBatalEditKegiatan.style.display='none'}
+function batalEditKegiatan(){kosongkanFormKegiatan();render()}
+function simpanKegiatan(){
+ const judul=kJudul.value.trim();
+ if(!judul)return sewanAlert('Isi judul kegiatan dulu.');
+ if(!kTanggal.value)return sewanAlert('Isi tanggal kegiatan dulu.');
+ if(kMulai.value&&kSelesai.value&&kSelesai.value<kMulai.value)return sewanAlert('Jam selesai tidak boleh sebelum jam mulai.');
+ const data={judul,tanggal:kTanggal.value,mulai:kMulai.value,selesai:kSelesai.value,kelas:kKelas.value.trim(),tempat:kTempat.value.trim(),pj:kPj.value.trim(),keterangan:kKeterangan.value.trim(),status:kStatus.value};
+ if(editKegiatanId!=null){const k=db.kegiatan.find(x=>x.id===editKegiatanId);if(k)Object.assign(k,data)}
+ else db.kegiatan.push(Object.assign({id:Date.now()+Math.floor(Math.random()*1000)},data));
+ kosongkanFormKegiatan();simpan();
+}
+function editKegiatan(id){const k=db.kegiatan.find(x=>x.id===id);if(!k)return;editKegiatanId=id;kJudul.value=k.judul;kTanggal.value=k.tanggal;kMulai.value=k.mulai||'';kSelesai.value=k.selesai||'';kKelas.value=k.kelas||'';kTempat.value=k.tempat||'';kPj.value=k.pj||'';kKeterangan.value=k.keterangan||'';kStatus.value=k.status||'rencana';judulFormKegiatan.textContent='Edit kegiatan';btnSimpanKegiatan.textContent='Simpan perubahan kegiatan';btnBatalEditKegiatan.style.display='';document.getElementById('rencanaKegiatan').scrollIntoView({behavior:'smooth'});render()}
+function hapusKegiatan(id){const k=db.kegiatan.find(x=>x.id===id);sewanConfirm('Hapus kegiatan "'+(k?k.judul:'')+'"?',()=>{db.kegiatan=db.kegiatan.filter(x=>x.id!==id);if(editKegiatanId===id)kosongkanFormKegiatan();simpan()})}
+function ubahStatusKegiatan(id,status){const k=db.kegiatan.find(x=>x.id===id);if(k){k.status=status;simpan()}}
+function kegiatanTersaring(){
+ const q=cariKegiatan.value.trim().toLowerCase();
+ return db.kegiatan.filter(k=>(!filterStatusKegiatan.value||k.status===filterStatusKegiatan.value)
+  &&(!filterBulanKegiatan.value||(k.tanggal||'').startsWith(filterBulanKegiatan.value))
+  &&(!q||[k.judul,k.kelas,k.tempat,k.pj,k.keterangan].join(' ').toLowerCase().includes(q)))
+  .sort((a,b)=>(a.tanggal+(a.mulai||'')).localeCompare(b.tanggal+(b.mulai||'')));
+}
+function teksKegiatan(k){
+ const jam=k.mulai?(k.mulai+(k.selesai?'–'+k.selesai:'')+' WIB'):'';
+ return [k.judul,'Tanggal: '+k.tanggal+(jam?', '+jam:''),k.kelas?'Peserta: '+k.kelas:'',k.tempat?'Tempat: '+k.tempat:'',k.pj?'Penanggung jawab: '+k.pj:'','Status: '+(STATUS_KEGIATAN[k.status]||k.status),k.keterangan?'Keterangan: '+k.keterangan:''].filter(Boolean).join('\n');
+}
+function bagikanWaKegiatan(idPilihan){
+ const daftar=idPilihan!=null?db.kegiatan.filter(k=>k.id===idPilihan):kegiatanTersaring();
+ if(!daftar.length)return sewanAlert('Belum ada rencana kegiatan. Tambahkan kegiatan dulu.');
+ const kepala='*Rencana Kegiatan Sekolah*'+(db.sekolah?'\n'+db.sekolah:'');
+ bagikanWaTeks(kepala+'\n\n'+daftar.map(teksKegiatan).join('\n\n'));
+}
+function unduhCsvKegiatan(){
+ const daftar=kegiatanTersaring();
+ if(!daftar.length)return sewanAlert('Belum ada rencana kegiatan. Tambahkan kegiatan dulu.');
+ const rows=[['Sekolah',db.sekolah||''],[],['Judul','Tanggal','Jam mulai','Jam selesai','Kelas/Peserta','Tempat','Penanggung jawab','Status','Keterangan']]
+  .concat(daftar.map(k=>[k.judul,k.tanggal,k.mulai||'',k.selesai||'',k.kelas||'',k.tempat||'',k.pj||'',STATUS_KEGIATAN[k.status]||k.status,k.keterangan||'']));
+ unduhCsvShare(rows.map(r=>r.map(x=>'"'+String(x??'').replace(/"/g,'""')+'"').join(';')).join('\n'),'rencana-kegiatan-sekolah.csv','Rencana Kegiatan Sekolah');
+}
+function cetakKegiatan(){if(!db.kegiatan.length)return sewanAlert('Belum ada rencana kegiatan. Tambahkan kegiatan dulu.');sewanCetak('Rencana Kegiatan Sekolah'+(db.sekolah?' '+db.sekolah:''))}
+function renderKegiatan(){
+ namaSekolahTampil.textContent=(db.sekolah?db.sekolah+' · ':'')+'SewanApp Store · Trial 7 hari · Rp29.000/bulan';
+ if(document.activeElement!==namaSekolah)namaSekolah.value=db.sekolah||'';
+ const hari=hariIni();
+ const terdekat=db.kegiatan.filter(k=>k.tanggal>hari&&(k.status==='rencana'||k.status==='berlangsung'))
+  .sort((a,b)=>(a.tanggal+(a.mulai||'')).localeCompare(b.tanggal+(b.mulai||'')))[0];
+ const daftar=kegiatanTersaring();
+ daftarKegiatan.innerHTML=daftar.length?daftar.map(k=>{
+  const penanda=k.tanggal===hari?'<span class="badge">Hari ini</span>':(terdekat&&k.id===terdekat.id?'<span class="badge">Kegiatan terdekat</span>':'');
+  const jam=k.mulai?(k.mulai+(k.selesai?'–'+k.selesai:'')+' WIB'):'Jam belum diatur';
+  return `<div class="rekap-kartu ${k.tanggal===hari?'kegiatan-hari-ini':(terdekat&&k.id===terdekat.id?'kegiatan-terdekat':'')}">
+   <b style="font-size:17px">${esc(k.judul)}</b> <span class="badge">${esc(STATUS_KEGIATAN[k.status]||k.status)}</span> ${penanda}<br>
+   <span class="muted">${esc(k.tanggal)} · ${esc(jam)}</span><br>
+   ${k.kelas?`Peserta: ${esc(k.kelas)}<br>`:''}${k.tempat?`Tempat: ${esc(k.tempat)}<br>`:''}${k.pj?`Penanggung jawab: ${esc(k.pj)}<br>`:''}${k.keterangan?`<span class="muted">${esc(k.keterangan)}</span><br>`:''}
+   <label>Status <select onchange="ubahStatusKegiatan(${k.id},this.value)">${Object.keys(STATUS_KEGIATAN).map(st=>`<option value="${st}" ${k.status===st?'selected':''}>${STATUS_KEGIATAN[st]}</option>`).join('')}</select></label>
+   <div class="row"><button class="alt" onclick="bagikanWaKegiatan(${k.id})">Bagikan WA orang tua</button><button class="alt" onclick="editKegiatan(${k.id})">Edit</button><button class="alt" onclick="hapusKegiatan(${k.id})">Hapus</button></div></div>`;
+ }).join(''):'<p class="muted">Belum ada kegiatan yang cocok. Tambahkan rencana kegiatan sekolah di atas.</p>';
+}
 function render(){
+ renderKegiatan();
  const hari=db.absen[tanggal.value]||{};
  const hitung={hadir:0,terlambat:0,izin:0,sakit:0,alpa:0,belum:0};
  db.murid.forEach(m=>{const s=hari[m.id];if(hitung[s]!=null)hitung[s]++;else hitung.belum++});
@@ -162,5 +247,5 @@ function bagikanWaTeks(teks){window.open('https://wa.me/?text='+encodeURICompone
 function bagikanWa(){const hari=db.absen[tanggal.value]||{};const baris=['*Absen Murid '+tanggal.value+'*'];['hadir','terlambat','izin','sakit','alpa'].forEach(s=>{const daftar=db.murid.filter(m=>hari[m.id]===s);baris.push(s[0].toUpperCase()+s.slice(1)+' ('+daftar.length+'): '+(daftar.map(m=>m.nama+' ('+m.kelas+')').join(', ')||'-'))});const belum=db.murid.filter(m=>!hari[m.id]);baris.push('Belum absen ('+belum.length+'): '+(belum.map(m=>m.nama).join(', ')||'-'));bagikanWaTeks(baris.join('\n'))}
 render();
 </script><script src="foto-absen.js"></script><script src="../server-sinkron/config.js"></script><script src="../server-sinkron/sinkron.js"></script>
-<script>SewanSync.init({app:'absen-murid',storageKey:KEY,get:function(){return db},set:function(d){db=d&&Array.isArray(d.murid)?d:db;if(!db.absen)db.absen={};if(!db.foto)db.foto={};if(!db.foto)db.foto={};localStorage.setItem(KEY,JSON.stringify(db));render()}});</script>
+<script>SewanSync.init({app:'absen-murid',storageKey:KEY,get:function(){return db},set:function(d){db=d&&Array.isArray(d.murid)?d:db;if(!db.absen)db.absen={};if(!db.foto)db.foto={};if(!Array.isArray(db.kegiatan))db.kegiatan=[];if(typeof db.sekolah!=='string')db.sekolah='';localStorage.setItem(KEY,JSON.stringify(db));render()}});</script>
 </body></html>
