@@ -176,12 +176,12 @@ const seed={
   "platform": "Web + APK Android",
   "version": "1.0.0",
   "price": 29000,
-  "desc": "Rekap pesanan WhatsApp: tempel chat, status bayar dan kirim jelas, rekap omzet harian.",
+  "desc": "Produk dan harga, pesanan WhatsApp, stok, omzet, dan laba UMKM dalam satu aplikasi.",
   "features": [
+   "Katalog produk, harga, modal, dan stok",
    "Tempel chat pesanan, formulir terisi",
-   "Status bayar dan kirim",
-   "Rekap omzet harian",
-   "Unduh CSV, cetak rekap"
+   "Status pesanan dan bayar, DP dan sisa otomatis",
+   "Omzet, laba, produk terlaris, invoice WA"
   ],
   "specs": "Siap pakai di browser HP dan tersedia versi APK Android. Login email untuk trial dan sinkron antar HP. Trial 7 hari, lalu Rp29.000 per bulan.",
   "url": "aplikasi/rekapku.html"
@@ -525,7 +525,7 @@ function render(){
   <h3>${esc(p.name)}</h3><div class="muted">${esc(p.cat)} · ${esc(p.platform)} · versi ${esc(p.version)}</div>
   <p style="margin:0">${esc(p.desc)}</p><div class="price">${rupiah(p.price)}</div><div class="muted">Trial 7 hari</div>
   <div class="row"><button class="secondary" onclick="detail('${esc(p.id)}')">Lihat detail</button>
-  ${p.url?`<a href="${esc(p.url)}"><button class="primary">Coba trial 7 hari</button></a>`:`<button class="primary" onclick="orderWa('${esc(p.id)}')">Trial 7 hari via WhatsApp</button>`}${p.url?`<a href="${'https://github.com/mencedel51-spec/sewanapp-store/releases/download/v1.0.4-apk/'+esc(p.url.split('/').pop().replace('.html','.apk'))}"><button class="secondary">Unduh APK</button></a><button class="secondary" onclick="bagikanProduk('${esc(p.id)}')">↗ Bagikan</button>`:''}</div></article>`).join('')
+  ${p.url?`<a href="${esc(p.url)}"><button class="primary">Coba trial 7 hari</button></a>`:`<button class="primary" onclick="orderWa('${esc(p.id)}')">Trial 7 hari via WhatsApp</button>`}${p.url?`<a href="${'https://github.com/mencedel51-spec/sewanapp-store/releases/download/v1.0.5-apk/'+esc(p.url.split('/').pop().replace('.html','.apk'))}"><button class="secondary">Unduh APK</button></a><button class="secondary" onclick="bagikanProduk('${esc(p.id)}')">↗ Bagikan</button>`:''}</div></article>`).join('')
   ||'<div class="panel">Tidak ada produk yang cocok.</div>';
 }
 function detail(id){const p=db.products.find(x=>x.id===id);if(!p)return;
@@ -534,7 +534,7 @@ function detail(id){const p=db.products.find(x=>x.id===id);if(!p)return;
  <b>Fitur</b><ul>${(p.features||[]).map(f=>`<li>${esc(f)}</li>`).join('')}</ul>
  <b>Spesifikasi sebenarnya</b><p>${esc(p.specs||'-')}</p>
  <p class="price">${rupiah(p.price)} <span class="muted">· Trial 7 hari</span></p>
- <div class="row">${p.url?`<a href="${esc(p.url)}"><button class="primary">Coba trial 7 hari</button></a><button class="secondary" onclick="orderWa('${esc(p.id)}')">Aktivasi via WhatsApp</button>${p.url?`<a href="${'https://github.com/mencedel51-spec/sewanapp-store/releases/download/v1.0.4-apk/'+esc(p.url.split('/').pop().replace('.html','.apk'))}"><button class="secondary">Unduh APK</button></a><button class="secondary" onclick="bagikanProduk('${esc(p.id)}')">↗ Bagikan</button>`:''}`:`<button class="primary" onclick="orderWa('${esc(p.id)}')">Trial 7 hari via WhatsApp</button>`}
+ <div class="row">${p.url?`<a href="${esc(p.url)}"><button class="primary">Coba trial 7 hari</button></a><button class="secondary" onclick="orderWa('${esc(p.id)}')">Aktivasi via WhatsApp</button>${p.url?`<a href="${'https://github.com/mencedel51-spec/sewanapp-store/releases/download/v1.0.5-apk/'+esc(p.url.split('/').pop().replace('.html','.apk'))}"><button class="secondary">Unduh APK</button></a><button class="secondary" onclick="bagikanProduk('${esc(p.id)}')">↗ Bagikan</button>`:''}`:`<button class="primary" onclick="orderWa('${esc(p.id)}')">Trial 7 hari via WhatsApp</button>`}
  <button class="secondary" onclick="document.getElementById('detail').removeAttribute('open')">Tutup</button></div>`;
  const dlg=document.getElementById('detail');if(dlg.showModal)dlg.showModal();else dlg.setAttribute('open','');}
 function bagikanProduk(id){const p=db.products.find(x=>x.id===id);if(!p||!p.url)return;sewanBagikanAplikasi(p.name,p.desc,p.url.split('/').pop().replace('.html',''))}

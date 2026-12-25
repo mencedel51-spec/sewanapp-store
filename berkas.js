@@ -100,7 +100,7 @@
     var teks = nama + ' — SewanApp Store\n' + (manfaat || MANFAAT[slug] || 'Aplikasi siap pakai untuk usaha dan warga.') +
       '\nTrial gratis 7 hari, lanjut Rp29.000/bulan bila cocok.' +
       '\nCoba trial: ' + dasar + 'aplikasi/' + slug + '.html' +
-      '\nUnduh APK Android: https://github.com/mencedel51-spec/sewanapp-store/releases/download/v1.0.4-apk/' + slug + '.apk' +
+      '\nUnduh APK Android: https://github.com/mencedel51-spec/sewanapp-store/releases/download/v1.0.5-apk/' + slug + '.apk' +
       '\nKatalog semua aplikasi: ' + dasar;
     if (window.SewanAndroid && SewanAndroid.shareText) {
       try { SewanAndroid.shareText(nama, teks); return; } catch (e) {}
