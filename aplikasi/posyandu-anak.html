@@ -2,46 +2,706 @@
 <html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Posyandu Anak — SewanApp Store</title>
 <style>
-:root{color-scheme:light dark;--e:#006B4F;--mint:#20BD91;--d:#172A35;--bg:#eef7f3;--card:#fff;--muted:#52646d;--line:#d7e3dd;--input:#fff;--soft:#e8f6f0;--danger:#b42318;--warn:#fff4d6;--warntext:#8a6100}
-@media(prefers-color-scheme:dark){:root{--e:#20BD91;--d:#eef7f3;--bg:#101d24;--card:#172A35;--muted:#b8c7cd;--line:#33505d;--input:#10222b;--soft:#173d33;--danger:#b42318;--warn:#4a3a10;--warntext:#ffd97a}.badge.habis{background:#4a1712;color:#ffb4ab}}
+:root{color-scheme:light dark;--e:#006B4F;--d:#172A35;--bg:#eef7f3;--card:#fff;--input:#fff;--line:#d7e3dd;--mut:#52646d;--okbg:#d9f5ea;--warnbg:#fff3d6;--warn:#8a5a00;--badbg:#ffe4e0;--bad:#b42318}
 *{box-sizing:border-box}body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;background:var(--bg);color:var(--d)}
 header{background:linear-gradient(135deg,#006B4F,#0a8a68);color:#fff;padding:18px}header h1{margin:0;font-size:23px}header p{margin:4px 0 0;opacity:.92}
 main{max-width:760px;margin:auto;padding:14px}.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0;box-shadow:0 1px 5px #0001}
-h2{margin:0 0 10px;font-size:19px}input,select{width:100%;padding:11px;margin:5px 0;border:1px solid var(--line);border-radius:10px;font-size:16px;background:var(--input);color:var(--d)}
-button{background:#006B4F;color:#fff;border:0;padding:10px 13px;border-radius:10px;font-weight:700;margin:3px;cursor:pointer}button.alt{background:var(--card);color:var(--e);border:1px solid var(--e)}button.danger{background:var(--danger);color:#fff}button:disabled,input:disabled,select:disabled{opacity:.55;cursor:not-allowed}
-.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}.item{padding:12px 0;border-bottom:1px solid var(--line)}.item:last-child{border-bottom:0}
-.muted{color:var(--muted);font-size:14px}.badge{display:inline-block;padding:2px 9px;border-radius:99px;background:var(--soft);color:var(--e);font-size:13px;font-weight:700}.badge.warn{background:var(--warn);color:var(--warntext)}.badge.habis{background:#fde8e8;color:#9b2226}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:8px}.stat{background:var(--soft);border-radius:12px;padding:10px;text-align:center}.stat b{display:block;font-size:22px;color:var(--e)}
-label{font-size:13px;font-weight:700}
-
-/* Anti-luber layar HP sempit */
-html,body{max-width:100%;overflow-x:hidden}
-main,.card,section,div{max-width:100%}
-img,video,canvas{max-width:100%;height:auto}
+h2{margin:0 0 10px;font-size:19px}h3{margin:14px 0 6px;font-size:16px}
+label{display:block;font-size:14px;font-weight:600;margin-top:8px}
+input,select,textarea{width:100%;padding:11px;margin:5px 0;border:1px solid var(--line);border-radius:10px;font-size:16px;background:var(--input);color:var(--d)}
+button{background:#006B4F;color:#fff;border:0;padding:11px 13px;border-radius:10px;font-weight:700;margin:3px;cursor:pointer;font-size:15px}
+button.alt{background:transparent;color:var(--e);border:1px solid var(--e)}button.danger{background:#b42318;color:#fff}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1 1 130px;min-width:0}
+.item{padding:11px 0;border-bottom:1px solid var(--line)}.item:last-child{border-bottom:0}
+.muted{color:var(--mut);font-size:14px}.big{font-size:20px;font-weight:800;color:var(--e)}
+.badge{display:inline-block;padding:2px 9px;border-radius:99px;font-size:13px;font-weight:700;background:var(--okbg);color:var(--e);margin:2px 2px 2px 0}
+.badge.warn{background:var(--warnbg);color:var(--warn)}.badge.bad{background:var(--badbg);color:var(--bad)}.badge.netral{background:var(--line);color:var(--d)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:8px}
+.stat{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+.stat b{display:block;font-size:20px;color:var(--e)}.stat span{font-size:13px;color:var(--mut)}
+.namaKetuk{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;background:transparent;color:var(--d);border:1px solid var(--line);padding:12px;margin:6px 0}
+.namaKetuk .panah{font-size:22px;color:var(--e);flex:0 0 auto}
+.namaKetuk .kiri{display:flex;align-items:center;gap:10px;min-width:0}
+img.fotoAnak{width:52px;height:52px;object-fit:cover;border-radius:50%;border:1px solid var(--line);flex:0 0 auto}
+img.fotoBesar{max-width:160px;width:100%;border-radius:12px;border:1px solid var(--line);display:block;margin:6px 0}
+.inisial{width:52px;height:52px;border-radius:50%;background:var(--okbg);color:var(--e);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;flex:0 0 auto}
+.peringatan{background:var(--warnbg);color:var(--warn);border-radius:12px;padding:11px;margin:8px 0;font-weight:600}
+pre.laporan{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;font-family:inherit;font-size:15px}
+.grafik{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px;margin:6px 0}
+html,body{max-width:100%;overflow-x:hidden}main,.card,section,div{max-width:100%}
+img,video,canvas,svg{max-width:100%;height:auto}
 input,select,textarea,button{max-width:100%;min-width:0}
-button{white-space:normal;overflow-wrap:anywhere}
-.row{flex-wrap:wrap}.row>*{flex:1 1 130px;min-width:0}
-table{width:100%;max-width:100%;table-layout:fixed}
-th,td{overflow-wrap:anywhere;word-break:break-word}
-p,h1,h2,h3,b,span,label{overflow-wrap:anywhere}
-.stats{grid-template-columns:repeat(auto-fit,minmax(88px,1fr))}
+button{white-space:normal;overflow-wrap:anywhere}p,h1,h2,h3,b,span,label{overflow-wrap:anywhere}
+@media(prefers-color-scheme:dark){:root{--e:#20BD91;--d:#eef7f3;--bg:#101d24;--card:#172A35;--input:#10222b;--line:#33505d;--mut:#b8c7cd;--okbg:#173d33;--warnbg:#4a3a10;--warn:#ffd97a;--badbg:#4a1712;--bad:#ff9d94}
+button{background:#0a8a66}button.danger{background:#b42318}}
 @media(max-width:420px){main{padding:10px}.card{padding:12px}header{padding:16px 14px}button{padding:10px 8px}}
 </style><script src="../dialog.js?v=20261226a"></script><script src="../berkas.js?v=20261226a"></script></head><body>
 <header><h1>Posyandu Anak</h1><p>SewanApp Store · Trial 7 hari · Rp29.000/bulan</p></header>
 <main>
-<section class="card"><h2>Ringkasan</h2><p class="muted">Catatan timbang, tinggi, dan imunisasi anak.</p><div class="stats" id="ringkasan"></div></section>
-<section class="card"><h2>Tambah data</h2><div id="formulir"></div>
-<button onclick="tambah()">Tambah</button></section>
-<section class="card"><h2>Daftar</h2>
-<input id="cari" type="search" placeholder="Cari…" oninput="__sewanApp.render()">
-<select id="saring" onchange="__sewanApp.render()"><option value="">Semua status</option></select>
-<div id="daftar"></div>
-<button class="alt" onclick="unduhCsv()">Unduh CSV</button></section>
-<section class="card"><button class="danger" onclick="resetData()">Hapus semua data di HP ini</button>
-<p class="muted">Daftar untuk trial 7 hari lewat kartu Akun di atas. Setelah login, data tersinkron antar HP dengan akun yang sama. Hari ke-8 aplikasi menjadi mode lihat saja sampai aktivasi Rp29.000/bulan via WhatsApp, data tidak dihapus. Tersedia juga versi APK dari katalog SewanApp Store.</p></section>
+
+<section class="card"><h2>🧑‍⚕️ Kader Posyandu</h2>
+<p class="muted">Ketuk nama anak untuk melihat riwayat anak itu saja. Peringatan di aplikasi ini hanya pengingat untuk diperhatikan kader atau dirujuk ke petugas kesehatan, bukan diagnosis.</p>
+<button onclick="keBagian('jadwalCard')">Jadwal posyandu</button>
+<button class="alt" onclick="keBagian('daftarCard')">Daftar anak</button>
+<button class="alt" onclick="keBagian('kehadiranCard')">Kehadiran bulan ini</button>
+<button class="alt" onclick="keBagian('vitaminCard')">Vitamin A &amp; obat cacing</button>
+<button class="alt" onclick="keBagian('ibuCard')">Ibu &amp; kehamilan</button>
+<button class="alt" onclick="keBagian('laporanCard')">Laporan bulanan</button>
+<label>Bulan yang dilihat <input id="bulan" type="month" onchange="render()"></label>
+<div class="stats" id="ringkasan"></div>
+<div id="peringatanBerat"></div>
+</section>
+
+<section class="card" id="jadwalCard"><h2>Jadwal posyandu berikutnya</h2>
+<div id="jadwalInfo"></div>
+<div class="row">
+<div><label>Tanggal <input id="jTanggal" type="date"></label></div>
+<div><label>Jam <input id="jJam" type="time"></label></div>
+</div>
+<label>Tempat <input id="jTempat" type="text" placeholder="Mis. Balai RW 02"></label>
+<label>Catatan <input id="jCatatan" type="text" placeholder="Mis. Bawa buku KIA"></label>
+<button onclick="simpanJadwal()">Simpan jadwal</button>
+<button class="alt" onclick="kabarJadwalWa()">Kabar jadwal ke WhatsApp orang tua</button>
+<button class="alt" onclick="salinKabarJadwal()">Salin kabar jadwal</button>
+</section>
+
+<section class="card" id="daftarCard"><h2>Daftar anak — ketuk nama</h2>
+<input id="cari" type="search" placeholder="Cari nama anak atau orang tua…" oninput="render()">
+<div id="daftarAnak"></div>
+</section>
+
+<section class="card" id="detailCard" style="display:none"><div id="detailAnak"></div></section>
+
+<section class="card" id="formAnakCard"><h2 id="formAnakJudul">Tambah anak</h2>
+<label>Nama anak <input id="aNama" type="text" placeholder="Nama anak"></label>
+<div class="row">
+<div><label>Nama orang tua <input id="aOrangtua" type="text" placeholder="Nama ibu/ayah"></label></div>
+<div><label>No. WhatsApp orang tua <input id="aWa" type="tel" inputmode="tel" placeholder="08xxxxxxxxxx"></label></div>
+</div>
+<label>Tanggal lahir anak (opsional) <input id="aLahir" type="date"></label>
+<label>Foto anak (opsional)</label>
+<p class="muted">Foto tampil di daftar nama supaya kader mudah mengenali anak. Boleh dikosongkan.</p>
+<input id="aFotoFile" type="file" accept="image/*" style="display:none" onchange="pilihFotoAnak(this)">
+<button class="alt" id="btnFotoAnak" onclick="document.getElementById('aFotoFile').click()">Pilih foto anak</button>
+<div id="pratinjauFotoAnak"></div>
+<button onclick="simpanAnak()" id="btnSimpanAnak">Tambah anak</button>
+<button class="alt" id="btnBatalEditAnak" style="display:none" onclick="batalEditAnak()">Batal edit</button>
+</section>
+
+<section class="card" id="kehadiranCard"><h2>Kehadiran posyandu bulan ini</h2>
+<div id="kehadiran"></div>
+<button class="alt" onclick="ingatkanBelumTimbangWa()">Ingatkan yang belum ditimbang via WhatsApp</button>
+</section>
+
+<section class="card" id="vitaminCard"><h2>Vitamin A &amp; obat cacing</h2>
+<p class="muted">Anak yang belum tercatat menerima dalam 6 bulan terakhir. Catat pemberiannya di halaman nama anak.</p>
+<div id="vitaminBelum"></div>
+</section>
+
+<section class="card" id="ibuCard"><h2>Data ibu &amp; kehamilan</h2>
+<div id="daftarIbu"></div>
+<h3 id="formIbuJudul">Tambah ibu hamil</h3>
+<label>Nama ibu <input id="iNama" type="text" placeholder="Nama ibu"></label>
+<div class="row">
+<div><label>No. WhatsApp ibu <input id="iWa" type="tel" inputmode="tel" placeholder="08xxxxxxxxxx"></label></div>
+<div><label>Usia kehamilan (minggu) <input id="iUsia" type="number" min="0" max="45" step="1" inputmode="numeric" placeholder="Mis. 20"></label></div>
+</div>
+<div class="row">
+<div><label>Tanggal periksa berikutnya <input id="iPeriksa" type="date"></label></div>
+<div><label>Tempat periksa <input id="iTempat" type="text" placeholder="Mis. Puskesmas"></label></div>
+</div>
+<label>Catatan <input id="iCatatan" type="text" placeholder="Catatan kader"></label>
+<button onclick="simpanIbu()" id="btnSimpanIbu">Tambah ibu</button>
+<button class="alt" id="btnBatalEditIbu" style="display:none" onclick="batalEditIbu()">Batal edit</button>
+</section>
+
+<section class="card" id="laporanCard"><h2>Laporan otomatis bulanan</h2>
+<p class="muted">Laporan terbentuk sendiri dari data bulan yang dipilih di atas, tidak perlu dibuat manual.</p>
+<pre class="laporan" id="laporanTeks"></pre>
+<button onclick="kirimLaporanWa()">Kirim laporan ke WhatsApp</button>
+<button class="alt" onclick="salinLaporan()">Salin laporan</button>
+<button class="alt" onclick="unduhCsvLaporan()">Unduh CSV laporan</button>
+<button class="alt" onclick="cetakLaporan()">Cetak laporan</button>
+</section>
+
+<section class="card">
+<button class="alt" onclick="hapusContoh()">Hapus data contoh saja</button>
+<button class="danger" onclick="resetData()">Hapus semua data di HP ini</button>
+<p class="muted">Daftar untuk trial 7 hari lewat kartu Akun di atas. Setelah login, data tersinkron antar HP dengan akun yang sama. Hari ke-8 aplikasi menjadi mode lihat saja sampai aktivasi Rp29.000/bulan via WhatsApp, data tidak dihapus. Tersedia juga versi APK dari katalog SewanApp Store.</p>
+</section>
 </main>
-<script>window.APP_CONFIG={"slug": "posyandu-anak", "title": "Posyandu Anak", "sub": "Catatan timbang, tinggi, dan imunisasi anak.", "statusField": "imunisasi", "waLabel": "Ingatkan WA", "dateField": "tanggal", "fields": [{"id": "nama", "label": "Nama anak", "type": "text", "required": true}, {"id": "orangtua", "label": "Nama orang tua", "type": "text"}, {"id": "tanggal", "label": "Tanggal timbang", "type": "date"}, {"id": "berat", "label": "Berat badan", "type": "number", "satuan": "kg"}, {"id": "tinggi", "label": "Tinggi badan", "type": "number", "satuan": "cm"}, {"id": "imunisasi", "label": "Imunisasi", "type": "select", "options": ["Sesuai jadwal", "Perlu imunisasi", "Sudah lengkap"]}, {"id": "catatan", "label": "Catatan kader", "type": "text"}, {"id": "wa", "label": "No. WhatsApp orang tua", "type": "text", "placeholder": "08xxxxxxxxxx"}], "contoh": [{"nama": "Contoh: Nadia", "orangtua": "Bu Sari", "tanggal": "2026-12-20", "berat": 11, "tinggi": 86, "imunisasi": "Sesuai jadwal", "catatan": ""}]};</script>
-<script src="umum.js"></script>
+<script>
+const KEY='sewanapp-posyandu-anak-v1';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let uid=Date.now();
+const idBaru=()=>++uid;
+const pad=n=>String(n).padStart(2,'0');
+function hariIni(){const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function bulanIni(){return hariIni().slice(0,7)}
+function tglGeser(bulanKeBelakang,hari){const d=new Date();d.setMonth(d.getMonth()-bulanKeBelakang);d.setDate(hari||Math.min(d.getDate(),28));return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function fmtTgl(t){if(!t)return '-';const d=new Date(t+'T00:00:00');return isNaN(d)?t:d.toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'})}
+function fmtBulan(b){const d=new Date(b+'-01T00:00:00');return isNaN(d)?b:d.toLocaleDateString('id-ID',{month:'long',year:'numeric'})}
+function waLink(nomor,teks){let n=String(nomor||'').replace(/\D/g,'');if(n.startsWith('0'))n='62'+n.slice(1);else if(n&&!n.startsWith('62'))n='62'+n;return 'https://wa.me/'+n+'?text='+encodeURIComponent(teks)}
+function bukaWa(nomor,teks){window.open(waLink(nomor,teks),'_blank')}
+function salinTeks(teks,pesanSukses){
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(teks).then(()=>sewanAlert(pesanSukses),()=>sewanAlert('Salin teks ini:\n\n'+teks))}
+ else sewanAlert('Salin teks ini:\n\n'+teks);
+}
+function keBagian(id){const el=$(id);if(el)el.scrollIntoView({behavior:'smooth',block:'start'})}
+
+function dataContoh(){
+ const a1=idBaru(),a2=idBaru();
+ return {anak:[
+   {id:a1,nama:'Contoh: Nadia',orangtua:'Bu Sari',wa:'',lahir:'',foto:'',contoh:true},
+   {id:a2,nama:'Contoh: Bima',orangtua:'Bu Ani',wa:'',lahir:'',foto:'',contoh:true}],
+  kunjungan:[
+   {id:idBaru(),anakId:a1,tanggal:tglGeser(2,10),hadir:'Hadir',berat:10.2,tinggi:84,catatan:''},
+   {id:idBaru(),anakId:a1,tanggal:tglGeser(1,10),hadir:'Hadir',berat:10.6,tinggi:85,catatan:''},
+   {id:idBaru(),anakId:a1,tanggal:tglGeser(0,10),hadir:'Hadir',berat:11,tinggi:86,catatan:''},
+   {id:idBaru(),anakId:a2,tanggal:tglGeser(2,10),hadir:'Hadir',berat:9.5,tinggi:80,catatan:''},
+   {id:idBaru(),anakId:a2,tanggal:tglGeser(1,10),hadir:'Hadir',berat:9.5,tinggi:81,catatan:''},
+   {id:idBaru(),anakId:a2,tanggal:tglGeser(0,10),hadir:'Hadir',berat:9.4,tinggi:81,catatan:''}],
+  imunisasi:[{id:idBaru(),anakId:a1,jenis:'Campak/MR',tanggal:tglGeser(1,10),berikutnya:''}],
+  vitamin:[{id:idBaru(),anakId:a1,jenis:'Vitamin A',tanggal:tglGeser(1,10)}],
+  jadwal:{tanggal:'',jam:'',tempat:'',catatan:''},ibu:[]};
+}
+function migrasi(d){
+ if(d&&Array.isArray(d.anak)){
+  d.kunjungan=Array.isArray(d.kunjungan)?d.kunjungan:[];
+  d.imunisasi=Array.isArray(d.imunisasi)?d.imunisasi:[];
+  d.vitamin=Array.isArray(d.vitamin)?d.vitamin:[];
+  d.ibu=Array.isArray(d.ibu)?d.ibu:[];
+  d.jadwal=d.jadwal||{tanggal:'',jam:'',tempat:'',catatan:''};
+  return d;
+ }
+ if(d&&Array.isArray(d.items)){
+  const hasil={anak:[],kunjungan:[],imunisasi:[],vitamin:[],jadwal:{tanggal:'',jam:'',tempat:'',catatan:''},ibu:[]};
+  const peta={};
+  d.items.forEach(it=>{
+   const kunci=String(it.nama||'').trim().toLowerCase()+'|'+String(it.orangtua||'').trim().toLowerCase();
+   if(!peta[kunci]){
+    const a={id:idBaru(),nama:it.nama||'Tanpa nama',orangtua:it.orangtua||'',wa:it.wa||'',lahir:'',foto:''};
+    if(it.contoh)a.contoh=true;
+    peta[kunci]=a;hasil.anak.push(a);
+   }
+   const a=peta[kunci];
+   if(!a.wa&&it.wa)a.wa=it.wa;
+   if(it.tanggal||it.berat||it.tinggi){
+    hasil.kunjungan.push({id:idBaru(),anakId:a.id,tanggal:it.tanggal||hariIni(),hadir:'Hadir',
+     berat:Number(it.berat)||0,tinggi:Number(it.tinggi)||0,catatan:it.catatan||''});
+   }
+   if(it.imunisasi)a.imunisasiStatus=it.imunisasi;
+  });
+  return hasil;
+ }
+ return dataContoh();
+}
+let db;
+try{db=migrasi(JSON.parse(localStorage.getItem(KEY)||'null'))}catch(e){db=dataContoh()}
+let editAnakId=null,detailId=null,editIbuId=null,fotoPilihan=null;
+
+function simpan(){
+ try{localStorage.setItem(KEY,JSON.stringify(db))}
+ catch(e){sewanAlert('Data tidak bisa disimpan di HP ini. Foto anak mungkin terlalu besar, coba hapus foto.')}
+ render();if(window.SewanSync)SewanSync.push();
+}
+const anakById=id=>db.anak.find(a=>a.id===id);
+const kunjunganAnak=id=>db.kunjungan.filter(k=>k.anakId===id).sort((a,b)=>String(a.tanggal).localeCompare(String(b.tanggal)));
+const timbanganAnak=id=>kunjunganAnak(id).filter(k=>k.hadir==='Hadir'&&Number(k.berat)>0);
+function statusBerat(anak){
+ const t=timbanganAnak(anak.id);
+ if(t.length<2)return null;
+ const akhir=t[t.length-1],sebelum=t[t.length-2];
+ if(Number(akhir.berat)>Number(sebelum.berat))return {jenis:'naik',teks:'Berat naik'};
+ const turun=Number(akhir.berat)<Number(sebelum.berat);
+ let beruntun=1;
+ for(let i=t.length-1;i>0;i--){if(Number(t[i].berat)<=Number(t[i-1].berat))beruntun++;else break}
+ return {jenis:turun?'turun':'tetap',beruntun:beruntun,
+  teks:(turun?'Berat turun':'Berat tidak naik')+(beruntun>1?' '+beruntun+' kali penimbangan':'')+' — perhatikan, bila perlu rujuk ke petugas kesehatan'};
+}
+function kunjunganBulan(anak,bulan){return kunjunganAnak(anak.id).filter(k=>String(k.tanggal).slice(0,7)===bulan)}
+function keadaanBulan(anak,bulan){
+ const ks=kunjunganBulan(anak,bulan);
+ if(ks.some(k=>k.hadir==='Hadir'))return 'Hadir';
+ if(ks.some(k=>k.hadir==='Tidak hadir'))return 'Tidak hadir';
+ return 'Belum ditimbang';
+}
+function imunisasiBerikutnya(anak){
+ const list=db.imunisasi.filter(x=>x.anakId===anak.id&&x.berikutnya).sort((a,b)=>String(a.berikutnya).localeCompare(String(b.berikutnya)));
+ return list.length?list[0]:null;
+}
+function vitaminTerakhir(anak,jenis){
+ const list=db.vitamin.filter(x=>x.anakId===anak.id&&x.jenis===jenis).sort((a,b)=>String(b.tanggal).localeCompare(String(a.tanggal)));
+ return list.length?list[0]:null;
+}
+function belumVitamin(anak,jenis){
+ const t=vitaminTerakhir(anak,jenis);
+ if(!t)return true;
+ const batas=new Date();batas.setMonth(batas.getMonth()-6);
+ return new Date(t.tanggal+'T00:00:00')<batas;
+}
+function umurTeks(anak){
+ if(!anak.lahir)return '';
+ const lahir=new Date(anak.lahir+'T00:00:00'),kini=new Date();
+ if(isNaN(lahir)||lahir>kini)return '';
+ let bulan=(kini.getFullYear()-lahir.getFullYear())*12+(kini.getMonth()-lahir.getMonth());
+ if(kini.getDate()<lahir.getDate())bulan--;
+ if(bulan<0)bulan=0;
+ return bulan>=12?Math.floor(bulan/12)+' tahun '+(bulan%12)+' bulan':bulan+' bulan';
+}
+function fotoHtml(anak,besar){
+ if(anak.foto)return '<img class="'+(besar?'fotoBesar':'fotoAnak')+'" src="'+esc(anak.foto)+'" alt="Foto '+esc(anak.nama)+'">';
+ const inisial=(anak.nama||'?').replace(/^Contoh:\s*/i,'').trim().charAt(0).toUpperCase()||'?';
+ return '<span class="inisial">'+esc(inisial)+'</span>';
+}
+function badgeAnak(anak,bulan){
+ let out='';
+ if(anak.contoh)out+='<span class="badge warn">Contoh</span>';
+ const sb=statusBerat(anak);
+ if(sb&&sb.jenis!=='naik')out+='<span class="badge bad">Berat '+(sb.jenis==='turun'?'turun':'tidak naik')+'</span>';
+ const keadaan=keadaanBulan(anak,bulan);
+ if(keadaan==='Belum ditimbang')out+='<span class="badge warn">Belum ditimbang bulan ini</span>';
+ if(keadaan==='Tidak hadir')out+='<span class="badge netral">Tidak hadir bulan ini</span>';
+ const ib=imunisasiBerikutnya(anak);
+ if(ib){
+  const selisih=Math.round((new Date(ib.berikutnya+'T00:00:00')-new Date(hariIni()+'T00:00:00'))/86400000);
+  if(selisih<0)out+='<span class="badge bad">Imunisasi lewat '+Math.abs(selisih)+' hari</span>';
+  else if(selisih<=14)out+='<span class="badge warn">Imunisasi '+fmtTgl(ib.berikutnya)+'</span>';
+ }
+ if(belumVitamin(anak,'Vitamin A'))out+='<span class="badge netral">Belum Vitamin A</span>';
+ if(belumVitamin(anak,'Obat cacing'))out+='<span class="badge netral">Belum obat cacing</span>';
+ return out;
+}
+
+/* ---------- foto anak ---------- */
+function pilihFotoAnak(input){
+ const f=input.files&&input.files[0];
+ if(!f)return;
+ const r=new FileReader();
+ r.onload=()=>{const img=new Image();img.onload=()=>{
+   const maks=480,skala=Math.min(1,maks/Math.max(img.width,img.height)),c=document.createElement('canvas');
+   c.width=Math.max(1,Math.round(img.width*skala));c.height=Math.max(1,Math.round(img.height*skala));
+   c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+   fotoPilihan=c.toDataURL('image/jpeg',0.8);
+   tampilPratinjauFoto();
+  };img.onerror=()=>sewanAlert('Foto tidak bisa dibaca. Coba foto lain.');img.src=r.result};
+ r.onerror=()=>sewanAlert('Foto tidak bisa dibaca. Coba foto lain.');
+ r.readAsDataURL(f);
+}
+function tampilPratinjauFoto(){
+ const anak=editAnakId!=null?anakById(editAnakId):null;
+ const foto=fotoPilihan!==null?fotoPilihan:(anak?anak.foto:'');
+ $('pratinjauFotoAnak').innerHTML=foto?
+  '<img class="fotoBesar" src="'+esc(foto)+'" alt="Pratinjau foto anak"><button class="alt" onclick="hapusFotoPilihan()">Hapus foto anak</button>':'';
+ $('btnFotoAnak').textContent=foto?'Ganti foto anak':'Pilih foto anak';
+}
+function hapusFotoPilihan(){fotoPilihan='';$('aFotoFile').value='';tampilPratinjauFoto()}
+
+/* ---------- anak ---------- */
+function simpanAnak(){
+ const nama=$('aNama').value.trim();
+ if(!nama)return sewanAlert('Isi nama anak dulu.');
+ const data={nama:nama,orangtua:$('aOrangtua').value.trim(),wa:$('aWa').value.trim(),lahir:$('aLahir').value};
+ if(editAnakId!=null){
+  const anak=anakById(editAnakId);
+  if(anak){Object.assign(anak,data);if(fotoPilihan!==null)anak.foto=fotoPilihan;delete anak.contoh}
+  editAnakId=null;
+ }else{
+  data.id=idBaru();data.foto=fotoPilihan||'';
+  db.anak.push(data);
+ }
+ fotoPilihan=null;$('aFotoFile').value='';
+ $('aNama').value='';$('aOrangtua').value='';$('aWa').value='';$('aLahir').value='';
+ $('formAnakJudul').textContent='Tambah anak';$('btnSimpanAnak').textContent='Tambah anak';
+ $('btnBatalEditAnak').style.display='none';tampilPratinjauFoto();
+ simpan();
+}
+function editAnak(id){
+ const anak=anakById(id);if(!anak)return;
+ editAnakId=id;fotoPilihan=null;
+ $('aNama').value=anak.nama;$('aOrangtua').value=anak.orangtua||'';$('aWa').value=anak.wa||'';$('aLahir').value=anak.lahir||'';
+ $('formAnakJudul').textContent='Edit anak: '+anak.nama;$('btnSimpanAnak').textContent='Simpan perubahan';
+ $('btnBatalEditAnak').style.display='';tampilPratinjauFoto();
+ keBagian('formAnakCard');
+}
+function batalEditAnak(){
+ editAnakId=null;fotoPilihan=null;
+ $('aNama').value='';$('aOrangtua').value='';$('aWa').value='';$('aLahir').value='';$('aFotoFile').value='';
+ $('formAnakJudul').textContent='Tambah anak';$('btnSimpanAnak').textContent='Tambah anak';
+ $('btnBatalEditAnak').style.display='none';tampilPratinjauFoto();
+}
+function hapusAnak(id){
+ const anak=anakById(id);if(!anak)return;
+ sewanConfirm('Hapus data '+anak.nama+' beserta riwayatnya?',()=>{
+  db.anak=db.anak.filter(a=>a.id!==id);
+  db.kunjungan=db.kunjungan.filter(k=>k.anakId!==id);
+  db.imunisasi=db.imunisasi.filter(x=>x.anakId!==id);
+  db.vitamin=db.vitamin.filter(x=>x.anakId!==id);
+  if(detailId===id)detailId=null;
+  if(editAnakId===id)batalEditAnak();
+  simpan();
+ });
+}
+function bukaDetail(id){detailId=id;render();keBagian('detailCard')}
+function tutupDetail(){detailId=null;render();keBagian('daftarCard')}
+
+/* ---------- kunjungan / timbang ---------- */
+function simpanKunjungan(){
+ const anak=anakById(detailId);if(!anak)return sewanAlert('Pilih nama anak dulu.');
+ const tanggal=$('kTanggal').value||hariIni();
+ const hadir=$('kHadir').value;
+ const berat=Number($('kBerat').value)||0,tinggi=Number($('kTinggi').value)||0;
+ if(hadir==='Hadir'&&berat<=0)return sewanAlert('Isi berat badan anak dulu, atau ubah kehadiran menjadi Tidak hadir.');
+ db.kunjungan.push({id:idBaru(),anakId:anak.id,tanggal:tanggal,hadir:hadir,berat:berat,tinggi:tinggi,catatan:$('kCatatan').value.trim()});
+ delete anak.contoh;
+ simpan();
+}
+function hapusKunjungan(id){sewanConfirm('Hapus catatan kunjungan ini?',()=>{db.kunjungan=db.kunjungan.filter(k=>k.id!==id);simpan()})}
+
+/* ---------- imunisasi & vitamin ---------- */
+function simpanImunisasi(){
+ const anak=anakById(detailId);if(!anak)return sewanAlert('Pilih nama anak dulu.');
+ let jenis=$('imJenis').value;
+ if(jenis==='Lainnya')jenis=$('imJenisLain').value.trim();
+ if(!jenis)return sewanAlert('Isi jenis imunisasi dulu.');
+ const tanggal=$('imTanggal').value||hariIni();
+ db.imunisasi.push({id:idBaru(),anakId:anak.id,jenis:jenis,tanggal:tanggal,berikutnya:$('imBerikutnya').value||''});
+ delete anak.contoh;simpan();
+}
+function hapusImunisasi(id){sewanConfirm('Hapus catatan imunisasi ini?',()=>{db.imunisasi=db.imunisasi.filter(x=>x.id!==id);simpan()})}
+function ingatkanImunisasiWa(id){
+ const anak=anakById(id);if(!anak)return;
+ const ib=imunisasiBerikutnya(anak);
+ const teks='Assalamualaikum '+(anak.orangtua||'Bapak/Ibu')+', mengingatkan jadwal imunisasi '+anak.nama+
+  (ib?' berikutnya pada '+fmtTgl(ib.berikutnya):'')+' di posyandu. Mohon membawa buku KIA. Terima kasih.';
+ bukaWa(anak.wa,teks);
+}
+function simpanVitamin(){
+ const anak=anakById(detailId);if(!anak)return sewanAlert('Pilih nama anak dulu.');
+ db.vitamin.push({id:idBaru(),anakId:anak.id,jenis:$('vJenis').value,tanggal:$('vTanggal').value||hariIni()});
+ delete anak.contoh;simpan();
+}
+function hapusVitamin(id){sewanConfirm('Hapus catatan vitamin/obat cacing ini?',()=>{db.vitamin=db.vitamin.filter(x=>x.id!==id);simpan()})}
+function ingatkanVitaminWa(id,jenis){
+ const anak=anakById(id);if(!anak)return;
+ bukaWa(anak.wa,'Assalamualaikum '+(anak.orangtua||'Bapak/Ibu')+', '+anak.nama+' belum tercatat menerima '+jenis+
+  ' di posyandu. Mohon datang pada jadwal posyandu berikutnya. Terima kasih.');
+}
+
+/* ---------- jadwal posyandu ---------- */
+function simpanJadwal(){
+ if(!$('jTanggal').value)return sewanAlert('Isi tanggal jadwal posyandu dulu.');
+ db.jadwal={tanggal:$('jTanggal').value,jam:$('jJam').value,tempat:$('jTempat').value.trim(),catatan:$('jCatatan').value.trim()};
+ simpan();sewanAlert('Jadwal posyandu tersimpan.');
+}
+function teksKabarJadwal(){
+ const j=db.jadwal;
+ if(!j.tanggal)return '';
+ return 'Assalamualaikum Bapak/Ibu, jadwal posyandu berikutnya pada '+fmtTgl(j.tanggal)+
+  (j.jam?' pukul '+j.jam+' WIB':'')+(j.tempat?' di '+j.tempat:'')+
+  '. Mohon membawa anak untuk ditimbang dan buku KIA.'+(j.catatan?' '+j.catatan:'')+' Terima kasih.';
+}
+function kabarJadwalWa(){
+ const teks=teksKabarJadwal();
+ if(!teks)return sewanAlert('Isi dan simpan jadwal posyandu dulu, baru kabar bisa dikirim.');
+ bukaWa('',teks);
+}
+function salinKabarJadwal(){
+ const teks=teksKabarJadwal();
+ if(!teks)return sewanAlert('Isi dan simpan jadwal posyandu dulu, baru kabar bisa disalin.');
+ salinTeks(teks,'Kabar jadwal posyandu sudah disalin. Tempel di WhatsApp orang tua.');
+}
+
+/* ---------- kehadiran ---------- */
+function ingatkanBelumTimbangWa(){
+ const bulan=$('bulan').value||bulanIni();
+ const belum=db.anak.filter(a=>keadaanBulan(a,bulan)==='Belum ditimbang');
+ if(!belum.length)return sewanAlert('Semua anak sudah ditimbang bulan '+fmtBulan(bulan)+'. Tidak ada yang perlu diingatkan.');
+ const teks='Assalamualaikum Bapak/Ibu, anak yang belum ditimbang di posyandu bulan '+fmtBulan(bulan)+':\n'+
+  belum.map(a=>'- '+a.nama+(a.orangtua?' ('+a.orangtua+')':'')).join('\n')+
+  '\nMohon datang pada jadwal posyandu berikutnya. Terima kasih.';
+ bukaWa('',teks);
+}
+function ingatkanAnakWa(id){
+ const anak=anakById(id);if(!anak)return;
+ const bulan=$('bulan').value||bulanIni();
+ bukaWa(anak.wa,'Assalamualaikum '+(anak.orangtua||'Bapak/Ibu')+', '+anak.nama+' belum ditimbang di posyandu bulan '+
+  fmtBulan(bulan)+'. Mohon datang pada jadwal posyandu berikutnya dan membawa buku KIA. Terima kasih.');
+}
+
+/* ---------- ibu & kehamilan ---------- */
+function simpanIbu(){
+ const nama=$('iNama').value.trim();
+ if(!nama)return sewanAlert('Isi nama ibu dulu.');
+ const data={nama:nama,wa:$('iWa').value.trim(),usia:Number($('iUsia').value)||0,
+  periksa:$('iPeriksa').value,tempat:$('iTempat').value.trim(),catatan:$('iCatatan').value.trim(),dicatat:hariIni()};
+ if(editIbuId!=null){
+  const ibu=db.ibu.find(x=>x.id===editIbuId);
+  if(ibu)Object.assign(ibu,data);
+  editIbuId=null;
+ }else{data.id=idBaru();db.ibu.push(data)}
+ $('iNama').value='';$('iWa').value='';$('iUsia').value='';$('iPeriksa').value='';$('iTempat').value='';$('iCatatan').value='';
+ $('formIbuJudul').textContent='Tambah ibu hamil';$('btnSimpanIbu').textContent='Tambah ibu';
+ $('btnBatalEditIbu').style.display='none';
+ simpan();
+}
+function editIbu(id){
+ const ibu=db.ibu.find(x=>x.id===id);if(!ibu)return;
+ editIbuId=id;
+ $('iNama').value=ibu.nama;$('iWa').value=ibu.wa||'';$('iUsia').value=ibu.usia||'';
+ $('iPeriksa').value=ibu.periksa||'';$('iTempat').value=ibu.tempat||'';$('iCatatan').value=ibu.catatan||'';
+ $('formIbuJudul').textContent='Edit ibu: '+ibu.nama;$('btnSimpanIbu').textContent='Simpan perubahan';
+ $('btnBatalEditIbu').style.display='';
+ keBagian('ibuCard');
+}
+function batalEditIbu(){
+ editIbuId=null;
+ $('iNama').value='';$('iWa').value='';$('iUsia').value='';$('iPeriksa').value='';$('iTempat').value='';$('iCatatan').value='';
+ $('formIbuJudul').textContent='Tambah ibu hamil';$('btnSimpanIbu').textContent='Tambah ibu';
+ $('btnBatalEditIbu').style.display='none';
+}
+function hapusIbu(id){
+ const ibu=db.ibu.find(x=>x.id===id);if(!ibu)return;
+ sewanConfirm('Hapus data ibu '+ibu.nama+'?',()=>{db.ibu=db.ibu.filter(x=>x.id!==id);if(editIbuId===id)batalEditIbu();simpan()});
+}
+function ingatkanIbuWa(id){
+ const ibu=db.ibu.find(x=>x.id===id);if(!ibu)return;
+ bukaWa(ibu.wa,'Assalamualaikum Ibu '+ibu.nama+', mengingatkan jadwal periksa kehamilan'+
+  (ibu.periksa?' pada '+fmtTgl(ibu.periksa):'')+(ibu.tempat?' di '+ibu.tempat:'')+
+  '. Mohon membawa buku KIA. Semoga sehat selalu.');
+}
+
+/* ---------- grafik ---------- */
+function grafikSvg(titik,satuan,warna){
+ if(titik.length<2)return '<p class="muted">Grafik tampil setelah ada minimal 2 kali penimbangan.</p>';
+ const lebar=320,tinggi=150,padKiri=34,padBawah=22,padAtas=12,padKanan=10;
+ const nilai=titik.map(t=>t.nilai);
+ let min=Math.min.apply(null,nilai),maks=Math.max.apply(null,nilai);
+ if(maks===min){maks+=1;min=Math.max(0,min-1)}
+ const x=i=>padKiri+(lebar-padKiri-padKanan)*(titik.length===1?0.5:i/(titik.length-1));
+ const y=v=>padAtas+(tinggi-padAtas-padBawah)*(1-(v-min)/(maks-min));
+ const garis=titik.map((t,i)=>x(i).toFixed(1)+','+y(t.nilai).toFixed(1)).join(' ');
+ const bulat=titik.map((t,i)=>'<circle cx="'+x(i).toFixed(1)+'" cy="'+y(t.nilai).toFixed(1)+'" r="4" fill="'+warna+'"/>'+
+  '<text x="'+x(i).toFixed(1)+'" y="'+(y(t.nilai)-8).toFixed(1)+'" font-size="10" text-anchor="middle" fill="currentColor">'+esc(t.nilai)+'</text>'+
+  '<text x="'+x(i).toFixed(1)+'" y="'+(tinggi-6)+'" font-size="9" text-anchor="middle" fill="currentColor">'+esc(t.label)+'</text>').join('');
+ return '<div class="grafik"><svg viewBox="0 0 '+lebar+' '+tinggi+'" width="100%" role="img" aria-label="Grafik '+esc(satuan)+'">'+
+  '<text x="2" y="'+(padAtas+4)+'" font-size="10" fill="currentColor">'+esc(maks)+'</text>'+
+  '<text x="2" y="'+(tinggi-padBawah)+'" font-size="10" fill="currentColor">'+esc(min)+'</text>'+
+  '<polyline points="'+garis+'" fill="none" stroke="'+warna+'" stroke-width="2.5"/>'+bulat+'</svg>'+
+  '<div class="muted">'+esc(satuan)+' per penimbangan</div></div>';
+}
+
+/* ---------- laporan ---------- */
+function dataLaporan(bulan){
+ const hadir=db.anak.filter(a=>keadaanBulan(a,bulan)==='Hadir');
+ const tidak=db.anak.filter(a=>keadaanBulan(a,bulan)==='Tidak hadir');
+ const belum=db.anak.filter(a=>keadaanBulan(a,bulan)==='Belum ditimbang');
+ const naik=[],tidakNaik=[];
+ hadir.forEach(a=>{
+  const t=timbanganAnak(a.id).filter(k=>String(k.tanggal).slice(0,7)<=bulan);
+  if(t.length>=2){
+   if(Number(t[t.length-1].berat)>Number(t[t.length-2].berat))naik.push(a);else tidakNaik.push(a);
+  }
+ });
+ const imunisasiBulan=db.imunisasi.filter(x=>String(x.tanggal).slice(0,7)===bulan);
+ const vitaminBulan=db.vitamin.filter(x=>String(x.tanggal).slice(0,7)===bulan);
+ return {hadir:hadir,tidak:tidak,belum:belum,naik:naik,tidakNaik:tidakNaik,
+  imunisasi:imunisasiBulan,vitamin:vitaminBulan};
+}
+function teksLaporan(){
+ const bulan=$('bulan').value||bulanIni();
+ const L=dataLaporan(bulan);
+ const namaList=list=>list.length?list.map(a=>a.nama).join(', '):'-';
+ return '*Laporan Posyandu Anak — '+fmtBulan(bulan)+'*\n'+
+  'Total anak terdaftar: '+db.anak.length+'\n'+
+  'Ditimbang/hadir: '+L.hadir.length+'\n'+
+  'Berat naik: '+L.naik.length+'\n'+
+  'Berat tidak naik/turun: '+L.tidakNaik.length+(L.tidakNaik.length?' ('+namaList(L.tidakNaik)+') — perhatikan, bila perlu rujuk ke petugas kesehatan':'')+'\n'+
+  'Tidak hadir: '+L.tidak.length+(L.tidak.length?' ('+namaList(L.tidak)+')':'')+'\n'+
+  'Belum ditimbang: '+L.belum.length+(L.belum.length?' ('+namaList(L.belum)+')':'')+'\n'+
+  'Imunisasi diberikan: '+L.imunisasi.length+'\n'+
+  'Vitamin A diberikan: '+L.vitamin.filter(x=>x.jenis==='Vitamin A').length+'\n'+
+  'Obat cacing diberikan: '+L.vitamin.filter(x=>x.jenis==='Obat cacing').length+'\n'+
+  'Ibu hamil tercatat: '+db.ibu.length+
+  (db.jadwal.tanggal?'\nJadwal posyandu berikutnya: '+fmtTgl(db.jadwal.tanggal)+(db.jadwal.jam?' pukul '+db.jadwal.jam+' WIB':'')+(db.jadwal.tempat?' di '+db.jadwal.tempat:''):'');
+}
+function kirimLaporanWa(){
+ if(!db.anak.length&&!db.ibu.length)return sewanAlert('Belum ada data anak atau ibu. Tambahkan data dulu, laporan akan terbentuk otomatis.');
+ bukaWa('',teksLaporan());
+}
+function salinLaporan(){salinTeks(teksLaporan(),'Laporan bulanan sudah disalin. Tempel di WhatsApp.')}
+function cetakLaporan(){sewanCetak('Laporan Posyandu Anak')}
+function selCsv(v){let t=String(v==null?'':v).replace(/"/g,'""');if(/^[=+\-@]/.test(t))t="'"+t;return '"'+t+'"'}
+function unduhCsvLaporan(){
+ const bulan=$('bulan').value||bulanIni();
+ const rows=[['Nama anak','Orang tua','No. WhatsApp','Keadaan bulan '+fmtBulan(bulan),'Berat terakhir (kg)','Tinggi terakhir (cm)','Keterangan berat','Imunisasi berikutnya','Vitamin A terakhir','Obat cacing terakhir']];
+ db.anak.forEach(a=>{
+  const t=timbanganAnak(a.id);
+  const akhir=t.length?t[t.length-1]:null;
+  const sb=statusBerat(a);
+  const ib=imunisasiBerikutnya(a);
+  const va=vitaminTerakhir(a,'Vitamin A'),oc=vitaminTerakhir(a,'Obat cacing');
+  rows.push([a.nama,a.orangtua||'',a.wa||'',keadaanBulan(a,bulan),
+   akhir?akhir.berat:'',akhir?akhir.tinggi:'',
+   sb?sb.teks:'',ib?ib.berikutnya:'',va?va.tanggal:'',oc?oc.tanggal:'']);
+ });
+ const csv='\ufeff'+rows.map(r=>r.map(selCsv).join(';')).join('\n');
+ sewanUnduhCsv(csv,'laporan-posyandu-'+bulan+'.csv','Laporan Posyandu Anak');
+}
+
+/* ---------- contoh & reset ---------- */
+function hapusContoh(){
+ if(!db.anak.some(a=>a.contoh))return sewanAlert('Data contoh sudah tidak ada.');
+ sewanConfirm('Hapus data contoh saja? Data yang kamu isi sendiri tetap aman.',()=>{
+  const contohIds=db.anak.filter(a=>a.contoh).map(a=>a.id);
+  db.anak=db.anak.filter(a=>!a.contoh);
+  db.kunjungan=db.kunjungan.filter(k=>!contohIds.includes(k.anakId));
+  db.imunisasi=db.imunisasi.filter(x=>!contohIds.includes(x.anakId));
+  db.vitamin=db.vitamin.filter(x=>!contohIds.includes(x.anakId));
+  if(detailId!=null&&contohIds.includes(detailId))detailId=null;
+  simpan();
+ });
+}
+function resetData(){
+ sewanConfirm('Hapus SEMUA data Posyandu Anak di HP ini? Bila sudah login, data kosong ini juga tersinkron ke akunmu.',()=>{
+  db={anak:[],kunjungan:[],imunisasi:[],vitamin:[],jadwal:{tanggal:'',jam:'',tempat:'',catatan:''},ibu:[]};
+  detailId=null;batalEditAnak();batalEditIbu();simpan();
+ });
+}
+
+/* ---------- render ---------- */
+function renderDetail(anak,bulan){
+ const t=timbanganAnak(anak.id);
+ const akhir=t.length?t[t.length-1]:null;
+ const sb=statusBerat(anak);
+ const labelBulan=k=>{const d=new Date(k.tanggal+'T00:00:00');return isNaN(d)?k.tanggal:d.toLocaleDateString('id-ID',{month:'short'})};
+ const riwayat=kunjunganAnak(anak.id).slice().reverse();
+ const imunisasi=db.imunisasi.filter(x=>x.anakId===anak.id).sort((a,b)=>String(b.tanggal).localeCompare(String(a.tanggal)));
+ const vitamin=db.vitamin.filter(x=>x.anakId===anak.id).sort((a,b)=>String(b.tanggal).localeCompare(String(a.tanggal)));
+ $('detailAnak').innerHTML=
+  '<button class="alt" onclick="tutupDetail()">← Kembali ke daftar nama</button>'+
+  '<h2>'+esc(anak.nama)+'</h2>'+fotoHtml(anak,true)+
+  '<div>'+badgeAnak(anak,bulan)+'</div>'+
+  '<p class="muted">'+(anak.orangtua?'Orang tua: <b>'+esc(anak.orangtua)+'</b><br>':'')+
+  (anak.wa?'WhatsApp orang tua: <b>'+esc(anak.wa)+'</b><br>':'')+
+  (umurTeks(anak)?'Umur: <b>'+esc(umurTeks(anak))+'</b><br>':'')+
+  (akhir?'Penimbangan terakhir '+fmtTgl(akhir.tanggal)+': <b>'+esc(akhir.berat)+' kg</b>'+(akhir.tinggi?', <b>'+esc(akhir.tinggi)+' cm</b>':''):'Belum pernah ditimbang')+'</p>'+
+  (sb&&sb.jenis!=='naik'?'<div class="peringatan">⚠️ '+esc(sb.teks)+'.</div>':'')+
+  '<div class="row"><button class="alt" onclick="editAnak('+anak.id+')">Edit anak</button>'+
+  '<button class="alt" onclick="ingatkanAnakWa('+anak.id+')">Ingatkan WA orang tua</button>'+
+  '<button class="alt" onclick="ingatkanImunisasiWa('+anak.id+')">Ingatkan imunisasi WA</button>'+
+  '<button class="danger" onclick="hapusAnak('+anak.id+')">Hapus anak</button></div>'+
+  '<h3>Grafik pertumbuhan</h3>'+
+  grafikSvg(t.map(k=>({nilai:Number(k.berat),label:labelBulan(k)})),'Berat badan (kg)','#0a8a66')+
+  grafikSvg(t.filter(k=>Number(k.tinggi)>0).map(k=>({nilai:Number(k.tinggi),label:labelBulan(k)})),'Tinggi badan (cm)','#2563eb')+
+  '<h3>Catat kunjungan / timbang</h3>'+
+  '<div class="row"><div><label>Tanggal <input id="kTanggal" type="date" value="'+hariIni()+'"></label></div>'+
+  '<div><label>Kehadiran <select id="kHadir"><option>Hadir</option><option>Tidak hadir</option></select></label></div></div>'+
+  '<div class="row"><div><label>Berat badan (kg) <input id="kBerat" type="number" min="0" step="any" inputmode="decimal" placeholder="Mis. 11,5"></label></div>'+
+  '<div><label>Tinggi badan (cm) <input id="kTinggi" type="number" min="0" step="any" inputmode="decimal" placeholder="Mis. 86"></label></div></div>'+
+  '<label>Catatan kader <input id="kCatatan" type="text" placeholder="Catatan"></label>'+
+  '<button onclick="simpanKunjungan()">Simpan kunjungan</button>'+
+  '<h3>Riwayat kunjungan '+esc(anak.nama)+'</h3>'+
+  (riwayat.length?riwayat.map(k=>'<div class="item"><b>'+fmtTgl(k.tanggal)+'</b> · '+esc(k.hadir)+
+    (k.hadir==='Hadir'?' · '+esc(k.berat)+' kg'+(k.tinggi?' · '+esc(k.tinggi)+' cm':''):'')+
+    (k.catatan?'<div class="muted">'+esc(k.catatan)+'</div>':'')+
+    '<button class="alt" onclick="hapusKunjungan('+k.id+')">Hapus catatan</button></div>').join('')
+   :'<p class="muted">Belum ada riwayat kunjungan.</p>')+
+  '<h3>Imunisasi</h3>'+
+  (imunisasi.length?imunisasi.map(x=>'<div class="item"><b>'+esc(x.jenis)+'</b> · '+fmtTgl(x.tanggal)+
+    (x.berikutnya?'<div class="muted">Jadwal berikutnya: <b>'+fmtTgl(x.berikutnya)+'</b></div>':'')+
+    '<button class="alt" onclick="hapusImunisasi('+x.id+')">Hapus catatan</button></div>').join('')
+   :'<p class="muted">Belum ada catatan imunisasi.</p>')+
+  '<label>Jenis imunisasi <select id="imJenis"><option>BCG</option><option>Polio</option><option>DPT-HB-Hib</option><option>Campak/MR</option><option>IPV</option><option>PCV</option><option>Rotavirus</option><option>Lainnya</option></select></label>'+
+  '<label>Jenis lain (bila pilih Lainnya) <input id="imJenisLain" type="text" placeholder="Nama imunisasi"></label>'+
+  '<div class="row"><div><label>Tanggal diberikan <input id="imTanggal" type="date" value="'+hariIni()+'"></label></div>'+
+  '<div><label>Jadwal berikutnya <input id="imBerikutnya" type="date"></label></div></div>'+
+  '<button onclick="simpanImunisasi()">Simpan imunisasi</button>'+
+  '<h3>Vitamin A &amp; obat cacing</h3>'+
+  (vitamin.length?vitamin.map(x=>'<div class="item"><b>'+esc(x.jenis)+'</b> · '+fmtTgl(x.tanggal)+
+    '<button class="alt" onclick="hapusVitamin('+x.id+')">Hapus catatan</button></div>').join('')
+   :'<p class="muted">Belum ada catatan vitamin A atau obat cacing.</p>')+
+  '<div class="row"><div><label>Jenis <select id="vJenis"><option>Vitamin A</option><option>Obat cacing</option></select></label></div>'+
+  '<div><label>Tanggal diberikan <input id="vTanggal" type="date" value="'+hariIni()+'"></label></div></div>'+
+  '<button onclick="simpanVitamin()">Simpan vitamin / obat cacing</button>';
+}
+function render(){
+ const bulan=$('bulan').value||bulanIni();
+ const L=dataLaporan(bulan);
+ $('ringkasan').innerHTML=
+  [['Total anak',db.anak.length],['Hadir bulan ini',L.hadir.length],['Belum ditimbang',L.belum.length],
+   ['Berat tidak naik',db.anak.filter(a=>{const s=statusBerat(a);return s&&s.jenis!=='naik'}).length],
+   ['Ibu hamil',db.ibu.length]]
+  .map(x=>'<div class="stat"><b>'+esc(x[1])+'</b><span>'+esc(x[0])+'</span></div>').join('');
+ const perlu=db.anak.filter(a=>{const s=statusBerat(a);return s&&s.jenis!=='naik'});
+ $('peringatanBerat').innerHTML=perlu.length?
+  '<div class="peringatan">⚠️ Berat tidak naik/turun, perlu diperhatikan kader: '+
+  perlu.map(a=>'<button class="alt" onclick="bukaDetail('+a.id+')">'+esc(a.nama)+'</button>').join(' ')+
+  '<div>Bila perlu, rujuk ke petugas kesehatan. Ini bukan diagnosis.</div></div>':'';
+ const j=db.jadwal;
+ $('jadwalInfo').innerHTML=j.tanggal?
+  '<p><span class="big">'+fmtTgl(j.tanggal)+(j.jam?' · '+esc(j.jam)+' WIB':'')+'</span>'+
+  (j.tempat?'<br>Tempat: <b>'+esc(j.tempat)+'</b>':'')+(j.catatan?'<br><span class="muted">'+esc(j.catatan)+'</span>':'')+'</p>'
+  :'<p class="muted">Jadwal belum diisi. Isi tanggal, jam, dan tempat di bawah, lalu simpan.</p>';
+ if(document.activeElement!==$('jTanggal')&&!$('jTanggal').value)$('jTanggal').value=j.tanggal||'';
+ if(document.activeElement!==$('jJam')&&!$('jJam').value)$('jJam').value=j.jam||'';
+ if(document.activeElement!==$('jTempat')&&!$('jTempat').value)$('jTempat').value=j.tempat||'';
+ if(document.activeElement!==$('jCatatan')&&!$('jCatatan').value)$('jCatatan').value=j.catatan||'';
+ const q=($('cari').value||'').trim().toLowerCase();
+ const daftar=db.anak.filter(a=>!q||a.nama.toLowerCase().includes(q)||String(a.orangtua||'').toLowerCase().includes(q));
+ $('daftarAnak').innerHTML=daftar.length?daftar.map(a=>{
+   const t=timbanganAnak(a.id),akhir=t.length?t[t.length-1]:null;
+   return '<button class="namaKetuk" onclick="bukaDetail('+a.id+')"><span class="kiri">'+fotoHtml(a)+
+    '<span><b>'+esc(a.nama)+'</b>'+(a.orangtua?'<br><span class="muted">'+esc(a.orangtua)+'</span>':'')+
+    (akhir?'<br><span class="muted">Terakhir '+esc(akhir.berat)+' kg · '+fmtTgl(akhir.tanggal)+'</span>':'<br><span class="muted">Belum pernah ditimbang</span>')+
+    '<br>'+badgeAnak(a,bulan)+'</span></span><span class="panah">›</span></button>';
+  }).join('')
+  :'<p class="muted">'+(db.anak.length?'Tidak ada anak yang cocok dengan pencarian.':'Belum ada data anak. Tambahkan anak pertama di formulir di bawah.')+'</p>';
+ const anakDetail=detailId!=null?anakById(detailId):null;
+ if(anakDetail){$('detailCard').style.display='';renderDetail(anakDetail,bulan)}
+ else{$('detailCard').style.display='none';detailId=null}
+ const daftarKeadaan=(judul,list,kosong)=>'<h3>'+judul+' ('+list.length+')</h3>'+
+  (list.length?list.map(a=>'<div class="item"><button class="alt" onclick="bukaDetail('+a.id+')">'+esc(a.nama)+'</button>'+
+   (a.orangtua?' <span class="muted">'+esc(a.orangtua)+'</span>':'')+
+   (judul.indexOf('Belum')===0?' <button class="alt" onclick="ingatkanAnakWa('+a.id+')">Ingatkan WA</button>':'')+'</div>').join('')
+   :'<p class="muted">'+kosong+'</p>');
+ $('kehadiran').innerHTML=
+  daftarKeadaan('Hadir bulan '+fmtBulan(bulan),L.hadir,'Belum ada anak yang hadir bulan ini.')+
+  daftarKeadaan('Tidak hadir',L.tidak,'Tidak ada anak yang tercatat tidak hadir.')+
+  daftarKeadaan('Belum ditimbang bulan ini',L.belum,'Semua anak sudah ditimbang bulan ini.');
+ const belumVa=db.anak.filter(a=>belumVitamin(a,'Vitamin A'));
+ const belumOc=db.anak.filter(a=>belumVitamin(a,'Obat cacing'));
+ const daftarVitamin=(judul,list,jenis)=>'<h3>'+judul+' ('+list.length+')</h3>'+
+  (list.length?list.map(a=>'<div class="item"><button class="alt" onclick="bukaDetail('+a.id+')">'+esc(a.nama)+'</button>'+
+   ' <button class="alt" onclick="ingatkanVitaminWa('+a.id+',\''+jenis+'\')">Ingatkan WA</button></div>').join('')
+   :'<p class="muted">Semua anak sudah tercatat menerima '+jenis+' dalam 6 bulan terakhir.</p>');
+ $('vitaminBelum').innerHTML=db.anak.length?
+  daftarVitamin('Belum Vitamin A',belumVa,'Vitamin A')+daftarVitamin('Belum obat cacing',belumOc,'Obat cacing')
+  :'<p class="muted">Belum ada data anak.</p>';
+ $('daftarIbu').innerHTML=db.ibu.length?db.ibu.map(ibu=>{
+   let badge='';
+   if(ibu.periksa){
+    const selisih=Math.round((new Date(ibu.periksa+'T00:00:00')-new Date(hariIni()+'T00:00:00'))/86400000);
+    if(selisih<0)badge='<span class="badge bad">Periksa lewat '+Math.abs(selisih)+' hari</span>';
+    else if(selisih===0)badge='<span class="badge warn">Periksa hari ini</span>';
+    else if(selisih<=7)badge='<span class="badge warn">Periksa '+selisih+' hari lagi</span>';
+   }
+   return '<div class="item"><b>'+esc(ibu.nama)+'</b> '+badge+
+    '<div class="muted">'+(ibu.usia?'Usia kehamilan tercatat: <b>'+esc(ibu.usia)+' minggu</b><br>':'')+
+    (ibu.periksa?'Periksa berikutnya: <b>'+fmtTgl(ibu.periksa)+'</b>'+(ibu.tempat?' di '+esc(ibu.tempat):'')+'<br>':'')+
+    (ibu.wa?'WhatsApp: <b>'+esc(ibu.wa)+'</b><br>':'')+(ibu.catatan?esc(ibu.catatan):'')+'</div>'+
+    '<div class="row"><button class="alt" onclick="editIbu('+ibu.id+')">Edit</button>'+
+    '<button class="alt" onclick="ingatkanIbuWa('+ibu.id+')">Ingatkan periksa WA</button>'+
+    '<button class="danger" onclick="hapusIbu('+ibu.id+')">Hapus</button></div></div>';
+  }).join('')
+  :'<p class="muted">Belum ada data ibu hamil. Tambahkan di formulir di bawah.</p>';
+ $('laporanTeks').textContent=db.anak.length||db.ibu.length?teksLaporan():
+  'Laporan kosong. Tambahkan data anak atau ibu dulu, laporan bulanan akan terbentuk otomatis di sini.';
+}
+$('bulan').value=bulanIni();
+render();
+</script>
 <script src="../server-sinkron/config.js"></script><script src="../server-sinkron/sinkron.js?v=20261226a"></script>
-<script>SewanSync.init({app:'posyandu-anak',storageKey:__sewanApp.KEY,get:function(){return __sewanApp.db},set:function(d){if(d&&Array.isArray(d.items)){__sewanApp.db=d;localStorage.setItem(__sewanApp.KEY,JSON.stringify(d));__sewanApp.render()}}});</script>
+<script>SewanSync.init({app:'posyandu-anak',storageKey:KEY,get:function(){return db},set:function(d){db=migrasi(d);localStorage.setItem(KEY,JSON.stringify(db));render()}});</script>
 </body></html>

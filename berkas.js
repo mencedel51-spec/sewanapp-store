@@ -82,7 +82,7 @@
     'cctv-warga':'Catatan titik dan status kamera CCTV warga dalam satu daftar.',
     'jadwal-ronda':'Jadwal ronda RT dan pengingat giliran jaga warga.',
     'iuran-warga':'Iuran warga per jenis, cicilan dan tunggakan, QRIS RT/RW, kas, dan laporan otomatis bulanan.',
-    'posyandu-anak':'Data anak posyandu, jadwal timbang, dan pengingat orang tua.',
+    'posyandu-anak':'Posyandu lengkap: grafik pertumbuhan anak, imunisasi, vitamin, ibu hamil, dan laporan otomatis kader.',
     'jadwal-pengajian':'Jadwal pengajian dan pengingat acara untuk jamaah.',
     'lapor-lampu-jalan':'Laporan lampu jalan rusak dan status tindak lanjutnya.',
     'bank-sampah':'Catatan setoran bank sampah dan saldo warga otomatis.',
@@ -100,7 +100,7 @@
     var teks = nama + ' — SewanApp Store\n' + (manfaat || MANFAAT[slug] || 'Aplikasi siap pakai untuk usaha dan warga.') +
       '\nTrial gratis 7 hari, lanjut Rp29.000/bulan bila cocok.' +
       '\nCoba trial: ' + dasar + 'aplikasi/' + slug + '.html' +
-      '\nUnduh APK Android: https://github.com/mencedel51-spec/sewanapp-store/releases/download/v1.0.9-apk/' + slug + '.apk' +
+      '\nUnduh APK Android: https://github.com/mencedel51-spec/sewanapp-store/releases/download/v1.0.10-apk/' + slug + '.apk' +
       '\nKatalog semua aplikasi: ' + dasar;
     if (window.SewanAndroid && SewanAndroid.shareText) {
       try { SewanAndroid.shareText(nama, teks); return; } catch (e) {}
