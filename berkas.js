@@ -89,7 +89,7 @@
     'arisan-warga':'Daftar peserta arisan, iuran, dan giliran penerima.',
     'les-privat-jadwal':'Jadwal les privat dan pengingat untuk orang tua murid.',
     'laundry-kiloan':'Laundry lengkap: nota otomatis, status cucian, kilat, antar-jemput, foto cucian, dan laporan otomatis.',
-    'stok-gudang':'Stok gudang, opname, peringatan menipis, dan daftar kulakan.',
+    'stok-gudang':'Stok gudang lengkap: barcode, opname, rak, nilai stok, kedaluwarsa, kulakan WA, dan laporan otomatis.',
     'warung-makan-menu':'Menu warung makan dan catatan pesanan pembeli.',
     'toko-sembako-stok':'Stok toko sembako dengan peringatan barang menipis.',
     'jasa-cuci-ac':'Order jasa cuci AC dan pengingat cuci berikutnya.',
@@ -100,7 +100,7 @@
     var teks = nama + ' — SewanApp Store\n' + (manfaat || MANFAAT[slug] || 'Aplikasi siap pakai untuk usaha dan warga.') +
       '\nTrial gratis 7 hari, lanjut Rp29.000/bulan bila cocok.' +
       '\nCoba trial: ' + dasar + 'aplikasi/' + slug + '.html' +
-      '\nUnduh APK Android: https://github.com/mencedel51-spec/sewanapp-store/releases/download/v1.0.12-apk/' + slug + '.apk' +
+      '\nUnduh APK Android: https://github.com/mencedel51-spec/sewanapp-store/releases/download/v1.0.13-apk/' + slug + '.apk' +
       '\nKatalog semua aplikasi: ' + dasar;
     if (window.SewanAndroid && SewanAndroid.shareText) {
       try { SewanAndroid.shareText(nama, teks); return; } catch (e) {}
