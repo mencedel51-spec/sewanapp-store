@@ -69,7 +69,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-bottom:1px
 <p><b>Berapa harganya setelah trial?</b><br>Rp29.000 per bulan untuk tiap aplikasi. Bila tidak lanjut, fitur premium terkunci setelah trial atau masa aktif selesai.</p>
 <p><b>Bagaimana cara membayar?</b><br>Pembayaran diverifikasi manual oleh pemilik lewat WhatsApp. Tidak ada pembayaran otomatis di halaman ini.</p>
 <p><b>Kapan aplikasi bisa dipakai?</b><br>Langsung, ketuk tombol Coba trial 7 hari pada aplikasi pilihanmu lalu daftar dengan email di dalam aplikasi.</p>
-<p><b>Apakah semua aplikasi sudah jadi?</b><br>Ya, semua aplikasi di katalog ini siap pakai sebagai aplikasi web dan bisa dicoba trial 7 hari. Belum berbentuk APK.</p>
+<p><b>Apakah semua aplikasi sudah jadi?</b><br>Ya, semua aplikasi di katalog ini siap pakai, bisa dicoba trial 7 hari lewat web, dan tersedia versi APK Android lewat tombol Unduh APK di tiap kartu.</p>
 </div>
 </section>
 
@@ -490,7 +490,7 @@ function render(){
   <h3>${esc(p.name)}</h3><div class="muted">${esc(p.cat)} · ${esc(p.platform)} · versi ${esc(p.version)}</div>
   <p style="margin:0">${esc(p.desc)}</p><div class="price">${rupiah(p.price)}</div><div class="muted">Trial 7 hari</div>
   <div class="row"><button class="secondary" onclick="detail('${esc(p.id)}')">Lihat detail</button>
-  ${p.url?`<a href="${esc(p.url)}"><button class="primary">Coba trial 7 hari</button></a>`:`<button class="primary" onclick="orderWa('${esc(p.id)}')">Trial 7 hari via WhatsApp</button>`}</div></article>`).join('')
+  ${p.url?`<a href="${esc(p.url)}"><button class="primary">Coba trial 7 hari</button></a>`:`<button class="primary" onclick="orderWa('${esc(p.id)}')">Trial 7 hari via WhatsApp</button>`}${p.url?`<a href="https://github.com/mencedel51-spec/sewanapp-store/releases/download/v1.0.0-apk/${esc(p.url.split('/').pop().replace('.html','.apk'))}"><button class="secondary">Unduh APK</button></a>`:''}</div></article>`).join('')
   ||'<div class="panel">Tidak ada produk yang cocok.</div>';
 }
 function detail(id){const p=db.products.find(x=>x.id===id);if(!p)return;
@@ -499,7 +499,7 @@ function detail(id){const p=db.products.find(x=>x.id===id);if(!p)return;
  <b>Fitur</b><ul>${(p.features||[]).map(f=>`<li>${esc(f)}</li>`).join('')}</ul>
  <b>Spesifikasi sebenarnya</b><p>${esc(p.specs||'-')}</p>
  <p class="price">${rupiah(p.price)} <span class="muted">· Trial 7 hari</span></p>
- <div class="row">${p.url?`<a href="${esc(p.url)}"><button class="primary">Coba trial 7 hari</button></a><button class="secondary" onclick="orderWa('${esc(p.id)}')">Aktivasi via WhatsApp</button>`:`<button class="primary" onclick="orderWa('${esc(p.id)}')">Trial 7 hari via WhatsApp</button>`}
+ <div class="row">${p.url?`<a href="${esc(p.url)}"><button class="primary">Coba trial 7 hari</button></a><button class="secondary" onclick="orderWa('${esc(p.id)}')">Aktivasi via WhatsApp</button>${p.url?`<a href="https://github.com/mencedel51-spec/sewanapp-store/releases/download/v1.0.0-apk/${esc(p.url.split('/').pop().replace('.html','.apk'))}"><button class="secondary">Unduh APK</button></a>`:''}`:`<button class="primary" onclick="orderWa('${esc(p.id)}')">Trial 7 hari via WhatsApp</button>`}
  <button class="secondary" onclick="document.getElementById('detail').close()">Tutup</button></div>`;
  document.getElementById('detail').showModal();}
 function orderWa(id){const p=db.products.find(x=>x.id===id);if(!p)return;
