@@ -2,73 +2,542 @@
 <html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Iuran Warga — SewanApp Store</title>
 <style>
-:root{color-scheme:light dark;--e:#006B4F;--mint:#20BD91;--d:#172A35;--bg:#eef7f3;--card:#fff;--input:#fff;--line:#d7e3dd}*{box-sizing:border-box}body{font-family:system-ui,sans-serif;margin:0;background:var(--bg);color:var(--d)}
-header{background:#006B4F;color:#fff;padding:18px}header h1{margin:0;font-size:22px}header p{margin:4px 0 0;opacity:.9}
-main{max-width:720px;margin:auto;padding:14px}.card{background:#fff;border-radius:14px;padding:14px;margin:12px 0;box-shadow:0 1px 5px #0001}
-input,select{width:100%;padding:11px;margin:5px 0;border:1px solid #cbd5d1;border-radius:10px;font-size:16px}
-button{background:#006B4F;color:#fff;border:0;padding:10px 13px;border-radius:10px;font-weight:600;margin:3px}button.alt{background:#fff;color:var(--e);border:1px solid var(--e)}button.danger{background:#b42318}
-.row{display:flex;gap:8px}.row>*{flex:1}.item{display:flex;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid #eee}
-.big{font-size:22px;font-weight:800;color:var(--e)}.muted{color:#5b6b72;font-size:14px}.lunas{background:#d9f5ea;color:var(--e);padding:2px 8px;border-radius:99px}.belum{background:#ffe4e0;color:#b42318;padding:2px 8px;border-radius:99px}
-@media(prefers-color-scheme:dark){:root{--e:#20BD91;--d:#eef7f3;--bg:#101d24;--card:#172A35;--input:#10222b;--line:#33505d}
-.card{background:#172A35}input,select{background:#10222b;color:#eef7f3;border-color:#33505d}
-button.alt{background:#172A35}.muted{color:#b8c7cd}.item{border-bottom-color:#33505d}.lunas{background:#173d33}.belum{background:#4a1712;color:#ff9d94}}
-
-/* Anti-luber layar HP sempit */
-html,body{max-width:100%;overflow-x:hidden}
-main,.card,section,div{max-width:100%}
-img,video,canvas{max-width:100%;height:auto}
-input,select,textarea,button{max-width:100%;min-width:0}
-button{white-space:normal;overflow-wrap:anywhere}
-.row{flex-wrap:wrap}.row>*{flex:1 1 130px;min-width:0}
-table{width:100%;max-width:100%;table-layout:fixed}
-th,td{overflow-wrap:anywhere;word-break:break-word}
-p,h1,h2,h3,b,span,label{overflow-wrap:anywhere}
-.stats{grid-template-columns:repeat(auto-fit,minmax(88px,1fr))}
+:root{color-scheme:light dark;--e:#006B4F;--mint:#20BD91;--d:#172A35;--bg:#eef7f3;--card:#fff;--input:#fff;--line:#d7e3dd;--mut:#5b6b72;--okbg:#d9f5ea;--warnbg:#fff3d6;--warn:#8a5a00;--badbg:#ffe4e0;--bad:#b42318}
+*{box-sizing:border-box}body{font-family:system-ui,sans-serif;margin:0;background:var(--bg);color:var(--d)}
+header{background:#006B4F;color:#fff;padding:18px}header h1{margin:0;font-size:22px}header p{margin:4px 0 0;opacity:.92}
+main{max-width:720px;margin:auto;padding:14px}.card{background:var(--card);border-radius:14px;padding:14px;margin:12px 0;box-shadow:0 1px 5px #0002}
+h2{margin:4px 0 10px;font-size:19px}h3{margin:14px 0 6px;font-size:16px}
+label{display:block;font-size:14px;font-weight:600;margin-top:8px}
+input,select,textarea{width:100%;padding:11px;margin:5px 0;border:1px solid var(--line);border-radius:10px;font-size:16px;background:var(--input);color:var(--d)}
+button{background:#006B4F;color:#fff;border:0;padding:11px 13px;border-radius:10px;font-weight:700;margin:3px;cursor:pointer;font-size:15px}
+button.alt{background:transparent;color:var(--e);border:1px solid var(--e)}button.danger{background:#b42318;color:#fff}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1 1 130px;min-width:0}
+.item{padding:11px 0;border-bottom:1px solid var(--line)}
+.big{font-size:22px;font-weight:800;color:var(--e)}.muted{color:var(--mut);font-size:14px}
+.badge{display:inline-block;padding:2px 9px;border-radius:99px;font-size:13px;font-weight:700}
+.lunas{background:var(--okbg);color:var(--e)}.sebagian{background:var(--warnbg);color:var(--warn)}.belum{background:var(--badbg);color:var(--bad)}.bebas{background:var(--line);color:var(--d)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:8px}
+.stat{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+.stat b{display:block;font-size:18px;color:var(--e)}.stat span{font-size:13px;color:var(--mut)}
+.namaKetuk{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;text-align:left;background:transparent;color:var(--d);border:1px solid var(--line);padding:12px;margin:6px 0}
+.namaKetuk .panah{font-size:20px;color:var(--e)}
+img.bukti{max-width:120px;border-radius:10px;border:1px solid var(--line);display:block;margin:6px 0}
+img.qris{max-width:320px;width:100%;border-radius:12px;border:1px solid var(--line);display:block;margin:8px auto}
+pre.laporan{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;font-family:inherit;font-size:15px}
+.peringatan{background:var(--warnbg);color:var(--warn);border-radius:12px;padding:11px;margin:8px 0;font-weight:600}
+html,body{max-width:100%;overflow-x:hidden}main,.card,section,div{max-width:100%}
+img,video,canvas{max-width:100%;height:auto}input,select,textarea,button{max-width:100%;min-width:0}
+button{white-space:normal;overflow-wrap:anywhere}p,h1,h2,h3,b,span,label{overflow-wrap:anywhere}
+@media(prefers-color-scheme:dark){:root{--e:#20BD91;--d:#eef7f3;--bg:#101d24;--card:#172A35;--input:#10222b;--line:#33505d;--mut:#b8c7cd;--okbg:#173d33;--warnbg:#4a3a10;--warn:#ffd97a;--badbg:#4a1712;--bad:#ff9d94}
+button{background:#0a8a66}button.danger{background:#b42318}}
 @media(max-width:420px){main{padding:10px}.card{padding:12px}header{padding:16px 14px}button{padding:10px 8px}}
 </style><script src="../dialog.js?v=20261226a"></script><script src="../berkas.js?v=20261226a"></script></head><body>
 <header><h1>Iuran Warga</h1><p>SewanApp Store · Trial 7 hari · Rp29.000/bulan</p></header>
 <main>
-<section class="card"><h2>Rekap bulan ini</h2><div class="big" id="rekap">Rp0</div><p class="muted" id="detail"></p>
-<label>Bulan <input id="bulan" type="month" onchange="render()"></label></section>
-<section class="card"><h2>Tambah warga</h2>
-<input id="nama" placeholder="Nama warga"><div class="row"><input id="nominal" type="number" inputmode="numeric" placeholder="Iuran per bulan"><input id="wa" inputmode="tel" placeholder="No. WhatsApp (boleh kosong)"></div>
-<button onclick="tambah()">Tambah warga</button></section>
-<section class="card"><h2>Daftar warga</h2><input id="cari" type="search" placeholder="Cari nama warga…" oninput="render()"><select id="saring" onchange="render()"><option value="">Semua</option><option value="lunas">Lunas saja</option><option value="belum">Belum bayar saja</option></select><div id="daftar"></div><button class="alt" onclick="unduhCsv()">Unduh rekap CSV</button><button class="alt" onclick="bagikanWa()">Bagikan rekap WA</button><button class="alt" onclick="sewanCetak()">Cetak rekap</button></section>
+<section class="card"><h2>Rekap bulan ini</h2>
+<label>Bulan <input id="bulan" type="month" onchange="render()"></label>
+<div class="stats">
+<div class="stat"><b id="stTerkumpul">Rp0</b><span>Terkumpul</span></div>
+<div class="stat"><b id="stTunggakan">Rp0</b><span>Tunggakan bulan ini</span></div>
+<div class="stat"><b id="stSaldo">Rp0</b><span>Saldo kas</span></div>
+<div class="stat"><b id="stBelum">0</b><span>Belum lunas</span></div>
+</div>
+<div id="peringatan"></div>
+</section>
+
+<section class="card" id="detailCard" style="display:none"></section>
+
+<section class="card"><h2>Daftar warga — ketuk nama</h2>
+<input id="cari" type="search" placeholder="Cari nama warga…" oninput="render()">
+<select id="saring" onchange="render()"><option value="">Semua</option><option value="lunas">Lunas saja</option><option value="sebagian">Bayar sebagian</option><option value="belum">Belum bayar saja</option><option value="bebas">Dibebaskan</option></select>
+<div id="daftar"></div>
+</section>
+
+<section class="card"><h2 id="judulFormWarga">Tambah warga</h2>
+<label>Nama warga <input id="nama" placeholder="Nama warga"></label>
+<div class="row"><label>No. WhatsApp <input id="wa" inputmode="tel" placeholder="08… (boleh kosong)"></label>
+<label>Mulai iuran <input id="mulai" type="month"></label></div>
+<label><input id="bebas" type="checkbox" style="width:auto"> Dibebaskan dari semua iuran</label>
+<p class="muted">Nominal per jenis iuran untuk warga ini. Kosongkan bila mengikuti nominal umum. Isi lebih kecil untuk tarif ringan, isi 0 bila jenis itu dibebaskan.</p>
+<div id="tarifForm"></div>
+<button onclick="tambah()">Tambah warga</button><button class="alt" id="btnBatalEdit" style="display:none" onclick="batalEdit()">Batal edit</button>
+</section>
+
+<section class="card" id="bayarCard"><h2>Catat pembayaran</h2>
+<label>Warga <select id="bayarWarga" onchange="isiSisaBayar()"></select></label>
+<div class="row"><label>Jenis iuran <select id="bayarJenis" onchange="isiSisaBayar()"></select></label>
+<label>Untuk bulan <input id="bayarBulan" type="month" onchange="isiSisaBayar()"></label></div>
+<div class="row"><label>Jumlah dibayar (Rp) <input id="bayarJumlah" type="number" inputmode="numeric" placeholder="Boleh sebagian/cicilan"></label>
+<label>Tanggal bayar <input id="bayarTanggal" type="date"></label></div>
+<label>Cara bayar <select id="bayarMetode"><option>Tunai</option><option>QRIS</option><option>Transfer</option></select></label>
+<p class="muted">Pembayaran QRIS tercatat <b>menunggu konfirmasi bendahara</b> dan belum dihitung lunas sampai bendahara mengetuk Konfirmasi. Aplikasi tidak memeriksa uang masuk secara otomatis.</p>
+<label>Foto bukti pembayaran (opsional) <input id="bayarBukti" type="file" accept="image/*" onchange="pilihFoto(this,'buktiBayar','pratinjauBukti')"></label>
+<div id="pratinjauBukti"></div>
+<button onclick="catatBayar()">Simpan pembayaran</button>
+<div id="kwitansi"></div>
+<h3>Pembayaran menunggu konfirmasi bendahara</h3><div id="menunggu"></div>
+</section>
+
+<section class="card"><h2>Jenis iuran</h2>
+<div id="daftarJenis"></div>
+<h3 id="judulFormJenis">Tambah jenis iuran</h3>
+<div class="row"><label>Nama jenis <input id="jenisNama" placeholder="Mis. Keamanan"></label>
+<label>Nominal umum/bulan (Rp) <input id="jenisNominal" type="number" inputmode="numeric" placeholder="20000"></label></div>
+<button onclick="simpanJenis()">Tambah jenis</button><button class="alt" id="btnBatalJenis" style="display:none" onclick="batalJenis()">Batal edit</button>
+</section>
+
+<section class="card"><h2>QRIS RT/RW</h2>
+<label>Nama penerima QRIS <input id="qrisNama" placeholder="Mis. Kas RT 06"></label>
+<label>Gambar QRIS RT/RW <input id="qrisFile" type="file" accept="image/*" onchange="pilihFoto(this,'gambarQris','pratinjauQris')"></label>
+<div id="pratinjauQris"></div>
+<button onclick="simpanQris()">Simpan QRIS</button><button class="alt" onclick="tampilQrisBesar()">Tampilkan QRIS untuk warga</button><button class="alt" onclick="simpanFotoQris()">Simpan gambar QRIS ke HP</button><button class="danger" onclick="hapusQris()">Hapus QRIS</button>
+<div id="qrisBesar"></div>
+<p class="muted">Warga memindai QRIS ini lalu bendahara mencatat pembayarannya dan mengonfirmasi manual setelah uang benar-benar masuk. Jangan anggap lunas hanya dari klaim sudah bayar.</p>
+</section>
+
+<section class="card"><h2>Kas masuk &amp; keluar</h2>
+<div class="stats">
+<div class="stat"><b id="kasIuran">Rp0</b><span>Iuran terkumpul (semua waktu)</span></div>
+<div class="stat"><b id="kasMasuk">Rp0</b><span>Pemasukan lain</span></div>
+<div class="stat"><b id="kasKeluar">Rp0</b><span>Pengeluaran</span></div>
+<div class="stat"><b id="kasSaldo">Rp0</b><span>Saldo kas</span></div>
+</div>
+<div class="row"><label>Jenis kas <select id="kasJenis"><option value="masuk">Pemasukan lain</option><option value="keluar">Pengeluaran</option></select></label>
+<label>Tanggal <input id="kasTanggal" type="date"></label></div>
+<div class="row"><label>Keterangan <input id="kasKeterangan" placeholder="Mis. Beli lampu jalan"></label>
+<label>Jumlah (Rp) <input id="kasJumlah" type="number" inputmode="numeric"></label></div>
+<label>Foto bukti kas (opsional) <input id="kasBukti" type="file" accept="image/*" onchange="pilihFoto(this,'buktiKas','pratinjauKas')"></label>
+<div id="pratinjauKas"></div>
+<button onclick="catatKas()">Simpan kas</button>
+<div id="daftarKas"></div>
+</section>
+
+<section class="card"><h2>Laporan otomatis bulanan</h2>
+<p class="muted">Laporan terbentuk otomatis dari data bulan terpilih di atas, tidak perlu dibuat manual.</p>
+<pre class="laporan" id="laporanTeks"></pre>
+<button onclick="kirimLaporanWa()">Kirim laporan ke WhatsApp</button><button class="alt" onclick="salinLaporan()">Salin laporan</button><button class="alt" onclick="unduhCsv()">Unduh rekap CSV</button><button class="alt" onclick="sewanCetak('Laporan Iuran Warga')">Cetak laporan</button>
+</section>
+
 <section class="card"><button class="alt" onclick="hapusContoh()">Hapus data contoh saja</button><button class="danger" onclick="resetData()">Hapus semua data di HP ini</button>
 <p class="muted">Daftar untuk trial 7 hari lewat kartu Akun di atas. Setelah login, data tersinkron antar HP dengan akun yang sama. Hari ke-8 aplikasi menjadi mode lihat saja sampai aktivasi Rp29.000/bulan via WhatsApp, data tidak dihapus. Tersedia juga versi APK dari katalog SewanApp Store.</p></section>
 </main>
 <script>
 const KEY='sewanapp-iuran-v1';
-let db;try{db=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){db=null}db=db&&Array.isArray(db.warga)?db:{warga:[{id:1,nama:'Contoh: Pak Budi',nominal:20000,wa:''},{id:2,nama:'Contoh: Bu Sari',nominal:20000,wa:''}],bayar:{}};
+const $=id=>document.getElementById(id);
 const rp=n=>'Rp'+Math.round(n||0).toLocaleString('id-ID');
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-bulan.value=new Date().getFullYear()+'-'+String(new Date().getMonth()+1).padStart(2,'0');
-function simpan(){localStorage.setItem(KEY,JSON.stringify(db));render();if(window.SewanSync)SewanSync.push()}
-let editId=null;
-function tambah(){const n=nama.value.trim(),v=+nominal.value;if(!n||v<=0)return sewanAlert('Isi nama dan nominal iuran.');if(editId!=null){const w=db.warga.find(x=>x.id===editId);if(w){w.nama=n;w.nominal=v;w.wa=wa.value.replace(/\D/g,'');delete w.contoh}editId=null;document.querySelector('button[onclick="tambah()"]').textContent='Tambah warga';}else db.warga.push({id:Date.now(),nama:n,nominal:v,wa:wa.value.replace(/\D/g,'')});nama.value=nominal.value=wa.value='';simpan()}
-function editWarga(id){const w=db.warga.find(x=>x.id===id);if(!w)return;editId=id;nama.value=w.nama;nominal.value=w.nominal;wa.value=w.wa||'';document.querySelector('button[onclick="tambah()"]').textContent='Simpan perubahan';nama.scrollIntoView({behavior:'smooth'})}
-function hapusContoh(){if(!db.warga.some(w=>w.contoh||/^Contoh:/.test(w.nama)))return sewanAlert('Data contoh sudah tidak ada.');sewanConfirm('Hapus data contoh saja?',()=>{db.warga=db.warga.filter(w=>!(w.contoh||/^Contoh:/.test(w.nama)));simpan()})}
-function kunci(id){return bulan.value+'-'+id}
-function tandai(id){db.bayar[kunci(id)]=!db.bayar[kunci(id)];simpan()}
-function hapus(id){sewanConfirm('Hapus warga ini?',()=>{db.warga=db.warga.filter(w=>w.id!==id);simpan()})}
-function resetData(){sewanConfirm('Hapus SEMUA data Iuran Warga? Bila sudah login, data kosong ini juga tersinkron ke akunmu.',()=>{db={warga:[],bayar:{}};simpan()})}
-function render(){
- const lunas=db.warga.filter(w=>db.bayar[kunci(w.id)]),belum=db.warga.filter(w=>!db.bayar[kunci(w.id)]);
- rekap.textContent=rp(lunas.reduce((s,w)=>s+w.nominal,0))+' terkumpul';
- detail.textContent=lunas.length+' lunas · '+belum.length+' belum · tunggakan '+rp(belum.reduce((s,w)=>s+w.nominal,0));
- const q=(document.getElementById('cari').value||'').toLowerCase(),sf=document.getElementById('saring').value;
- daftar.innerHTML=db.warga.filter(w=>(!q||w.nama.toLowerCase().includes(q))&&(!sf||(sf==='lunas')===!!db.bayar[kunci(w.id)])).map(w=>{const ok=!!db.bayar[kunci(w.id)];const pesan=encodeURIComponent('Assalamualaikum '+w.nama+', mengingatkan iuran bulan '+bulan.value+' sebesar '+rp(w.nominal)+'. Terima kasih.');
-  return `<div class="item"><span><b>${esc(w.nama)}</b> <span class="${ok?'lunas':'belum'}">${ok?'Lunas':'Belum'}</span><br><span class="muted">${rp(w.nominal)}/bulan</span></span>
-  <span><button class="${ok?'alt':''}" onclick="tandai(${w.id})">${ok?'Batalkan lunas':'Tandai lunas'}</button>
-  ${!ok&&w.wa?`<a href="https://wa.me/${w.wa.startsWith('0')?'62'+w.wa.slice(1):(w.wa.startsWith('62')?w.wa:'62'+w.wa)}?text=${pesan}" target="_blank"><button class="alt">Ingatkan WA</button></a>`:''}
-  <button class="alt" onclick="editWarga(${w.id})">Edit</button><button class="alt" onclick="hapus(${w.id})">Hapus</button></span></div>`}).join('')||'<p class="muted">Belum ada warga.</p>';
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const bulanIni=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
+const hariIni=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const NAMA_BULAN=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+function labelBulan(b){const p=String(b||'').split('-');return p.length===2?NAMA_BULAN[(+p[1])-1]+' '+p[0]:b}
+function tambahBulan(b,n){const p=b.split('-');let y=+p[0],m=(+p[1])-1+n;y+=Math.floor(m/12);m=((m%12)+12)%12;return y+'-'+String(m+1).padStart(2,'0')}
+function daftarBulan(dari,sampai){if(!dari||!sampai||dari>sampai)return[sampai];const out=[];let b=dari;while(b<=sampai&&out.length<60){out.push(b);b=tambahBulan(b,1)}return out}
+let _idUrut=0;const idBaru=()=>Date.now()*1000+(++_idUrut%1000);
+function waLink(nomor,teks){let n=String(nomor||'').replace(/\D/g,'');if(n.startsWith('0'))n='62'+n.slice(1);else if(n&&!n.startsWith('62'))n='62'+n;return 'https://wa.me/'+n+'?text='+encodeURIComponent(teks)}
+
+function jenisBawaan(){return[
+ {id:'keamanan',nama:'Keamanan',nominal:0},
+ {id:'kebersihan',nama:'Kebersihan',nominal:0},
+ {id:'kasrt',nama:'Kas RT',nominal:20000},
+ {id:'sampah',nama:'Sampah',nominal:0}]}
+function dbBaru(){return{warga:[
+ {id:1,nama:'Contoh: Pak Budi',wa:'',mulai:bulanIni(),bebas:false,tarif:{kasrt:20000},contoh:true},
+ {id:2,nama:'Contoh: Bu Sari',wa:'',mulai:bulanIni(),bebas:false,tarif:{kasrt:20000},contoh:true}],
+ jenis:jenisBawaan(),pembayaran:[],kas:[],qris:{nama:'',gambar:''},bayar:{}}}
+function migrasi(d){
+ if(!d||!Array.isArray(d.warga))return dbBaru();
+ if(!Array.isArray(d.jenis)||!d.jenis.length)d.jenis=jenisBawaan();
+ if(!Array.isArray(d.pembayaran))d.pembayaran=[];
+ if(!Array.isArray(d.kas))d.kas=[];
+ if(!d.qris)d.qris={nama:'',gambar:''};
+ if(!d.bayar)d.bayar={};
+ const adaKasRt=d.jenis.some(j=>j.id==='kasrt');
+ d.warga.forEach(w=>{
+  if(!w.tarif)w.tarif={};
+  if(w.nominal!=null&&w.tarif.kasrt==null&&adaKasRt)w.tarif.kasrt=+w.nominal||0;
+  if(w.bebas==null)w.bebas=false;
+  if(!w.mulai){const kunciLama=Object.keys(d.bayar).filter(k=>k.endsWith('-'+w.id)).sort();w.mulai=kunciLama.length?kunciLama[0].slice(0,7):bulanIni()}
+ });
+ // Tanda lunas lama (bayar:{'YYYY-MM-id':true}) menjadi pembayaran tercatat, sekali saja.
+ if(!d.migrasiBayarLama){
+  Object.keys(d.bayar).forEach(k=>{if(!d.bayar[k])return;const bln=k.slice(0,7),id=+k.slice(8);
+   const w=d.warga.find(x=>x.id===id);if(!w)return;
+   const jumlah=w.tarif.kasrt!=null?w.tarif.kasrt:(w.nominal||0);if(jumlah<=0)return;
+   if(d.pembayaran.some(p=>p.wargaId===id&&p.jenisId==='kasrt'&&p.bulan===bln))return;
+   d.pembayaran.push({id:idBaru(),wargaId:id,jenisId:'kasrt',jenisNama:'Kas RT',bulan:bln,jumlah:jumlah,tanggal:bln+'-01',metode:'Tunai',status:'terkonfirmasi',bukti:'',catatan:'Migrasi tanda lunas lama'});});
+  d.migrasiBayarLama=true;
+ }
+ return d;
+}
+let db;try{db=migrasi(JSON.parse(localStorage.getItem(KEY)||'null'))}catch(e){db=dbBaru()}
+let editId=null,editJenisId=null,detailId=null,kwitansiId=null;
+let buktiBayar='',buktiKas='',gambarQris='';
+let tandaTarif='';
+
+function simpan(){try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){sewanAlert('Data tidak bisa disimpan di HP ini. Foto bukti mungkin terlalu besar, coba hapus foto bukti.')}render();if(window.SewanSync)SewanSync.push()}
+function wargaById(id){return db.warga.find(w=>w.id===id)}
+function jenisById(id){return db.jenis.find(j=>j.id===id)}
+function kewajiban(w,jenisId){if(!w||w.bebas)return 0;if(w.tarif&&w.tarif[jenisId]!=null)return +w.tarif[jenisId]||0;const j=jenisById(jenisId);return j?+j.nominal||0:0}
+function dibayar(wargaId,jenisId,bln){return db.pembayaran.filter(p=>p.wargaId===wargaId&&p.jenisId===jenisId&&p.bulan===bln&&p.status==='terkonfirmasi').reduce((s,p)=>s+(+p.jumlah||0),0)}
+function ringkasWarga(w,bln){
+ let wajib=0,bayar=0;const rincian=db.jenis.map(j=>{const kw=kewajiban(w,j.id),by=dibayar(w.id,j.id,bln);wajib+=kw;bayar+=Math.min(by,kw);return{jenis:j,kewajiban:kw,dibayar:by,sisa:Math.max(0,kw-by)}});
+ const sisa=Math.max(0,wajib-bayar);
+ const status=w.bebas||wajib===0?'bebas':(sisa===0?'lunas':(bayar>0?'sebagian':'belum'));
+ return{wajib:wajib,dibayar:bayar,sisa:sisa,status:status,rincian:rincian};
+}
+function tunggakan(w,sampai){
+ let total=0,bulanMenunggak=0;
+ daftarBulan(w.mulai||sampai,sampai).forEach(bln=>{const r=ringkasWarga(w,bln);if(r.sisa>0){total+=r.sisa;bulanMenunggak++}});
+ return{total:total,bulan:bulanMenunggak};
+}
+function totalIuranTerkumpul(){return db.pembayaran.filter(p=>p.status==='terkonfirmasi').reduce((s,p)=>s+(+p.jumlah||0),0)}
+function saldoKas(){return totalIuranTerkumpul()+db.kas.reduce((s,k)=>s+(k.jenis==='masuk'?1:-1)*(+k.jumlah||0),0)}
+function badge(status){const t={lunas:'Lunas',sebagian:'Bayar sebagian',belum:'Belum bayar',bebas:'Dibebaskan'};return '<span class="badge '+status+'">'+t[status]+'</span>'}
+
+/* ---------- Foto ---------- */
+function pilihFoto(input,variabel,pratinjauId){
+ const f=input.files&&input.files[0];if(!f)return;
+ const r=new FileReader();
+ r.onload=()=>{const img=new Image();img.onload=()=>{const maks=720,skala=Math.min(1,maks/Math.max(img.width,img.height)),c=document.createElement('canvas');
+  c.width=Math.max(1,Math.round(img.width*skala));c.height=Math.max(1,Math.round(img.height*skala));
+  c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+  const url=c.toDataURL('image/jpeg',0.8);
+  if(variabel==='buktiBayar')buktiBayar=url;else if(variabel==='buktiKas')buktiKas=url;else gambarQris=url;
+  $(pratinjauId).innerHTML='<img class="bukti" src="'+url+'" alt="Pratinjau foto"><button class="alt" onclick="hapusFotoPilihan(\''+variabel+'\',\''+pratinjauId+'\')">Hapus foto pilihan</button>';
+ };img.onerror=()=>sewanAlert('Foto tidak bisa dibaca. Coba foto lain.');img.src=r.result};
+ r.onerror=()=>sewanAlert('Foto tidak bisa dibaca. Coba foto lain.');
+ r.readAsDataURL(f);
+}
+function hapusFotoPilihan(variabel,pratinjauId){
+ if(variabel==='buktiBayar'){buktiBayar='';$('bayarBukti').value=''}
+ else if(variabel==='buktiKas'){buktiKas='';$('kasBukti').value=''}
+ else{gambarQris='';$('qrisFile').value=''}
+ $(pratinjauId).innerHTML='';
+}
+function lihatBukti(id){
+ const p=db.pembayaran.find(x=>String(x.id)===String(id))||db.kas.find(x=>String(x.id)===String(id));
+ if(!p||!p.bukti)return sewanAlert('Foto bukti tidak ada.');
+ const w=window.open('','_blank');if(w){w.document.write('<title>Foto bukti</title><img src="'+p.bukti+'" style="max-width:100%">');w.document.close()}
+ else sewanAlert('Foto bukti tidak bisa dibuka di jendela baru. Simpan foto bukti ke HP.');
+}
+function simpanBukti(id){
+ const p=db.pembayaran.find(x=>String(x.id)===String(id))||db.kas.find(x=>String(x.id)===String(id));
+ if(!p||!p.bukti)return sewanAlert('Foto bukti tidak ada.');
+ sewanSimpanFoto(p.bukti,'bukti-iuran-'+id+'.jpg');
 }
 
-function unduhCsvShare(csv,namaFile,judul){sewanUnduhCsv(csv,namaFile,judul)}
-function bagikanWaTeks(teks){window.open('https://wa.me/?text='+encodeURIComponent(teks),'_blank')}
-function unduhCsv(){const rows=[['Nama','Iuran','Status bulan '+bulan.value]].concat(db.warga.map(w=>[w.nama,w.nominal,db.bayar[kunci(w.id)]?'Lunas':'Belum']));unduhCsvShare(rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(',')).join('\n'),'rekap-iuran-'+bulan.value+'.csv','Rekap Iuran Warga')}
-function bagikanWa(){const lunas=db.warga.filter(w=>db.bayar[kunci(w.id)]),belum=db.warga.filter(w=>!db.bayar[kunci(w.id)]);bagikanWaTeks(['*Iuran Warga '+bulan.value+'*','Terkumpul: '+rp(lunas.reduce((s,w)=>s+w.nominal,0)),'Lunas ('+lunas.length+'): '+(lunas.map(w=>w.nama).join(', ')||'-'),'Belum ('+belum.length+'): '+(belum.map(w=>w.nama).join(', ')||'-')].join('\n'))}
-render();
+/* ---------- Warga ---------- */
+function bangunTarifForm(paksa){
+ const tanda=db.jenis.map(j=>j.id).join(',');
+ if(!paksa&&tanda===tandaTarif)return;tandaTarif=tanda;
+ $('tarifForm').innerHTML=db.jenis.map(j=>'<label>'+esc(j.nama)+' (umum '+rp(j.nominal)+'/bulan) <input type="number" inputmode="numeric" id="tarif-'+esc(j.id)+'" placeholder="Ikut umum"></label>').join('')||'<p class="muted">Belum ada jenis iuran. Tambah jenis iuran dulu di bawah.</p>';
+}
+function tambah(){
+ const n=$('nama').value.trim();if(!n)return sewanAlert('Isi nama warga dulu.');
+ const tarif={};db.jenis.forEach(j=>{const el=$('tarif-'+j.id);if(el&&el.value!=='')tarif[j.id]=Math.max(0,+el.value||0)});
+ const data={nama:n,wa:$('wa').value.replace(/\D/g,''),mulai:$('mulai').value||bulanIni(),bebas:$('bebas').checked,tarif:tarif};
+ if(editId!=null){const w=wargaById(editId);if(w){Object.assign(w,data);delete w.contoh}editId=null;$('judulFormWarga').textContent='Tambah warga';$('btnBatalEdit').style.display='none';document.querySelector('button[onclick="tambah()"]').textContent='Tambah warga';}
+ else db.warga.push(Object.assign({id:idBaru()},data));
+ $('nama').value=$('wa').value='';$('bebas').checked=false;bangunTarifForm(true);simpan();
+ sewanAlert('Warga '+n+' tersimpan.');
+}
+function editWarga(id){
+ const w=wargaById(id);if(!w)return sewanAlert('Warga tidak ditemukan.');
+ editId=id;$('nama').value=w.nama;$('wa').value=w.wa||'';$('mulai').value=w.mulai||bulanIni();$('bebas').checked=!!w.bebas;
+ bangunTarifForm(true);db.jenis.forEach(j=>{const el=$('tarif-'+j.id);if(el)el.value=(w.tarif&&w.tarif[j.id]!=null)?w.tarif[j.id]:''});
+ $('judulFormWarga').textContent='Edit warga: '+w.nama;$('btnBatalEdit').style.display='';
+ document.querySelector('button[onclick="tambah()"]').textContent='Simpan perubahan';
+ $('judulFormWarga').scrollIntoView({behavior:'smooth'});
+}
+function batalEdit(){editId=null;$('nama').value=$('wa').value='';$('bebas').checked=false;bangunTarifForm(true);$('judulFormWarga').textContent='Tambah warga';$('btnBatalEdit').style.display='none';document.querySelector('button[onclick="tambah()"]').textContent='Tambah warga'}
+function hapusWarga(id){
+ const w=wargaById(id);if(!w)return sewanAlert('Warga tidak ditemukan.');
+ sewanConfirm('Hapus warga '+w.nama+' beserta riwayat pembayarannya?',()=>{db.warga=db.warga.filter(x=>x.id!==id);db.pembayaran=db.pembayaran.filter(p=>p.wargaId!==id);if(detailId===id)detailId=null;simpan()});
+}
+function hapusContoh(){
+ if(!db.warga.some(w=>w.contoh||/^Contoh:/.test(w.nama)))return sewanAlert('Data contoh sudah tidak ada.');
+ sewanConfirm('Hapus data contoh saja?',()=>{const ids=db.warga.filter(w=>w.contoh||/^Contoh:/.test(w.nama)).map(w=>w.id);db.warga=db.warga.filter(w=>!ids.includes(w.id));db.pembayaran=db.pembayaran.filter(p=>!ids.includes(p.wargaId));simpan()});
+}
+function resetData(){sewanConfirm('Hapus SEMUA data Iuran Warga? Bila sudah login, data kosong ini juga tersinkron ke akunmu.',()=>{db={warga:[],jenis:jenisBawaan(),pembayaran:[],kas:[],qris:{nama:'',gambar:''},bayar:{},migrasiBayarLama:true};detailId=null;kwitansiId=null;bangunTarifForm(true);simpan()})}
+
+/* ---------- Detail warga ---------- */
+function bukaDetail(id){detailId=id;render();$('detailCard').scrollIntoView({behavior:'smooth'})}
+function tutupDetail(){detailId=null;render()}
+function renderDetail(){
+ const card=$('detailCard');const w=detailId!=null?wargaById(detailId):null;
+ if(!w){card.style.display='none';card.innerHTML='';return}
+ const bln=$('bulan').value||bulanIni();const r=ringkasWarga(w,bln);const t=tunggakan(w,bln);
+ const bulanRiwayat=daftarBulan(w.mulai||bln,bln).slice(-12).reverse();
+ const bayarWarga=db.pembayaran.filter(p=>p.wargaId===w.id).sort((a,b)=>String(b.tanggal).localeCompare(String(a.tanggal)));
+ card.style.display='';
+ card.innerHTML='<button class="alt" onclick="tutupDetail()">← Kembali ke daftar warga</button>'
+ +'<h2>'+esc(w.nama)+' '+badge(r.status)+'</h2>'
+ +'<p class="muted">'+(w.wa?'WhatsApp '+esc(w.wa)+' · ':'')+'Mulai iuran '+labelBulan(w.mulai||bln)+(w.bebas?' · Dibebaskan dari semua iuran':'')+'</p>'
+ +'<div class="stats"><div class="stat"><b>'+rp(r.wajib)+'</b><span>Kewajiban '+labelBulan(bln)+'</span></div>'
+ +'<div class="stat"><b>'+rp(r.dibayar)+'</b><span>Sudah dibayar</span></div>'
+ +'<div class="stat"><b>'+rp(r.sisa)+'</b><span>Sisa bulan ini</span></div>'
+ +'<div class="stat"><b>'+rp(t.total)+'</b><span>Total tunggakan ('+t.bulan+' bulan)</span></div></div>'
+ +'<h3>Rincian jenis iuran '+labelBulan(bln)+'</h3>'
+ +(r.rincian.map(x=>'<div class="item"><b>'+esc(x.jenis.nama)+'</b><br><span class="muted">Kewajiban '+rp(x.kewajiban)+' · dibayar '+rp(x.dibayar)+' · sisa '+rp(x.sisa)+'</span></div>').join('')||'<p class="muted">Belum ada jenis iuran.</p>')
+ +'<div class="row"><button onclick="siapkanBayar('+w.id+')">Catat pembayaran</button>'
+ +'<button class="alt" onclick="ingatkanWa('+w.id+')">Ingatkan WA</button>'
+ +'<button class="alt" onclick="editWarga('+w.id+')">Edit warga</button>'
+ +'<button class="danger" onclick="hapusWarga('+w.id+')">Hapus warga</button></div>'
+ +'<h3>Riwayat iuran per bulan</h3>'
+ +bulanRiwayat.map(b=>{const rb=ringkasWarga(w,b);return '<div class="item"><b>'+labelBulan(b)+'</b> '+badge(rb.status)+'<br><span class="muted">Kewajiban '+rp(rb.wajib)+' · dibayar '+rp(rb.dibayar)+' · sisa '+rp(rb.sisa)+'</span></div>'}).join('')
+ +'<h3>Riwayat pembayaran</h3>'
+ +(bayarWarga.map(p=>'<div class="item"><b>'+rp(p.jumlah)+'</b> · '+esc(p.jenisNama||'')+' · '+labelBulan(p.bulan)+'<br><span class="muted">'+esc(p.tanggal)+' · '+esc(p.metode)+' · '+(p.status==='terkonfirmasi'?'Terkonfirmasi bendahara':'Menunggu konfirmasi bendahara')+(p.catatan?' · '+esc(p.catatan):'')+'</span>'
+   +(p.bukti?'<img class="bukti" src="'+p.bukti+'" alt="Foto bukti pembayaran" onclick="lihatBukti(\''+p.id+'\')"><button class="alt" onclick="lihatBukti(\''+p.id+'\')">Lihat bukti</button><button class="alt" onclick="simpanBukti(\''+p.id+'\')">Simpan bukti ke HP</button>':'')
+   +'<button class="alt" onclick="kirimKwitansiWa(\''+p.id+'\')">Kirim kwitansi WA</button>'
+   +(p.status!=='terkonfirmasi'?'<button onclick="konfirmasiBayar(\''+p.id+'\')">Konfirmasi bendahara</button>':'')
+   +'<button class="danger" onclick="hapusBayar(\''+p.id+'\')">Hapus pembayaran</button></div>').join('')||'<p class="muted">Belum ada pembayaran tercatat.</p>');
+}
+
+/* ---------- Pembayaran ---------- */
+function siapkanBayar(wargaId){
+ if(!db.warga.length)return sewanAlert('Belum ada warga. Tambah warga dulu.');
+ $('bayarWarga').value=wargaId;$('bayarBulan').value=$('bulan').value||bulanIni();isiSisaBayar();
+ $('bayarCard').scrollIntoView({behavior:'smooth'});
+ $('bayarJumlah').focus();
+}
+function isiSisaBayar(){
+ const w=wargaById(+$('bayarWarga').value);const jenisId=$('bayarJenis').value;const bln=$('bayarBulan').value||bulanIni();
+ if(!w||!jenisId)return;
+ const sisa=Math.max(0,kewajiban(w,jenisId)-dibayar(w.id,jenisId,bln));
+ $('bayarJumlah').value=sisa>0?sisa:'';
+}
+function catatBayar(){
+ const w=wargaById(+$('bayarWarga').value);
+ if(!w)return sewanAlert('Pilih warga dulu. Bila belum ada, tambah warga di atas.');
+ const j=jenisById($('bayarJenis').value);
+ if(!j)return sewanAlert('Pilih jenis iuran dulu. Bila belum ada, tambah jenis iuran di bawah.');
+ const jumlah=+ $('bayarJumlah').value;
+ if(!(jumlah>0))return sewanAlert('Isi jumlah dibayar lebih dari Rp0. Boleh sebagian/cicilan.');
+ const metode=$('bayarMetode').value;
+ const p={id:idBaru(),wargaId:w.id,jenisId:j.id,jenisNama:j.nama,bulan:$('bayarBulan').value||bulanIni(),
+  jumlah:jumlah,tanggal:$('bayarTanggal').value||hariIni(),metode:metode,
+  status:metode==='QRIS'?'menunggu':'terkonfirmasi',bukti:buktiBayar,catatan:''};
+ db.pembayaran.push(p);kwitansiId=p.id;
+ buktiBayar='';$('bayarBukti').value='';$('pratinjauBukti').innerHTML='';
+ simpan();
+ sewanAlert(metode==='QRIS'
+  ?'Pembayaran QRIS '+rp(jumlah)+' dari '+w.nama+' tercatat MENUNGGU konfirmasi bendahara. Belum dihitung lunas sampai bendahara mengonfirmasi uang benar-benar masuk.'
+  :'Pembayaran '+rp(jumlah)+' dari '+w.nama+' tersimpan dan terkonfirmasi.');
+}
+function konfirmasiBayar(id){
+ const p=db.pembayaran.find(x=>String(x.id)===String(id));if(!p)return sewanAlert('Pembayaran tidak ditemukan.');
+ const w=wargaById(p.wargaId);
+ sewanConfirm('Konfirmasi pembayaran '+rp(p.jumlah)+' dari '+(w?w.nama:'warga')+'? Pastikan uang benar-benar sudah masuk.',()=>{p.status='terkonfirmasi';simpan();sewanAlert('Pembayaran terkonfirmasi bendahara dan sekarang dihitung lunas.')});
+}
+function hapusBayar(id){
+ const p=db.pembayaran.find(x=>String(x.id)===String(id));if(!p)return sewanAlert('Pembayaran tidak ditemukan.');
+ sewanConfirm('Hapus catatan pembayaran '+rp(p.jumlah)+' ini?',()=>{db.pembayaran=db.pembayaran.filter(x=>String(x.id)!==String(id));if(String(kwitansiId)===String(id))kwitansiId=null;simpan()});
+}
+function teksKwitansi(p){
+ const w=wargaById(p.wargaId);const sisa=w?ringkasWarga(w,p.bulan).sisa:0;
+ return ['*Kwitansi Iuran Warga*','Nama: '+(w?w.nama:'-'),'Jenis: '+(p.jenisNama||'-'),'Bulan: '+labelBulan(p.bulan),
+  'Jumlah: '+rp(p.jumlah),'Tanggal: '+p.tanggal,'Cara bayar: '+p.metode,
+  'Status: '+(p.status==='terkonfirmasi'?'Terkonfirmasi bendahara':'Menunggu konfirmasi bendahara'),
+  'Sisa iuran bulan itu: '+rp(sisa),'Terima kasih.'].join('\n');
+}
+function kirimKwitansiWa(id){
+ const p=db.pembayaran.find(x=>String(x.id)===String(id));if(!p)return sewanAlert('Pembayaran tidak ditemukan.');
+ const w=wargaById(p.wargaId);
+ window.open(waLink(w?w.wa:'',teksKwitansi(p)),'_blank');
+}
+function renderKwitansi(){
+ const p=kwitansiId!=null?db.pembayaran.find(x=>String(x.id)===String(kwitansiId)):null;
+ $('kwitansi').innerHTML=p?'<h3>Kwitansi pembayaran terakhir</h3><pre class="laporan">'+esc(teksKwitansi(p))+'</pre>'
+  +(p.bukti?'<img class="bukti" src="'+p.bukti+'" alt="Foto bukti pembayaran"><button class="alt" onclick="simpanBukti(\''+p.id+'\')">Simpan bukti ke HP</button>':'')
+  +'<button onclick="kirimKwitansiWa(\''+p.id+'\')">Kirim kwitansi ke WhatsApp</button>':'';
+}
+function ingatkanWa(id){
+ const w=wargaById(id);if(!w)return sewanAlert('Warga tidak ditemukan.');
+ const bln=$('bulan').value||bulanIni();const r=ringkasWarga(w,bln);const t=tunggakan(w,bln);
+ if(r.sisa<=0&&t.total<=0)return sewanAlert(w.nama+' tidak punya tunggakan sampai '+labelBulan(bln)+'. Tidak perlu diingatkan.');
+ const rincian=r.rincian.filter(x=>x.sisa>0).map(x=>'- '+x.jenis.nama+': sisa '+rp(x.sisa)+' dari '+rp(x.kewajiban)).join('\n');
+ const teks=['Assalamualaikum '+w.nama+', mengingatkan iuran '+labelBulan(bln)+':',rincian,
+  'Sisa bulan ini: '+rp(r.sisa),'Total tunggakan ('+t.bulan+' bulan): '+rp(t.total),
+  'Boleh dibayar sebagian/cicilan. Terima kasih.'].filter(Boolean).join('\n');
+ window.open(waLink(w.wa,teks),'_blank');
+}
+
+/* ---------- Jenis iuran ---------- */
+function simpanJenis(){
+ const n=$('jenisNama').value.trim();if(!n)return sewanAlert('Isi nama jenis iuran dulu.');
+ const nominal=Math.max(0,+$('jenisNominal').value||0);
+ if(editJenisId){const j=jenisById(editJenisId);if(j){j.nama=n;j.nominal=nominal}editJenisId=null;$('judulFormJenis').textContent='Tambah jenis iuran';$('btnBatalJenis').style.display='none';document.querySelector('button[onclick="simpanJenis()"]').textContent='Tambah jenis';}
+ else db.jenis.push({id:'j'+idBaru(),nama:n,nominal:nominal});
+ $('jenisNama').value=$('jenisNominal').value='';bangunTarifForm(true);simpan();
+ sewanAlert('Jenis iuran '+n+' tersimpan.');
+}
+function editJenis(id){
+ const j=jenisById(id);if(!j)return sewanAlert('Jenis iuran tidak ditemukan.');
+ editJenisId=id;$('jenisNama').value=j.nama;$('jenisNominal').value=j.nominal;
+ $('judulFormJenis').textContent='Edit jenis: '+j.nama;$('btnBatalJenis').style.display='';
+ document.querySelector('button[onclick="simpanJenis()"]').textContent='Simpan jenis';
+ $('judulFormJenis').scrollIntoView({behavior:'smooth'});
+}
+function batalJenis(){editJenisId=null;$('jenisNama').value=$('jenisNominal').value='';$('judulFormJenis').textContent='Tambah jenis iuran';$('btnBatalJenis').style.display='none';document.querySelector('button[onclick="simpanJenis()"]').textContent='Tambah jenis'}
+function hapusJenis(id){
+ const j=jenisById(id);if(!j)return sewanAlert('Jenis iuran tidak ditemukan.');
+ sewanConfirm('Hapus jenis iuran '+j.nama+'? Riwayat pembayaran lama tetap tersimpan.',()=>{
+  db.jenis=db.jenis.filter(x=>x.id!==id);
+  db.warga.forEach(w=>{if(w.tarif)delete w.tarif[id]});
+  bangunTarifForm(true);simpan()});
+}
+
+/* ---------- QRIS ---------- */
+function simpanQris(){
+ const nama=$('qrisNama').value.trim();
+ if(!gambarQris&&!db.qris.gambar)return sewanAlert('Pilih gambar QRIS RT/RW dulu.');
+ if(gambarQris)db.qris.gambar=gambarQris;
+ db.qris.nama=nama;gambarQris='';$('qrisFile').value='';$('pratinjauQris').innerHTML='';
+ simpan();sewanAlert('QRIS RT/RW tersimpan'+(nama?' atas nama '+nama:'')+'.');
+}
+function tampilQrisBesar(){
+ if(!db.qris.gambar)return sewanAlert('QRIS belum disimpan. Pilih gambar QRIS lalu ketuk Simpan QRIS.');
+ $('qrisBesar').innerHTML='<h3>QRIS '+(esc(db.qris.nama)||'RT/RW')+'</h3><img class="qris" src="'+db.qris.gambar+'" alt="Gambar QRIS RT/RW"><p class="muted">Silakan pindai untuk membayar iuran. Setelah bayar, beri tahu bendahara agar dicatat dan dikonfirmasi manual.</p>';
+ $('qrisBesar').scrollIntoView({behavior:'smooth'});
+}
+function simpanFotoQris(){
+ if(!db.qris.gambar)return sewanAlert('QRIS belum disimpan. Pilih gambar QRIS lalu ketuk Simpan QRIS.');
+ sewanSimpanFoto(db.qris.gambar,'qris-rt-rw.jpg');
+}
+function hapusQris(){
+ if(!db.qris.gambar&&!db.qris.nama)return sewanAlert('QRIS memang belum ada.');
+ sewanConfirm('Hapus gambar QRIS RT/RW?',()=>{db.qris={nama:'',gambar:''};$('qrisNama').value='';$('qrisBesar').innerHTML='';simpan()});
+}
+
+/* ---------- Kas ---------- */
+function catatKas(){
+ const jumlah=+$('kasJumlah').value;const ket=$('kasKeterangan').value.trim();
+ if(!ket)return sewanAlert('Isi keterangan kas dulu.');
+ if(!(jumlah>0))return sewanAlert('Isi jumlah kas lebih dari Rp0.');
+ db.kas.push({id:idBaru(),jenis:$('kasJenis').value,tanggal:$('kasTanggal').value||hariIni(),keterangan:ket,jumlah:jumlah,bukti:buktiKas});
+ buktiKas='';$('kasBukti').value='';$('pratinjauKas').innerHTML='';$('kasKeterangan').value=$('kasJumlah').value='';
+ simpan();sewanAlert('Kas tersimpan. Saldo kas sekarang '+rp(saldoKas())+'.');
+}
+function hapusKas(id){
+ const k=db.kas.find(x=>String(x.id)===String(id));if(!k)return sewanAlert('Catatan kas tidak ditemukan.');
+ sewanConfirm('Hapus catatan kas "'+k.keterangan+'" '+rp(k.jumlah)+'?',()=>{db.kas=db.kas.filter(x=>String(x.id)!==String(id));simpan()});
+}
+
+/* ---------- Laporan ---------- */
+function dataLaporan(){
+ const bln=$('bulan').value||bulanIni();
+ let terkumpul=0,tunggakanBulan=0,lunas=0,sebagian=0,belum=0,bebas=0;
+ const perJenis=db.jenis.map(j=>({nama:j.nama,terkumpul:0,tunggakan:0}));
+ db.warga.forEach(w=>{const r=ringkasWarga(w,bln);terkumpul+=r.dibayar;tunggakanBulan+=r.sisa;
+  if(r.status==='lunas')lunas++;else if(r.status==='sebagian')sebagian++;else if(r.status==='belum')belum++;else bebas++;
+  r.rincian.forEach((x,i)=>{perJenis[i].terkumpul+=Math.min(x.dibayar,x.kewajiban);perJenis[i].tunggakan+=x.sisa})});
+ const kasBulan=db.kas.filter(k=>String(k.tanggal).slice(0,7)===bln);
+ const masukLain=kasBulan.filter(k=>k.jenis==='masuk').reduce((s,k)=>s+(+k.jumlah||0),0);
+ const keluar=kasBulan.filter(k=>k.jenis==='keluar').reduce((s,k)=>s+(+k.jumlah||0),0);
+ const menunggakLama=db.warga.map(w=>({w:w,t:tunggakan(w,bln)})).filter(x=>x.t.bulan>=2).sort((a,b)=>b.t.total-a.t.total);
+ return{bln:bln,terkumpul:terkumpul,tunggakanBulan:tunggakanBulan,lunas:lunas,sebagian:sebagian,belum:belum,bebas:bebas,
+  perJenis:perJenis,masukLain:masukLain,keluar:keluar,saldo:saldoKas(),menunggakLama:menunggakLama,
+  menunggu:db.pembayaran.filter(p=>p.status!=='terkonfirmasi').length};
+}
+function teksLaporan(){
+ const d=dataLaporan();
+ const baris=['*Laporan Iuran Warga '+labelBulan(d.bln)+'*',
+  'Terkumpul: '+rp(d.terkumpul),'Tunggakan bulan ini: '+rp(d.tunggakanBulan),
+  'Lunas: '+d.lunas+' warga · Bayar sebagian: '+d.sebagian+' · Belum bayar: '+d.belum+' · Dibebaskan: '+d.bebas,
+  '','Per jenis iuran:'];
+ d.perJenis.forEach(j=>baris.push('- '+j.nama+': terkumpul '+rp(j.terkumpul)+', tunggakan '+rp(j.tunggakan)));
+ baris.push('','Pemasukan lain bulan ini: '+rp(d.masukLain),'Pengeluaran bulan ini: '+rp(d.keluar),'Saldo kas: '+rp(d.saldo));
+ if(d.menunggu)baris.push('Pembayaran menunggu konfirmasi bendahara: '+d.menunggu);
+ if(d.menunggakLama.length){baris.push('','Menunggak 2 bulan atau lebih:');
+  d.menunggakLama.forEach(x=>baris.push('- '+x.w.nama+': '+rp(x.t.total)+' ('+x.t.bulan+' bulan)'))}
+ return baris.join('\n');
+}
+function kirimLaporanWa(){
+ if(!db.warga.length)return sewanAlert('Belum ada data warga, laporan masih kosong. Tambah warga dulu.');
+ window.open(waLink('',teksLaporan()),'_blank');
+}
+function salinLaporan(){
+ const teks=teksLaporan();
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(teks).then(()=>sewanAlert('Laporan sudah disalin. Tempel di WhatsApp atau aplikasi lain.'),()=>sewanAlert(teks));
+ else sewanAlert(teks);
+}
+function unduhCsv(){
+ if(!db.warga.length)return sewanAlert('Belum ada data warga, CSV masih kosong. Tambah warga dulu.');
+ const bln=$('bulan').value||bulanIni();
+ const kepala=['Nama','WhatsApp','Status '+labelBulan(bln),'Kewajiban','Dibayar','Sisa bulan ini','Total tunggakan','Bulan menunggak']
+  .concat(db.jenis.flatMap(j=>[j.nama+' kewajiban',j.nama+' dibayar',j.nama+' sisa']));
+ const rows=[kepala].concat(db.warga.map(w=>{const r=ringkasWarga(w,bln),t=tunggakan(w,bln);
+  return[w.nama,w.wa||'',r.status,r.wajib,r.dibayar,r.sisa,t.total,t.bulan]
+   .concat(r.rincian.flatMap(x=>[x.kewajiban,x.dibayar,x.sisa]))}));
+ const d=dataLaporan();
+ rows.push([]);rows.push(['Laporan '+labelBulan(bln),'Terkumpul',d.terkumpul,'Tunggakan bulan ini',d.tunggakanBulan,'Pemasukan lain',d.masukLain,'Pengeluaran',d.keluar,'Saldo kas',d.saldo]);
+ const csv=rows.map(r=>r.map(x=>'"'+String(x==null?'':x).replace(/"/g,'""')+'"').join(';')).join('\n');
+ sewanUnduhCsv(csv,'rekap-iuran-'+bln+'.csv','Rekap Iuran Warga');
+}
+
+/* ---------- Render ---------- */
+function render(){
+ const bln=$('bulan').value||bulanIni();const d=dataLaporan();
+ $('stTerkumpul').textContent=rp(d.terkumpul);$('stTunggakan').textContent=rp(d.tunggakanBulan);
+ $('stSaldo').textContent=rp(d.saldo);$('stBelum').textContent=d.belum+d.sebagian;
+ $('peringatan').innerHTML=d.menunggakLama.length
+  ?'<div class="peringatan">⚠ '+d.menunggakLama.length+' warga menunggak 2 bulan atau lebih: '
+   +d.menunggakLama.map(x=>esc(x.w.nama)+' '+rp(x.t.total)+' ('+x.t.bulan+' bulan)').join(' · ')+'</div>':'';
+ // Daftar warga
+ const q=($('cari').value||'').toLowerCase(),sf=$('saring').value;
+ $('daftar').innerHTML=db.warga.filter(w=>{const r=ringkasWarga(w,bln);
+   return(!q||w.nama.toLowerCase().includes(q))&&(!sf||r.status===sf)})
+  .map(w=>{const r=ringkasWarga(w,bln);const t=tunggakan(w,bln);
+   return '<button class="namaKetuk" onclick="bukaDetail('+w.id+')"><span><b>'+esc(w.nama)+'</b> '+badge(r.status)
+    +'<br><span class="muted">Kewajiban '+rp(r.wajib)+' · dibayar '+rp(r.dibayar)+' · sisa '+rp(r.sisa)
+    +(t.bulan>=2?' · menunggak '+t.bulan+' bulan':'')+'</span></span><span class="panah">›</span></button>'
+    +'<div class="row"><button onclick="siapkanBayar('+w.id+')">Catat pembayaran</button>'
+    +'<button class="alt" onclick="ingatkanWa('+w.id+')">Ingatkan WA</button>'
+    +'<button class="alt" onclick="editWarga('+w.id+')">Edit</button>'
+    +'<button class="alt" onclick="hapusWarga('+w.id+')">Hapus</button></div>'})
+  .join('')||'<p class="muted">Belum ada warga yang cocok. Tambah warga di bawah.</p>';
+ // Pilihan pembayaran (pertahankan pilihan)
+ const pilihWarga=$('bayarWarga').value,pilihJenis=$('bayarJenis').value;
+ $('bayarWarga').innerHTML=db.warga.map(w=>'<option value="'+w.id+'">'+esc(w.nama)+'</option>').join('')||'<option value="">Belum ada warga</option>';
+ if(pilihWarga&&wargaById(+pilihWarga))$('bayarWarga').value=pilihWarga;
+ $('bayarJenis').innerHTML=db.jenis.map(j=>'<option value="'+esc(j.id)+'">'+esc(j.nama)+' ('+rp(j.nominal)+')</option>').join('')||'<option value="">Belum ada jenis iuran</option>';
+ if(pilihJenis&&jenisById(pilihJenis))$('bayarJenis').value=pilihJenis;
+ // Menunggu konfirmasi
+ const menunggu=db.pembayaran.filter(p=>p.status!=='terkonfirmasi');
+ $('menunggu').innerHTML=menunggu.map(p=>{const w=wargaById(p.wargaId);
+   return '<div class="item"><b>'+rp(p.jumlah)+'</b> · '+esc(w?w.nama:'Warga terhapus')+' · '+esc(p.jenisNama||'')+' · '+labelBulan(p.bulan)
+   +'<br><span class="muted">'+esc(p.tanggal)+' · '+esc(p.metode)+' · belum dihitung lunas</span>'
+   +(p.bukti?'<img class="bukti" src="'+p.bukti+'" alt="Foto bukti pembayaran" onclick="lihatBukti(\''+p.id+'\')">':'')
+   +'<button onclick="konfirmasiBayar(\''+p.id+'\')">Konfirmasi bendahara</button>'
+   +'<button class="danger" onclick="hapusBayar(\''+p.id+'\')">Tolak/hapus</button></div>'})
+  .join('')||'<p class="muted">Tidak ada pembayaran menunggu konfirmasi.</p>';
+ // Jenis iuran
+ $('daftarJenis').innerHTML=db.jenis.map(j=>'<div class="item"><b>'+esc(j.nama)+'</b> <span class="muted">'+rp(j.nominal)+'/bulan (umum)</span>'
+   +'<div class="row"><button class="alt" onclick="editJenis(\''+esc(j.id)+'\')">Edit</button>'
+   +'<button class="alt" onclick="hapusJenis(\''+esc(j.id)+'\')">Hapus</button></div></div>')
+  .join('')||'<p class="muted">Belum ada jenis iuran. Tambah jenis iuran di bawah.</p>';
+ bangunTarifForm(false);
+ // QRIS
+ if(document.activeElement!==$('qrisNama'))$('qrisNama').value=db.qris.nama||'';
+ if(db.qris.gambar&&!gambarQris)$('pratinjauQris').innerHTML='<img class="bukti" src="'+db.qris.gambar+'" alt="Gambar QRIS tersimpan"><p class="muted">QRIS tersimpan'+(db.qris.nama?' atas nama '+esc(db.qris.nama):'')+'.</p>';
+ // Kas
+ $('kasIuran').textContent=rp(totalIuranTerkumpul());
+ $('kasMasuk').textContent=rp(db.kas.filter(k=>k.jenis==='masuk').reduce((s,k)=>s+(+k.jumlah||0),0));
+ $('kasKeluar').textContent=rp(db.kas.filter(k=>k.jenis==='keluar').reduce((s,k)=>s+(+k.jumlah||0),0));
+ $('kasSaldo').textContent=rp(saldoKas());
+ $('daftarKas').innerHTML=db.kas.slice().sort((a,b)=>String(b.tanggal).localeCompare(String(a.tanggal)))
+  .map(k=>'<div class="item"><b>'+(k.jenis==='masuk'?'+':'−')+rp(k.jumlah)+'</b> · '+esc(k.keterangan)
+   +'<br><span class="muted">'+esc(k.tanggal)+' · '+(k.jenis==='masuk'?'Pemasukan lain':'Pengeluaran')+'</span>'
+   +(k.bukti?'<img class="bukti" src="'+k.bukti+'" alt="Foto bukti kas" onclick="lihatBukti(\''+k.id+'\')"><button class="alt" onclick="lihatBukti(\''+k.id+'\')">Lihat bukti</button><button class="alt" onclick="simpanBukti(\''+k.id+'\')">Simpan bukti ke HP</button>':'')
+   +'<button class="danger" onclick="hapusKas(\''+k.id+'\')">Hapus kas</button></div>')
+  .join('')||'<p class="muted">Belum ada pemasukan lain atau pengeluaran.</p>';
+ $('laporanTeks').textContent=teksLaporan();
+ renderKwitansi();
+ renderDetail();
+}
+$('bulan').value=bulanIni();$('mulai').value=bulanIni();
+$('bayarBulan').value=bulanIni();$('bayarTanggal').value=hariIni();$('kasTanggal').value=hariIni();
+render();isiSisaBayar();
 </script><script src="../server-sinkron/config.js"></script><script src="../server-sinkron/sinkron.js?v=20261226a"></script>
-<script>SewanSync.init({app:'iuran-warga',storageKey:KEY,get:function(){return db},set:function(d){if(d&&Array.isArray(d.warga)){db=d;if(!db.bayar)db.bayar={}}localStorage.setItem(KEY,JSON.stringify(db));render()}});</script>
+<script>SewanSync.init({app:'iuran-warga',storageKey:KEY,get:function(){return db},set:function(d){db=migrasi(d);localStorage.setItem(KEY,JSON.stringify(db));bangunTarifForm(true);render()}});</script>
 </body></html>
