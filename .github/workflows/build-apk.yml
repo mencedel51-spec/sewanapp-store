@@ -1,0 +1,38 @@
+name: Build APK SewanApp Store
+on:
+  workflow_dispatch:
+  push:
+    paths: ['android-apps/**', '.github/workflows/build-apk.yml']
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '17'}
+      - uses: android-actions/setup-android@v3
+      - run: sdkmanager "platforms;android-34" "build-tools;34.0.0"
+      - uses: gradle/actions/setup-gradle@v4
+        with: {gradle-version: '8.9'}
+      - name: Siapkan kunci tanda tangan
+        env:
+          KS_B64: ${{ secrets.SEWANAPP_KEYSTORE_B64 }}
+        run: echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/release.p12"
+      - name: Build 19 APK release
+        working-directory: android-apps
+        env:
+          KEYSTORE_PATH: ${{ runner.temp }}/release.p12
+          KEYSTORE_PASSWORD: ${{ secrets.SEWANAPP_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: sewanapp
+        run: gradle assembleRelease --no-daemon
+      - name: Kumpulkan APK
+        run: |
+          mkdir -p dist
+          find android-apps/app/build/outputs/apk -name '*-release.apk' | while read f; do
+            flavor=$(basename "$(dirname "$(dirname "$f")")")
+            cp "$f" "dist/$flavor.apk"
+          done
+          ls -l dist; cd dist && sha256sum *.apk > SHA256SUMS.txt && cat SHA256SUMS.txt
+          test "$(ls *.apk | wc -l)" = "19"
+      - uses: actions/upload-artifact@v4
+        with: {name: apk-sewanapp-store, path: dist/}
