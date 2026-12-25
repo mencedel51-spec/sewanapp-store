@@ -2,46 +2,818 @@
 <html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Arisan Warga — SewanApp Store</title>
 <style>
-:root{color-scheme:light dark;--e:#006B4F;--mint:#20BD91;--d:#172A35;--bg:#eef7f3;--card:#fff;--muted:#52646d;--line:#d7e3dd;--input:#fff;--soft:#e8f6f0;--danger:#b42318;--warn:#fff4d6;--warntext:#8a6100}
-@media(prefers-color-scheme:dark){:root{--e:#20BD91;--d:#eef7f3;--bg:#101d24;--card:#172A35;--muted:#b8c7cd;--line:#33505d;--input:#10222b;--soft:#173d33;--danger:#b42318;--warn:#4a3a10;--warntext:#ffd97a}.badge.habis{background:#4a1712;color:#ffb4ab}}
+:root{color-scheme:light dark;--e:#006B4F;--d:#172A35;--bg:#eef7f3;--card:#fff;--input:#fff;--line:#d7e3dd;--mut:#52646d;--okbg:#d9f5ea;--warnbg:#fff3d6;--warn:#8a5a00;--badbg:#ffe4e0;--bad:#b42318}
 *{box-sizing:border-box}body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;background:var(--bg);color:var(--d)}
 header{background:linear-gradient(135deg,#006B4F,#0a8a68);color:#fff;padding:18px}header h1{margin:0;font-size:23px}header p{margin:4px 0 0;opacity:.92}
 main{max-width:760px;margin:auto;padding:14px}.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0;box-shadow:0 1px 5px #0001}
-h2{margin:0 0 10px;font-size:19px}input,select{width:100%;padding:11px;margin:5px 0;border:1px solid var(--line);border-radius:10px;font-size:16px;background:var(--input);color:var(--d)}
-button{background:#006B4F;color:#fff;border:0;padding:10px 13px;border-radius:10px;font-weight:700;margin:3px;cursor:pointer}button.alt{background:var(--card);color:var(--e);border:1px solid var(--e)}button.danger{background:var(--danger);color:#fff}button:disabled,input:disabled,select:disabled{opacity:.55;cursor:not-allowed}
-.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}.item{padding:12px 0;border-bottom:1px solid var(--line)}.item:last-child{border-bottom:0}
-.muted{color:var(--muted);font-size:14px}.badge{display:inline-block;padding:2px 9px;border-radius:99px;background:var(--soft);color:var(--e);font-size:13px;font-weight:700}.badge.warn{background:var(--warn);color:var(--warntext)}.badge.habis{background:#fde8e8;color:#9b2226}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:8px}.stat{background:var(--soft);border-radius:12px;padding:10px;text-align:center}.stat b{display:block;font-size:22px;color:var(--e)}
-label{font-size:13px;font-weight:700}
-
-/* Anti-luber layar HP sempit */
-html,body{max-width:100%;overflow-x:hidden}
-main,.card,section,div{max-width:100%}
-img,video,canvas{max-width:100%;height:auto}
+h2{margin:0 0 10px;font-size:19px}h3{margin:14px 0 6px;font-size:16px}
+label{display:block;font-size:14px;font-weight:600;margin-top:8px}
+input,select,textarea{width:100%;padding:11px;margin:5px 0;border:1px solid var(--line);border-radius:10px;font-size:16px;background:var(--input);color:var(--d)}
+button{background:#006B4F;color:#fff;border:0;padding:11px 13px;border-radius:10px;font-weight:700;margin:3px;cursor:pointer;font-size:15px}
+button.alt{background:transparent;color:var(--e);border:1px solid var(--e)}button.danger{background:#b42318;color:#fff}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1 1 130px;min-width:0}
+.item{padding:11px 0;border-bottom:1px solid var(--line)}.item:last-child{border-bottom:0}
+.muted{color:var(--mut);font-size:14px}.big{font-size:20px;font-weight:800;color:var(--e)}
+.badge{display:inline-block;padding:2px 9px;border-radius:99px;font-size:13px;font-weight:700;background:var(--okbg);color:var(--e);margin:2px 2px 2px 0}
+.badge.warn{background:var(--warnbg);color:var(--warn)}.badge.bad{background:var(--badbg);color:var(--bad)}.badge.netral{background:var(--line);color:var(--d)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:8px}
+.stat{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+.stat b{display:block;font-size:19px;color:var(--e)}.stat span{font-size:13px;color:var(--mut)}
+.namaKetuk{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;background:transparent;color:var(--d);border:1px solid var(--line);padding:12px;margin:6px 0}
+.namaKetuk .panah{font-size:22px;color:var(--e);flex:0 0 auto}
+.namaKetuk .kiri{display:flex;align-items:center;gap:10px;min-width:0}
+img.fotoPeserta{width:52px;height:52px;object-fit:cover;border-radius:50%;border:1px solid var(--line);flex:0 0 auto}
+img.fotoBesar{max-width:160px;width:100%;border-radius:12px;border:1px solid var(--line);display:block;margin:6px 0}
+img.bukti{max-width:220px;width:100%;border-radius:12px;border:1px solid var(--line);display:block;margin:6px 0}
+img.qris{max-width:320px;width:100%;border-radius:12px;border:1px solid var(--line);display:block;margin:8px auto}
+.inisial{width:52px;height:52px;border-radius:50%;background:var(--okbg);color:var(--e);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;flex:0 0 auto}
+.peringatan{background:var(--warnbg);color:var(--warn);border-radius:12px;padding:11px;margin:8px 0;font-weight:600}
+pre.laporan{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;font-family:inherit;font-size:15px}
+html,body{max-width:100%;overflow-x:hidden}main,.card,section,div{max-width:100%}
+img,video,canvas,svg{max-width:100%;height:auto}
 input,select,textarea,button{max-width:100%;min-width:0}
-button{white-space:normal;overflow-wrap:anywhere}
-.row{flex-wrap:wrap}.row>*{flex:1 1 130px;min-width:0}
-table{width:100%;max-width:100%;table-layout:fixed}
-th,td{overflow-wrap:anywhere;word-break:break-word}
-p,h1,h2,h3,b,span,label{overflow-wrap:anywhere}
-.stats{grid-template-columns:repeat(auto-fit,minmax(88px,1fr))}
+button{white-space:normal;overflow-wrap:anywhere}p,h1,h2,h3,b,span,label{overflow-wrap:anywhere}
+@media(prefers-color-scheme:dark){:root{--e:#20BD91;--d:#eef7f3;--bg:#101d24;--card:#172A35;--input:#10222b;--line:#33505d;--mut:#b8c7cd;--okbg:#173d33;--warnbg:#4a3a10;--warn:#ffd97a;--badbg:#4a1712;--bad:#ff9d94}
+button{background:#0a8a66}button.danger{background:#b42318}}
 @media(max-width:420px){main{padding:10px}.card{padding:12px}header{padding:16px 14px}button{padding:10px 8px}}
 </style><script src="../dialog.js?v=20261226a"></script><script src="../berkas.js?v=20261226a"></script></head><body>
 <header><h1>Arisan Warga</h1><p>SewanApp Store · Trial 7 hari · Rp29.000/bulan</p></header>
 <main>
-<section class="card"><h2>Ringkasan</h2><p class="muted">Peserta, iuran per putaran, dan giliran penerima.</p><div class="stats" id="ringkasan"></div></section>
-<section class="card"><h2>Tambah data</h2><div id="formulir"></div>
-<button onclick="tambah()">Tambah</button></section>
-<section class="card"><h2>Daftar</h2>
-<input id="cari" type="search" placeholder="Cari…" oninput="__sewanApp.render()">
-<select id="saring" onchange="__sewanApp.render()"><option value="">Semua status</option></select>
-<div id="daftar"></div>
-<button class="alt" onclick="unduhCsv()">Unduh CSV</button></section>
-<section class="card"><button class="danger" onclick="resetData()">Hapus semua data di HP ini</button>
-<p class="muted">Daftar untuk trial 7 hari lewat kartu Akun di atas. Setelah login, data tersinkron antar HP dengan akun yang sama. Hari ke-8 aplikasi menjadi mode lihat saja sampai aktivasi Rp29.000/bulan via WhatsApp, data tidak dihapus. Tersedia juga versi APK dari katalog SewanApp Store.</p></section>
+
+<section class="card"><h2>🧾 Bendahara Arisan</h2>
+<p class="muted">Pilih kelompok, ketuk nama peserta untuk riwayatnya saja. Undian, kas, tunggakan, dan laporan terhitung otomatis.</p>
+<label>Kelompok arisan yang dibuka <select id="pilihKelompok" onchange="gantiKelompok(this.value)"></select></label>
+<div class="stats" id="ringkasan"></div>
+<div id="peringatan"></div>
+<button onclick="keBagian('pesertaCard')">Daftar peserta</button>
+<button class="alt" onclick="keBagian('bayarCard')">Catat pembayaran</button>
+<button class="alt" onclick="keBagian('undianCard')">Undian &amp; giliran</button>
+<button class="alt" onclick="keBagian('kasCard')">Kas arisan</button>
+<button class="alt" onclick="keBagian('laporanCard')">Laporan otomatis</button>
+</section>
+
+<section class="card" id="kelompokCard"><h2>Kelompok arisan</h2>
+<div id="daftarKelompok"></div>
+<h3 id="formKelompokJudul">Tambah kelompok</h3>
+<label>Nama kelompok <input id="kNama" type="text" placeholder="Mis. Arisan RT 06"></label>
+<div class="row">
+<div><label>Iuran per putaran (Rp) <input id="kNominal" type="number" min="0" step="500" inputmode="numeric" placeholder="Mis. 50000"></label></div>
+<div><label>Jadwal <select id="kJadwal"><option>Bulanan</option><option>Mingguan</option><option>Dua mingguan</option></select></label></div>
+</div>
+<div class="row">
+<div><label>Tanggal mulai <input id="kMulai" type="date"></label></div>
+<div><label>Catatan jadwal <input id="kCatatan" type="text" placeholder="Mis. tiap tanggal 5"></label></div>
+</div>
+<button onclick="simpanKelompok()" id="btnSimpanKelompok">Tambah kelompok</button>
+<button class="alt" id="btnBatalEditKelompok" style="display:none" onclick="batalEditKelompok()">Batal edit</button>
+</section>
+
+<section class="card" id="pesertaCard"><h2>Daftar peserta — ketuk nama</h2>
+<input id="cari" type="search" placeholder="Cari nama peserta…" oninput="render()">
+<div id="daftarPeserta"></div>
+</section>
+
+<section class="card" id="detailCard" style="display:none"><div id="detailPeserta"></div></section>
+
+<section class="card" id="formPesertaCard"><h2 id="formPesertaJudul">Tambah peserta</h2>
+<label>Nama peserta <input id="pNama" type="text" placeholder="Nama peserta"></label>
+<label>No. WhatsApp peserta <input id="pWa" type="tel" inputmode="tel" placeholder="08xxxxxxxxxx"></label>
+<label>Foto peserta (opsional)</label>
+<p class="muted">Foto tampil di daftar nama supaya bendahara mudah mengenali peserta. Boleh dikosongkan.</p>
+<input id="pFotoFile" type="file" accept="image/*" aria-label="Pilih foto peserta" style="display:none" onchange="pilihFoto(this,'fotoPeserta','pratinjauFotoPeserta')">
+<button type="button" class="alt" id="btnFotoPeserta" onclick="document.getElementById('pFotoFile').click()">Pilih foto peserta</button>
+<div id="pratinjauFotoPeserta"></div>
+<button onclick="simpanPeserta()" id="btnSimpanPeserta">Tambah peserta</button>
+<button class="alt" id="btnBatalEditPeserta" style="display:none" onclick="batalEditPeserta()">Batal edit</button>
+</section>
+
+<section class="card" id="bayarCard"><h2>Catat pembayaran iuran</h2>
+<p class="muted">Boleh bayar sebagian, sisanya tercatat sebagai tunggakan otomatis. Pembayaran QRIS berstatus menunggu sampai bendahara mengonfirmasi uang benar-benar masuk.</p>
+<label>Peserta <select id="bPeserta"></select></label>
+<div class="row">
+<div><label>Putaran ke <input id="bPutaran" type="number" min="1" step="1" inputmode="numeric"></label></div>
+<div><label>Jumlah dibayar (Rp) <input id="bJumlah" type="number" min="0" step="500" inputmode="numeric"></label></div>
+</div>
+<div class="row">
+<div><label>Tanggal bayar <input id="bTanggal" type="date"></label></div>
+<div><label>Cara bayar <select id="bMetode"><option>Tunai</option><option>QRIS</option><option>Transfer</option></select></label></div>
+</div>
+<label>Foto bukti pembayaran (opsional)</label>
+<p class="muted">Foto bukti transfer atau pembayaran. Boleh dikosongkan.</p>
+<input id="bBuktiFile" type="file" accept="image/*" aria-label="Pilih foto bukti pembayaran" style="display:none" onchange="pilihFoto(this,'fotoBukti','pratinjauBukti')">
+<button type="button" class="alt" id="btnBukti" onclick="document.getElementById('bBuktiFile').click()">Pilih foto bukti pembayaran</button>
+<div id="pratinjauBukti"></div>
+<button onclick="simpanPembayaran()">Simpan pembayaran</button>
+<h3>Menunggu konfirmasi bendahara</h3>
+<div id="menungguKonfirmasi"></div>
+<h3>Pembayaran terakhir</h3>
+<div id="pembayaranTerakhir"></div>
+</section>
+
+<section class="card" id="qrisCard"><h2>QRIS bendahara</h2>
+<p class="muted">Peserta memindai QRIS ini lalu bendahara mencatat pembayarannya dan mengonfirmasi manual setelah uang benar-benar masuk. Aplikasi tidak memeriksa uang masuk otomatis, jangan anggap lunas hanya dari klaim sudah bayar.</p>
+<label>Nama penerima QRIS <input id="qrisNama" type="text" placeholder="Mis. Bendahara Arisan RT 06"></label>
+<label>Gambar QRIS bendahara</label>
+<input id="qrisFile" type="file" accept="image/*" aria-label="Pilih gambar QRIS bendahara" style="display:none" onchange="pilihFoto(this,'gambarQris','pratinjauQris')">
+<button type="button" class="alt" id="btnQrisFile" onclick="document.getElementById('qrisFile').click()">Pilih gambar QRIS</button>
+<div id="pratinjauQris"></div>
+<button onclick="simpanQris()">Simpan QRIS</button>
+<button class="alt" onclick="tampilkanQris()">Tampilkan QRIS besar</button>
+<button class="alt" onclick="simpanFotoQris()">Simpan gambar QRIS ke HP</button>
+<button class="danger" onclick="hapusQris()">Hapus QRIS</button>
+<div id="qrisBesar"></div>
+</section>
+
+<section class="card" id="undianCard"><h2>Undian &amp; giliran</h2>
+<div id="infoPutaran"></div>
+<button onclick="undiPemenang()">🎲 Undi pemenang putaran ini</button>
+<button class="alt" onclick="batalkanUndianTerakhir()">Batalkan undian terakhir</button>
+<button class="alt" onclick="kabarPemenangWa()">Kabar pemenang ke WhatsApp</button>
+<h3>Riwayat pemenang</h3>
+<div id="riwayatUndian"></div>
+</section>
+
+<section class="card" id="kasCard"><h2>Kas arisan</h2>
+<p class="muted">Dihitung otomatis. Sisa di bendahara = iuran terkumpul − sudah diserahkan ke pemenang.</p>
+<div class="stats" id="kasStats"></div>
+<div id="kasInfo"></div>
+</section>
+
+<section class="card" id="laporanCard"><h2>Laporan otomatis</h2>
+<p class="muted">Laporan terbentuk sendiri dari data kelompok yang dibuka, tidak perlu dibuat manual.</p>
+<pre class="laporan" id="laporanTeks"></pre>
+<button onclick="kirimLaporanWa()">Kirim laporan ke WhatsApp</button>
+<button class="alt" onclick="salinLaporan()">Salin laporan</button>
+<button class="alt" onclick="unduhCsvLaporan()">Unduh CSV laporan</button>
+<button class="alt" onclick="cetakLaporan()">Cetak laporan</button>
+</section>
+
+<section class="card">
+<button class="alt" onclick="hapusContoh()">Hapus data contoh saja</button>
+<button class="danger" onclick="resetData()">Hapus semua data di HP ini</button>
+<p class="muted">Daftar untuk trial 7 hari lewat kartu Akun di atas. Setelah login, data tersinkron antar HP dengan akun yang sama. Hari ke-8 aplikasi menjadi mode lihat saja sampai aktivasi Rp29.000/bulan via WhatsApp, data tidak dihapus. Tersedia juga versi APK dari katalog SewanApp Store.</p>
+</section>
 </main>
-<script>window.APP_CONFIG={"slug": "arisan-warga", "title": "Arisan Warga", "sub": "Peserta, iuran per putaran, dan giliran penerima.", "statusField": "bayar", "amountField": "iuran", "amountLabel": "Iuran tercatat", "waLabel": "Ingatkan WA", "dateField": "tanggal", "fields": [{"id": "nama", "label": "Nama peserta", "type": "text", "required": true}, {"id": "putaran", "label": "Putaran ke", "type": "number"}, {"id": "iuran", "label": "Iuran (Rp)", "type": "money"}, {"id": "bayar", "label": "Status bayar", "type": "select", "options": ["Belum bayar", "Sudah bayar"]}, {"id": "giliran", "label": "Giliran dapat", "type": "select", "options": ["Belum", "Penerima putaran ini", "Sudah pernah dapat"]}, {"id": "tanggal", "label": "Tanggal", "type": "date"}, {"id": "wa", "label": "No. WhatsApp peserta", "type": "text", "placeholder": "08xxxxxxxxxx"}], "contoh": [{"nama": "Contoh: Bu Dede", "putaran": 1, "iuran": 50000, "bayar": "Sudah bayar", "giliran": "Penerima putaran ini", "tanggal": "2026-12-25"}]};</script>
-<script src="umum.js"></script>
+<script>
+const KEY='sewanapp-arisan-warga-v1';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let uid=Date.now();
+const idBaru=()=>++uid;
+const pad=n=>String(n).padStart(2,'0');
+const rp=n=>'Rp'+Number(n||0).toLocaleString('id-ID');
+function hariIni(){const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function fmtTgl(t){if(!t)return '-';const d=new Date(t+'T00:00:00');return isNaN(d)?t:d.toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'})}
+function waLink(nomor,teks){let n=String(nomor||'').replace(/\D/g,'');if(n.startsWith('0'))n='62'+n.slice(1);else if(n&&!n.startsWith('62'))n='62'+n;return 'https://wa.me/'+n+'?text='+encodeURIComponent(teks)}
+function bukaWa(nomor,teks){window.open(waLink(nomor,teks),'_blank')}
+function salinTeks(teks,pesanSukses){
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(teks).then(()=>sewanAlert(pesanSukses),()=>sewanAlert('Salin teks ini:\n\n'+teks))}
+ else sewanAlert('Salin teks ini:\n\n'+teks);
+}
+function keBagian(id){const el=$(id);if(el)el.scrollIntoView({behavior:'smooth',block:'start'})}
+
+function dataContoh(){
+ const g=idBaru(),p1=idBaru(),p2=idBaru(),p3=idBaru(),p4=idBaru();
+ return {kelompok:[{id:g,nama:'Contoh: Arisan RT 06',nominal:50000,jadwal:'Bulanan',mulai:hariIni(),catatan:'tiap tanggal 5',contoh:true}],
+  peserta:[
+   {id:p1,kelompokId:g,nama:'Contoh: Bu Dede',wa:'',foto:'',contoh:true},
+   {id:p2,kelompokId:g,nama:'Contoh: Bu Sari',wa:'',foto:'',contoh:true},
+   {id:p3,kelompokId:g,nama:'Contoh: Bu Ani',wa:'',foto:'',contoh:true},
+   {id:p4,kelompokId:g,nama:'Contoh: Bu Rina',wa:'',foto:'',contoh:true}],
+  pembayaran:[
+   {id:idBaru(),kelompokId:g,pesertaId:p1,putaran:1,jumlah:50000,tanggal:hariIni(),metode:'Tunai',status:'terkonfirmasi',bukti:''},
+   {id:idBaru(),kelompokId:g,pesertaId:p2,putaran:1,jumlah:50000,tanggal:hariIni(),metode:'Tunai',status:'terkonfirmasi',bukti:''},
+   {id:idBaru(),kelompokId:g,pesertaId:p3,putaran:1,jumlah:25000,tanggal:hariIni(),metode:'Tunai',status:'terkonfirmasi',bukti:''}],
+  undian:[],qris:{nama:'',gambar:''},aktifId:g};
+}
+function kosongDb(){return {kelompok:[],peserta:[],pembayaran:[],undian:[],qris:{nama:'',gambar:''},aktifId:null}}
+function migrasi(d){
+ if(d&&Array.isArray(d.kelompok)){
+  d.peserta=Array.isArray(d.peserta)?d.peserta:[];
+  d.pembayaran=Array.isArray(d.pembayaran)?d.pembayaran:[];
+  d.undian=Array.isArray(d.undian)?d.undian:[];
+  d.qris=d.qris||{nama:'',gambar:''};
+  if(!d.kelompok.some(k=>k.id===d.aktifId))d.aktifId=d.kelompok.length?d.kelompok[0].id:null;
+  return d;
+ }
+ if(d&&Array.isArray(d.items)){
+  const hasil=kosongDb();
+  if(!d.items.length)return hasil;
+  const nominalUmum=d.items.map(x=>Number(x.iuran)||0).filter(Boolean).sort((a,b)=>a-b)[0]||0;
+  const g={id:idBaru(),nama:'Arisan Warga',nominal:nominalUmum,jadwal:'Bulanan',mulai:hariIni(),catatan:''};
+  hasil.kelompok.push(g);hasil.aktifId=g.id;
+  const peta={};
+  d.items.forEach(it=>{
+   const kunci=String(it.nama||'').trim().toLowerCase();
+   if(!peta[kunci]){
+    const p={id:idBaru(),kelompokId:g.id,nama:it.nama||'Tanpa nama',wa:it.wa||'',foto:''};
+    if(it.contoh){p.contoh=true;g.contoh=true}
+    peta[kunci]=p;hasil.peserta.push(p);
+   }
+   const p=peta[kunci];
+   if(!p.wa&&it.wa)p.wa=it.wa;
+   const putaran=Math.max(1,Number(it.putaran)||1);
+   if(it.bayar==='Sudah bayar'&&Number(it.iuran)>0){
+    hasil.pembayaran.push({id:idBaru(),kelompokId:g.id,pesertaId:p.id,putaran:putaran,
+     jumlah:Number(it.iuran),tanggal:it.tanggal||hariIni(),metode:'Tunai',status:'terkonfirmasi',bukti:''});
+   }
+   if((it.giliran==='Sudah pernah dapat'||it.giliran==='Penerima putaran ini')&&
+      !hasil.undian.some(u=>u.pesertaId===p.id)){
+    hasil.undian.push({id:idBaru(),kelompokId:g.id,pesertaId:p.id,
+     putaran:hasil.undian.length+1,tanggal:it.tanggal||hariIni(),
+     jumlah:nominalUmum*hasil.peserta.length,diserahkan:true,tanggalSerah:it.tanggal||hariIni()});
+   }
+  });
+  return hasil;
+ }
+ return dataContoh();
+}
+let db;
+try{db=migrasi(JSON.parse(localStorage.getItem(KEY)||'null'))}catch(e){db=dataContoh()}
+let editKelompokId=null,editPesertaId=null,detailId=null;
+let fotoPeserta='',fotoBukti='',gambarQris='';
+
+function simpan(){
+ try{localStorage.setItem(KEY,JSON.stringify(db))}
+ catch(e){sewanAlert('Data tidak bisa disimpan di HP ini. Foto mungkin terlalu besar, coba hapus foto.')}
+ render();if(window.SewanSync)SewanSync.push();
+}
+const kelompokAktif=()=>db.kelompok.find(k=>k.id===db.aktifId)||db.kelompok[0]||null;
+const pesertaKelompok=gid=>db.peserta.filter(p=>p.kelompokId===gid);
+const pesertaById=id=>db.peserta.find(p=>p.id===id);
+const undianKelompok=gid=>db.undian.filter(u=>u.kelompokId===gid).sort((a,b)=>a.putaran-b.putaran);
+const bayarKelompok=gid=>db.pembayaran.filter(b=>b.kelompokId===gid);
+function totalPutaran(k){return pesertaKelompok(k.id).length}
+function putaranSekarang(k){
+ const total=totalPutaran(k),sudah=undianKelompok(k.id).length;
+ if(!total)return 1;
+ return Math.min(sudah+1,total);
+}
+function arisanSelesai(k){const t=totalPutaran(k);return t>0&&undianKelompok(k.id).length>=t}
+function perkiraanSelesai(k){
+ const total=totalPutaran(k);
+ if(!k.mulai||!total)return '';
+ const d=new Date(k.mulai+'T00:00:00');if(isNaN(d))return '';
+ const langkah=total-1;
+ if(k.jadwal==='Mingguan')d.setDate(d.getDate()+langkah*7);
+ else if(k.jadwal==='Dua mingguan')d.setDate(d.getDate()+langkah*14);
+ else d.setMonth(d.getMonth()+langkah);
+ return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+}
+function dibayarPeserta(p){return db.pembayaran.filter(b=>b.pesertaId===p.id&&b.status==='terkonfirmasi').reduce((s,b)=>s+Number(b.jumlah||0),0)}
+function kewajibanPeserta(k,p){return Number(k.nominal||0)*putaranSekarang(k)}
+function tunggakanPeserta(k,p){return Math.max(0,kewajibanPeserta(k,p)-dibayarPeserta(p))}
+function statusBayarPeserta(k,p){
+ const wajib=kewajibanPeserta(k,p),bayar=dibayarPeserta(p);
+ if(wajib<=0)return 'Belum ada iuran';
+ if(bayar>=wajib)return 'Lunas';
+ if(bayar>0)return 'Bayar sebagian';
+ return 'Belum bayar';
+}
+function undianPeserta(p){return db.undian.find(u=>u.pesertaId===p.id)||null}
+function kasKelompok(k){
+ const terkumpul=bayarKelompok(k.id).filter(b=>b.status==='terkonfirmasi').reduce((s,b)=>s+Number(b.jumlah||0),0);
+ const diserahkan=undianKelompok(k.id).filter(u=>u.diserahkan).reduce((s,u)=>s+Number(u.jumlah||0),0);
+ const menunggu=bayarKelompok(k.id).filter(b=>b.status==='menunggu').reduce((s,b)=>s+Number(b.jumlah||0),0);
+ return {terkumpul:terkumpul,diserahkan:diserahkan,sisa:terkumpul-diserahkan,menunggu:menunggu};
+}
+function fotoHtml(p,besar){
+ if(p.foto)return '<img class="'+(besar?'fotoBesar':'fotoPeserta')+'" src="'+esc(p.foto)+'" alt="Foto '+esc(p.nama)+'">';
+ const inisial=(p.nama||'?').replace(/^Contoh:\s*/i,'').trim().charAt(0).toUpperCase()||'?';
+ return '<span class="inisial">'+esc(inisial)+'</span>';
+}
+function badgePeserta(k,p){
+ let out='';
+ if(p.contoh)out+='<span class="badge warn">Contoh</span>';
+ const st=statusBayarPeserta(k,p);
+ out+='<span class="badge '+(st==='Lunas'?'':st==='Bayar sebagian'?'warn':'bad')+'">'+esc(st)+'</span>';
+ const u=undianPeserta(p);
+ out+=u?'<span class="badge">Sudah dapat putaran '+u.putaran+'</span>':'<span class="badge netral">Belum dapat</span>';
+ return out;
+}
+
+/* ---------- foto ---------- */
+function pilihFoto(input,variabel,pratinjauId){
+ const file=input.files&&input.files[0];
+ if(!file)return;
+ const r=new FileReader();
+ r.onload=()=>{const img=new Image();img.onload=()=>{
+  const maks=720,skala=Math.min(1,maks/Math.max(img.width,img.height));
+  const c=document.createElement('canvas');
+  c.width=Math.max(1,Math.round(img.width*skala));c.height=Math.max(1,Math.round(img.height*skala));
+  c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+  const data=c.toDataURL('image/jpeg',0.82);
+  if(variabel==='fotoPeserta')fotoPeserta=data;
+  else if(variabel==='fotoBukti')fotoBukti=data;
+  else gambarQris=data;
+  const label={fotoPeserta:'Foto peserta',fotoBukti:'Foto bukti pembayaran',gambarQris:'Gambar QRIS'}[variabel];
+  $(pratinjauId).innerHTML='<img class="bukti" src="'+data+'" alt="'+label+' pilihan">'+
+   '<p class="muted">'+label+' dipilih. Ketuk tombol simpan di bawah untuk menyimpannya.</p>'+
+   '<button type="button" class="alt" onclick="hapusFotoPilihan(\''+variabel+'\',\''+pratinjauId+'\')">Hapus foto pilihan</button>';
+  const btn={fotoPeserta:'btnFotoPeserta',fotoBukti:'btnBukti',gambarQris:'btnQrisFile'}[variabel];
+  const teks={fotoPeserta:'Ganti foto peserta',fotoBukti:'Ganti foto bukti pembayaran',gambarQris:'Ganti gambar QRIS'}[variabel];
+  if($(btn))$(btn).textContent=teks;
+ };img.src=r.result};
+ r.readAsDataURL(file);
+}
+function hapusFotoPilihan(variabel,pratinjauId){
+ if(variabel==='fotoPeserta'){fotoPeserta='';$('pFotoFile').value='';$('btnFotoPeserta').textContent='Pilih foto peserta'}
+ else if(variabel==='fotoBukti'){fotoBukti='';$('bBuktiFile').value='';$('btnBukti').textContent='Pilih foto bukti pembayaran'}
+ else{gambarQris='';$('qrisFile').value='';$('btnQrisFile').textContent='Pilih gambar QRIS'}
+ $(pratinjauId).innerHTML='';
+}
+
+/* ---------- kelompok ---------- */
+function gantiKelompok(id){db.aktifId=Number(id);detailId=null;simpan()}
+function simpanKelompok(){
+ const nama=$('kNama').value.trim();
+ const nominal=Number($('kNominal').value);
+ if(!nama)return sewanAlert('Isi nama kelompok dulu.');
+ if(isNaN(nominal)||nominal<0)return sewanAlert('Iuran per putaran harus angka 0 atau lebih.');
+ const data={nama:nama,nominal:nominal,jadwal:$('kJadwal').value,mulai:$('kMulai').value||hariIni(),catatan:$('kCatatan').value.trim()};
+ if(editKelompokId!=null){
+  const k=db.kelompok.find(x=>x.id===editKelompokId);
+  if(k){Object.assign(k,data);delete k.contoh}
+  editKelompokId=null;
+ }else{
+  const k=Object.assign({id:idBaru()},data);
+  db.kelompok.push(k);db.aktifId=k.id;
+ }
+ batalEditKelompok();simpan();
+ sewanAlert('Kelompok "'+nama+'" tersimpan dan sedang dibuka.');
+}
+function editKelompok(id){
+ const k=db.kelompok.find(x=>x.id===id);if(!k)return;
+ editKelompokId=id;
+ $('kNama').value=k.nama;$('kNominal').value=k.nominal;$('kJadwal').value=k.jadwal||'Bulanan';
+ $('kMulai').value=k.mulai||hariIni();$('kCatatan').value=k.catatan||'';
+ $('formKelompokJudul').textContent='Edit kelompok';
+ $('btnSimpanKelompok').textContent='Simpan perubahan kelompok';
+ $('btnBatalEditKelompok').style.display='';
+ keBagian('kelompokCard');
+}
+function batalEditKelompok(){
+ editKelompokId=null;
+ $('kNama').value='';$('kNominal').value='';$('kJadwal').value='Bulanan';
+ $('kMulai').value=hariIni();$('kCatatan').value='';
+ $('formKelompokJudul').textContent='Tambah kelompok';
+ $('btnSimpanKelompok').textContent='Tambah kelompok';
+ $('btnBatalEditKelompok').style.display='none';
+}
+function hapusKelompok(id){
+ const k=db.kelompok.find(x=>x.id===id);if(!k)return;
+ sewanConfirm('Hapus kelompok "'+k.nama+'" beserta peserta, pembayaran, dan undiannya?',()=>{
+  db.kelompok=db.kelompok.filter(x=>x.id!==id);
+  db.peserta=db.peserta.filter(x=>x.kelompokId!==id);
+  db.pembayaran=db.pembayaran.filter(x=>x.kelompokId!==id);
+  db.undian=db.undian.filter(x=>x.kelompokId!==id);
+  if(db.aktifId===id)db.aktifId=db.kelompok.length?db.kelompok[0].id:null;
+  detailId=null;simpan();
+ });
+}
+
+/* ---------- peserta ---------- */
+function simpanPeserta(){
+ const k=kelompokAktif();
+ if(!k)return sewanAlert('Tambah kelompok arisan dulu di bagian Kelompok arisan.');
+ const nama=$('pNama').value.trim();
+ if(!nama)return sewanAlert('Isi nama peserta dulu.');
+ const data={nama:nama,wa:$('pWa').value.trim()};
+ if(editPesertaId!=null){
+  const p=pesertaById(editPesertaId);
+  if(p){Object.assign(p,data);if(fotoPeserta)p.foto=fotoPeserta;delete p.contoh}
+  editPesertaId=null;
+ }else{
+  db.peserta.push(Object.assign({id:idBaru(),kelompokId:k.id,foto:fotoPeserta},data));
+ }
+ batalEditPeserta();simpan();
+}
+function editPeserta(id){
+ const p=pesertaById(id);if(!p)return;
+ editPesertaId=id;fotoPeserta='';
+ $('pNama').value=p.nama;$('pWa').value=p.wa||'';
+ $('pratinjauFotoPeserta').innerHTML=p.foto?'<img class="bukti" src="'+esc(p.foto)+'" alt="Foto peserta tersimpan"><p class="muted">Foto peserta tersimpan. Pilih foto baru bila ingin mengganti.</p>':'';
+ $('btnFotoPeserta').textContent=p.foto?'Ganti foto peserta':'Pilih foto peserta';
+ $('formPesertaJudul').textContent='Edit peserta';
+ $('btnSimpanPeserta').textContent='Simpan perubahan peserta';
+ $('btnBatalEditPeserta').style.display='';
+ keBagian('formPesertaCard');
+}
+function batalEditPeserta(){
+ editPesertaId=null;fotoPeserta='';
+ $('pNama').value='';$('pWa').value='';$('pFotoFile').value='';
+ $('pratinjauFotoPeserta').innerHTML='';
+ $('btnFotoPeserta').textContent='Pilih foto peserta';
+ $('formPesertaJudul').textContent='Tambah peserta';
+ $('btnSimpanPeserta').textContent='Tambah peserta';
+ $('btnBatalEditPeserta').style.display='none';
+}
+function hapusPeserta(id){
+ const p=pesertaById(id);if(!p)return;
+ sewanConfirm('Hapus peserta "'+p.nama+'" beserta riwayat pembayarannya?',()=>{
+  db.peserta=db.peserta.filter(x=>x.id!==id);
+  db.pembayaran=db.pembayaran.filter(x=>x.pesertaId!==id);
+  db.undian=db.undian.filter(x=>x.pesertaId!==id);
+  if(detailId===id)detailId=null;
+  simpan();
+ });
+}
+function bukaDetail(id){detailId=id;render();keBagian('detailCard')}
+function tutupDetail(){detailId=null;render();keBagian('pesertaCard')}
+
+/* ---------- pembayaran ---------- */
+function simpanPembayaran(){
+ const k=kelompokAktif();
+ if(!k)return sewanAlert('Tambah kelompok arisan dulu di bagian Kelompok arisan.');
+ const pesertaId=Number($('bPeserta').value);
+ const p=pesertaById(pesertaId);
+ if(!p)return sewanAlert('Tambah peserta dulu, lalu catat pembayarannya di sini.');
+ const jumlah=Number($('bJumlah').value);
+ if(isNaN(jumlah)||jumlah<=0)return sewanAlert('Isi jumlah dibayar lebih dari Rp0.');
+ const putaran=Math.max(1,Number($('bPutaran').value)||putaranSekarang(k));
+ const metode=$('bMetode').value;
+ const b={id:idBaru(),kelompokId:k.id,pesertaId:p.id,putaran:putaran,jumlah:jumlah,
+  tanggal:$('bTanggal').value||hariIni(),metode:metode,
+  status:metode==='QRIS'?'menunggu':'terkonfirmasi',bukti:fotoBukti};
+ db.pembayaran.push(b);
+ fotoBukti='';$('bBuktiFile').value='';$('pratinjauBukti').innerHTML='';
+ $('btnBukti').textContent='Pilih foto bukti pembayaran';
+ simpan();
+ const kas=kasKelompok(k);
+ sewanAlert(metode==='QRIS'
+  ?'Pembayaran QRIS '+p.nama+' tercatat menunggu konfirmasi bendahara. Belum dihitung lunas sampai uang benar-benar masuk dan dikonfirmasi.'
+  :'Pembayaran '+p.nama+' '+rp(jumlah)+' tersimpan. Sisa di bendahara sekarang '+rp(kas.sisa)+'.');
+}
+function konfirmasiPembayaran(id){
+ const b=db.pembayaran.find(x=>x.id===id);if(!b)return;
+ const p=pesertaById(b.pesertaId);
+ sewanConfirm('Uang '+rp(b.jumlah)+' dari '+(p?p.nama:'peserta')+' sudah benar-benar masuk?',()=>{
+  b.status='terkonfirmasi';simpan();
+  const k=kelompokAktif();
+  sewanAlert('Pembayaran terkonfirmasi.'+(k?' Sisa di bendahara sekarang '+rp(kasKelompok(k).sisa)+'.':''));
+ });
+}
+function tolakPembayaran(id){
+ const b=db.pembayaran.find(x=>x.id===id);if(!b)return;
+ sewanConfirm('Hapus catatan pembayaran menunggu ini? Uangnya dianggap belum masuk.',()=>{
+  db.pembayaran=db.pembayaran.filter(x=>x.id!==id);simpan();
+ });
+}
+function hapusPembayaran(id){
+ sewanConfirm('Hapus catatan pembayaran ini? Tunggakan dan kas terhitung ulang otomatis.',()=>{
+  db.pembayaran=db.pembayaran.filter(x=>x.id!==id);simpan();
+ });
+}
+function teksKwitansi(b){
+ const k=db.kelompok.find(x=>x.id===b.kelompokId);
+ const p=pesertaById(b.pesertaId);
+ const baris=['*Kwitansi Arisan Warga*',
+  'Kelompok: '+(k?k.nama:'-'),
+  'Peserta: '+(p?p.nama:'-'),
+  'Putaran ke: '+b.putaran,
+  'Dibayar: '+rp(b.jumlah)+' ('+b.metode+')',
+  'Tanggal: '+fmtTgl(b.tanggal),
+  'Status: '+(b.status==='terkonfirmasi'?'Terkonfirmasi bendahara':'Menunggu konfirmasi bendahara')];
+ if(k&&p)baris.push('Sisa tunggakan sampai putaran '+putaranSekarang(k)+': '+rp(tunggakanPeserta(k,p)));
+ baris.push('Terima kasih.');
+ return baris.join('\n');
+}
+function kwitansiWa(id){
+ const b=db.pembayaran.find(x=>x.id===id);if(!b)return;
+ const p=pesertaById(b.pesertaId);
+ bukaWa(p?p.wa:'',teksKwitansi(b));
+}
+function ingatkanPesertaWa(id){
+ const k=kelompokAktif();const p=pesertaById(id);
+ if(!k||!p)return;
+ const tunggakan=tunggakanPeserta(k,p);
+ if(tunggakan<=0)return sewanAlert(p.nama+' sudah lunas sampai putaran '+putaranSekarang(k)+', tidak perlu diingatkan.');
+ bukaWa(p.wa,'Assalamualaikum '+p.nama+', mengingatkan iuran arisan '+k.nama+' putaran ke-'+putaranSekarang(k)+
+  '. Iuran per putaran '+rp(k.nominal)+', sudah dibayar '+rp(dibayarPeserta(p))+
+  ', sisa tunggakan '+rp(tunggakan)+'. Terima kasih.');
+}
+
+/* ---------- QRIS ---------- */
+function simpanQris(){
+ const nama=$('qrisNama').value.trim();
+ if(!gambarQris&&!db.qris.gambar)return sewanAlert('Pilih gambar QRIS bendahara dulu.');
+ if(gambarQris)db.qris.gambar=gambarQris;
+ db.qris.nama=nama;gambarQris='';$('qrisFile').value='';$('pratinjauQris').innerHTML='';
+ $('btnQrisFile').textContent='Pilih gambar QRIS';
+ simpan();sewanAlert('QRIS bendahara tersimpan.');
+}
+function tampilkanQris(){
+ if(!db.qris.gambar)return sewanAlert('QRIS belum disimpan. Pilih gambar QRIS lalu ketuk Simpan QRIS.');
+ $('qrisBesar').innerHTML='<h3>QRIS '+esc(db.qris.nama||'bendahara arisan')+'</h3>'+
+  '<img class="qris" src="'+db.qris.gambar+'" alt="Gambar QRIS bendahara">'+
+  '<p class="muted">Silakan pindai untuk membayar iuran arisan. Setelah bayar, beri tahu bendahara agar dicatat dan dikonfirmasi manual.</p>';
+ $('qrisBesar').scrollIntoView({behavior:'smooth'});
+}
+function simpanFotoQris(){
+ if(!db.qris.gambar)return sewanAlert('QRIS belum disimpan. Pilih gambar QRIS lalu ketuk Simpan QRIS.');
+ sewanSimpanFoto(db.qris.gambar,'qris-bendahara-arisan.jpg');
+}
+function hapusQris(){
+ if(!db.qris.gambar&&!db.qris.nama)return sewanAlert('QRIS memang belum ada.');
+ sewanConfirm('Hapus gambar QRIS bendahara?',()=>{db.qris={nama:'',gambar:''};$('qrisNama').value='';$('qrisBesar').innerHTML='';simpan()});
+}
+
+/* ---------- undian ---------- */
+function undiPemenang(){
+ const k=kelompokAktif();
+ if(!k)return sewanAlert('Tambah kelompok arisan dulu di bagian Kelompok arisan.');
+ const peserta=pesertaKelompok(k.id);
+ if(!peserta.length)return sewanAlert('Belum ada peserta. Tambah peserta dulu sebelum mengundi.');
+ if(arisanSelesai(k))return sewanAlert('Semua peserta '+k.nama+' sudah dapat. Arisan selesai, buat kelompok baru untuk periode berikutnya.');
+ const belum=peserta.filter(p=>!undianPeserta(p));
+ const pemenang=belum[Math.floor(Math.random()*belum.length)];
+ const putaran=undianKelompok(k.id).length+1;
+ const jumlah=Number(k.nominal||0)*peserta.length;
+ sewanConfirm('Hasil undian putaran '+putaran+': '+pemenang.nama+' mendapat '+rp(jumlah)+'. Catat hasil undian ini?',()=>{
+  db.undian.push({id:idBaru(),kelompokId:k.id,pesertaId:pemenang.id,putaran:putaran,
+   tanggal:hariIni(),jumlah:jumlah,diserahkan:false,tanggalSerah:''});
+  simpan();
+  sewanAlert('Selamat, '+pemenang.nama+' pemenang putaran '+putaran+'. Ketuk Kabar pemenang ke WhatsApp untuk mengabari peserta, dan tandai diserahkan di riwayat pemenang setelah uang diberikan.');
+ });
+}
+function batalkanUndianTerakhir(){
+ const k=kelompokAktif();
+ if(!k)return sewanAlert('Belum ada kelompok arisan.');
+ const list=undianKelompok(k.id);
+ if(!list.length)return sewanAlert('Belum ada undian yang bisa dibatalkan.');
+ const terakhir=list[list.length-1];
+ const p=pesertaById(terakhir.pesertaId);
+ sewanConfirm('Batalkan undian terakhir putaran '+terakhir.putaran+' ('+(p?p.nama:'peserta')+')? Peserta itu kembali berstatus belum dapat.',()=>{
+  db.undian=db.undian.filter(u=>u.id!==terakhir.id);simpan();
+ });
+}
+function tandaiDiserahkan(id){
+ const u=db.undian.find(x=>x.id===id);if(!u)return;
+ const p=pesertaById(u.pesertaId);
+ sewanConfirm('Uang '+rp(u.jumlah)+' sudah diserahkan ke '+(p?p.nama:'pemenang')+'?',()=>{
+  u.diserahkan=true;u.tanggalSerah=hariIni();simpan();
+ });
+}
+function teksKabarPemenang(k){
+ const list=undianKelompok(k.id);
+ if(!list.length)return '';
+ const u=list[list.length-1],p=pesertaById(u.pesertaId);
+ return 'Assalamualaikum, kabar arisan '+k.nama+': pemenang putaran ke-'+u.putaran+' adalah '+
+  (p?p.nama:'-')+' dengan uang arisan '+rp(u.jumlah)+', diundi '+fmtTgl(u.tanggal)+
+  '. Sisa peserta belum dapat: '+pesertaKelompok(k.id).filter(x=>!undianPeserta(x)).length+' orang. Terima kasih.';
+}
+function kabarPemenangWa(){
+ const k=kelompokAktif();
+ if(!k)return sewanAlert('Belum ada kelompok arisan.');
+ if(!undianKelompok(k.id).length)return sewanAlert('Belum ada pemenang. Ketuk Undi pemenang putaran ini dulu.');
+ bukaWa('',teksKabarPemenang(k));
+}
+
+/* ---------- laporan ---------- */
+function teksLaporan(){
+ const k=kelompokAktif();
+ if(!k)return 'Laporan kosong. Tambah kelompok arisan dulu, laporan akan terbentuk otomatis di sini.';
+ const peserta=pesertaKelompok(k.id),kas=kasKelompok(k);
+ const lunas=peserta.filter(p=>statusBayarPeserta(k,p)==='Lunas');
+ const sebagian=peserta.filter(p=>statusBayarPeserta(k,p)==='Bayar sebagian');
+ const belum=peserta.filter(p=>statusBayarPeserta(k,p)==='Belum bayar');
+ const sudahDapat=peserta.filter(p=>undianPeserta(p));
+ const belumDapat=peserta.filter(p=>!undianPeserta(p));
+ const totalTunggakan=peserta.reduce((s,p)=>s+tunggakanPeserta(k,p),0);
+ const baris=['*Laporan Arisan '+k.nama+'*',
+  'Jadwal: '+k.jadwal+(k.catatan?' ('+k.catatan+')':'')+' · mulai '+fmtTgl(k.mulai),
+  'Iuran per putaran: '+rp(k.nominal),
+  'Putaran: '+putaranSekarang(k)+' dari '+totalPutaran(k)+(arisanSelesai(k)?' (selesai)':'')+
+   (perkiraanSelesai(k)?' · perkiraan selesai '+fmtTgl(perkiraanSelesai(k)):''),
+  'Peserta: '+peserta.length+' · lunas '+lunas.length+' · bayar sebagian '+sebagian.length+' · belum bayar '+belum.length,
+  'Total tunggakan: '+rp(totalTunggakan),
+  'Kas terkumpul: '+rp(kas.terkumpul)+' · diserahkan ke pemenang: '+rp(kas.diserahkan)+' · sisa di bendahara: '+rp(kas.sisa),
+  'Menunggu konfirmasi QRIS: '+rp(kas.menunggu),
+  'Sudah dapat: '+(sudahDapat.map(p=>p.nama+' (putaran '+undianPeserta(p).putaran+')').join(', ')||'-'),
+  'Belum dapat: '+(belumDapat.map(p=>p.nama).join(', ')||'-'),
+  'Sisa putaran: '+Math.max(0,totalPutaran(k)-undianKelompok(k.id).length)];
+ const nunggak=peserta.filter(p=>tunggakanPeserta(k,p)>0);
+ if(nunggak.length){
+  baris.push('','Tunggakan per peserta:');
+  nunggak.forEach(p=>baris.push('- '+p.nama+': '+rp(tunggakanPeserta(k,p))));
+ }
+ return baris.join('\n');
+}
+function kirimLaporanWa(){
+ if(!kelompokAktif())return sewanAlert('Belum ada kelompok arisan. Tambah kelompok dulu, laporan terbentuk otomatis.');
+ bukaWa('',teksLaporan());
+}
+function salinLaporan(){
+ if(!kelompokAktif())return sewanAlert('Belum ada kelompok arisan. Tambah kelompok dulu, laporan terbentuk otomatis.');
+ salinTeks(teksLaporan(),'Laporan arisan tersalin. Tempel di WhatsApp atau aplikasi lain.');
+}
+function unduhCsvLaporan(){
+ const k=kelompokAktif();
+ if(!k)return sewanAlert('Belum ada kelompok arisan. Tambah kelompok dulu, laporan terbentuk otomatis.');
+ const peserta=pesertaKelompok(k.id);
+ const rows=[['Kelompok','Peserta','No WhatsApp','Putaran sekarang','Iuran per putaran','Kewajiban','Dibayar','Tunggakan','Status bayar','Sudah dapat','Putaran dapat']];
+ peserta.forEach(p=>{
+  const u=undianPeserta(p);
+  rows.push([k.nama,p.nama,p.wa||'',putaranSekarang(k),Number(k.nominal||0),kewajibanPeserta(k,p),
+   dibayarPeserta(p),tunggakanPeserta(k,p),statusBayarPeserta(k,p),u?'Sudah':'Belum',u?u.putaran:'']);
+ });
+ const csv='\ufeff'+rows.map(r=>r.map(x=>{
+  let t=String(x==null?'':x).replace(/"/g,'""');
+  if(/^[=+\-@]/.test(t))t="'"+t;
+  return '"'+t+'"';}).join(';')).join('\n');
+ sewanUnduhCsv(csv,'laporan-arisan.csv','Laporan Arisan '+k.nama);
+}
+function cetakLaporan(){
+ if(!kelompokAktif())return sewanAlert('Belum ada kelompok arisan. Tambah kelompok dulu, laporan terbentuk otomatis.');
+ sewanCetak('Laporan Arisan Warga');
+}
+
+/* ---------- contoh & reset ---------- */
+function hapusContoh(){
+ const ada=db.kelompok.some(k=>k.contoh)||db.peserta.some(p=>p.contoh);
+ if(!ada)return sewanAlert('Data contoh sudah tidak ada.');
+ sewanConfirm('Hapus data contoh saja? Data yang kamu isi sendiri tetap aman.',()=>{
+  const gidContoh=db.kelompok.filter(k=>k.contoh).map(k=>k.id);
+  db.kelompok=db.kelompok.filter(k=>!k.contoh);
+  db.peserta=db.peserta.filter(p=>!p.contoh&&!gidContoh.includes(p.kelompokId));
+  db.pembayaran=db.pembayaran.filter(b=>!gidContoh.includes(b.kelompokId));
+  db.undian=db.undian.filter(u=>!gidContoh.includes(u.kelompokId));
+  if(!db.kelompok.some(k=>k.id===db.aktifId))db.aktifId=db.kelompok.length?db.kelompok[0].id:null;
+  detailId=null;simpan();
+ });
+}
+function resetData(){
+ sewanConfirm('Hapus SEMUA data Arisan Warga di HP ini? Bila sudah login, data kosong ini juga tersinkron ke akunmu.',()=>{
+  db=kosongDb();detailId=null;batalEditKelompok();batalEditPeserta();simpan();
+ });
+}
+
+/* ---------- render ---------- */
+function render(){
+ const k=kelompokAktif();
+ $('pilihKelompok').innerHTML=db.kelompok.length
+  ?db.kelompok.map(x=>'<option value="'+x.id+'"'+(k&&x.id===k.id?' selected':'')+'>'+esc(x.nama)+'</option>').join('')
+  :'<option value="">Belum ada kelompok</option>';
+ if(!k){
+  $('ringkasan').innerHTML='<div class="stat"><b>0</b><span>Kelompok</span></div>';
+  $('peringatan').innerHTML='<div class="peringatan">Belum ada kelompok arisan. Tambah kelompok di bawah, lalu tambah peserta.</div>';
+  $('daftarKelompok').innerHTML='<p class="muted">Belum ada kelompok. Isi formulir tambah kelompok di bawah.</p>';
+  $('daftarPeserta').innerHTML='<p class="muted">Belum ada kelompok, peserta belum bisa ditambah.</p>';
+  $('detailCard').style.display='none';
+  $('bPeserta').innerHTML='<option value="">Belum ada peserta</option>';
+  $('menungguKonfirmasi').innerHTML='<p class="muted">Tidak ada pembayaran menunggu konfirmasi.</p>';
+  $('pembayaranTerakhir').innerHTML='<p class="muted">Belum ada pembayaran tercatat.</p>';
+  $('infoPutaran').innerHTML='<p class="muted">Belum ada kelompok arisan.</p>';
+  $('riwayatUndian').innerHTML='<p class="muted">Belum ada pemenang.</p>';
+  $('kasStats').innerHTML='<div class="stat"><b>Rp0</b><span>Sisa di bendahara</span></div>';
+  $('kasInfo').innerHTML='<p class="muted">Masih Rp0 karena belum ada kelompok dan pembayaran tercatat.</p>';
+  $('laporanTeks').textContent=teksLaporan();
+  if(document.activeElement!==$('qrisNama'))$('qrisNama').value=db.qris.nama||'';
+  return;
+ }
+ const peserta=pesertaKelompok(k.id),kas=kasKelompok(k);
+ const totalTunggakan=peserta.reduce((s,p)=>s+tunggakanPeserta(k,p),0);
+ const menunggu=bayarKelompok(k.id).filter(b=>b.status==='menunggu');
+ $('ringkasan').innerHTML=[
+  ['Putaran',putaranSekarang(k)+' dari '+totalPutaran(k)],
+  ['Peserta',peserta.length],
+  ['Sudah dapat',peserta.filter(p=>undianPeserta(p)).length],
+  ['Belum dapat',peserta.filter(p=>!undianPeserta(p)).length],
+  ['Tunggakan',rp(totalTunggakan)],
+  ['Sisa di bendahara',rp(kas.sisa)],
+  ['Menunggu konfirmasi',menunggu.length]
+ ].map(x=>'<div class="stat"><b>'+esc(x[1])+'</b><span>'+esc(x[0])+'</span></div>').join('');
+ let peringatan='';
+ if(arisanSelesai(k))peringatan+='<div class="peringatan">Arisan '+esc(k.nama)+' sudah selesai, semua peserta sudah dapat.</div>';
+ if(menunggu.length)peringatan+='<div class="peringatan">'+menunggu.length+' pembayaran QRIS menunggu konfirmasi bendahara ('+rp(kas.menunggu)+'). Periksa uang masuk, lalu konfirmasi di bagian Catat pembayaran.</div>';
+ const nunggak=peserta.filter(p=>tunggakanPeserta(k,p)>0);
+ if(nunggak.length)peringatan+='<div class="peringatan">'+nunggak.length+' peserta masih menunggak total '+rp(totalTunggakan)+' sampai putaran '+putaranSekarang(k)+'.</div>';
+ $('peringatan').innerHTML=peringatan;
+
+ $('daftarKelompok').innerHTML=db.kelompok.map(x=>{
+  const ps=pesertaKelompok(x.id).length;
+  return '<div class="item"><b>'+esc(x.nama)+'</b>'+(x.contoh?' <span class="badge warn">Contoh</span>':'')+
+   (x.id===k.id?' <span class="badge">Sedang dibuka</span>':'')+
+   '<div class="muted">Iuran '+rp(x.nominal)+' per putaran · '+esc(x.jadwal)+(x.catatan?' ('+esc(x.catatan)+')':'')+
+   ' · mulai '+fmtTgl(x.mulai)+' · '+ps+' peserta · putaran '+putaranSekarang(x)+' dari '+ps+'</div>'+
+   '<div class="row"><button class="alt" onclick="gantiKelompok('+x.id+')">Buka kelompok</button>'+
+   '<button class="alt" onclick="editKelompok('+x.id+')">Edit</button>'+
+   '<button class="danger" onclick="hapusKelompok('+x.id+')">Hapus</button></div></div>';
+ }).join('');
+
+ const q=($('cari').value||'').trim().toLowerCase();
+ const list=peserta.filter(p=>!q||p.nama.toLowerCase().includes(q));
+ $('daftarPeserta').innerHTML=list.length?list.map(p=>
+  '<button class="namaKetuk" onclick="bukaDetail('+p.id+')"><span class="kiri">'+fotoHtml(p)+
+  '<span><b>'+esc(p.nama)+'</b><br>'+badgePeserta(k,p)+
+  '<br><span class="muted">Dibayar '+rp(dibayarPeserta(p))+' · tunggakan '+rp(tunggakanPeserta(k,p))+'</span></span></span>'+
+  '<span class="panah">›</span></button>').join('')
+  :'<p class="muted">'+(peserta.length?'Tidak ada peserta yang cocok dengan pencarian.':'Belum ada peserta di kelompok ini. Tambah peserta di formulir di bawah.')+'</p>';
+
+ const detail=detailId!=null?pesertaById(detailId):null;
+ if(detail&&detail.kelompokId===k.id){
+  const u=undianPeserta(detail);
+  const riwayat=db.pembayaran.filter(b=>b.pesertaId===detail.id).sort((a,b)=>String(b.tanggal).localeCompare(String(a.tanggal)));
+  $('detailCard').style.display='';
+  $('detailPeserta').innerHTML=
+   '<button class="alt" onclick="tutupDetail()">← Kembali ke daftar peserta</button>'+
+   '<h2>'+esc(detail.nama)+'</h2>'+fotoHtml(detail,true)+badgePeserta(k,detail)+
+   '<div class="muted">Kelompok: <b>'+esc(k.nama)+'</b><br>'+
+   (detail.wa?'WhatsApp: <b>'+esc(detail.wa)+'</b><br>':'')+
+   'Kewajiban sampai putaran '+putaranSekarang(k)+': <b>'+rp(kewajibanPeserta(k,detail))+'</b><br>'+
+   'Sudah dibayar: <b>'+rp(dibayarPeserta(detail))+'</b><br>'+
+   'Tunggakan: <b>'+rp(tunggakanPeserta(k,detail))+'</b><br>'+
+   (u?'Sudah dapat putaran '+u.putaran+' pada '+fmtTgl(u.tanggal)+' sebesar '+rp(u.jumlah)+
+      (u.diserahkan?', sudah diserahkan '+fmtTgl(u.tanggalSerah):', belum ditandai diserahkan')+'.'
+     :'Belum pernah dapat, masih ikut undian berikutnya.')+'</div>'+
+   '<div class="row"><button class="alt" onclick="editPeserta('+detail.id+')">Edit peserta</button>'+
+   '<button class="alt" onclick="ingatkanPesertaWa('+detail.id+')">Ingatkan iuran WA</button>'+
+   '<button class="danger" onclick="hapusPeserta('+detail.id+')">Hapus peserta</button></div>'+
+   '<h3>Riwayat pembayaran '+esc(detail.nama)+'</h3>'+
+   (riwayat.length?riwayat.map(b=>
+     '<div class="item"><b>'+rp(b.jumlah)+'</b> <span class="badge '+(b.status==='terkonfirmasi'?'':'warn')+'">'+
+     (b.status==='terkonfirmasi'?'Terkonfirmasi':'Menunggu konfirmasi')+'</span>'+
+     '<div class="muted">Putaran '+b.putaran+' · '+esc(b.metode)+' · '+fmtTgl(b.tanggal)+'</div>'+
+     (b.bukti?'<img class="bukti" src="'+esc(b.bukti)+'" alt="Foto bukti pembayaran">':'')+
+     '<div class="row"><button class="alt" onclick="kwitansiWa('+b.id+')">Kwitansi WA</button>'+
+     (b.status==='menunggu'?'<button onclick="konfirmasiPembayaran('+b.id+')">Konfirmasi uang masuk</button>':'')+
+     '<button class="danger" onclick="hapusPembayaran('+b.id+')">Hapus</button></div></div>').join('')
+    :'<p class="muted">Belum ada pembayaran tercatat untuk peserta ini.</p>');
+ }else{
+  $('detailCard').style.display='none';
+  $('detailPeserta').innerHTML='';
+ }
+
+ const pilihanSebelumnya=$('bPeserta').value;
+ $('bPeserta').innerHTML=peserta.length
+  ?peserta.map(p=>'<option value="'+p.id+'">'+esc(p.nama)+'</option>').join('')
+  :'<option value="">Belum ada peserta</option>';
+ if(peserta.some(p=>String(p.id)===String(pilihanSebelumnya)))$('bPeserta').value=pilihanSebelumnya;
+ if(document.activeElement!==$('bPutaran'))$('bPutaran').value=putaranSekarang(k);
+ if(document.activeElement!==$('bJumlah')&&!$('bJumlah').value)$('bJumlah').value=k.nominal||'';
+ if(!$('bTanggal').value)$('bTanggal').value=hariIni();
+
+ $('menungguKonfirmasi').innerHTML=menunggu.length?menunggu.map(b=>{
+  const p=pesertaById(b.pesertaId);
+  return '<div class="item"><b>'+esc(p?p.nama:'Peserta')+' · '+rp(b.jumlah)+'</b>'+
+   '<div class="muted">Putaran '+b.putaran+' · '+esc(b.metode)+' · '+fmtTgl(b.tanggal)+' · belum dihitung lunas</div>'+
+   (b.bukti?'<img class="bukti" src="'+esc(b.bukti)+'" alt="Foto bukti pembayaran">':'')+
+   '<div class="row"><button onclick="konfirmasiPembayaran('+b.id+')">Konfirmasi uang masuk</button>'+
+   '<button class="alt" onclick="kwitansiWa('+b.id+')">Kwitansi WA</button>'+
+   '<button class="danger" onclick="tolakPembayaran('+b.id+')">Hapus catatan</button></div></div>';
+ }).join(''):'<p class="muted">Tidak ada pembayaran menunggu konfirmasi.</p>';
+
+ const terakhir=[...bayarKelompok(k.id)].sort((a,b)=>String(b.tanggal).localeCompare(String(a.tanggal))||b.id-a.id).slice(0,10);
+ $('pembayaranTerakhir').innerHTML=terakhir.length?terakhir.map(b=>{
+  const p=pesertaById(b.pesertaId);
+  return '<div class="item"><b>'+esc(p?p.nama:'Peserta')+' · '+rp(b.jumlah)+'</b> '+
+   '<span class="badge '+(b.status==='terkonfirmasi'?'':'warn')+'">'+(b.status==='terkonfirmasi'?'Terkonfirmasi':'Menunggu')+'</span>'+
+   '<div class="muted">Putaran '+b.putaran+' · '+esc(b.metode)+' · '+fmtTgl(b.tanggal)+'</div>'+
+   (b.bukti?'<img class="bukti" src="'+esc(b.bukti)+'" alt="Foto bukti pembayaran">':'')+
+   '<div class="row"><button class="alt" onclick="kwitansiWa('+b.id+')">Kwitansi WA</button>'+
+   '<button class="danger" onclick="hapusPembayaran('+b.id+')">Hapus</button></div></div>';
+ }).join(''):'<p class="muted">Belum ada pembayaran tercatat. Catat pembayaran pertama di formulir di atas, kas berubah otomatis.</p>';
+
+ if(document.activeElement!==$('qrisNama'))$('qrisNama').value=db.qris.nama||'';
+ if(db.qris.gambar&&!gambarQris)$('pratinjauQris').innerHTML='<img class="bukti" src="'+db.qris.gambar+'" alt="Gambar QRIS tersimpan"><p class="muted">QRIS tersimpan'+(db.qris.nama?' atas nama '+esc(db.qris.nama):'')+'.</p>';
+
+ const belumDapat=peserta.filter(p=>!undianPeserta(p));
+ $('infoPutaran').innerHTML='<div class="stats">'+
+  '<div class="stat"><b>'+putaranSekarang(k)+' dari '+totalPutaran(k)+'</b><span>Putaran</span></div>'+
+  '<div class="stat"><b>'+peserta.filter(p=>undianPeserta(p)).length+'</b><span>Sudah dapat</span></div>'+
+  '<div class="stat"><b>'+belumDapat.length+'</b><span>Belum dapat</span></div>'+
+  '<div class="stat"><b>'+rp(Number(k.nominal||0)*peserta.length)+'</b><span>Uang arisan per putaran</span></div></div>'+
+  '<p class="muted">Jadwal '+esc(k.jadwal)+(k.catatan?' ('+esc(k.catatan)+')':'')+', mulai '+fmtTgl(k.mulai)+
+  (perkiraanSelesai(k)?', perkiraan selesai '+fmtTgl(perkiraanSelesai(k)):'')+'.</p>'+
+  (belumDapat.length?'<p class="muted">Ikut undian berikutnya: '+belumDapat.map(p=>esc(p.nama)).join(', ')+'.</p>'
+   :'<p class="muted">Semua peserta sudah dapat.</p>');
+ const riwayatUndian=undianKelompok(k.id);
+ $('riwayatUndian').innerHTML=riwayatUndian.length?[...riwayatUndian].reverse().map(u=>{
+  const p=pesertaById(u.pesertaId);
+  return '<div class="item"><b>Putaran '+u.putaran+': '+esc(p?p.nama:'Peserta')+'</b> '+
+   '<span class="badge '+(u.diserahkan?'':'warn')+'">'+(u.diserahkan?'Sudah diserahkan':'Belum diserahkan')+'</span>'+
+   '<div class="muted">Diundi '+fmtTgl(u.tanggal)+' · uang arisan '+rp(u.jumlah)+
+   (u.diserahkan?' · diserahkan '+fmtTgl(u.tanggalSerah):'')+'</div>'+
+   (u.diserahkan?'':'<button onclick="tandaiDiserahkan('+u.id+')">Tandai uang diserahkan</button>')+'</div>';
+ }).join(''):'<p class="muted">Belum ada pemenang. Ketuk Undi pemenang putaran ini.</p>';
+
+ $('kasStats').innerHTML=[
+  ['Iuran terkumpul',rp(kas.terkumpul)],
+  ['Diserahkan ke pemenang',rp(kas.diserahkan)],
+  ['Sisa di bendahara',rp(kas.sisa)],
+  ['Menunggu konfirmasi',rp(kas.menunggu)]
+ ].map(x=>'<div class="stat"><b>'+esc(x[1])+'</b><span>'+esc(x[0])+'</span></div>').join('');
+ $('kasInfo').innerHTML=kas.terkumpul||kas.diserahkan
+  ?'<p class="muted">Saldo '+rp(kas.sisa)+' = iuran terkumpul '+rp(kas.terkumpul)+' − diserahkan ke pemenang '+rp(kas.diserahkan)+'.</p>'
+  :'<p class="muted">Masih Rp0 karena belum ada pembayaran terkonfirmasi tercatat. Catat pembayaran peserta di atas, angka ini berubah otomatis.</p>';
+
+ $('laporanTeks').textContent=peserta.length||db.kelompok.length?teksLaporan():
+  'Laporan kosong. Tambah kelompok dan peserta dulu, laporan akan terbentuk otomatis di sini.';
+}
+$('kMulai').value=hariIni();
+$('bTanggal').value=hariIni();
+render();
+</script>
 <script src="../server-sinkron/config.js"></script><script src="../server-sinkron/sinkron.js?v=20261226a"></script>
-<script>SewanSync.init({app:'arisan-warga',storageKey:__sewanApp.KEY,get:function(){return __sewanApp.db},set:function(d){if(d&&Array.isArray(d.items)){__sewanApp.db=d;localStorage.setItem(__sewanApp.KEY,JSON.stringify(d));__sewanApp.render()}}});</script>
+<script>SewanSync.init({app:'arisan-warga',storageKey:KEY,get:function(){return db},set:function(d){db=migrasi(d);localStorage.setItem(KEY,JSON.stringify(db));render()}});</script>
 </body></html>
