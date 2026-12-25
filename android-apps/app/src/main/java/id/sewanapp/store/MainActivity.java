@@ -26,10 +26,11 @@ public class MainActivity extends Activity {
     private static final int REQ_CAMERA = 41, REQ_FILE = 42;
     public class Bridge {
         @JavascriptInterface public void saveCsv(String name, String content) {
-            runOnUiThread(() -> shareFile(name, content));
+            runOnUiThread(() -> { Toast.makeText(MainActivity.this, "Menyiapkan CSV\u2026", Toast.LENGTH_SHORT).show(); shareFile(name, content); });
         }
         @JavascriptInterface public void printPage(String title) {
             runOnUiThread(() -> {
+                Toast.makeText(MainActivity.this, "Membuka cetak\u2026", Toast.LENGTH_SHORT).show();
                 try {
                     PrintManager pm = (PrintManager) getSystemService(PRINT_SERVICE);
                     PrintDocumentAdapter adapter = web.createPrintDocumentAdapter(title);
@@ -101,6 +102,7 @@ public class MainActivity extends Activity {
         setContentView(root);
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true);
+        s.setCacheMode(WebSettings.LOAD_NO_CACHE); web.clearCache(true);
         s.setLoadWithOverviewMode(true); s.setUseWideViewPort(true);
         web.addJavascriptInterface(new Bridge(), "SewanAndroid");
         web.setWebChromeClient(new WebChromeClient() {

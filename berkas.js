@@ -34,8 +34,8 @@
   window.sewanUnduhCsv = function (csv, namaFile, judul) {
     if (csv.charCodeAt(0) !== 0xFEFF) csv = '\ufeff' + csv;
     if (window.SewanAndroid && SewanAndroid.saveCsv) {
-      SewanAndroid.saveCsv(namaFile, csv);
-      return;
+      try { SewanAndroid.saveCsv(namaFile, csv); return; }
+      catch (e) { if (window.sewanAlert) sewanAlert('CSV gagal disiapkan di aplikasi ini. Coba ketuk lagi, atau buka lewat browser.'); return; }
     }
     try {
       unduhBlob(new Blob([csv], { type: 'text/csv;charset=utf-8' }), namaFile);
@@ -47,10 +47,11 @@
   /* Cetak: APK -> layanan cetak Android. Browser -> dialog cetak. */
   window.sewanCetak = function (judul) {
     if (window.SewanAndroid && SewanAndroid.printPage) {
-      SewanAndroid.printPage(judul || document.title || 'Rekap SewanApp Store');
-      return;
+      try { SewanAndroid.printPage(judul || document.title || 'Rekap SewanApp Store'); return; }
+      catch (e) { if (window.sewanAlert) sewanAlert('Cetak tidak tersedia di HP ini. Unduh rekap CSV saja.'); return; }
     }
-    window.print();
+    try { window.print(); }
+    catch (e) { if (window.sewanAlert) sewanAlert('Cetak tidak tersedia di browser ini. Unduh rekap CSV saja.'); }
   };
 
   /* Simpan foto absen ke HP/galeri. dataUrl JPEG dari foto-absen.js. */

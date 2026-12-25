@@ -35,7 +35,7 @@ p,h1,h2,h3,b,span,label{overflow-wrap:anywhere}
 .rekap-grid div{background:var(--soft);border-radius:9px;padding:7px;text-align:center;font-size:13px}
 .rekap-grid b{display:block;font-size:17px;color:var(--e)}
 .foto-tersimpan{background:var(--soft);border:1px solid var(--mint);border-radius:10px;padding:10px;margin:8px 0;font-weight:700;color:var(--e)}
-</style><script src="../dialog.js"></script><script src="../berkas.js"></script></head><body>
+</style><script src="../dialog.js?v=20261225c"></script><script src="../berkas.js?v=20261225c"></script></head><body>
 <header><h1>Absen Murid</h1><p>SewanApp Store · Trial 7 hari · Rp29.000/bulan</p></header>
 <main>
 <section class="card"><h2>Absensi hari ini</h2>
@@ -56,7 +56,7 @@ p,h1,h2,h3,b,span,label{overflow-wrap:anywhere}
 <label>Bulan <input id="bulan" type="month" onchange="render()"></label>
 <p class="muted">Ketuk satu nama untuk melihat seluruh riwayat murid itu saja pada bulan terpilih.</p>
 <div id="rekapBulanan"></div>
-<button class="alt" onclick="unduhCsv()">Unduh rekap CSV semua murid</button><button class="alt" onclick="bagikanWaRekap()">Bagikan rekap WA semua murid</button><button class="alt" onclick="sewanCetak()">Cetak rekap</button></section>
+<button class="alt" onclick="unduhCsv()">Unduh rekap CSV semua murid</button><button class="alt" onclick="bagikanWaRekap()">Bagikan rekap WA semua murid</button><button class="alt" onclick="cetakRekap()">Cetak rekap</button></section>
 
 <section class="card"><button class="alt" onclick="hapusContoh()">Hapus data contoh saja</button><button class="danger" onclick="resetData()">Hapus semua data di HP ini</button>
 <p class="muted">Daftar untuk trial 7 hari lewat kartu Akun di atas. Setelah login, data tersinkron antar HP dengan akun yang sama. Hari ke-8 aplikasi menjadi mode lihat saja sampai aktivasi Rp29.000/bulan via WhatsApp, data tidak dihapus.</p></section>
@@ -93,9 +93,11 @@ function bagikanWaRekap(idPilihan){
  daftar.forEach(m=>{const h=hitungBulan(m.id);baris.push('- '+m.nama+' ('+m.kelas+'): hadir '+h.hadir+', terlambat '+h.terlambat+', izin '+h.izin+', sakit '+h.sakit+', alpa '+h.alpa)});
  bagikanWaTeks(baris.join('\n'));
 }
+function cetakRekap(){if(!db.murid.length)return sewanAlert('Belum ada data rekap. Tambahkan murid dan tandai absensinya dulu.');sewanCetak('Rekap Absen Murid '+bulan.value)}
 function unduhCsv(idPilihan){
+ if(!db.murid.length)return sewanAlert('Belum ada data rekap. Tambahkan murid dan tandai absensinya dulu.');
  if(idPilihan!=null){
-  const m=db.murid.find(x=>x.id===idPilihan);if(!m)return;
+  const m=db.murid.find(x=>x.id===idPilihan);if(!m)return sewanAlert('Belum ada data rekap nama ini.');
   const h=hitungBulan(m.id);const tot=h.hadir+h.terlambat+h.izin+h.sakit+h.alpa;
   const rows=[['Nama',m.nama],['Kelas',m.kelas],['Bulan',bulan.value],['Hadir',h.hadir],['Terlambat',h.terlambat],['Izin',h.izin],['Sakit',h.sakit],['Alpa',h.alpa],['% Hadir',tot?Math.round((h.hadir+h.terlambat)/tot*100):0],[],
   ['Tanggal','Status','Foto hadir']]
@@ -148,7 +150,7 @@ function render(){
   ${riwayat.length?riwayat.map(r=>`<div class="rekap-kartu"><b>${esc(r.tanggal)}</b> <span class="badge">${esc(r.status||'belum absen')}</span>
    ${r.foto&&r.foto.data?`<div><img class="foto-thumb" src="${r.foto.data}" alt="Foto hadir ${esc(r.tanggal)}" onclick="AbsenFoto.lihat(db.foto['${r.tanggal}'][${m.id}].data,'Foto hadir ${esc(m.nama)} ${esc(r.tanggal)}')"><br><span class="muted">Foto hadir ✓ ${esc(r.foto.label||'')}</span></div>`:''}
    </div>`).join(''):'<p class="muted">Belum ada riwayat absensi nama ini pada bulan terpilih.</p>'}
-  <div class="row"><button class="alt" onclick="unduhCsv(${m.id})">Unduh CSV ${esc(m.nama)}</button><button class="alt" onclick="bagikanWaRekap(${m.id})">Bagikan WA ${esc(m.nama)}</button><button class="alt" onclick="sewanCetak()">Cetak rekap</button></div></div>`;
+  <div class="row"><button class="alt" onclick="unduhCsv(${m.id})">Unduh CSV ${esc(m.nama)}</button><button class="alt" onclick="bagikanWaRekap(${m.id})">Bagikan WA ${esc(m.nama)}</button><button class="alt" onclick="cetakRekap()">Cetak rekap</button></div></div>`;
  }else{
   rekapBulanan.innerHTML=db.murid.length?db.murid.map(m=>`<button class="nama-kartu" onclick="bukaRekap(${m.id})"><span><b>${esc(m.nama)}</b><br><span class="muted">Kelas ${esc(m.kelas)}</span></span><span class="panah">›</span></button>`).join('')
    :'<p class="muted">Belum ada murid.</p>';
