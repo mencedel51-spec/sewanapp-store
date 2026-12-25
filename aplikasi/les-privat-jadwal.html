@@ -26,7 +26,7 @@ th,td{overflow-wrap:anywhere;word-break:break-word}
 p,h1,h2,h3,b,span,label{overflow-wrap:anywhere}
 .stats{grid-template-columns:repeat(auto-fit,minmax(88px,1fr))}
 @media(max-width:420px){main{padding:10px}.card{padding:12px}header{padding:16px 14px}button{padding:10px 8px}}
-</style><script src="../dialog.js?v=20261225d"></script><script src="../berkas.js?v=20261225d"></script></head><body>
+</style><script src="../dialog.js?v=20261226a"></script><script src="../berkas.js?v=20261226a"></script></head><body>
 <header><h1>Les Privat Jadwal</h1><p>SewanApp Store · Trial 7 hari · Rp29.000/bulan</p></header>
 <main>
 <section class="card"><h2>Ringkasan</h2><p class="muted">Jadwal les, absen pertemuan, dan iuran murid.</p><div class="stats" id="ringkasan"></div></section>
@@ -42,6 +42,6 @@ p,h1,h2,h3,b,span,label{overflow-wrap:anywhere}
 </main>
 <script>window.APP_CONFIG={"slug": "les-privat-jadwal", "title": "Les Privat Jadwal", "sub": "Jadwal les, absen pertemuan, dan iuran murid.", "statusField": "hadir", "amountField": "iuran", "amountLabel": "Iuran tercatat", "waLabel": "Ingatkan WA", "dateField": "tanggal", "dueField": "tanggal", "fields": [{"id": "nama", "label": "Nama murid", "type": "text", "required": true}, {"id": "mapel", "label": "Mata pelajaran", "type": "text"}, {"id": "tanggal", "label": "Tanggal pertemuan", "type": "date"}, {"id": "waktu", "label": "Waktu", "type": "text", "placeholder": "Contoh: 16.00 WIB"}, {"id": "hadir", "label": "Kehadiran", "type": "select", "options": ["Terjadwal", "Hadir", "Izin", "Tidak hadir"]}, {"id": "iuran", "label": "Iuran (Rp)", "type": "money"}, {"id": "bayar", "label": "Status iuran", "type": "select", "options": ["Belum bayar", "Sudah bayar"]}, {"id": "wa", "label": "No. WhatsApp orang tua", "type": "text", "placeholder": "08xxxxxxxxxx"}], "contoh": [{"nama": "Contoh: Fajar", "mapel": "Matematika", "tanggal": "2026-12-26", "waktu": "16.00 WIB", "hadir": "Terjadwal", "iuran": 50000, "bayar": "Belum bayar"}]};</script>
 <script src="umum.js"></script>
-<script src="../server-sinkron/config.js"></script><script src="../server-sinkron/sinkron.js?v=20261225f"></script>
+<script src="../server-sinkron/config.js"></script><script src="../server-sinkron/sinkron.js?v=20261226a"></script>
 <script>SewanSync.init({app:'les-privat-jadwal',storageKey:__sewanApp.KEY,get:function(){return __sewanApp.db},set:function(d){if(d&&Array.isArray(d.items)){__sewanApp.db=d;localStorage.setItem(__sewanApp.KEY,JSON.stringify(d));__sewanApp.render()}}});</script>
 </body></html>

@@ -26,7 +26,7 @@ th,td{overflow-wrap:anywhere;word-break:break-word}
 p,h1,h2,h3,b,span,label{overflow-wrap:anywhere}
 .stats{grid-template-columns:repeat(auto-fit,minmax(88px,1fr))}
 @media(max-width:420px){main{padding:10px}.card{padding:12px}header{padding:16px 14px}button{padding:10px 8px}}
-</style><script src="../dialog.js?v=20261225d"></script><script src="../berkas.js?v=20261225d"></script></head><body>
+</style><script src="../dialog.js?v=20261226a"></script><script src="../berkas.js?v=20261226a"></script></head><body>
 <header><h1>Posyandu Anak</h1><p>SewanApp Store · Trial 7 hari · Rp29.000/bulan</p></header>
 <main>
 <section class="card"><h2>Ringkasan</h2><p class="muted">Catatan timbang, tinggi, dan imunisasi anak.</p><div class="stats" id="ringkasan"></div></section>
@@ -42,6 +42,6 @@ p,h1,h2,h3,b,span,label{overflow-wrap:anywhere}
 </main>
 <script>window.APP_CONFIG={"slug": "posyandu-anak", "title": "Posyandu Anak", "sub": "Catatan timbang, tinggi, dan imunisasi anak.", "statusField": "imunisasi", "waLabel": "Ingatkan WA", "dateField": "tanggal", "fields": [{"id": "nama", "label": "Nama anak", "type": "text", "required": true}, {"id": "orangtua", "label": "Nama orang tua", "type": "text"}, {"id": "tanggal", "label": "Tanggal timbang", "type": "date"}, {"id": "berat", "label": "Berat badan", "type": "number", "satuan": "kg"}, {"id": "tinggi", "label": "Tinggi badan", "type": "number", "satuan": "cm"}, {"id": "imunisasi", "label": "Imunisasi", "type": "select", "options": ["Sesuai jadwal", "Perlu imunisasi", "Sudah lengkap"]}, {"id": "catatan", "label": "Catatan kader", "type": "text"}, {"id": "wa", "label": "No. WhatsApp orang tua", "type": "text", "placeholder": "08xxxxxxxxxx"}], "contoh": [{"nama": "Contoh: Nadia", "orangtua": "Bu Sari", "tanggal": "2026-12-20", "berat": 11, "tinggi": 86, "imunisasi": "Sesuai jadwal", "catatan": ""}]};</script>
 <script src="umum.js"></script>
-<script src="../server-sinkron/config.js"></script><script src="../server-sinkron/sinkron.js?v=20261225f"></script>
+<script src="../server-sinkron/config.js"></script><script src="../server-sinkron/sinkron.js?v=20261226a"></script>
 <script>SewanSync.init({app:'posyandu-anak',storageKey:__sewanApp.KEY,get:function(){return __sewanApp.db},set:function(d){if(d&&Array.isArray(d.items)){__sewanApp.db=d;localStorage.setItem(__sewanApp.KEY,JSON.stringify(d));__sewanApp.render()}}});</script>
 </body></html>

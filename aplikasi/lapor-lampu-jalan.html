@@ -26,7 +26,7 @@ th,td{overflow-wrap:anywhere;word-break:break-word}
 p,h1,h2,h3,b,span,label{overflow-wrap:anywhere}
 .stats{grid-template-columns:repeat(auto-fit,minmax(88px,1fr))}
 @media(max-width:420px){main{padding:10px}.card{padding:12px}header{padding:16px 14px}button{padding:10px 8px}}
-</style><script src="../dialog.js?v=20261225d"></script><script src="../berkas.js?v=20261225d"></script></head><body>
+</style><script src="../dialog.js?v=20261226a"></script><script src="../berkas.js?v=20261226a"></script></head><body>
 <header><h1>Lapor Lampu Jalan</h1><p>SewanApp Store · Trial 7 hari · Rp29.000/bulan</p></header>
 <main>
 <section class="card"><h2>Ringkasan</h2><p class="muted">Laporan lampu jalan mati sampai ditindaklanjuti.</p><div class="stats" id="ringkasan"></div></section>
@@ -42,6 +42,6 @@ p,h1,h2,h3,b,span,label{overflow-wrap:anywhere}
 </main>
 <script>window.APP_CONFIG={"slug": "lapor-lampu-jalan", "title": "Lapor Lampu Jalan", "sub": "Laporan lampu jalan mati sampai ditindaklanjuti.", "statusField": "status", "waLabel": "Teruskan WA", "dateField": "tanggal", "fields": [{"id": "titik", "label": "Titik lampu", "type": "text", "required": true}, {"id": "masalah", "label": "Masalah", "type": "text", "required": true}, {"id": "pelapor", "label": "Nama pelapor", "type": "text"}, {"id": "tanggal", "label": "Tanggal lapor", "type": "date"}, {"id": "status", "label": "Status", "type": "select", "options": ["Baru", "Diteruskan", "Sedang diperbaiki", "Beres"]}, {"id": "catatan", "label": "Catatan", "type": "text"}, {"id": "wa", "label": "No. WhatsApp pelapor", "type": "text", "placeholder": "08xxxxxxxxxx"}], "contoh": [{"titik": "Contoh: Gang Kodok dekat pos", "masalah": "Lampu mati total", "pelapor": "Warga", "tanggal": "2026-12-25", "status": "Baru", "catatan": ""}]};</script>
 <script src="umum.js"></script>
-<script src="../server-sinkron/config.js"></script><script src="../server-sinkron/sinkron.js?v=20261225f"></script>
+<script src="../server-sinkron/config.js"></script><script src="../server-sinkron/sinkron.js?v=20261226a"></script>
 <script>SewanSync.init({app:'lapor-lampu-jalan',storageKey:__sewanApp.KEY,get:function(){return __sewanApp.db},set:function(d){if(d&&Array.isArray(d.items)){__sewanApp.db=d;localStorage.setItem(__sewanApp.KEY,JSON.stringify(d));__sewanApp.render()}}});</script>
 </body></html>

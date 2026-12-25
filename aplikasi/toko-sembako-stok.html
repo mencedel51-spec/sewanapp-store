@@ -26,7 +26,7 @@ th,td{overflow-wrap:anywhere;word-break:break-word}
 p,h1,h2,h3,b,span,label{overflow-wrap:anywhere}
 .stats{grid-template-columns:repeat(auto-fit,minmax(88px,1fr))}
 @media(max-width:420px){main{padding:10px}.card{padding:12px}header{padding:16px 14px}button{padding:10px 8px}}
-</style><script src="../dialog.js?v=20261225d"></script><script src="../berkas.js?v=20261225d"></script></head><body>
+</style><script src="../dialog.js?v=20261226a"></script><script src="../berkas.js?v=20261226a"></script></head><body>
 <header><h1>Toko Sembako Stok</h1><p>SewanApp Store · Trial 7 hari · Rp29.000/bulan</p></header>
 <main>
 <section class="card"><h2>Ringkasan</h2><p class="muted">Stok sembako, harga modal dan jual, barang hampir habis.</p><div class="stats" id="ringkasan"></div></section>
@@ -42,6 +42,6 @@ p,h1,h2,h3,b,span,label{overflow-wrap:anywhere}
 </main>
 <script>window.APP_CONFIG={"slug": "toko-sembako-stok", "title": "Toko Sembako Stok", "sub": "Stok sembako, harga modal dan jual, barang hampir habis.", "statusField": "status", "waLabel": "Daftar kulakan WA", "lowField": "stok", "lowLimit": 5, "fields": [{"id": "barang", "label": "Nama barang", "type": "text", "required": true}, {"id": "stok", "label": "Stok", "type": "number"}, {"id": "satuan", "label": "Satuan", "type": "text", "placeholder": "pcs, kg, liter…"}, {"id": "modal", "label": "Harga modal (Rp)", "type": "money"}, {"id": "jual", "label": "Harga jual (Rp)", "type": "money"}, {"id": "status", "label": "Kondisi stok", "type": "select", "options": ["Aman", "Menipis", "Habis"]}], "contoh": [{"barang": "Contoh: Beras 5 kg", "stok": 8, "satuan": "karung", "modal": 68000, "jual": 75000, "status": "Aman"}]};</script>
 <script src="umum.js"></script>
-<script src="../server-sinkron/config.js"></script><script src="../server-sinkron/sinkron.js?v=20261225f"></script>
+<script src="../server-sinkron/config.js"></script><script src="../server-sinkron/sinkron.js?v=20261226a"></script>
 <script>SewanSync.init({app:'toko-sembako-stok',storageKey:__sewanApp.KEY,get:function(){return __sewanApp.db},set:function(d){if(d&&Array.isArray(d.items)){__sewanApp.db=d;localStorage.setItem(__sewanApp.KEY,JSON.stringify(d));__sewanApp.render()}}});</script>
 </body></html>

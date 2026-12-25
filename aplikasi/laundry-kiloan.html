@@ -25,7 +25,7 @@ th,td{overflow-wrap:anywhere;word-break:break-word}
 p,h1,h2,h3,b,span,label{overflow-wrap:anywhere}
 .stats{grid-template-columns:repeat(auto-fit,minmax(88px,1fr))}
 @media(max-width:420px){main{padding:10px}.card{padding:12px}header{padding:16px 14px}button{padding:10px 8px}}
-</style><script src="../dialog.js?v=20261225d"></script><script src="../berkas.js?v=20261225d"></script></head><body>
+</style><script src="../dialog.js?v=20261226a"></script><script src="../berkas.js?v=20261226a"></script></head><body>
 <header><h1>Laundry Kiloan</h1><p>SewanApp Store · Trial 7 hari · Rp29.000/bulan</p></header>
 <main>
 <section class="card"><h2>Rekap hari ini</h2><div class="big" id="rekap">Rp0</div><p class="muted" id="detail"></p></section>
@@ -76,6 +76,6 @@ function bagikanWaTeks(teks){window.open('https://wa.me/?text='+encodeURICompone
 function unduhCsv(){const rows=[['Nama','Layanan','Kg','Tarif','Total','Status','Bayar','Estimasi','Waktu']].concat(db.order.map(o=>[o.nama,o.layanan,o.kg,o.tarif,Math.round(o.kg*o.tarif),STATUS[o.status],o.bayar,o.estimasi||'',new Date(o.waktu).toLocaleString('id-ID')]));unduhCsvShare(rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(',')).join('\n'),'rekap-laundry.csv','Rekap Laundry Kiloan')}
 function bagikanWa(){bagikanWaTeks(['*Laundry Kiloan*','Order tercatat: '+db.order.length,'Siap diambil: '+db.order.filter(o=>o.status===3).map(o=>o.nama).join(', '),'Belum bayar: '+rp(db.order.filter(o=>o.bayar!=='lunas').reduce((s,o)=>s+o.kg*o.tarif,0))].join('\n'))}
 render();
-</script><script src="../server-sinkron/config.js"></script><script src="../server-sinkron/sinkron.js?v=20261225f"></script>
+</script><script src="../server-sinkron/config.js"></script><script src="../server-sinkron/sinkron.js?v=20261226a"></script>
 <script>SewanSync.init({app:'laundry-kiloan',storageKey:KEY,get:function(){return db},set:function(d){if(d&&Array.isArray(d.order))db=d;localStorage.setItem(KEY,JSON.stringify(db));render()}});</script>
 </body></html>

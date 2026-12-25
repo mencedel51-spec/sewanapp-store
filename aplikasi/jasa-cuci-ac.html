@@ -26,7 +26,7 @@ th,td{overflow-wrap:anywhere;word-break:break-word}
 p,h1,h2,h3,b,span,label{overflow-wrap:anywhere}
 .stats{grid-template-columns:repeat(auto-fit,minmax(88px,1fr))}
 @media(max-width:420px){main{padding:10px}.card{padding:12px}header{padding:16px 14px}button{padding:10px 8px}}
-</style><script src="../dialog.js?v=20261225d"></script><script src="../berkas.js?v=20261225d"></script></head><body>
+</style><script src="../dialog.js?v=20261226a"></script><script src="../berkas.js?v=20261226a"></script></head><body>
 <header><h1>Jasa Cuci AC</h1><p>SewanApp Store · Trial 7 hari · Rp29.000/bulan</p></header>
 <main>
 <section class="card"><h2>Ringkasan</h2><p class="muted">Order cuci AC, jadwal kunjungan, dan riwayat pelanggan.</p><div class="stats" id="ringkasan"></div></section>
@@ -42,6 +42,6 @@ p,h1,h2,h3,b,span,label{overflow-wrap:anywhere}
 </main>
 <script>window.APP_CONFIG={"slug": "jasa-cuci-ac", "title": "Jasa Cuci AC", "sub": "Order cuci AC, jadwal kunjungan, dan riwayat pelanggan.", "statusField": "status", "amountField": "biaya", "amountLabel": "Pendapatan tercatat", "waLabel": "Ingatkan WA", "dateField": "tanggal", "dueField": "berikutnya", "fields": [{"id": "nama", "label": "Nama pelanggan", "type": "text", "required": true}, {"id": "alamat", "label": "Alamat", "type": "text"}, {"id": "tanggal", "label": "Tanggal kunjungan", "type": "date"}, {"id": "unit", "label": "Jumlah unit AC", "type": "number", "satuan": "unit"}, {"id": "biaya", "label": "Biaya (Rp)", "type": "money"}, {"id": "status", "label": "Status", "type": "select", "options": ["Order masuk", "Terjadwal", "Selesai", "Sudah bayar"]}, {"id": "berikutnya", "label": "Cuci berikutnya", "type": "date"}, {"id": "wa", "label": "No. WhatsApp pelanggan", "type": "text", "placeholder": "08xxxxxxxxxx"}], "contoh": [{"nama": "Contoh: Pak Haji", "alamat": "Kampung Sewan", "tanggal": "2026-12-27", "unit": 2, "biaya": 150000, "status": "Terjadwal", "berikutnya": ""}]};</script>
 <script src="umum.js"></script>
-<script src="../server-sinkron/config.js"></script><script src="../server-sinkron/sinkron.js?v=20261225f"></script>
+<script src="../server-sinkron/config.js"></script><script src="../server-sinkron/sinkron.js?v=20261226a"></script>
 <script>SewanSync.init({app:'jasa-cuci-ac',storageKey:__sewanApp.KEY,get:function(){return __sewanApp.db},set:function(d){if(d&&Array.isArray(d.items)){__sewanApp.db=d;localStorage.setItem(__sewanApp.KEY,JSON.stringify(d));__sewanApp.render()}}});</script>
 </body></html>

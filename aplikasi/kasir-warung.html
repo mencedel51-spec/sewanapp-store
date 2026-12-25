@@ -133,7 +133,7 @@ p,h1,h2,h3,b,span,label{overflow-wrap:anywhere}
   .svc button,.tile{padding:11px}
 }
 @media print{nav,header,.tab{display:none!important}#tab-kasir{display:block!important}#tab-kasir .card{display:none!important}#tab-kasir .card:nth-child(2){display:block!important}body{background:#fff;color:#000;padding:0}.card{box-shadow:none;border:0}}
-</style><script src="../dialog.js?v=20261225d"></script><script src="../berkas.js?v=20261225d"></script></head><body>
+</style><script src="../dialog.js?v=20261226a"></script><script src="../berkas.js?v=20261226a"></script></head><body>
 <header><h1>Kasir Warung + Utang</h1><p>SewanApp Store · Trial 7 hari · Rp29.000/bulan</p></header>
 <main>
 <section class="tab on" id="tab-beranda">
@@ -438,6 +438,6 @@ function btBase64(bytes){let s='';for(let i=0;i<bytes.length;i+=8192)s+=String.f
 function btInit(){btMuatPengaturan();const inp=btEl('btNamaWarung');if(inp)inp.value=btPengaturan.namaWarung||'';btTampilKertas();window.__btSiap=true;btSegarkan();window.addEventListener('focus',()=>btSegarkan());document.addEventListener('visibilitychange',()=>{if(!document.hidden)btSegarkan()})}
 /* === Akhir printer struk Bluetooth === */
 tampilFotoBarangForm();render();terapkanModeKaryawan();btInit();
-</script><script src="../server-sinkron/config.js"></script><script src="../server-sinkron/sinkron.js?v=20261225f"></script>
+</script><script src="../server-sinkron/config.js"></script><script src="../server-sinkron/sinkron.js?v=20261226a"></script>
 <script>SewanSync.init({app:'kasir-warung',storageKey:KEY,get:function(){return db},set:function(d){if(d&&Array.isArray(d.barang))db=d;db.keranjang=db.keranjang||[];db.utang=db.utang||[];db.riwayat=db.riwayat||[];db.pengeluaran=db.pengeluaran||[];db.barang.forEach(b=>{if(!b.kat)b.kat='Lainnya'});localStorage.setItem(KEY,JSON.stringify(db));render()}});</script>
 </body></html>
