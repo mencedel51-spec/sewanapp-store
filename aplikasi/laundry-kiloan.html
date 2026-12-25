@@ -18,7 +18,7 @@ button.alt{background:#172A35}.muted{color:#b8c7cd}.item{border-bottom-color:#33
 <section class="card"><h2>Rekap hari ini</h2><div class="big" id="rekap">Rp0</div><p class="muted" id="detail"></p></section>
 <section class="card"><h2>Order baru</h2>
 <input id="nama" placeholder="Nama pelanggan">
-<div class="row"><input id="kg" type="number" step="0.1" inputmode="decimal" placeholder="Berat (kg)"><input id="tarif" type="number" inputmode="numeric" placeholder="Tarif per kg"></div>
+<div class="row"><input id="kg" type="number" step="0.1" inputmode="decimal" placeholder="Berat kg / jumlah satuan"><input id="tarif" type="number" inputmode="numeric" placeholder="Tarif per kg / satuan"></div>
 <div class="row"><select id="layanan"><option>Cuci + setrika</option><option>Cuci kering</option><option>Setrika saja</option><option>Express</option></select>
 <select id="bayar"><option value="belum">Belum bayar</option><option value="lunas">Sudah bayar</option></select></div><div class="row"><input id="wa" inputmode="tel" placeholder="No. WhatsApp pelanggan (boleh kosong)"><label>Estimasi selesai<input id="estimasi" type="date"></label></div>
 <button onclick="tambah()">Simpan order</button></section>
@@ -28,18 +28,19 @@ button.alt{background:#172A35}.muted{color:#b8c7cd}.item{border-bottom-color:#33
 </main>
 <script>
 const KEY='sewanapp-laundry-v1',STATUS=['Diterima','Dicuci','Disetrika','Siap diambil','Sudah diambil'];
-let db=JSON.parse(localStorage.getItem(KEY)||'null')||{order:[{id:1,nama:'Contoh: Bu Ani',kg:3,tarif:7000,layanan:'Cuci + setrika',status:0,bayar:'belum',waktu:new Date().toISOString()}]};
+let db;try{db=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){db=null}db=db&&Array.isArray(db.order)?db:{order:[{id:1,nama:'Contoh: Bu Ani',kg:3,tarif:7000,layanan:'Cuci + setrika',status:0,bayar:'belum',waktu:new Date().toISOString()}]};
 const rp=n=>'Rp'+Math.round(n||0).toLocaleString('id-ID');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function simpan(){localStorage.setItem(KEY,JSON.stringify(db));render();if(window.SewanSync)SewanSync.push()}
 function tambah(){const n=nama.value.trim(),k=+kg.value,t=+tarif.value;if(!n||k<=0||t<=0)return alert('Isi nama, berat, dan tarif per kg.');
  if(editId!=null){const o=db.order.find(x=>x.id===editId);if(o){Object.assign(o,{nama:n,kg:k,tarif:t,layanan:layanan.value,bayar:bayar.value,wa:wa.value.replace(/\D/g,''),estimasi:estimasi.value});delete o.contoh}editId=null;document.querySelector('button[onclick="tambah()"]').textContent='Simpan order';}else db.order.unshift({id:Date.now(),nama:n,kg:k,tarif:t,layanan:layanan.value,status:0,bayar:bayar.value,wa:wa.value.replace(/\D/g,''),estimasi:estimasi.value,waktu:new Date().toISOString()});
- nama.value=kg.value=wa.value=estimasi.value='';simpan()}
+ nama.value=kg.value=wa.value=estimasi.value='';bayar.value='belum';simpan()}
 let editId=null;
 function editOrder(id){const o=db.order.find(x=>x.id===id);if(!o)return;editId=id;nama.value=o.nama;kg.value=o.kg;tarif.value=o.tarif;layanan.value=o.layanan;bayar.value=o.bayar;wa.value=o.wa||'';estimasi.value=o.estimasi||'';document.querySelector('button[onclick="tambah()"]').textContent='Simpan perubahan';nama.scrollIntoView({behavior:'smooth'})}
 function hapusContoh(){if(!db.order.some(o=>o.contoh||/^Contoh:/.test(o.nama)))return alert('Data contoh sudah tidak ada.');if(confirm('Hapus data contoh saja?')){db.order=db.order.filter(o=>!(o.contoh||/^Contoh:/.test(o.nama)));simpan()}}
 function kabariWa(id){const o=db.order.find(x=>x.id===id);if(!o)return;const nomor=(o.wa||'').replace(/\D/g,'');const teks='Halo '+o.nama+', laundry Anda ('+o.layanan+', '+o.kg+' kg) statusnya: '+STATUS[o.status]+'. Total '+rp(o.kg*o.tarif)+' ('+(o.bayar==='lunas'?'sudah bayar':'belum bayar')+'). Terima kasih.';window.open('https://wa.me/'+(nomor?(nomor.startsWith('0')?'62'+nomor.slice(1):nomor):'')+'?text='+encodeURIComponent(teks),'_blank')}
 function maju(id){const o=db.order.find(x=>x.id===id);if(o&&o.status<4)o.status++;simpan()}
+function mundur(id){const o=db.order.find(x=>x.id===id);if(o&&o.status>0)o.status--;simpan()}
 function ubahBayar(id){const o=db.order.find(x=>x.id===id);if(o)o.bayar=o.bayar==='lunas'?'belum':'lunas';simpan()}
 function hapus(id){if(confirm('Hapus order ini?')){db.order=db.order.filter(o=>o.id!==id);simpan()}}
 function resetData(){if(confirm('Hapus SEMUA data Laundry Kiloan? Bila sudah login, data kosong ini juga tersinkron ke akunmu.')){db={order:[]};simpan()}}
@@ -52,7 +53,7 @@ function render(){
  daftar.innerHTML=db.order.filter(o=>(!q||o.nama.toLowerCase().includes(q))&&(saringEl.value===''||o.status===+saringEl.value)).map(o=>`<div class="item"><b>${esc(o.nama)}</b> <span class="badge">${STATUS[o.status]}</span><br>
  <span class="muted">${esc(o.layanan)} · ${o.kg} kg x ${rp(o.tarif)} · ${o.bayar==='lunas'?'Sudah bayar':'Belum bayar'}${o.estimasi?' · estimasi '+esc(o.estimasi):''}</span><br>
  <b>${rp(o.kg*o.tarif)}</b><br>
- ${o.status<4?`<button onclick="maju(${o.id})">Lanjut: ${STATUS[o.status+1]}</button>`:''}
+ ${o.status<4?`<button onclick="maju(${o.id})">Lanjut: ${STATUS[o.status+1]}</button>`:''}${o.status>0?`<button class="alt" onclick="mundur(${o.id})">Mundur: ${STATUS[o.status-1]}</button>`:''}
  <button class="alt" onclick="ubahBayar(${o.id})">${o.bayar==='lunas'?'Tandai belum bayar':'Tandai lunas'}</button>
  <button class="alt" onclick="kabariWa(${o.id})">Kabari WA</button><button class="alt" onclick="editOrder(${o.id})">Edit</button><button class="alt" onclick="hapus(${o.id})">Hapus</button></div>`).join('')||'<p class="muted">Tidak ada order yang cocok.</p>';
 }

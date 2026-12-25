@@ -22,7 +22,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{border-bottom:1px
 
 <section class="card"><h2>Tambah murid</h2>
 <input id="nama" placeholder="Nama murid">
-<input id="kelas" placeholder="Kelas, misalnya 4A">
+<input id="kelas" placeholder="Kelas, misalnya 4A"><input id="waOrtu" inputmode="tel" placeholder="No. WhatsApp orang tua (boleh kosong)">
 <button onclick="tambah()">Tambah murid</button></section>
 
 <section class="card"><h2>Daftar murid</h2>
@@ -50,24 +50,24 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 tanggal.value=hariIni();bulan.value=hariIni().slice(0,7);
 function simpan(){localStorage.setItem(KEY,JSON.stringify(db));render();if(window.SewanSync)SewanSync.push()}
 let editId=null;
-function tambah(){const n=nama.value.trim(),k=kelas.value.trim();if(!n||!k)return alert('Isi nama murid dan kelas.');if(editId!=null){const m=db.murid.find(x=>x.id===editId);if(m){m.nama=n;m.kelas=k;delete m.contoh}editId=null;document.querySelector('button[onclick="tambah()"]').textContent='Tambah murid';}else db.murid.push({id:Date.now()+Math.floor(Math.random()*1000),nama:n,kelas:k});nama.value='';simpan()}
-function editMurid(id){const m=db.murid.find(x=>x.id===id);if(!m)return;editId=id;nama.value=m.nama;kelas.value=m.kelas;document.querySelector('button[onclick="tambah()"]').textContent='Simpan perubahan';nama.scrollIntoView({behavior:'smooth'})}
+function tambah(){const n=nama.value.trim(),k=kelas.value.trim();if(!n||!k)return alert('Isi nama murid dan kelas.');if(editId!=null){const m=db.murid.find(x=>x.id===editId);if(m){m.nama=n;m.kelas=k;m.wa=waOrtu.value.replace(/\D/g,'');delete m.contoh}editId=null;document.querySelector('button[onclick="tambah()"]').textContent='Tambah murid';}else db.murid.push({id:Date.now()+Math.floor(Math.random()*1000),nama:n,kelas:k,wa:waOrtu.value.replace(/\D/g,'')});nama.value=waOrtu.value='';simpan()}
+function editMurid(id){const m=db.murid.find(x=>x.id===id);if(!m)return;editId=id;nama.value=m.nama;kelas.value=m.kelas;waOrtu.value=m.wa||'';document.querySelector('button[onclick="tambah()"]').textContent='Simpan perubahan';nama.scrollIntoView({behavior:'smooth'})}
 function semuaHadir(){const t=tanggal.value;if(!db.absen[t])db.absen[t]={};db.murid.filter(m=>!filterKelas.value||m.kelas===filterKelas.value).forEach(m=>{if(!db.absen[t][m.id])db.absen[t][m.id]='hadir'});simpan()}
 function hapusContoh(){if(!db.murid.some(m=>m.contoh||/^Contoh:/.test(m.nama)))return alert('Data contoh sudah tidak ada.');if(confirm('Hapus data contoh saja?')){db.murid=db.murid.filter(m=>!(m.contoh||/^Contoh:/.test(m.nama)));simpan()}}
 function tandai(id,status){const t=tanggal.value;if(!db.absen[t])db.absen[t]={};db.absen[t][id]=db.absen[t][id]===status?'':status;simpan()}
 function hapus(id){if(confirm('Hapus murid ini? Riwayat absensinya tetap tersimpan.')){db.murid=db.murid.filter(m=>m.id!==id);simpan()}}
 function resetData(){if(confirm('Hapus SEMUA data Absen Murid? Bila sudah login, data kosong ini juga tersinkron ke akunmu.')){db={murid:[],absen:{}};simpan()}}
-function hitungBulan(id){const h={hadir:0,izin:0,sakit:0,alpa:0};Object.keys(db.absen).filter(t=>t.startsWith(bulan.value)).forEach(t=>{const s=db.absen[t][id];if(h[s]!=null)h[s]++});return h}
+function hitungBulan(id){const h={hadir:0,terlambat:0,izin:0,sakit:0,alpa:0};if(!bulan.value)return h;Object.keys(db.absen).filter(t=>t.startsWith(bulan.value)).forEach(t=>{const s=db.absen[t][id];if(h[s]!=null)h[s]++});return h}
 function unduhCsv(){
- const rows=[['Nama','Kelas','Hadir','Izin','Sakit','Alpa']].concat(db.murid.map(m=>{const h=hitungBulan(m.id);return[m.nama,m.kelas,h.hadir,h.izin,h.sakit,h.alpa]}));
- const csv=rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(',')).join('\n');
+ const rows=[['Nama','Kelas','Hadir','Terlambat','Izin','Sakit','Alpa','% Hadir']].concat(db.murid.map(m=>{const h=hitungBulan(m.id);const tot=h.hadir+h.terlambat+h.izin+h.sakit+h.alpa;return[m.nama,m.kelas,h.hadir,h.terlambat,h.izin,h.sakit,h.alpa,tot?Math.round((h.hadir+h.terlambat)/tot*100):0]}));
+ const csv=rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(';')).join('\n');
  unduhCsvShare(csv,'rekap-absen-murid-'+bulan.value+'.csv','Rekap Absen Murid');
 }
 function render(){
  const hari=db.absen[tanggal.value]||{};
- const hitung={hadir:0,izin:0,sakit:0,alpa:0,belum:0};
+ const hitung={hadir:0,terlambat:0,izin:0,sakit:0,alpa:0,belum:0};
  db.murid.forEach(m=>{const s=hari[m.id];if(hitung[s]!=null)hitung[s]++;else hitung.belum++});
- rekapHarian.innerHTML=[['Hadir',hitung.hadir],['Izin',hitung.izin],['Sakit',hitung.sakit],['Alpa',hitung.alpa],['Belum absen',hitung.belum]].map(x=>`<div class="stat"><b>${x[1]}</b>${x[0]}</div>`).join('');
+ rekapHarian.innerHTML=[['Hadir',hitung.hadir],['Terlambat',hitung.terlambat],['Izin',hitung.izin],['Sakit',hitung.sakit],['Alpa',hitung.alpa],['Belum absen',hitung.belum]].map(x=>`<div class="stat"><b>${x[1]}</b>${x[0]}</div>`).join('');
  const kelasList=[...new Set(db.murid.map(m=>m.kelas))].sort();
  const fk=filterKelas.value;
  filterKelas.innerHTML='<option value="">Semua kelas</option>'+kelasList.map(k=>`<option ${k===fk?'selected':''}>${esc(k)}</option>`).join('');
@@ -75,7 +75,7 @@ function render(){
  const list=db.murid.filter(m=>(!filterKelas.value||m.kelas===filterKelas.value)&&(!q||(m.nama+' '+m.kelas).toLowerCase().includes(q)));
  daftar.innerHTML=list.map(m=>{const s=hari[m.id]||'';return `<div class="item">
   <b>${esc(m.nama)}</b> <span class="badge">Kelas ${esc(m.kelas)}</span> ${s?`<span class="badge">${esc(s)}</span>`:''}
-  <div class="row">${['hadir','izin','sakit','alpa'].map(x=>`<button class="${s===x?'pilih':''}" onclick="tandai(${m.id},'${x}')">${x[0].toUpperCase()+x.slice(1)}</button>`).join('')}</div>
+  <div class="row">${['hadir','terlambat','izin','sakit','alpa'].map(x=>`<button class="${s===x?'pilih':''}" onclick="tandai(${m.id},'${x}')">${x[0].toUpperCase()+x.slice(1)}</button>`).join('')}</div>
   <div class="row"><button class="alt" onclick="editMurid(${m.id})">Edit</button><button class="alt" onclick="hapus(${m.id})">Hapus murid</button></div></div>`}).join('')||'<p class="muted">Tidak ada murid yang cocok.</p>';
  rekapKelas.innerHTML=kelasList.length?'<table><tr><th>Kelas</th><th>Murid</th><th>Hadir</th><th>Izin</th><th>Sakit</th><th>Alpa</th></tr>'+
   kelasList.map(k=>{const anggota=db.murid.filter(m=>m.kelas===k);const total={hadir:0,izin:0,sakit:0,alpa:0};anggota.forEach(m=>{const h=hitungBulan(m.id);Object.keys(total).forEach(x=>total[x]+=h[x])});
@@ -94,7 +94,7 @@ function unduhCsvShare(csv,namaFile,judul){
  a.download=namaFile;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
 }
 function bagikanWaTeks(teks){window.open('https://wa.me/?text='+encodeURIComponent(teks),'_blank')}
-function bagikanWa(){const hari=db.absen[tanggal.value]||{};const baris=['*Absen Murid '+tanggal.value+'*'];['hadir','izin','sakit','alpa'].forEach(s=>{const daftar=db.murid.filter(m=>hari[m.id]===s);baris.push(s[0].toUpperCase()+s.slice(1)+' ('+daftar.length+'): '+(daftar.map(m=>m.nama+' ('+m.kelas+')').join(', ')||'-'))});const belum=db.murid.filter(m=>!hari[m.id]);baris.push('Belum absen ('+belum.length+'): '+(belum.map(m=>m.nama).join(', ')||'-'));bagikanWaTeks(baris.join('\n'))}
+function bagikanWa(){const hari=db.absen[tanggal.value]||{};const baris=['*Absen Murid '+tanggal.value+'*'];['hadir','terlambat','izin','sakit','alpa'].forEach(s=>{const daftar=db.murid.filter(m=>hari[m.id]===s);baris.push(s[0].toUpperCase()+s.slice(1)+' ('+daftar.length+'): '+(daftar.map(m=>m.nama+' ('+m.kelas+')').join(', ')||'-'))});const belum=db.murid.filter(m=>!hari[m.id]);baris.push('Belum absen ('+belum.length+'): '+(belum.map(m=>m.nama).join(', ')||'-'));bagikanWaTeks(baris.join('\n'))}
 render();
 </script><script src="../server-sinkron/config.js"></script><script src="../server-sinkron/sinkron.js"></script>
 <script>SewanSync.init({app:'absen-murid',storageKey:KEY,get:function(){return db},set:function(d){db=d&&Array.isArray(d.murid)?d:db;if(!db.absen)db.absen={};localStorage.setItem(KEY,JSON.stringify(db));render()}});</script>

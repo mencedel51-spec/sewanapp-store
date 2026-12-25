@@ -47,7 +47,7 @@ if(!db.absen)db.absen={};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 tanggal.value=hariIni();bulan.value=hariIni().slice(0,7);
 function simpan(){localStorage.setItem(KEY,JSON.stringify(db));render();if(window.SewanSync)SewanSync.push()}
-function catatan(id){const t=tanggal.value;if(!db.absen[t])db.absen[t]={};if(!db.absen[t][id])db.absen[t][id]={status:'',masuk:'',pulang:''};return db.absen[t][id]}
+function catatan(id){if(!tanggal.value)tanggal.value=hariIni();const t=tanggal.value;if(!db.absen[t])db.absen[t]={};if(!db.absen[t][id])db.absen[t][id]={status:'',masuk:'',pulang:''};return db.absen[t][id]}
 function lihat(id){return (db.absen[tanggal.value]||{})[id]||{status:'',masuk:'',pulang:''}}
 let editId=null;
 function tambah(){const n=nama.value.trim();if(!n)return alert('Isi nama karyawan.');if(editId!=null){const k=db.karyawan.find(x=>x.id===editId);if(k){k.nama=n;k.jabatan=jabatan.value.trim();delete k.contoh}editId=null;document.querySelector('button[onclick="tambah()"]').textContent='Tambah karyawan';}else db.karyawan.push({id:Date.now()+Math.floor(Math.random()*1000),nama:n,jabatan:jabatan.value.trim()});nama.value=jabatan.value='';simpan()}
@@ -59,16 +59,16 @@ function absenPulang(id){const a=catatan(id);a.pulang=jamSekarang();if(!a.status
 function ubah(id,field,value){catatan(id)[field]=value;simpan()}
 function hapus(id){if(confirm('Hapus karyawan ini? Riwayat absensinya tetap tersimpan.')){db.karyawan=db.karyawan.filter(k=>k.id!==id);simpan()}}
 function resetData(){if(confirm('Hapus SEMUA data Absen Karyawan? Bila sudah login, data kosong ini juga tersinkron ke akunmu.')){db={karyawan:[],absen:{}};simpan()}}
-function hitungBulan(id){const h={hadir:0,terlambat:0,izin:0,sakit:0};Object.keys(db.absen).filter(t=>t.startsWith(bulan.value)).forEach(t=>{const a=db.absen[t][id];if(a&&h[a.status]!=null)h[a.status]++});return h}
+function hitungBulan(id){const h={hadir:0,terlambat:0,izin:0,sakit:0,alpa:0,cuti:0,jam:0};if(!bulan.value)return h;Object.keys(db.absen).filter(t=>t.startsWith(bulan.value)).forEach(t=>{const a=db.absen[t][id];if(a&&h[a.status]!=null)h[a.status]++;if(a&&a.masuk&&a.pulang){const m=a.masuk.split(':'),pl=a.pulang.split(':');const d=(+pl[0]*60+ +pl[1])-(+m[0]*60+ +m[1]);if(d>0)h.jam+=d/60}});h.jam=Math.round(h.jam*10)/10;return h}
 function unduhCsv(){
- const rows=[['Nama','Jabatan','Hadir','Terlambat','Izin','Sakit']].concat(db.karyawan.map(k=>{const h=hitungBulan(k.id);return[k.nama,k.jabatan||'',h.hadir,h.terlambat,h.izin,h.sakit]}));
- const csv=rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(',')).join('\n');
+ const rows=[['Nama','Jabatan','Hadir','Terlambat','Izin','Sakit','Alpa','Cuti','Total jam kerja']].concat(db.karyawan.map(k=>{const h=hitungBulan(k.id);return[k.nama,k.jabatan||'',h.hadir,h.terlambat,h.izin,h.sakit,h.alpa,h.cuti,h.jam]}));
+ const csv=rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(';')).join('\n');
  unduhCsvShare(csv,'rekap-absen-karyawan-'+bulan.value+'.csv','Rekap Absen Karyawan');
 }
 function render(){
- const hitung={hadir:0,terlambat:0,izin:0,sakit:0,belum:0};
+ const hitung={hadir:0,terlambat:0,izin:0,sakit:0,alpa:0,cuti:0,belum:0};
  db.karyawan.forEach(k=>{const s=lihat(k.id).status;if(hitung[s]!=null)hitung[s]++;else hitung.belum++});
- rekapHarian.innerHTML=[['Hadir',hitung.hadir],['Terlambat',hitung.terlambat],['Izin',hitung.izin],['Sakit',hitung.sakit],['Belum absen',hitung.belum]].map(x=>`<div class="stat"><b>${x[1]}</b>${x[0]}</div>`).join('');
+ rekapHarian.innerHTML=[['Hadir',hitung.hadir],['Terlambat',hitung.terlambat],['Izin',hitung.izin],['Sakit',hitung.sakit],['Alpa',hitung.alpa],['Cuti',hitung.cuti],['Belum absen',hitung.belum]].map(x=>`<div class="stat"><b>${x[1]}</b>${x[0]}</div>`).join('');
  const q=cari.value.trim().toLowerCase();
  const list=db.karyawan.filter(k=>!q||(k.nama+' '+(k.jabatan||'')).toLowerCase().includes(q));
  daftar.innerHTML=list.map(k=>{const a=lihat(k.id);return `<div class="item">
@@ -76,12 +76,12 @@ function render(){
   <div class="row"><button onclick="absenMasuk(${k.id})">Absen masuk</button><button class="alt" onclick="absenPulang(${k.id})">Absen pulang</button></div>
   <div class="row"><label>Status<select onchange="ubah(${k.id},'status',this.value)">
    <option value="" ${!a.status?'selected':''}>Belum absen</option>
-   ${['hadir','terlambat','izin','sakit'].map(s=>`<option value="${s}" ${a.status===s?'selected':''}>${s[0].toUpperCase()+s.slice(1)}</option>`).join('')}</select></label>
+   ${['hadir','terlambat','izin','sakit','alpa','cuti'].map(s=>`<option value="${s}" ${a.status===s?'selected':''}>${s[0].toUpperCase()+s.slice(1)}</option>`).join('')}</select></label>
   <label>Jam masuk<input type="time" value="${esc(a.masuk)}" onchange="ubah(${k.id},'masuk',this.value)"></label>
   <label>Jam pulang<input type="time" value="${esc(a.pulang)}" onchange="ubah(${k.id},'pulang',this.value)"></label></div>
   <div class="row"><button class="alt" onclick="editKaryawan(${k.id})">Edit</button><button class="alt" onclick="hapus(${k.id})">Hapus karyawan</button></div></div>`}).join('')||'<p class="muted">Tidak ada karyawan yang cocok.</p>';
- rekapBulanan.innerHTML=db.karyawan.length?'<table><tr><th>Karyawan</th><th>Hadir</th><th>Terlambat</th><th>Izin</th><th>Sakit</th></tr>'+
-  db.karyawan.map(k=>{const h=hitungBulan(k.id);return `<tr><td><b>${esc(k.nama)}</b><br><span class="muted">${esc(k.jabatan||'')}</span></td><td>${h.hadir}</td><td>${h.terlambat}</td><td>${h.izin}</td><td>${h.sakit}</td></tr>`}).join('')+'</table>'
+ rekapBulanan.innerHTML=db.karyawan.length?'<table><tr><th>Karyawan</th><th>Hadir</th><th>Terlambat</th><th>Izin</th><th>Sakit</th><th>Alpa</th><th>Cuti</th><th>Jam kerja</th></tr>'+
+  db.karyawan.map(k=>{const h=hitungBulan(k.id);return `<tr><td><b>${esc(k.nama)}</b><br><span class="muted">${esc(k.jabatan||'')}</span></td><td>${h.hadir}</td><td>${h.terlambat}</td><td>${h.izin}</td><td>${h.sakit}</td><td>${h.alpa}</td><td>${h.cuti}</td><td>${h.jam}</td></tr>`}).join('')+'</table>'
   :'<p class="muted">Belum ada karyawan.</p>';
 }
 

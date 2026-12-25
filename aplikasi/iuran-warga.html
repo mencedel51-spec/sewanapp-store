@@ -26,7 +26,7 @@ button.alt{background:#172A35}.muted{color:#b8c7cd}.item{border-bottom-color:#33
 </main>
 <script>
 const KEY='sewanapp-iuran-v1';
-let db=JSON.parse(localStorage.getItem(KEY)||'null')||{warga:[{id:1,nama:'Contoh: Pak Budi',nominal:20000,wa:''},{id:2,nama:'Contoh: Bu Sari',nominal:20000,wa:''}],bayar:{}};
+let db;try{db=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){db=null}db=db&&Array.isArray(db.warga)?db:{warga:[{id:1,nama:'Contoh: Pak Budi',nominal:20000,wa:''},{id:2,nama:'Contoh: Bu Sari',nominal:20000,wa:''}],bayar:{}};
 const rp=n=>'Rp'+Math.round(n||0).toLocaleString('id-ID');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 bulan.value=new Date().getFullYear()+'-'+String(new Date().getMonth()+1).padStart(2,'0');
@@ -44,10 +44,10 @@ function render(){
  rekap.textContent=rp(lunas.reduce((s,w)=>s+w.nominal,0))+' terkumpul';
  detail.textContent=lunas.length+' lunas · '+belum.length+' belum · tunggakan '+rp(belum.reduce((s,w)=>s+w.nominal,0));
  const q=(document.getElementById('cari').value||'').toLowerCase(),sf=document.getElementById('saring').value;
- daftar.innerHTML=db.warga.filter(w=>(!q||w.nama.toLowerCase().includes(q))&&(!sf||(sf==='lunas')===!!db.bayar[kunci(w.id)])).map(w=>{const ok=!!db.bayar[kunci(w.id)];const pesan=encodeURIComponent('Assalamualaikum '+w.nama+', mengingatkan iuran bulan ini sebesar '+rp(w.nominal)+'. Terima kasih.');
+ daftar.innerHTML=db.warga.filter(w=>(!q||w.nama.toLowerCase().includes(q))&&(!sf||(sf==='lunas')===!!db.bayar[kunci(w.id)])).map(w=>{const ok=!!db.bayar[kunci(w.id)];const pesan=encodeURIComponent('Assalamualaikum '+w.nama+', mengingatkan iuran bulan '+bulan.value+' sebesar '+rp(w.nominal)+'. Terima kasih.');
   return `<div class="item"><span><b>${esc(w.nama)}</b> <span class="${ok?'lunas':'belum'}">${ok?'Lunas':'Belum'}</span><br><span class="muted">${rp(w.nominal)}/bulan</span></span>
   <span><button class="${ok?'alt':''}" onclick="tandai(${w.id})">${ok?'Batalkan lunas':'Tandai lunas'}</button>
-  ${!ok&&w.wa?`<a href="https://wa.me/${w.wa.startsWith('0')?'62'+w.wa.slice(1):w.wa}?text=${pesan}" target="_blank"><button class="alt">Ingatkan WA</button></a>`:''}
+  ${!ok&&w.wa?`<a href="https://wa.me/${w.wa.startsWith('0')?'62'+w.wa.slice(1):(w.wa.startsWith('62')?w.wa:'62'+w.wa)}?text=${pesan}" target="_blank"><button class="alt">Ingatkan WA</button></a>`:''}
   <button class="alt" onclick="editWarga(${w.id})">Edit</button><button class="alt" onclick="hapus(${w.id})">Hapus</button></span></div>`}).join('')||'<p class="muted">Belum ada warga.</p>';
 }
 

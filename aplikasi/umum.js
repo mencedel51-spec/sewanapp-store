@@ -32,7 +32,7 @@ function bacaForm(){
 }
 function kosongkanForm(){
  C.fields.forEach(f=>{const el=document.getElementById('f-'+f.id);if(!el)return;
-  if(f.type==='date')el.value=hariIni();else if(f.type!=='select')el.value='';});
+  if(f.type==='date')el.value=hariIni();else if(f.type==='select')el.value=f.default||(f.options?f.options[0]:'');else el.value='';});
 }
 window.tambah=function(){
  const data=bacaForm();if(!data)return;
@@ -77,11 +77,16 @@ window.resetData=function(){
   db={items:[]};editId=null;kosongkanForm();perbaruiTombolForm();simpan();}
 };
 function csvTeks(){
- const rows=[C.fields.map(f=>f.label)].concat(db.items.map(item=>C.fields.map(f=>tampil(item,f))));
- return '\ufeff'+rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(',')).join('\n');
+ const rows=[C.fields.map(f=>f.label)].concat(db.items.map(item=>C.fields.map(f=>{
+  const v=nilai(item,f);return v==null?'':v;})));
+ return '\ufeff'+rows.map(r=>r.map(x=>{
+  let t=String(x).replace(/"/g,'""');
+  if(/^[=+\-@]/.test(t))t="'"+t;
+  return '"'+t+'"';}).join(';')).join('\n');
 }
 window.unduhCsv=function(){
  const csv=csvTeks(), nama=C.slug+'.csv';
+ if(window.SewanAndroid&&SewanAndroid.saveCsv){SewanAndroid.saveCsv(nama,csv);return}
  try{
   const f=new File([csv],nama,{type:'text/csv'});
   if(navigator.canShare&&navigator.canShare({files:[f]})){
@@ -142,7 +147,7 @@ window.tempelChat=function(){
  const namaMatch=teks.match(/(?:nama|dari)\s*:?\s*([A-Za-z ]{2,30})/i);
  const set=(id,v)=>{const el=document.getElementById('f-'+id);if(el&&v)el.value=v};
  set('nama',namaMatch?namaMatch[1].trim():'');
- set('barang',teks.split('\n').filter(s=>s.trim()).slice(0,3).join(', '));
+ set('barang',teks.split('\n').map(s=>s.trim()).filter(s=>s&&!/^(assalamualaikum|halo|hai|nama|dari|total|rp)\b/i.test(s)).slice(0,3).join(', '));
  set('total',totalMatch?totalMatch[1]:'');
  alert('Formulir terisi dari chat. Periksa lagi sebelum menekan Tambah.');
 };
@@ -153,7 +158,7 @@ function formHtml(){
   const type=f.type==='date'?'date':(f.type==='number'||f.type==='money'?'number':'text');
   const val=f.type==='date'?' value="'+hariIni()+'"':'';
   return '<label>'+esc(f.label)+'</label><input id="f-'+f.id+'" type="'+type+'"'+val+
-   (type==='number'?' min="0" inputmode="numeric"':'')+
+   (type==='number'?' min="0" step="any" inputmode="decimal"':'')+
    (f.id==='wa'||f.id==='telepon'?' inputmode="tel"':'')+
    ' placeholder="'+esc(f.placeholder||f.label)+'">';
  }).join('');
@@ -182,7 +187,10 @@ function render(){
  }
  if(C.amountField){
   const f=C.fields.find(x=>x.id===C.amountField);
-  kartu.push([(C.amountLabel||'Total'),rp(db.items.reduce((s,x)=>s+Number(nilai(x,f)||0),0))]);
+  const asli=db.items.filter(x=>!x.contoh);
+  kartu.push([(C.amountLabel||'Total'),rp(asli.reduce((s,x)=>s+Number(nilai(x,f)||0),0))]);
+  const bayarF=C.fields.find(x=>x.id==='bayar');
+  if(bayarF)kartu.push(['Sudah bayar',rp(asli.filter(x=>x.bayar==='Sudah bayar').reduce((s,x)=>s+Number(nilai(x,f)||0),0))]);
  }
  if(C.lowField)kartu.push(['Menipis/habis',db.items.filter(x=>Number(x[C.lowField]||0)<=(C.lowLimit??5)).length]);
  stats.innerHTML=kartu.map(x=>'<div class="stat"><b>'+esc(x[1])+'</b>'+esc(x[0])+'</div>').join('');
