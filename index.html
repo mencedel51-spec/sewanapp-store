@@ -181,7 +181,8 @@ const seed={
    "Katalog produk, harga, modal, dan stok",
    "Tempel chat pesanan, formulir terisi",
    "Status pesanan dan bayar, DP dan sisa otomatis",
-   "Omzet, laba, produk terlaris, invoice WA"
+   "Omzet, laba, produk terlaris, invoice WA",
+   "POS Plus: scan barcode, varian, diskon/PPN, poin, komisi, shift, laporan & akuntansi"
   ],
   "specs": "Siap pakai di browser HP dan tersedia versi APK Android. Login email untuk trial dan sinkron antar HP. Trial 7 hari, lalu Rp29.000 per bulan.",
   "url": "aplikasi/rekapku.html"
@@ -199,7 +200,8 @@ const seed={
    "Jual barang, hitung kembalian",
    "Catatan utang per pelanggan",
    "Stok sederhana",
-   "Rekap penjualan harian"
+   "Rekap penjualan harian",
+   "POS Plus: scan barcode, varian, QRIS/e-wallet manual, piutang, poin, shift, audit log"
   ],
   "specs": "Siap pakai di browser HP dan tersedia versi APK Android. Login email untuk trial dan sinkron antar HP. Trial 7 hari, lalu Rp29.000 per bulan.",
   "url": "aplikasi/kasir-warung.html"
@@ -310,7 +312,8 @@ const seed={
    "Barcode dan scan kamera, stok desimal",
    "Masuk-keluar, opname selisih otomatis, lokasi rak",
    "Nilai stok, kedaluwarsa, foto dan supplier",
-   "Daftar kulakan WA dan laporan otomatis siap WhatsApp, CSV, cetak"
+   "Daftar kulakan WA dan laporan otomatis siap WhatsApp, CSV, cetak",
+   "POS Plus: jualan dari stok, label barcode, pembelian supplier, laporan & akuntansi"
   ],
   "specs": "Siap pakai di browser HP dan tersedia versi APK Android. Login email untuk trial dan sinkron antar HP. Trial 7 hari, lalu Rp29.000 per bulan.",
   "url": "aplikasi/stok-gudang.html"
@@ -327,7 +330,8 @@ const seed={
   "features": [
    "Menu foto, harga, porsi, tersedia/habis",
    "Antrean otomatis, status masak, kabar siap WA",
-   "Tunai/QRIS, struk, printer Bluetooth, laporan otomatis"
+   "Tunai/QRIS, struk, printer Bluetooth, laporan otomatis",
+   "Mode resto: meja, QR menu tiap meja pesan sendiri, layar dapur"
   ],
   "specs": "Siap pakai di browser HP dan tersedia versi APK Android. Login email untuk trial dan sinkron antar HP. Trial 7 hari, lalu Rp29.000 per bulan.",
   "url": "aplikasi/warung-makan-menu.html"
@@ -348,7 +352,8 @@ const seed={
    "Stok aman, menipis, habis, kedaluwarsa",
    "Barang masuk-keluar dan opname selisih otomatis",
    "Foto barang, supplier WA, harga terakhir",
-   "Kulakan WA agen dan laporan otomatis WA/CSV/cetak"
+   "Kulakan WA agen dan laporan otomatis WA/CSV/cetak",
+   "POS Plus: kasir scan barcode, varian, piutang, poin, shift, laporan & akuntansi"
   ],
   "specs": "Siap pakai di browser HP dan tersedia versi APK Android. Login email untuk trial dan sinkron antar HP. Trial 7 hari, lalu Rp29.000 per bulan.",
   "url": "aplikasi/toko-sembako-stok.html"
@@ -430,7 +435,7 @@ function render(){
   <h3>${esc(p.name)}</h3><div class="muted">${esc(p.cat)} · ${esc(p.platform)} · versi ${esc(p.version)}</div>
   <p style="margin:0">${esc(p.desc)}</p><div class="price">${rupiah(p.price)}</div><div class="muted">Trial 7 hari</div>
   <div class="row"><button class="secondary" onclick="detail('${esc(p.id)}')">Lihat detail</button>
-  ${p.url?`<a href="${esc(p.url)}"><button class="primary">Coba trial 7 hari</button></a>`:`<button class="primary" onclick="orderWa('${esc(p.id)}')">Trial 7 hari via WhatsApp</button>`}${p.url?`<a href="${'https://github.com/mencedel51-spec/sewanapp-store/releases/download/v1.0.16-apk/'+esc(p.url.split('/').pop().replace('.html','.apk'))}"><button class="secondary">Unduh APK</button></a><button class="secondary" onclick="bagikanProduk('${esc(p.id)}')">↗ Bagikan</button>`:''}</div></article>`).join('')
+  ${p.url?`<a href="${esc(p.url)}"><button class="primary">Coba trial 7 hari</button></a>`:`<button class="primary" onclick="orderWa('${esc(p.id)}')">Trial 7 hari via WhatsApp</button>`}${p.url?`<a href="${'https://github.com/mencedel51-spec/sewanapp-store/releases/download/v1.0.17-apk/'+esc(p.url.split('/').pop().replace('.html','.apk'))}"><button class="secondary">Unduh APK</button></a><button class="secondary" onclick="bagikanProduk('${esc(p.id)}')">↗ Bagikan</button>`:''}</div></article>`).join('')
   ||'<div class="panel">Tidak ada produk yang cocok.</div>';
 }
 function detail(id){const p=db.products.find(x=>x.id===id);if(!p)return;
@@ -439,7 +444,7 @@ function detail(id){const p=db.products.find(x=>x.id===id);if(!p)return;
  <b>Fitur</b><ul>${(p.features||[]).map(f=>`<li>${esc(f)}</li>`).join('')}</ul>
  <b>Spesifikasi sebenarnya</b><p>${esc(p.specs||'-')}</p>
  <p class="price">${rupiah(p.price)} <span class="muted">· Trial 7 hari</span></p>
- <div class="row">${p.url?`<a href="${esc(p.url)}"><button class="primary">Coba trial 7 hari</button></a><button class="secondary" onclick="orderWa('${esc(p.id)}')">Aktivasi via WhatsApp</button>${p.url?`<a href="${'https://github.com/mencedel51-spec/sewanapp-store/releases/download/v1.0.16-apk/'+esc(p.url.split('/').pop().replace('.html','.apk'))}"><button class="secondary">Unduh APK</button></a><button class="secondary" onclick="bagikanProduk('${esc(p.id)}')">↗ Bagikan</button>`:''}`:`<button class="primary" onclick="orderWa('${esc(p.id)}')">Trial 7 hari via WhatsApp</button>`}
+ <div class="row">${p.url?`<a href="${esc(p.url)}"><button class="primary">Coba trial 7 hari</button></a><button class="secondary" onclick="orderWa('${esc(p.id)}')">Aktivasi via WhatsApp</button>${p.url?`<a href="${'https://github.com/mencedel51-spec/sewanapp-store/releases/download/v1.0.17-apk/'+esc(p.url.split('/').pop().replace('.html','.apk'))}"><button class="secondary">Unduh APK</button></a><button class="secondary" onclick="bagikanProduk('${esc(p.id)}')">↗ Bagikan</button>`:''}`:`<button class="primary" onclick="orderWa('${esc(p.id)}')">Trial 7 hari via WhatsApp</button>`}
  <button class="secondary" onclick="document.getElementById('detail').removeAttribute('open')">Tutup</button></div>`;
  const dlg=document.getElementById('detail');if(dlg.showModal)dlg.showModal();else dlg.setAttribute('open','');}
 function bagikanProduk(id){const p=db.products.find(x=>x.id===id);if(!p||!p.url)return;sewanBagikanAplikasi(p.name,p.desc,p.url.split('/').pop().replace('.html',''))}

@@ -585,4 +585,5 @@ mTanggal.value=hariIni();
 render();
 </script><script src="../server-sinkron/config.js"></script><script src="../server-sinkron/sinkron.js?v=20261226a"></script>
 <script>SewanSync.init({app:'stok-gudang',storageKey:KEY,get:function(){return db},set:function(d){db=migrasi(d);localStorage.setItem(KEY,JSON.stringify(db));render()}});</script>
+<script>window.POSPLUS={slug:'stok-gudang',title:'Stok & Gudang',mode:'stok',sourceKey:'sewanapp-stok-gudang-v1',sourceType:'stok'};</script><script src="pos-plus.js?v=20261226pos1"></script>
 </body></html>
