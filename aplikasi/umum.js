@@ -95,7 +95,7 @@ function ringkasanTeks(){
  const baris=['*'+C.title+' — SewanApp Store*','Total data: '+db.items.length];
  if(C.statusField){
   const f=C.fields.find(x=>x.id===C.statusField);
-  (f.options||[]).forEach(o=>baris.push(o+': '+db.items.filter(x=>x[C.statusField]===o).length));
+  (f.options||[]).forEach(o=>baris.push(o+': '+db.items.filter(x=>nilai(x,f)===o).length));
  }
  if(C.amountField){
   const f=C.fields.find(x=>x.id===C.amountField);
@@ -178,7 +178,7 @@ function render(){
  let kartu=[['Total data',db.items.length]];
  if(C.statusField){
   const f=C.fields.find(x=>x.id===C.statusField);
-  (f.options||[]).forEach(o=>kartu.push([o,db.items.filter(x=>x[C.statusField]===o).length]));
+  (f.options||[]).forEach(o=>kartu.push([o,db.items.filter(x=>nilai(x,f)===o).length]));
  }
  if(C.amountField){
   const f=C.fields.find(x=>x.id===C.amountField);
@@ -191,7 +191,7 @@ function render(){
  const sortirEl=document.getElementById('sortir');
  const sortir=sortirEl?sortirEl.value:'terbaru';
  let list=db.items.filter(item=>{
-  if(saring&&C.statusField&&item[C.statusField]!==saring)return false;
+  if(saring&&C.statusField){const sf=C.fields.find(x=>x.id===C.statusField);if(nilai(item,sf)!==saring)return false;}
   if(!q)return true;
   return C.fields.some(f=>String(tampil(item,f)).toLowerCase().includes(q));
  });
