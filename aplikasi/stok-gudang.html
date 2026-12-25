@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stok &amp; Gudang — SewanApp Store</title>
+<style>
+:root{--e:#006B4F;--mint:#20BD91;--d:#172A35;--bg:#eef7f3;--card:#fff;--muted:#52646d;--line:#d7e3dd;--input:#fff;--soft:#e8f6f0;--danger:#b42318;--warn:#fff4d6;--warntext:#8a6100}
+@media(prefers-color-scheme:dark){:root{--e:#20BD91;--d:#eef7f3;--bg:#101d24;--card:#172A35;--muted:#b8c7cd;--line:#33505d;--input:#10222b;--soft:#173d33;--danger:#ff8a80;--warn:#4a3a10;--warntext:#ffd97a}}
+*{box-sizing:border-box}body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;background:var(--bg);color:var(--d)}
+header{background:linear-gradient(135deg,#006B4F,#0a8a68);color:#fff;padding:18px}header h1{margin:0;font-size:23px}header p{margin:4px 0 0;opacity:.92}
+main{max-width:760px;margin:auto;padding:14px}.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0;box-shadow:0 1px 5px #0001}
+h2{margin:0 0 10px;font-size:19px}input,select{width:100%;padding:11px;margin:5px 0;border:1px solid var(--line);border-radius:10px;font-size:16px;background:var(--input);color:var(--d)}
+button{background:#006B4F;color:#fff;border:0;padding:10px 13px;border-radius:10px;font-weight:700;margin:3px;cursor:pointer}button.alt{background:var(--card);color:var(--e);border:1px solid var(--e)}button.danger{background:var(--danger);color:#fff}button:disabled,input:disabled,select:disabled{opacity:.55;cursor:not-allowed}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}.item{padding:12px 0;border-bottom:1px solid var(--line)}.item:last-child{border-bottom:0}
+.muted{color:var(--muted);font-size:14px}.badge{display:inline-block;padding:2px 9px;border-radius:99px;background:var(--soft);color:var(--e);font-size:13px;font-weight:700}.badge.warn{background:var(--warn);color:var(--warntext)}.badge.habis{background:#fde8e8;color:#9b2226}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:8px}.stat{background:var(--soft);border-radius:12px;padding:10px;text-align:center}.stat b{display:block;font-size:22px;color:var(--e)}
+label{font-size:13px;font-weight:700}
+</style></head><body>
+<header><h1>Stok &amp; Gudang</h1><p>SewanApp Store · Trial 7 hari · Rp29.000/bulan</p></header>
+<main>
+<section class="card"><h2>Ringkasan stok</h2><div class="stats" id="ringkasan"></div>
+<p class="muted" id="peringatan"></p></section>
+
+<section class="card"><h2>Tambah barang</h2>
+<input id="nama" placeholder="Nama barang">
+<div class="row"><input id="stokAwal" type="number" min="0" inputmode="numeric" placeholder="Stok awal">
+<input id="satuan" placeholder="Satuan: pcs, dus, kg…"></div>
+<input id="batas" type="number" min="0" inputmode="numeric" placeholder="Peringatan bila stok tinggal (mis. 5)">
+<button onclick="tambah()">Tambah barang</button></section>
+
+<section class="card"><h2>Daftar barang</h2>
+<input id="cari" type="search" placeholder="Cari barang…" oninput="render()">
+<select id="saring" onchange="render()"><option value="">Semua barang</option><option value="menipis">Stok menipis saja</option><option value="habis">Stok habis saja</option></select>
+<div id="daftar"></div></section>
+
+<section class="card"><h2>Riwayat mutasi</h2><div id="riwayat"></div>
+<button class="alt" onclick="unduhCsv()">Unduh riwayat CSV</button></section>
+
+<section class="card"><button class="danger" onclick="resetData()">Hapus semua data di HP ini</button>
+<p class="muted">Daftar untuk trial 7 hari lewat kartu Akun di atas. Setelah login, data tersinkron antar HP dengan akun yang sama. Hari ke-8 aplikasi menjadi mode lihat saja sampai aktivasi Rp29.000/bulan via WhatsApp, data tidak dihapus.</p></section>
+</main>
+<script>
+const KEY='sewanapp-stok-gudang-v1';
+let db;
+try{db=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){db=null}
+if(!db||!Array.isArray(db.barang))db={barang:[{id:1,nama:'Contoh: Kopi sachet',stok:24,satuan:'pcs',batas:10},{id:2,nama:'Contoh: Gula pasir',stok:3,satuan:'kg',batas:5}],mutasi:[]};
+if(!Array.isArray(db.mutasi))db.mutasi=[];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function simpan(){localStorage.setItem(KEY,JSON.stringify(db));render();if(window.SewanSync)SewanSync.push()}
+function catat(barang,jenis,jumlah,keterangan){db.mutasi.unshift({id:Date.now()+Math.floor(Math.random()*1000),waktu:new Date().toISOString(),barangId:barang.id,nama:barang.nama,jenis:jenis,jumlah:jumlah,sisa:barang.stok,satuan:barang.satuan,keterangan:keterangan||''})}
+function tambah(){const n=nama.value.trim(),stok=Math.max(0,Math.floor(+stokAwal.value||0));
+ if(!n)return alert('Isi nama barang.');
+ const b={id:Date.now()+Math.floor(Math.random()*1000),nama:n,stok:stok,satuan:satuan.value.trim()||'pcs',batas:Math.max(0,Math.floor(+batas.value||0))};
+ db.barang.push(b);catat(b,'masuk',stok,'Stok awal');
+ nama.value=stokAwal.value=satuan.value=batas.value='';simpan()}
+function mutasi(id,arah){
+ const b=db.barang.find(x=>x.id===id);if(!b)return;
+ const input=document.getElementById('jumlah-'+id),ket=document.getElementById('ket-'+id);
+ const jumlah=Math.floor(+input.value||0);
+ if(jumlah<=0)return alert('Isi jumlah barang dulu.');
+ if(arah<0&&jumlah>b.stok)return alert('Stok hanya '+b.stok+' '+b.satuan+', tidak bisa dikurangi '+jumlah+'.');
+ b.stok+=arah*jumlah;catat(b,arah>0?'masuk':'keluar',jumlah,ket.value.trim());simpan()}
+function hapus(id){if(confirm('Hapus barang ini? Riwayat mutasinya tetap tersimpan.')){db.barang=db.barang.filter(b=>b.id!==id);simpan()}}
+function resetData(){if(confirm('Hapus semua data Stok & Gudang di HP ini?')){localStorage.removeItem(KEY);location.reload()}}
+function unduhCsv(){
+ const rows=[['Waktu','Barang','Jenis','Jumlah','Sisa stok','Satuan','Keterangan']].concat(db.mutasi.map(m=>[new Date(m.waktu).toLocaleString('id-ID'),m.nama,m.jenis,m.jumlah,m.sisa,m.satuan,m.keterangan]));
+ const csv=rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(',')).join('\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='riwayat-stok-gudang.csv';a.click();URL.revokeObjectURL(a.href)}
+function render(){
+ const menipis=db.barang.filter(b=>b.stok>0&&b.stok<=b.batas),habis=db.barang.filter(b=>b.stok<=0);
+ ringkasan.innerHTML=[['Jenis barang',db.barang.length],['Stok menipis',menipis.length],['Stok habis',habis.length],['Mutasi tercatat',db.mutasi.length]].map(x=>`<div class="stat"><b>${x[1]}</b>${x[0]}</div>`).join('');
+ peringatan.textContent=(menipis.length||habis.length)?'Perlu belanja lagi: '+habis.concat(menipis).map(b=>b.nama+' ('+b.stok+' '+b.satuan+')').join(', '):'Stok aman, belum ada barang menipis.';
+ const q=cari.value.trim().toLowerCase();
+ const list=db.barang.filter(b=>(!q||b.nama.toLowerCase().includes(q))&&(!saring.value||(saring.value==='menipis'?b.stok>0&&b.stok<=b.batas:b.stok<=0)));
+ daftar.innerHTML=list.map(b=>`<div class="item">
+  <b>${esc(b.nama)}</b> <span class="badge ${b.stok<=0?'habis':(b.stok<=b.batas?'warn':'')}">${b.stok<=0?'Habis':(b.stok<=b.batas?'Menipis':'Aman')}</span><br>
+  <span class="muted">Stok <b>${b.stok} ${esc(b.satuan)}</b> · peringatan pada ${b.batas} ${esc(b.satuan)}</span>
+  <div class="row"><input id="jumlah-${b.id}" type="number" min="1" inputmode="numeric" placeholder="Jumlah">
+  <input id="ket-${b.id}" placeholder="Keterangan (boleh kosong)"></div>
+  <div class="row"><button onclick="mutasi(${b.id},1)">Stok masuk +</button>
+  <button class="alt" onclick="mutasi(${b.id},-1)">Stok keluar −</button></div>
+  <button class="alt" onclick="hapus(${b.id})">Hapus barang</button></div>`).join('')||'<p class="muted">Tidak ada barang yang cocok.</p>';
+ riwayat.innerHTML=db.mutasi.slice(0,30).map(m=>`<div class="item"><b>${esc(m.nama)}</b> <span class="badge">${m.jenis==='masuk'?'Masuk +':'Keluar −'}${m.jumlah} ${esc(m.satuan)}</span><br>
+  <span class="muted">${esc(new Date(m.waktu).toLocaleString('id-ID'))} · sisa ${m.sisa} ${esc(m.satuan)}${m.keterangan?' · '+esc(m.keterangan):''}</span></div>`).join('')||'<p class="muted">Belum ada mutasi.</p>';
+}
+render();
+</script><script src="../server-sinkron/config.js"></script><script src="../server-sinkron/sinkron.js"></script>
+<script>SewanSync.init({app:'stok-gudang',storageKey:KEY,get:function(){return db},set:function(d){db=d&&Array.isArray(d.barang)?d:db;if(!Array.isArray(db.mutasi))db.mutasi=[];localStorage.setItem(KEY,JSON.stringify(db));render()}});</script>
+</body></html>

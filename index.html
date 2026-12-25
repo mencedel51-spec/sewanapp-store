@@ -370,21 +370,22 @@ const seed={
   "url": "aplikasi/absen-murid.html"
  },
  {
-  "id": "ANTAR-001",
-  "name": "Antar Jemput Sekolah",
+  "id": "STOK-001",
+  "name": "Stok & Gudang",
   "cat": "Bisnis dan keuangan",
-  "status": "Ide",
-  "platform": "Belum ditentukan",
-  "version": "-",
+  "status": "Dalam pengujian",
+  "platform": "Web (browser HP)",
+  "version": "0.1 contoh",
   "price": 29000,
-  "desc": "Jadwal antar jemput anak dan iuran bulanan.",
+  "desc": "Catat stok masuk dan keluar agar barang tidak kehabisan atau selisih.",
   "features": [
-   "Daftar anak dan rute",
-   "Jadwal pagi/sore",
-   "Iuran lunas/belum",
-   "Catatan izin/libur"
+   "Daftar barang dan satuan",
+   "Tambah/kurang stok dengan keterangan",
+   "Peringatan stok menipis dan habis",
+   "Riwayat mutasi, unduh CSV"
   ],
-  "specs": "Belum dibuat. Trial 7 hari, lalu Rp29.000 per bulan."
+  "specs": "Contoh web sudah ada dan bisa dicoba. Belum APK, login email dan sinkron antar HP sudah tersambung. Trial 7 hari, lalu Rp29.000 per bulan.",
+  "url": "aplikasi/stok-gudang.html"
  },
  {
   "id": "WARMAK-001",
@@ -458,10 +459,10 @@ const seed={
 let db;
 try{db=JSON.parse(localStorage.getItem(KEY))||structuredClone(seed)}catch(e){db=structuredClone(seed)}
 // Katalog 25 Des 2026: Salon Muslimah Booking -> Absen Karyawan, Kontrakan Kos -> Absen Murid.
-(function(){const ganti={'SALON-001':'ABSEN-KARYAWAN-001','KONTRAKAN-001':'ABSEN-MURID-001'};let berubah=false;
+(function(){const ganti={'SALON-001':'ABSEN-KARYAWAN-001','KONTRAKAN-001':'ABSEN-MURID-001','ANTAR-001':'STOK-001'};let berubah=false;
  db.products=db.products.map(p=>{const baru=seed.products.find(x=>x.id===(ganti[p.id]||p.id));
-  if(baru&&(p.id!==baru.id||JSON.stringify(p)!==JSON.stringify(baru))&&(ganti[p.id]||['ABSEN-KARYAWAN-001','ABSEN-MURID-001'].includes(p.id))){berubah=true;return structuredClone(baru)}return p});
- ['ABSEN-KARYAWAN-001','ABSEN-MURID-001'].forEach(id=>{if(!db.products.some(p=>p.id===id)){db.products.push(structuredClone(seed.products.find(p=>p.id===id)));berubah=true}});
+  if(baru&&(p.id!==baru.id||JSON.stringify(p)!==JSON.stringify(baru))&&(ganti[p.id]||['ABSEN-KARYAWAN-001','ABSEN-MURID-001','STOK-001'].includes(p.id))){berubah=true;return structuredClone(baru)}return p});
+ ['ABSEN-KARYAWAN-001','ABSEN-MURID-001','STOK-001'].forEach(id=>{if(!db.products.some(p=>p.id===id)){db.products.push(structuredClone(seed.products.find(p=>p.id===id)));berubah=true}});
  if(berubah)localStorage.setItem(KEY,JSON.stringify(db));})();
 function save(){localStorage.setItem(KEY,JSON.stringify(db))}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
