@@ -2,80 +2,521 @@
 <html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Laundry Kiloan — SewanApp Store</title>
 <style>
-:root{color-scheme:light dark;--e:#006B4F;--mint:#20BD91;--d:#172A35;--bg:#eef7f3;--card:#fff;--input:#fff;--line:#d7e3dd}*{box-sizing:border-box}body{font-family:system-ui,sans-serif;margin:0;background:var(--bg);color:var(--d)}
-header{background:#006B4F;color:#fff;padding:18px}header h1{margin:0;font-size:22px}header p{margin:4px 0 0;opacity:.9}
-main{max-width:720px;margin:auto;padding:14px}.card{background:#fff;border-radius:14px;padding:14px;margin:12px 0;box-shadow:0 1px 5px #0001}
-input,select{width:100%;padding:11px;margin:5px 0;border:1px solid #cbd5d1;border-radius:10px;font-size:16px}
-button{background:#006B4F;color:#fff;border:0;padding:10px 13px;border-radius:10px;font-weight:600;margin:3px}button.alt{background:#fff;color:var(--e);border:1px solid var(--e)}button.danger{background:#b42318}
-.row{display:flex;gap:8px}.row>*{flex:1}.item{padding:11px 0;border-bottom:1px solid #eee}
-.big{font-size:22px;font-weight:800;color:var(--e)}.muted{color:#5b6b72;font-size:14px}.badge{background:#d9f5ea;color:var(--e);padding:2px 8px;border-radius:99px}
-@media(prefers-color-scheme:dark){:root{--e:#20BD91;--d:#eef7f3;--bg:#101d24;--card:#172A35;--input:#10222b;--line:#33505d}
-.card{background:#172A35}input,select{background:#10222b;color:#eef7f3;border-color:#33505d}
-button.alt{background:#172A35}.muted{color:#b8c7cd}.item{border-bottom-color:#33505d}.badge{background:#173d33}}
-
-/* Anti-luber layar HP sempit */
-html,body{max-width:100%;overflow-x:hidden}
-main,.card,section,div{max-width:100%}
-img,video,canvas{max-width:100%;height:auto}
+:root{color-scheme:light dark;--e:#006B4F;--d:#172A35;--bg:#eef7f3;--card:#fff;--input:#fff;--line:#d7e3dd;--mut:#52646d;--okbg:#d9f5ea;--warnbg:#fff3d6;--warn:#8a5a00;--badbg:#ffe4e0;--bad:#b42318}
+*{box-sizing:border-box}body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;background:var(--bg);color:var(--d)}
+header{background:linear-gradient(135deg,#006B4F,#0a8a68);color:#fff;padding:18px}header h1{margin:0;font-size:23px}header p{margin:4px 0 0;opacity:.92}
+main{max-width:760px;margin:auto;padding:14px}.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0;box-shadow:0 1px 5px #0001}
+h2{margin:0 0 10px;font-size:19px}h3{margin:14px 0 6px;font-size:16px}
+label{display:block;font-size:14px;font-weight:600;margin-top:8px}
+input,select,textarea{width:100%;padding:11px;margin:5px 0;border:1px solid var(--line);border-radius:10px;font-size:16px;background:var(--input);color:var(--d)}
+input[type=checkbox]{width:auto;transform:scale(1.25);margin-right:8px}
+button{background:#006B4F;color:#fff;border:0;padding:11px 13px;border-radius:10px;font-weight:700;margin:3px;cursor:pointer;font-size:15px}
+button.alt{background:transparent;color:var(--e);border:1px solid var(--e)}button.danger{background:#b42318;color:#fff}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1 1 130px;min-width:0}
+.item{padding:11px 0;border-bottom:1px solid var(--line)}.item:last-child{border-bottom:0}
+.muted{color:var(--mut);font-size:14px}.big{font-size:20px;font-weight:800;color:var(--e)}
+.badge{display:inline-block;padding:2px 9px;border-radius:99px;font-size:13px;font-weight:700;background:var(--okbg);color:var(--e);margin:2px 2px 2px 0}
+.badge.warn{background:var(--warnbg);color:var(--warn)}.badge.bad{background:var(--badbg);color:var(--bad)}.badge.netral{background:var(--line);color:var(--d)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:8px}
+.stat{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+.stat b{display:block;font-size:18px;color:var(--e)}.stat span{font-size:13px;color:var(--mut)}
+.namaKetuk{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;background:transparent;color:var(--d);border:1px solid var(--line);padding:12px;margin:6px 0}
+.namaKetuk .panah{font-size:22px;color:var(--e);flex:0 0 auto}
+img.fotoCucian{max-width:220px;width:100%;border-radius:12px;border:1px solid var(--line);display:block;margin:6px 0;cursor:pointer}
+.peringatan{background:var(--warnbg);color:var(--warn);border-radius:12px;padding:11px;margin:8px 0;font-weight:600}
+pre.laporan{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;font-family:inherit;font-size:15px}
+#lightbox{display:none;position:fixed;inset:0;background:#000d;z-index:99;align-items:center;justify-content:center;flex-direction:column;padding:16px}
+#lightbox img{max-width:100%;max-height:80vh;border-radius:12px}
+html,body{max-width:100%;overflow-x:hidden}main,.card,section,div{max-width:100%}
+img,video,canvas,svg{max-width:100%;height:auto}
 input,select,textarea,button{max-width:100%;min-width:0}
-button{white-space:normal;overflow-wrap:anywhere}
-.row{flex-wrap:wrap}.row>*{flex:1 1 130px;min-width:0}
-table{width:100%;max-width:100%;table-layout:fixed}
-th,td{overflow-wrap:anywhere;word-break:break-word}
-p,h1,h2,h3,b,span,label{overflow-wrap:anywhere}
-.stats{grid-template-columns:repeat(auto-fit,minmax(88px,1fr))}
+button{white-space:normal;overflow-wrap:anywhere}p,h1,h2,h3,b,span,label{overflow-wrap:anywhere}
+@media(prefers-color-scheme:dark){:root{--e:#20BD91;--d:#eef7f3;--bg:#101d24;--card:#172A35;--input:#10222b;--line:#33505d;--mut:#b8c7cd;--okbg:#173d33;--warnbg:#4a3a10;--warn:#ffd97a;--badbg:#4a1712;--bad:#ff9d94}
+button{background:#0a8a66}button.danger{background:#b42318}}
 @media(max-width:420px){main{padding:10px}.card{padding:12px}header{padding:16px 14px}button{padding:10px 8px}}
 </style><script src="../dialog.js?v=20261226a"></script><script src="../berkas.js?v=20261226a"></script></head><body>
 <header><h1>Laundry Kiloan</h1><p>SewanApp Store · Trial 7 hari · Rp29.000/bulan</p></header>
 <main>
-<section class="card"><h2>Rekap hari ini</h2><div class="big" id="rekap">Rp0</div><p class="muted" id="detail"></p></section>
-<section class="card"><h2>Order baru</h2>
-<input id="nama" placeholder="Nama pelanggan">
-<div class="row"><input id="kg" type="number" step="0.1" inputmode="decimal" placeholder="Berat kg / jumlah satuan"><input id="tarif" type="number" inputmode="numeric" placeholder="Tarif per kg / satuan"></div>
-<div class="row"><select id="layanan"><option>Cuci + setrika</option><option>Cuci kering</option><option>Setrika saja</option><option>Express</option></select>
-<select id="bayar"><option value="belum">Belum bayar</option><option value="lunas">Sudah bayar</option></select></div><div class="row"><input id="wa" inputmode="tel" placeholder="No. WhatsApp pelanggan (boleh kosong)"><label>Estimasi selesai<input id="estimasi" type="date"></label></div>
-<button onclick="tambah()">Simpan order</button></section>
-<section class="card"><h2>Daftar order</h2><input id="cari" type="search" placeholder="Cari nama pelanggan…" oninput="render()"><select id="saring" onchange="render()"><option value="">Semua status</option></select><div id="daftar"></div><button class="alt" onclick="unduhCsv()">Unduh rekap CSV</button><button class="alt" onclick="bagikanWa()">Bagikan rekap WA</button><button class="alt" onclick="sewanCetak()">Cetak rekap</button></section>
-<section class="card"><button class="alt" onclick="hapusContoh()">Hapus data contoh saja</button><button class="danger" onclick="resetData()">Hapus semua data di HP ini</button>
-<p class="muted">Daftar untuk trial 7 hari lewat kartu Akun di atas. Setelah login, data tersinkron antar HP dengan akun yang sama. Hari ke-8 aplikasi menjadi mode lihat saja sampai aktivasi Rp29.000/bulan via WhatsApp, data tidak dihapus. Tersedia juga versi APK dari katalog SewanApp Store.</p></section>
+
+<section class="card"><h2>🧺 Laundry hari ini</h2>
+<p class="muted">Ketuk nama pelanggan untuk riwayatnya saja. Nomor nota dibuat otomatis, status cucian, pembayaran, dan laporan terhitung sendiri.</p>
+<div class="stats" id="ringkasan"></div>
+<div id="peringatan"></div>
+<button onclick="keBagian('orderCard')">Order baru</button>
+<button class="alt" onclick="keBagian('daftarCard')">Daftar order</button>
+<button class="alt" onclick="keBagian('pelangganCard')">Pelanggan</button>
+<button class="alt" onclick="keBagian('tarifCard')">Tarif layanan</button>
+<button class="alt" onclick="keBagian('laporanCard')">Laporan otomatis</button>
+</section>
+
+<section class="card" id="orderCard"><h2 id="formOrderJudul">Order baru</h2>
+<label>Nama pelanggan <input id="oNama" type="text" placeholder="Nama pelanggan"></label>
+<label>No. WhatsApp pelanggan <input id="oWa" type="tel" inputmode="tel" placeholder="08xxxxxxxxxx (boleh kosong)"></label>
+<div class="row">
+<div><label>Layanan <select id="oLayanan" onchange="layananBerubah()"></select></label></div>
+<div><label id="labelJumlah">Berat (kg) <input id="oJumlah" type="number" min="0" step="0.1" inputmode="decimal" placeholder="Mis. 3" oninput="pratinjauTotal()"></label></div>
+</div>
+<div class="row">
+<div><label>Harga per kg/satuan (Rp) <input id="oHarga" type="number" min="0" step="500" inputmode="numeric" oninput="pratinjauTotal()"></label></div>
+<div><label>Estimasi selesai <input id="oEstimasi" type="date"></label></div>
+</div>
+<label><input type="checkbox" id="oKilat" onchange="kilatBerubah()"> Layanan kilat</label>
+<div id="kilatBox" style="display:none"><label>Biaya kilat (Rp) <input id="oBiayaKilat" type="number" min="0" step="500" inputmode="numeric" oninput="pratinjauTotal()"></label></div>
+<label><input type="checkbox" id="oAntar" onchange="antarBerubah()"> Antar-jemput</label>
+<div id="antarBox" style="display:none">
+<div class="row">
+<div><label>Biaya antar-jemput (Rp) <input id="oBiayaAntar" type="number" min="0" step="500" inputmode="numeric" oninput="pratinjauTotal()"></label></div>
+<div><label>Jadwal antar <input id="oJadwalAntar" type="datetime-local"></label></div>
+</div>
+<label>Alamat antar <input id="oAlamat" type="text" placeholder="Alamat pelanggan"></label>
+</div>
+<div class="row">
+<div><label>Sudah dibayar / DP (Rp) <input id="oDibayar" type="number" min="0" step="500" inputmode="numeric" placeholder="0 bila belum bayar" oninput="pratinjauTotal()"></label></div>
+<div><label>Catatan <input id="oCatatan" type="text" placeholder="Mis. pisah baju putih"></label></div>
+</div>
+<label>Foto cucian masuk (opsional)</label>
+<p class="muted">Foto jumlah dan keadaan cucian saat diterima, bukti bila ada salah paham. Boleh dikosongkan.</p>
+<input id="oFotoFile" type="file" accept="image/*" aria-label="Pilih foto cucian masuk" style="display:none" onchange="pilihFotoCucian(this)">
+<button type="button" class="alt" id="btnFotoCucian" onclick="document.getElementById('oFotoFile').click()">Pilih foto cucian masuk</button>
+<button type="button" class="alt" id="btnHapusFoto" style="display:none" onclick="hapusFotoForm()">Hapus foto</button>
+<div id="pratinjauFoto"></div>
+<p class="big" id="pratinjauTotal">Total Rp0</p>
+<button onclick="simpanOrder()" id="btnSimpanOrder">Simpan order</button>
+<button class="alt" id="btnBatalEditOrder" style="display:none" onclick="batalEditOrder()">Batal edit</button>
+</section>
+
+<section class="card" id="daftarCard"><h2>Daftar order</h2>
+<input id="cari" type="search" placeholder="Cari nama, nomor nota, atau WhatsApp…" oninput="render()">
+<select id="saring" onchange="render()">
+<option value="">Semua status</option>
+<option value="0">Diterima</option><option value="1">Dicuci</option><option value="2">Disetrika</option>
+<option value="3">Siap diambil</option><option value="4">Sudah diambil</option>
+<option value="terlambat">Terlambat</option><option value="belumbayar">Belum lunas</option>
+</select>
+<div id="daftar"></div>
+</section>
+
+<section class="card" id="pelangganCard"><h2>Pelanggan — ketuk nama</h2>
+<div id="daftarPelanggan"></div>
+</section>
+
+<section class="card" id="detailCard" style="display:none"><div id="detailPelanggan"></div></section>
+
+<section class="card" id="notaCard" style="display:none"><h2>Nota laundry</h2><pre class="laporan" id="notaTeks"></pre>
+<button onclick="sewanCetak('Nota Laundry Kiloan')">Cetak nota</button>
+<button class="alt" onclick="kirimNotaWa()">Kirim nota WA</button>
+<button class="alt" onclick="cetakNotaBluetooth()">Cetak nota Bluetooth</button>
+</section>
+
+<section class="card" id="tarifCard"><h2>Tarif layanan</h2>
+<div id="daftarTarif"></div>
+<h3 id="formTarifJudul">Tambah layanan</h3>
+<label>Nama layanan <input id="tNama" type="text" placeholder="Mis. Selimut, Sepatu, Cuci + setrika"></label>
+<div class="row">
+<div><label>Jenis <select id="tJenis"><option value="kiloan">Kiloan (per kg)</option><option value="satuan">Satuan (per pcs)</option></select></label></div>
+<div><label>Harga (Rp) <input id="tHarga" type="number" min="0" step="500" inputmode="numeric" placeholder="Mis. 7000"></label></div>
+</div>
+<button onclick="simpanTarif()" id="btnSimpanTarif">Tambah layanan</button>
+<button class="alt" id="btnBatalEditTarif" style="display:none" onclick="batalEditTarif()">Batal edit</button>
+<h3>Pengaturan usaha</h3>
+<label>Nama usaha laundry <input id="uNama" type="text" placeholder="Mis. Laundry Sewan"></label>
+<div class="row">
+<div><label>Jam buka <input id="uJamBuka" type="text" placeholder="Mis. 08.00–20.00"></label></div>
+<div><label>Biaya kilat bawaan (Rp) <input id="uBiayaKilat" type="number" min="0" step="500" inputmode="numeric"></label></div>
+</div>
+<label>Biaya antar-jemput bawaan (Rp) <input id="uBiayaAntar" type="number" min="0" step="500" inputmode="numeric"></label>
+<button onclick="simpanUsaha()">Simpan pengaturan usaha</button>
+</section>
+
+<section class="card" id="printerCard"><h2>Printer nota Bluetooth</h2>
+<p class="muted" id="btStatusTeks">Memeriksa printer…</p>
+<div id="btDaftarPrinter"></div>
+<div class="row">
+<div><label>Kertas <select id="btKertas"><option value="58">58 mm</option><option value="80">80 mm</option></select></label></div>
+</div>
+<button onclick="btHubungkan()">Hubungkan printer Bluetooth</button>
+<button class="alt" onclick="btSegarkan(true)">Perbarui daftar</button>
+<button class="alt" onclick="btTes()">Tes cetak</button>
+<button class="alt" onclick="btPutuskan()">Putuskan</button>
+<p class="muted" id="btPesan"></p>
+</section>
+
+<section class="card" id="laporanCard"><h2>Laporan otomatis</h2>
+<p class="muted">Terbentuk sendiri dari order tercatat, tidak perlu dibuat manual. Pengiriman WhatsApp tetap perlu ketuk Kirim.</p>
+<pre class="laporan" id="laporanTeks"></pre>
+<button onclick="kirimLaporanWa()">Kirim laporan ke WhatsApp</button>
+<button class="alt" onclick="salinLaporan()">Salin laporan</button>
+<button class="alt" onclick="unduhCsv()">Unduh rekap CSV</button>
+<button class="alt" onclick="sewanCetak('Laporan Laundry Kiloan')">Cetak laporan</button>
+</section>
+
+<section class="card">
+<button class="alt" onclick="hapusContoh()">Hapus data contoh saja</button>
+<button class="danger" onclick="resetData()">Hapus semua data di HP ini</button>
+<p class="muted">Daftar untuk trial 7 hari lewat kartu Akun di atas. Setelah login, data tersinkron antar HP dengan akun yang sama. Hari ke-8 aplikasi menjadi mode lihat saja sampai aktivasi Rp29.000/bulan via WhatsApp, data tidak dihapus. Tersedia juga versi APK dari katalog SewanApp Store.</p>
+</section>
 </main>
+<div id="lightbox" onclick="this.style.display='none'"><img id="lightboxImg" alt="Foto cucian"><button class="alt">Tutup foto</button></div>
 <script>
 const KEY='sewanapp-laundry-v1',STATUS=['Diterima','Dicuci','Disetrika','Siap diambil','Sudah diambil'];
-let db;try{db=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){db=null}db=db&&Array.isArray(db.order)?db:{order:[{id:1,nama:'Contoh: Bu Ani',kg:3,tarif:7000,layanan:'Cuci + setrika',status:0,bayar:'belum',waktu:new Date().toISOString()}]};
 const rp=n=>'Rp'+Math.round(n||0).toLocaleString('id-ID');
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const el=id=>document.getElementById(id);
+const hariIniStr=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())};
+function tarifBawaan(){return[
+ {id:1,nama:'Cuci + setrika',jenis:'kiloan',harga:7000},
+ {id:2,nama:'Cuci kering',jenis:'kiloan',harga:5000},
+ {id:3,nama:'Setrika saja',jenis:'kiloan',harga:4000},
+ {id:4,nama:'Selimut',jenis:'satuan',harga:15000},
+ {id:5,nama:'Sepatu',jenis:'satuan',harga:20000},
+ {id:6,nama:'Tas',jenis:'satuan',harga:15000},
+ {id:7,nama:'Boneka',jenis:'satuan',harga:10000}]}
+function orderContoh(){const kini=new Date(),kemarin=new Date(Date.now()-864e5),besok=new Date(Date.now()+864e5);
+ const tgl=d=>d.toISOString().slice(0,10);
+ return[
+ {id:101,nota:buatNota(kemarin,1),nama:'Contoh: Bu Ani',wa:'',layanan:'Cuci + setrika',jenis:'kiloan',jumlah:3,harga:7000,kilat:false,biayaKilat:0,antar:false,biayaAntar:0,alamat:'',jadwalAntar:'',total:21000,dibayar:10000,status:3,waktu:kemarin.toISOString(),estimasi:tgl(kini),foto:'',catatan:'',contoh:true},
+ {id:102,nota:buatNota(kini,1),nama:'Contoh: Pak Budi',wa:'',layanan:'Selimut',jenis:'satuan',jumlah:2,harga:15000,kilat:true,biayaKilat:10000,antar:false,biayaAntar:0,alamat:'',jadwalAntar:'',total:40000,dibayar:40000,status:1,waktu:kini.toISOString(),estimasi:tgl(besok),foto:'',catatan:'',contoh:true}]}
+function buatNota(tanggal,urut){const d=tanggal instanceof Date?tanggal:new Date(tanggal),p=n=>String(n).padStart(2,'0');
+ return 'LD-'+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'-'+String(urut).padStart(4,'0')}
+function migrasi(d){
+ if(!d||typeof d!=='object')d={};
+ if(!Array.isArray(d.tarif)||!d.tarif.length)d.tarif=tarifBawaan();
+ if(!d.usaha||typeof d.usaha!=='object')d.usaha={nama:'',jamBuka:'08.00–20.00',biayaKilat:10000,biayaAntar:5000};
+ if(d.usaha.biayaKilat==null)d.usaha.biayaKilat=10000;
+ if(d.usaha.biayaAntar==null)d.usaha.biayaAntar=5000;
+ if(!d.usaha.jamBuka)d.usaha.jamBuka='08.00–20.00';
+ if(!Array.isArray(d.order))d.order=orderContoh();
+ const hitungNota={};
+ d.order=d.order.map((o,i)=>{
+  const waktu=o.waktu||new Date().toISOString();
+  const jumlah=o.jumlah!=null?+o.jumlah:(+o.kg||0);
+  const harga=o.harga!=null?+o.harga:(+o.tarif||0);
+  const biayaKilat=+o.biayaKilat||0,biayaAntar=+o.biayaAntar||0;
+  const total=o.total!=null?+o.total:Math.round(jumlah*harga)+biayaKilat+biayaAntar;
+  let dibayar=o.dibayar!=null?+o.dibayar:(o.bayar==='lunas'?total:0);
+  if(dibayar>total)dibayar=total;
+  let nota=o.nota;
+  if(!nota){const kunci=String(waktu).slice(0,10);hitungNota[kunci]=(hitungNota[kunci]||0)+1;nota=buatNota(waktu,hitungNota[kunci])}
+  return{id:o.id||Date.now()+i,nota,nama:o.nama||'',wa:String(o.wa||'').replace(/\D/g,''),
+   layanan:o.layanan||'Cuci + setrika',jenis:o.jenis==='satuan'?'satuan':'kiloan',jumlah,harga,
+   kilat:!!o.kilat||biayaKilat>0,biayaKilat,antar:!!o.antar||biayaAntar>0,biayaAntar,
+   alamat:o.alamat||'',jadwalAntar:o.jadwalAntar||'',total,dibayar,
+   status:Math.min(4,Math.max(0,+o.status||0)),waktu,estimasi:o.estimasi||'',foto:o.foto||'',catatan:o.catatan||'',contoh:!!o.contoh}});
+ return d}
+let db;try{db=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){db=null}
+db=migrasi(db);
+let editOrderId=null,editTarifId=null,fotoForm='',detailKunci=null,notaOrderId=null;
 function simpan(){localStorage.setItem(KEY,JSON.stringify(db));render();if(window.SewanSync)SewanSync.push()}
-function tambah(){const n=nama.value.trim(),k=+kg.value,t=+tarif.value;if(!n||k<=0||t<=0)return sewanAlert('Isi nama, berat, dan tarif per kg.');
- if(editId!=null){const o=db.order.find(x=>x.id===editId);if(o){Object.assign(o,{nama:n,kg:k,tarif:t,layanan:layanan.value,bayar:bayar.value,wa:wa.value.replace(/\D/g,''),estimasi:estimasi.value});delete o.contoh}editId=null;document.querySelector('button[onclick="tambah()"]').textContent='Simpan order';}else db.order.unshift({id:Date.now(),nama:n,kg:k,tarif:t,layanan:layanan.value,status:0,bayar:bayar.value,wa:wa.value.replace(/\D/g,''),estimasi:estimasi.value,waktu:new Date().toISOString()});
- nama.value=kg.value=wa.value=estimasi.value='';bayar.value='belum';simpan()}
-let editId=null;
-function editOrder(id){const o=db.order.find(x=>x.id===id);if(!o)return;editId=id;nama.value=o.nama;kg.value=o.kg;tarif.value=o.tarif;layanan.value=o.layanan;bayar.value=o.bayar;wa.value=o.wa||'';estimasi.value=o.estimasi||'';document.querySelector('button[onclick="tambah()"]').textContent='Simpan perubahan';nama.scrollIntoView({behavior:'smooth'})}
-function hapusContoh(){if(!db.order.some(o=>o.contoh||/^Contoh:/.test(o.nama)))return sewanAlert('Data contoh sudah tidak ada.');sewanConfirm('Hapus data contoh saja?',()=>{db.order=db.order.filter(o=>!(o.contoh||/^Contoh:/.test(o.nama)));simpan()})}
-function kabariWa(id){const o=db.order.find(x=>x.id===id);if(!o)return;const nomor=(o.wa||'').replace(/\D/g,'');const teks='Halo '+o.nama+', laundry Anda ('+o.layanan+', '+o.kg+' kg) statusnya: '+STATUS[o.status]+'. Total '+rp(o.kg*o.tarif)+' ('+(o.bayar==='lunas'?'sudah bayar':'belum bayar')+'). Terima kasih.';window.open('https://wa.me/'+(nomor?(nomor.startsWith('0')?'62'+nomor.slice(1):nomor):'')+'?text='+encodeURIComponent(teks),'_blank')}
-function maju(id){const o=db.order.find(x=>x.id===id);if(o&&o.status<4)o.status++;simpan()}
-function mundur(id){const o=db.order.find(x=>x.id===id);if(o&&o.status>0)o.status--;simpan()}
-function ubahBayar(id){const o=db.order.find(x=>x.id===id);if(o)o.bayar=o.bayar==='lunas'?'belum':'lunas';simpan()}
-function hapus(id){sewanConfirm('Hapus order ini?',()=>{db.order=db.order.filter(o=>o.id!==id);simpan()})}
-function resetData(){sewanConfirm('Hapus SEMUA data Laundry Kiloan? Bila sudah login, data kosong ini juga tersinkron ke akunmu.',()=>{db={order:[]};simpan()})}
+function keBagian(id){const e=el(id);if(e)e.scrollIntoView({behavior:'smooth'})}
+function sisa(o){return Math.max(0,(o.total||0)-(o.dibayar||0))}
+function statusBayar(o){return sisa(o)<=0?'Lunas':(o.dibayar>0?'Bayar sebagian':'Belum bayar')}
+function terlambat(o){return o.status<4&&o.estimasi&&o.estimasi<hariIniStr()}
+function satuan(o){return o.jenis==='satuan'?'pcs':'kg'}
+function nomorWa(n){n=String(n||'').replace(/\D/g,'');if(!n)return'';if(n.startsWith('0'))return'62'+n.slice(1);if(n.startsWith('8'))return'62'+n;return n}
+function bukaWa(nomor,teks){window.open('https://wa.me/'+nomorWa(nomor)+'?text='+encodeURIComponent(teks),'_blank')}
+function notaBerikutnya(){const hari=hariIniStr().replace(/-/g,'');
+ const urut=db.order.filter(o=>String(o.nota||'').startsWith('LD-'+hari+'-')).length+1;
+ return buatNota(new Date(),urut)}
+/* === Form order === */
+function layananBerubah(){const t=db.tarif.find(x=>String(x.id)===el('oLayanan').value);
+ if(t){el('oHarga').value=t.harga;el('labelJumlah').firstChild.textContent=t.jenis==='satuan'?'Jumlah (pcs) ':'Berat (kg) '}
+ pratinjauTotal()}
+function kilatBerubah(){el('kilatBox').style.display=el('oKilat').checked?'':'none';
+ if(el('oKilat').checked&&!+el('oBiayaKilat').value)el('oBiayaKilat').value=db.usaha.biayaKilat||0;pratinjauTotal()}
+function antarBerubah(){el('antarBox').style.display=el('oAntar').checked?'':'none';
+ if(el('oAntar').checked&&!+el('oBiayaAntar').value)el('oBiayaAntar').value=db.usaha.biayaAntar||0;pratinjauTotal()}
+function hitungForm(){const jumlah=+el('oJumlah').value||0,harga=+el('oHarga').value||0;
+ const subtotal=Math.round(jumlah*harga);
+ const kilat=el('oKilat').checked?(+el('oBiayaKilat').value||0):0;
+ const antar=el('oAntar').checked?(+el('oBiayaAntar').value||0):0;
+ const total=subtotal+kilat+antar,dibayar=Math.min(total,+el('oDibayar').value||0);
+ return{subtotal,kilat,antar,total,dibayar,sisa:total-dibayar}}
+function pratinjauTotal(){const h=hitungForm();
+ el('pratinjauTotal').textContent='Total '+rp(h.total)+(h.sisa>0?' · sisa bayar '+rp(h.sisa):' · lunas')}
+function tampilFotoForm(){const ada=!!fotoForm;
+ el('pratinjauFoto').innerHTML=ada?'<img class="fotoCucian" src="'+fotoForm+'" alt="Pratinjau foto cucian masuk" onclick="lihatFoto(this.src)"><p class="muted">Foto cucian masuk tersimpan bersama order. Ketuk foto untuk memperbesar.</p>':'<p class="muted">Belum ada foto cucian dipilih.</p>';
+ el('btnFotoCucian').textContent=ada?'Ganti foto cucian masuk':'Pilih foto cucian masuk';
+ el('btnHapusFoto').style.display=ada?'':'none'}
+function pilihFotoCucian(input){const f=input.files&&input.files[0];if(!f)return;
+ const r=new FileReader();r.onload=()=>{const img=new Image();
+  img.onload=()=>{const maks=720,skala=Math.min(1,maks/Math.max(img.width,img.height)),c=document.createElement('canvas');
+   c.width=Math.max(1,Math.round(img.width*skala));c.height=Math.max(1,Math.round(img.height*skala));
+   c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+   fotoForm=c.toDataURL('image/jpeg',0.8);tampilFotoForm()};
+  img.onerror=()=>sewanAlert('Foto cucian tidak bisa dibaca. Coba foto lain.');img.src=r.result};
+ r.readAsDataURL(f)}
+function hapusFotoForm(){fotoForm='';el('oFotoFile').value='';tampilFotoForm()}
+function lihatFoto(src){el('lightboxImg').src=src;el('lightbox').style.display='flex'}
+function kosongkanFormOrder(){['oNama','oWa','oJumlah','oEstimasi','oAlamat','oJadwalAntar','oDibayar','oCatatan'].forEach(id=>el(id).value='');
+ el('oKilat').checked=false;el('oAntar').checked=false;el('oBiayaKilat').value='';el('oBiayaAntar').value='';
+ kilatBerubah();antarBerubah();hapusFotoForm();layananBerubah()}
+function simpanOrder(){const nama=el('oNama').value.trim(),jumlah=+el('oJumlah').value,harga=+el('oHarga').value;
+ const t=db.tarif.find(x=>String(x.id)===el('oLayanan').value);
+ if(!nama)return sewanAlert('Isi nama pelanggan dulu.');
+ if(!t)return sewanAlert('Pilih layanan dulu. Tambah layanan di bagian Tarif layanan bila belum ada.');
+ if(!(jumlah>0))return sewanAlert(t.jenis==='satuan'?'Isi jumlah pcs cucian.':'Isi berat cucian dalam kg.');
+ if(!(harga>0))return sewanAlert('Isi harga layanan. Atur tarifnya di bagian Tarif layanan.');
+ if(el('oAntar').checked&&!el('oAlamat').value.trim())return sewanAlert('Isi alamat antar untuk layanan antar-jemput.');
+ const h=hitungForm();
+ const data={nama,wa:el('oWa').value.replace(/\D/g,''),layanan:t.nama,jenis:t.jenis,jumlah,harga,
+  kilat:el('oKilat').checked,biayaKilat:h.kilat,antar:el('oAntar').checked,biayaAntar:h.antar,
+  alamat:el('oAlamat').value.trim(),jadwalAntar:el('oJadwalAntar').value,total:h.total,dibayar:h.dibayar,
+  estimasi:el('oEstimasi').value,foto:fotoForm,catatan:el('oCatatan').value.trim()};
+ if(editOrderId!=null){const o=db.order.find(x=>x.id===editOrderId);
+  if(o){Object.assign(o,data);delete o.contoh}
+  editOrderId=null;el('formOrderJudul').textContent='Order baru';el('btnSimpanOrder').textContent='Simpan order';el('btnBatalEditOrder').style.display='none';
+ }else{
+  db.order.unshift(Object.assign({id:Date.now(),nota:notaBerikutnya(),status:0,waktu:new Date().toISOString()},data));
+ }
+ kosongkanFormOrder();simpan();
+ sewanAlert('Order tersimpan. Nomor nota otomatis dibuat, lihat di daftar order.')}
+function editOrder(id){const o=db.order.find(x=>x.id===id);if(!o)return;editOrderId=id;
+ el('oNama').value=o.nama;el('oWa').value=o.wa||'';
+ const t=db.tarif.find(x=>x.nama===o.layanan);if(t)el('oLayanan').value=String(t.id);
+ el('oJumlah').value=o.jumlah;el('oHarga').value=o.harga;el('oEstimasi').value=o.estimasi||'';
+ el('oKilat').checked=!!o.kilat;el('oBiayaKilat').value=o.biayaKilat||'';
+ el('oAntar').checked=!!o.antar;el('oBiayaAntar').value=o.biayaAntar||'';
+ el('oAlamat').value=o.alamat||'';el('oJadwalAntar').value=o.jadwalAntar||'';
+ el('oDibayar').value=o.dibayar||'';el('oCatatan').value=o.catatan||'';
+ fotoForm=o.foto||'';tampilFotoForm();kilatBerubah();antarBerubah();pratinjauTotal();
+ el('formOrderJudul').textContent='Edit order '+o.nota;el('btnSimpanOrder').textContent='Simpan perubahan';
+ el('btnBatalEditOrder').style.display='';keBagian('orderCard')}
+function batalEditOrder(){editOrderId=null;el('formOrderJudul').textContent='Order baru';
+ el('btnSimpanOrder').textContent='Simpan order';el('btnBatalEditOrder').style.display='none';kosongkanFormOrder()}
+function maju(id){const o=db.order.find(x=>x.id===id);if(o&&o.status<4){o.status++;simpan()}}
+function mundur(id){const o=db.order.find(x=>x.id===id);if(o&&o.status>0){o.status--;simpan()}}
+function tandaiLunas(id){const o=db.order.find(x=>x.id===id);if(!o)return;
+ if(sisa(o)<=0)return sewanAlert('Order '+o.nota+' sudah lunas.');
+ o.dibayar=o.total;simpan();sewanAlert('Order '+o.nota+' ditandai lunas.')}
+function bayarSebagian(id){const o=db.order.find(x=>x.id===id);if(!o)return;
+ if(sisa(o)<=0)return sewanAlert('Order '+o.nota+' sudah lunas, tidak ada sisa bayar.');
+ sewanPrompt('Sisa bayar order '+o.nota+' adalah '+rp(sisa(o))+'. Masukkan jumlah pembayaran (Rp):',function(nilai){
+  const jumlah=+String(nilai).replace(/\D/g,'');
+  if(!(jumlah>0))return sewanAlert('Jumlah pembayaran tidak valid.');
+  o.dibayar=Math.min(o.total,(o.dibayar||0)+jumlah);simpan();
+  sewanAlert('Pembayaran '+rp(jumlah)+' tercatat. Sisa bayar sekarang '+rp(sisa(o))+'.')})}
+function hapusOrder(id){const o=db.order.find(x=>x.id===id);if(!o)return;
+ sewanConfirm('Hapus order '+o.nota+' atas nama '+o.nama+'?',()=>{db.order=db.order.filter(x=>x.id!==id);simpan()})}
+/* === WhatsApp === */
+function teksNota(o){const usaha=db.usaha.nama||'Laundry Kiloan';
+ const baris=['*NOTA '+usaha+'*','No. nota: '+o.nota,'Pelanggan: '+o.nama,
+  'Layanan: '+o.layanan+' '+o.jumlah+' '+satuan(o)+' x '+rp(o.harga)+' = '+rp(Math.round(o.jumlah*o.harga))];
+ if(o.biayaKilat)baris.push('Kilat: '+rp(o.biayaKilat));
+ if(o.biayaAntar)baris.push('Antar-jemput: '+rp(o.biayaAntar));
+ baris.push('Total: '+rp(o.total),'Sudah dibayar: '+rp(o.dibayar),'Sisa bayar: '+rp(sisa(o)),
+  'Status: '+STATUS[o.status]+(terlambat(o)?' (terlambat)':''));
+ if(o.estimasi)baris.push('Estimasi selesai: '+o.estimasi);
+ if(o.antar&&o.alamat)baris.push('Alamat antar: '+o.alamat+(o.jadwalAntar?' · jadwal '+o.jadwalAntar.replace('T',' '):''));
+ baris.push('Jam buka: '+(db.usaha.jamBuka||'08.00–20.00'),'Terima kasih.');
+ return baris.join('\n')}
+function kabariSiapWa(id){const o=db.order.find(x=>x.id===id);if(!o)return;
+ const usaha=db.usaha.nama||'Laundry Kiloan';
+ const teks='Halo '+o.nama+', cucian Anda di '+usaha+' sudah siap diambil.\n'+
+  'No. nota: '+o.nota+'\nTotal: '+rp(o.total)+'\nSisa bayar: '+rp(sisa(o))+
+  '\nJam buka: '+(db.usaha.jamBuka||'08.00–20.00')+'\nTerima kasih.';
+ bukaWa(o.wa,teks)}
+function ingatkanBayarWa(id){const o=db.order.find(x=>x.id===id);if(!o)return;
+ if(sisa(o)<=0)return sewanAlert('Order '+o.nota+' sudah lunas, tidak perlu diingatkan.');
+ bukaWa(o.wa,'Halo '+o.nama+', pengingat pembayaran laundry no. nota '+o.nota+
+  ' sebesar '+rp(sisa(o))+' dari total '+rp(o.total)+'. Status cucian: '+STATUS[o.status]+'. Terima kasih.')}
+function tampilNota(id){const o=db.order.find(x=>x.id===id);if(!o)return;notaOrderId=id;
+ el('notaTeks').textContent=teksNota(o);el('notaCard').style.display='';keBagian('notaCard')}
+function kirimNotaWa(){const o=db.order.find(x=>x.id===notaOrderId);
+ if(!o)return sewanAlert('Pilih nota dulu dari daftar order, ketuk Nota.');
+ bukaWa(o.wa,teksNota(o))}
+/* === Pelanggan === */
+function kunciPelanggan(o){return (o.nama||'').trim().toLowerCase()+'|'+(o.wa||'')}
+function daftarPelangganData(){const peta={};
+ db.order.forEach(o=>{const k=kunciPelanggan(o);
+  if(!peta[k])peta[k]={kunci:k,nama:o.nama,wa:o.wa,order:[],total:0,sisa:0};
+  peta[k].order.push(o);peta[k].total+=o.total||0;peta[k].sisa+=sisa(o)});
+ return Object.values(peta).sort((a,b)=>a.nama.localeCompare(b.nama))}
+function bukaPelanggan(kunci){detailKunci=kunci;render();keBagian('detailCard')}
+function tutupPelanggan(){detailKunci=null;render();keBagian('pelangganCard')}
+/* === Tarif & usaha === */
+function simpanTarif(){const nama=el('tNama').value.trim(),harga=+el('tHarga').value,jenis=el('tJenis').value;
+ if(!nama)return sewanAlert('Isi nama layanan dulu.');
+ if(!(harga>0))return sewanAlert('Isi harga layanan.');
+ if(editTarifId!=null){const t=db.tarif.find(x=>x.id===editTarifId);if(t)Object.assign(t,{nama,jenis,harga});
+  editTarifId=null;el('formTarifJudul').textContent='Tambah layanan';el('btnSimpanTarif').textContent='Tambah layanan';el('btnBatalEditTarif').style.display='none';
+ }else db.tarif.push({id:Date.now(),nama,jenis,harga});
+ el('tNama').value='';el('tHarga').value='';simpan()}
+function editTarif(id){const t=db.tarif.find(x=>x.id===id);if(!t)return;editTarifId=id;
+ el('tNama').value=t.nama;el('tJenis').value=t.jenis;el('tHarga').value=t.harga;
+ el('formTarifJudul').textContent='Edit layanan '+t.nama;el('btnSimpanTarif').textContent='Simpan perubahan';
+ el('btnBatalEditTarif').style.display='';keBagian('tarifCard')}
+function batalEditTarif(){editTarifId=null;el('tNama').value='';el('tHarga').value='';
+ el('formTarifJudul').textContent='Tambah layanan';el('btnSimpanTarif').textContent='Tambah layanan';el('btnBatalEditTarif').style.display='none'}
+function hapusTarif(id){const t=db.tarif.find(x=>x.id===id);if(!t)return;
+ if(db.tarif.length<=1)return sewanAlert('Minimal harus ada satu layanan.');
+ sewanConfirm('Hapus layanan '+t.nama+'? Order lama tetap tersimpan.',()=>{
+  db.tarif=db.tarif.filter(x=>x.id!==id);simpan()})}
+function simpanUsaha(){db.usaha.nama=el('uNama').value.trim();
+ db.usaha.jamBuka=el('uJamBuka').value.trim()||'08.00–20.00';
+ db.usaha.biayaKilat=+el('uBiayaKilat').value||0;
+ db.usaha.biayaAntar=+el('uBiayaAntar').value||0;
+ simpan();sewanAlert('Pengaturan usaha tersimpan.')}
+/* === Laporan === */
+function laporanData(){const hari=hariIniStr();
+ const hariIni=db.order.filter(o=>String(o.waktu).slice(0,10)===hari);
+ const siap=db.order.filter(o=>o.status===3);
+ const lambat=db.order.filter(terlambat);
+ const belum=db.order.filter(o=>sisa(o)>0);
+ const omzetHariIni=hariIni.reduce((s,o)=>s+(o.total||0),0);
+ const omzetBulanIni=db.order.filter(o=>String(o.waktu).slice(0,7)===hari.slice(0,7)).reduce((s,o)=>s+(o.total||0),0);
+ const pelanggan=daftarPelangganData().sort((a,b)=>b.total-a.total);
+ return{hari,hariIni,siap,lambat,belum,omzetHariIni,omzetBulanIni,pelanggan}}
+function teksLaporan(){const L=laporanData(),usaha=db.usaha.nama||'Laundry Kiloan';
+ const baris=['*Laporan '+usaha+' — '+L.hari+'*',
+  'Order hari ini: '+L.hariIni.length+' order, omzet '+rp(L.omzetHariIni),
+  'Omzet bulan ini: '+rp(L.omzetBulanIni),
+  'Siap diambil: '+L.siap.length+(L.siap.length?' ('+L.siap.map(o=>o.nama+' '+o.nota).join(', ')+')':''),
+  'Terlambat: '+L.lambat.length+(L.lambat.length?' ('+L.lambat.map(o=>o.nama+' '+o.nota).join(', ')+')':''),
+  'Belum lunas: '+L.belum.length+' order, sisa '+rp(L.belum.reduce((s,o)=>s+sisa(o),0))];
+ if(L.pelanggan.length)baris.push('Pelanggan terlaris: '+L.pelanggan.slice(0,3).map(p=>p.nama+' ('+rp(p.total)+')').join(', '));
+ return baris.join('\n')}
+function kirimLaporanWa(){if(!db.order.length)return sewanAlert('Belum ada order, laporan masih kosong. Tambah order dulu.');
+ bukaWa('',teksLaporan())}
+function salinLaporan(){const teks=teksLaporan();
+ if(navigator.clipboard&&navigator.clipboard.writeText)
+  navigator.clipboard.writeText(teks).then(()=>sewanAlert('Laporan disalin. Tempel di WhatsApp atau aplikasi lain.'),
+   ()=>sewanAlert('Salin laporan ini:\n\n'+teks));
+ else sewanAlert('Salin laporan ini:\n\n'+teks)}
+function unduhCsv(){if(!db.order.length)return sewanAlert('Belum ada order untuk diunduh. Tambah order dulu.');
+ const rows=[['No Nota','Nama','WhatsApp','Layanan','Jenis','Jumlah','Harga','Kilat','AntarJemput','Total','Dibayar','Sisa','Status','Terlambat','Estimasi','Alamat','JadwalAntar','Waktu']];
+ db.order.forEach(o=>rows.push([o.nota,o.nama,o.wa,o.layanan,o.jenis,o.jumlah,o.harga,o.biayaKilat||0,o.biayaAntar||0,o.total,o.dibayar,sisa(o),STATUS[o.status],terlambat(o)?'Ya':'Tidak',o.estimasi||'',o.alamat||'',o.jadwalAntar||'',new Date(o.waktu).toLocaleString('id-ID')]));
+ const csv=rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(';')).join('\n');
+ sewanUnduhCsv(csv,'rekap-laundry.csv','Rekap Laundry Kiloan')}
+function hapusContoh(){if(!db.order.some(o=>o.contoh))return sewanAlert('Data contoh sudah tidak ada.');
+ sewanConfirm('Hapus data contoh saja?',()=>{db.order=db.order.filter(o=>!o.contoh);simpan()})}
+function resetData(){sewanConfirm('Hapus SEMUA data Laundry Kiloan? Bila sudah login, data kosong ini juga tersinkron ke akunmu.',()=>{
+ db={tarif:tarifBawaan(),usaha:{nama:'',jamBuka:'08.00–20.00',biayaKilat:10000,biayaAntar:5000},order:[]};
+ detailKunci=null;simpan()})}
+/* === Printer Bluetooth (jembatan SewanAndroid yang sama dengan Kasir) === */
+let btPilihan={alamat:'',nama:''};
+function btAda(){return !!(window.SewanAndroid&&typeof SewanAndroid.btStatus==='function'&&typeof SewanAndroid.btCetak==='function')}
+function btPesan(p){el('btPesan').textContent=p||''}
+function btBaca(){if(!btAda())return null;
+ try{const m=SewanAndroid.btStatus(),st=typeof m==='string'?JSON.parse(m):m;
+  if(!st||typeof st!=='object')return null;
+  st.printer=Array.isArray(st.printer)?st.printer.filter(p=>p&&(p.alamat||p.nama)):[];return st}catch(e){return null}}
+function btSegarkan(beriPesan){const st=btBaca();
+ if(!window.SewanAndroid){el('btStatusTeks').textContent='Printer Bluetooth hanya bisa dipakai dari aplikasi APK SewanApp Store. Di browser, pakai Cetak nota atau Kirim nota WA.';
+  el('btDaftarPrinter').innerHTML='';if(beriPesan)btPesan('Buka aplikasi APK Laundry Kiloan untuk memakai printer Bluetooth.');return null}
+ if(!st){el('btStatusTeks').textContent='Aplikasi APK perlu diperbarui supaya bisa memakai printer Bluetooth.';
+  if(beriPesan)btPesan('Perbarui APK dulu, atau pakai Cetak nota / Kirim nota WA.');return null}
+ const terhubung=st.terhubung&&(typeof st.terhubung==='object'?st.terhubung.nama:st.terhubung);
+ el('btStatusTeks').textContent=terhubung?('Terhubung ke printer '+terhubung+'.'):
+  (st.printer.length?'Belum terhubung. Pilih printer di bawah, lalu ketuk Hubungkan printer Bluetooth.':
+   'Belum ada printer terpasang. Pasangkan printer dulu di Pengaturan Bluetooth HP, lalu ketuk Perbarui daftar.');
+ el('btDaftarPrinter').innerHTML=st.printer.map(p=>
+  '<button type="button" class="alt" onclick="btPilih(\''+esc(p.alamat)+'\',\''+esc(p.nama||'Printer Bluetooth')+'\')">'+
+  esc(p.nama||'Printer Bluetooth')+(btPilihan.alamat===p.alamat?' ✓ dipilih':'')+'</button>').join('');
+ if(beriPesan)btPesan('Daftar printer diperbarui.');
+ return st}
+function btPilih(alamat,nama){btPilihan={alamat,nama};btSegarkan();btPesan('Printer '+nama+' dipilih. Ketuk Hubungkan printer Bluetooth.')}
+window.__btHasil=function(ok,pesan){btPesan(pesan||(ok?'Berhasil.':'Gagal.'));btSegarkan()};
+function btHubungkan(){if(!btAda())return sewanAlert('Printer Bluetooth hanya bisa dipakai dari aplikasi APK SewanApp Store. Di browser, pakai Cetak nota atau Kirim nota WA.');
+ const st=btSegarkan();
+ if(st&&st.izin===false&&SewanAndroid.btMintaIzin){try{SewanAndroid.btMintaIzin()}catch(e){}
+  return btPesan('Izinkan Bluetooth dulu, lalu ketuk Hubungkan lagi.')}
+ const tujuan=btPilihan.alamat||(st&&st.printer[0]&&st.printer[0].alamat);
+ if(!tujuan)return sewanAlert('Belum ada printer terpasang. Pasangkan printer dulu di Pengaturan Bluetooth HP, lalu ketuk Perbarui daftar.');
+ btPesan('Menghubungkan ke printer…');
+ try{SewanAndroid.btHubungkan(tujuan)}catch(e){btPesan('Gagal menghubungkan ke printer. Pastikan printer menyala, lalu coba lagi.')}}
+function btPutuskan(){if(!btAda())return sewanAlert('Printer Bluetooth hanya bisa dipakai dari aplikasi APK SewanApp Store.');
+ try{SewanAndroid.btPutuskan()}catch(e){}
+ setTimeout(()=>btSegarkan(),800);btPesan('Printer diputuskan.')}
+function btBytes(baris){const cols=el('btKertas').value==='80'?48:32;const b=[];
+ const tulis=s=>{String(s).split('').forEach(c=>b.push(c.charCodeAt(0)&127))};
+ const bersih=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^\x20-\x7E]/g,'?');
+ b.push(0x1B,0x40,0x1B,0x61,1,0x1B,0x45,1);
+ baris.forEach((l,i)=>{if(i===1){b.push(0x1B,0x45,0,0x1B,0x61,0)}
+  let teks=bersih(l).replace(/\*/g,'');
+  while(teks.length>cols){tulis(teks.slice(0,cols));b.push(10);teks=teks.slice(cols)}
+  tulis(teks);b.push(10)});
+ b.push(10,10,10,0x1D,0x56,0x00);
+ let bin='';b.forEach(x=>bin+=String.fromCharCode(x));return btoa(bin)}
+function btKirim(baris){if(!btAda())return sewanAlert('Printer Bluetooth hanya bisa dipakai dari aplikasi APK SewanApp Store. Di browser, pakai Cetak nota atau Kirim nota WA.');
+ const st=btSegarkan();
+ if(!st||!st.terhubung)return sewanAlert('Printer belum terhubung. Ketuk Hubungkan printer Bluetooth dulu.');
+ try{const hasil=SewanAndroid.btCetak(btBytes(baris));
+  if(hasil===false)return btPesan('Printer menolak cetakan. Periksa kertas dan koneksi printer.');
+  btPesan('Nota dikirim ke printer.')}catch(e){btPesan('Gagal mengirim ke printer. Pastikan printer terhubung, lalu coba lagi.')}}
+function btTes(){btKirim([(db.usaha.nama||'Laundry Kiloan'),'Tes cetak printer nota','Printer siap dipakai.'])}
+function cetakNotaBluetooth(){const o=db.order.find(x=>x.id===notaOrderId);
+ if(!o)return sewanAlert('Pilih nota dulu dari daftar order, ketuk Nota.');
+ btKirim(teksNota(o).split('\n'))}
+/* === Render === */
+function kartuOrder(o){
+ return '<div class="item"><b>'+esc(o.nama)+'</b> <span class="badge">'+STATUS[o.status]+'</span>'+
+ (terlambat(o)?'<span class="badge bad">Terlambat</span>':'')+
+ '<span class="badge '+(sisa(o)<=0?'':'warn')+'">'+statusBayar(o)+'</span><br>'+
+ '<span class="muted">Nota '+esc(o.nota)+' · '+esc(o.layanan)+' · '+o.jumlah+' '+satuan(o)+' x '+rp(o.harga)+
+ (o.biayaKilat?' · kilat '+rp(o.biayaKilat):'')+(o.biayaAntar?' · antar-jemput '+rp(o.biayaAntar):'')+
+ (o.estimasi?' · estimasi '+esc(o.estimasi):'')+(o.antar&&o.alamat?' · antar ke '+esc(o.alamat):'')+'</span><br>'+
+ '<b>'+rp(o.total)+'</b>'+(sisa(o)>0?' <span class="muted">sisa bayar '+rp(sisa(o))+'</span>':'')+'<br>'+
+ (o.foto?'<img class="fotoCucian" src="'+o.foto+'" alt="Foto cucian masuk '+esc(o.nama)+'" onclick="lihatFoto(this.src)">'+
+  '<button class="alt" onclick="simpanFotoOrder('+o.id+')">Simpan foto ke HP</button>':'')+
+ (o.status<4?'<button onclick="maju('+o.id+')">Lanjut: '+STATUS[o.status+1]+'</button>':'')+
+ (o.status>0?'<button class="alt" onclick="mundur('+o.id+')">Mundur: '+STATUS[o.status-1]+'</button>':'')+
+ (sisa(o)>0?'<button class="alt" onclick="bayarSebagian('+o.id+')">Bayar sebagian</button><button class="alt" onclick="tandaiLunas('+o.id+')">Tandai lunas</button>':'')+
+ '<button class="alt" onclick="kabariSiapWa('+o.id+')">Kabar siap diambil WA</button>'+
+ (sisa(o)>0?'<button class="alt" onclick="ingatkanBayarWa('+o.id+')">Ingatkan bayar WA</button>':'')+
+ '<button class="alt" onclick="tampilNota('+o.id+')">Nota</button>'+
+ '<button class="alt" onclick="editOrder('+o.id+')">Edit</button>'+
+ '<button class="alt" onclick="hapusOrder('+o.id+')">Hapus</button></div>'}
+function simpanFotoOrder(id){const o=db.order.find(x=>x.id===id);
+ if(!o||!o.foto)return sewanAlert('Order ini belum punya foto cucian masuk.');
+ sewanSimpanFoto(o.foto,'foto-cucian-'+o.nota+'.jpg')}
 function render(){
- const hariIni=new Date().toDateString(),r=db.order.filter(o=>new Date(o.waktu).toDateString()===hariIni);
- rekap.textContent=rp(r.filter(o=>o.bayar==='lunas').reduce((s,o)=>s+o.kg*o.tarif,0))+' sudah dibayar';
- detail.textContent=r.length+' order hari ini · belum bayar '+rp(db.order.filter(o=>o.bayar!=='lunas').reduce((s,o)=>s+o.kg*o.tarif,0))+' · siap diambil '+db.order.filter(o=>o.status===3).length;
- const saringEl=document.getElementById('saring');if(saringEl.options.length<2)saringEl.innerHTML='<option value="">Semua status</option>'+STATUS.map((s,i)=>`<option value="${i}">${s}</option>`).join('');
- const q=(document.getElementById('cari').value||'').toLowerCase();
- daftar.innerHTML=db.order.filter(o=>(!q||o.nama.toLowerCase().includes(q))&&(saringEl.value===''||o.status===+saringEl.value)).map(o=>`<div class="item"><b>${esc(o.nama)}</b> <span class="badge">${STATUS[o.status]}</span><br>
- <span class="muted">${esc(o.layanan)} · ${o.kg} kg x ${rp(o.tarif)} · ${o.bayar==='lunas'?'Sudah bayar':'Belum bayar'}${o.estimasi?' · estimasi '+esc(o.estimasi):''}</span><br>
- <b>${rp(o.kg*o.tarif)}</b><br>
- ${o.status<4?`<button onclick="maju(${o.id})">Lanjut: ${STATUS[o.status+1]}</button>`:''}${o.status>0?`<button class="alt" onclick="mundur(${o.id})">Mundur: ${STATUS[o.status-1]}</button>`:''}
- <button class="alt" onclick="ubahBayar(${o.id})">${o.bayar==='lunas'?'Tandai belum bayar':'Tandai lunas'}</button>
- <button class="alt" onclick="kabariWa(${o.id})">Kabari WA</button><button class="alt" onclick="editOrder(${o.id})">Edit</button><button class="alt" onclick="hapus(${o.id})">Hapus</button></div>`).join('')||'<p class="muted">Tidak ada order yang cocok.</p>';
+ const L=laporanData();
+ el('ringkasan').innerHTML=
+  '<div class="stat"><b>'+L.hariIni.length+'</b><span>Order hari ini</span></div>'+
+  '<div class="stat"><b>'+rp(L.omzetHariIni)+'</b><span>Omzet hari ini</span></div>'+
+  '<div class="stat"><b>'+L.siap.length+'</b><span>Siap diambil</span></div>'+
+  '<div class="stat"><b>'+rp(L.belum.reduce((s,o)=>s+sisa(o),0))+'</b><span>Belum lunas</span></div>';
+ el('peringatan').innerHTML=L.lambat.length?
+  '<div class="peringatan">⚠ '+L.lambat.length+' order terlambat dari estimasi: '+
+  L.lambat.map(o=>esc(o.nama)+' ('+esc(o.nota)+')').join(', ')+'</div>':'';
+ const pilihLayanan=el('oLayanan'),nilaiLama=pilihLayanan.value;
+ pilihLayanan.innerHTML=db.tarif.map(t=>'<option value="'+t.id+'">'+esc(t.nama)+' — '+rp(t.harga)+'/'+(t.jenis==='satuan'?'pcs':'kg')+'</option>').join('');
+ if(db.tarif.some(t=>String(t.id)===nilaiLama))pilihLayanan.value=nilaiLama;
+ if(!el('oHarga').value)layananBerubah();else pratinjauTotal();
+ const q=(el('cari').value||'').toLowerCase(),saring=el('saring').value;
+ const tampil=db.order.filter(o=>{
+  const cocokCari=!q||o.nama.toLowerCase().includes(q)||String(o.nota).toLowerCase().includes(q)||(o.wa||'').includes(q);
+  const cocokSaring=saring===''||(saring==='terlambat'?terlambat(o):saring==='belumbayar'?sisa(o)>0:o.status===+saring);
+  return cocokCari&&cocokSaring});
+ el('daftar').innerHTML=tampil.map(kartuOrder).join('')||
+  '<p class="muted">'+(db.order.length?'Tidak ada order yang cocok.':'Belum ada order. Tambah order baru di atas.')+'</p>';
+ const pelanggan=daftarPelangganData();
+ el('daftarPelanggan').innerHTML=pelanggan.map(p=>
+  '<button class="namaKetuk" onclick="bukaPelanggan(\''+esc(p.kunci).replace(/'/g,"\\'")+'\')"><span><b>'+esc(p.nama)+'</b><br>'+
+  '<span class="muted">'+p.order.length+' order · total belanja '+rp(p.total)+
+  (p.sisa>0?' · sisa bayar '+rp(p.sisa):' · lunas')+'</span></span><span class="panah">›</span></button>').join('')||
+  '<p class="muted">Belum ada pelanggan. Pelanggan muncul otomatis dari order.</p>';
+ if(detailKunci){const p=pelanggan.find(x=>x.kunci===detailKunci);
+  if(p){el('detailCard').style.display='';
+   el('detailPelanggan').innerHTML='<button class="alt" onclick="tutupPelanggan()">← Kembali ke daftar pelanggan</button>'+
+    '<h2>'+esc(p.nama)+'</h2><p class="muted">'+(p.wa?'WhatsApp '+esc(p.wa)+' · ':'')+
+    p.order.length+' order · total belanja '+rp(p.total)+' · sisa pembayaran '+rp(p.sisa)+'</p>'+
+    p.order.map(kartuOrder).join('');
+  }else{detailKunci=null;el('detailCard').style.display='none'}
+ }else el('detailCard').style.display='none';
+ el('daftarTarif').innerHTML=db.tarif.map(t=>
+  '<div class="item"><b>'+esc(t.nama)+'</b> <span class="badge netral">'+(t.jenis==='satuan'?'Satuan':'Kiloan')+'</span><br>'+
+  '<span class="muted">'+rp(t.harga)+' per '+(t.jenis==='satuan'?'pcs':'kg')+'</span><br>'+
+  '<button class="alt" onclick="editTarif('+t.id+')">Edit</button>'+
+  '<button class="alt" onclick="hapusTarif('+t.id+')">Hapus</button></div>').join('');
+ if(document.activeElement!==el('uNama'))el('uNama').value=db.usaha.nama||'';
+ if(document.activeElement!==el('uJamBuka'))el('uJamBuka').value=db.usaha.jamBuka||'';
+ if(document.activeElement!==el('uBiayaKilat'))el('uBiayaKilat').value=db.usaha.biayaKilat||0;
+ if(document.activeElement!==el('uBiayaAntar'))el('uBiayaAntar').value=db.usaha.biayaAntar||0;
+ el('laporanTeks').textContent=db.order.length?teksLaporan():'Laporan kosong. Belum ada order tercatat, laporan terbentuk otomatis setelah ada order.';
+ btSegarkan();
 }
-
-function unduhCsvShare(csv,namaFile,judul){sewanUnduhCsv(csv,namaFile,judul)}
-function bagikanWaTeks(teks){window.open('https://wa.me/?text='+encodeURIComponent(teks),'_blank')}
-function unduhCsv(){const rows=[['Nama','Layanan','Kg','Tarif','Total','Status','Bayar','Estimasi','Waktu']].concat(db.order.map(o=>[o.nama,o.layanan,o.kg,o.tarif,Math.round(o.kg*o.tarif),STATUS[o.status],o.bayar,o.estimasi||'',new Date(o.waktu).toLocaleString('id-ID')]));unduhCsvShare(rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(',')).join('\n'),'rekap-laundry.csv','Rekap Laundry Kiloan')}
-function bagikanWa(){bagikanWaTeks(['*Laundry Kiloan*','Order tercatat: '+db.order.length,'Siap diambil: '+db.order.filter(o=>o.status===3).map(o=>o.nama).join(', '),'Belum bayar: '+rp(db.order.filter(o=>o.bayar!=='lunas').reduce((s,o)=>s+o.kg*o.tarif,0))].join('\n'))}
-render();
+render();tampilFotoForm();
 </script><script src="../server-sinkron/config.js"></script><script src="../server-sinkron/sinkron.js?v=20261226a"></script>
-<script>SewanSync.init({app:'laundry-kiloan',storageKey:KEY,get:function(){return db},set:function(d){if(d&&Array.isArray(d.order))db=d;localStorage.setItem(KEY,JSON.stringify(db));render()}});</script>
+<script>SewanSync.init({app:'laundry-kiloan',storageKey:KEY,get:function(){return db},set:function(d){db=migrasi(d);localStorage.setItem(KEY,JSON.stringify(db));render()}});</script>
 </body></html>
