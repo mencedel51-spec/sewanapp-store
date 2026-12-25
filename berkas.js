@@ -91,7 +91,7 @@
     'laundry-kiloan':'Laundry lengkap: nota otomatis, status cucian, kilat, antar-jemput, foto cucian, dan laporan otomatis.',
     'stok-gudang':'Stok gudang lengkap: barcode, opname, rak, nilai stok, kedaluwarsa, kulakan WA, dan laporan otomatis.',
     'warung-makan-menu':'Menu warung makan dan catatan pesanan pembeli.',
-    'toko-sembako-stok':'Stok toko sembako dengan peringatan barang menipis.',
+    'toko-sembako-stok':'Stok sembako lengkap: barcode, satuan dus-renteng-sachet, harga modal/ecer/grosir, laba otomatis, opname, kedaluwarsa, kulakan WA agen, dan laporan otomatis.',
     'jasa-cuci-ac':'Order jasa cuci AC dan pengingat cuci berikutnya.',
     'pengumuman-rw':'Pengumuman RW dan jadwal kegiatan warga.'
   };
