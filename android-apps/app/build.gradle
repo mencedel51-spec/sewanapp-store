@@ -5,8 +5,8 @@ android{
     defaultConfig{
         minSdk 24
         targetSdk 34
-        versionCode 16
-        versionName '1.0.15'
+        versionCode 17
+        versionName '1.0.16'
     }
     signingConfigs{
         release{
@@ -29,133 +29,133 @@ android{
             dimension 'app'
             applicationId 'id.sewanapp.absenkaryawan'
             resValue 'string','app_name','Absen Karyawan'
-            buildConfigField 'String','APP_URL','"https://mencedel51-spec.github.io/sewanapp-store/aplikasi/absen-karyawan.html?v=115"'
+            buildConfigField 'String','APP_URL','"https://mencedel51-spec.github.io/sewanapp-store/aplikasi/absen-karyawan.html?v=116"'
             buildConfigField 'String','APP_SLUG','"absen-karyawan"'
         }
         absenMurid {
             dimension 'app'
             applicationId 'id.sewanapp.absenmurid'
             resValue 'string','app_name','Absen Murid'
-            buildConfigField 'String','APP_URL','"https://mencedel51-spec.github.io/sewanapp-store/aplikasi/absen-murid.html?v=115"'
+            buildConfigField 'String','APP_URL','"https://mencedel51-spec.github.io/sewanapp-store/aplikasi/absen-murid.html?v=116"'
             buildConfigField 'String','APP_SLUG','"absen-murid"'
         }
         rekapku {
             dimension 'app'
             applicationId 'id.sewanapp.rekapku'
             resValue 'string','app_name','RekapKu UMKM'
-            buildConfigField 'String','APP_URL','"https://mencedel51-spec.github.io/sewanapp-store/aplikasi/rekapku.html?v=115"'
+            buildConfigField 'String','APP_URL','"https://mencedel51-spec.github.io/sewanapp-store/aplikasi/rekapku.html?v=116"'
             buildConfigField 'String','APP_SLUG','"rekapku"'
         }
         kasirWarung {
             dimension 'app'
             applicationId 'id.sewanapp.kasirwarung'
             resValue 'string','app_name','Kasir Warung + Utang'
-            buildConfigField 'String','APP_URL','"https://mencedel51-spec.github.io/sewanapp-store/aplikasi/kasir-warung.html?v=115"'
+            buildConfigField 'String','APP_URL','"https://mencedel51-spec.github.io/sewanapp-store/aplikasi/kasir-warung.html?v=116"'
             buildConfigField 'String','APP_SLUG','"kasir-warung"'
         }
         cctvWarga {
             dimension 'app'
             applicationId 'id.sewanapp.cctvwarga'
             resValue 'string','app_name','CCTV Warga'
-            buildConfigField 'String','APP_URL','"https://mencedel51-spec.github.io/sewanapp-store/aplikasi/cctv-warga.html?v=115"'
+            buildConfigField 'String','APP_URL','"https://mencedel51-spec.github.io/sewanapp-store/aplikasi/cctv-warga.html?v=116"'
             buildConfigField 'String','APP_SLUG','"cctv-warga"'
         }
         jadwalRonda {
             dimension 'app'
             applicationId 'id.sewanapp.jadwalronda'
             resValue 'string','app_name','Jadwal Ronda RT'
-            buildConfigField 'String','APP_URL','"https://mencedel51-spec.github.io/sewanapp-store/aplikasi/jadwal-ronda.html?v=115"'
+            buildConfigField 'String','APP_URL','"https://mencedel51-spec.github.io/sewanapp-store/aplikasi/jadwal-ronda.html?v=116"'
             buildConfigField 'String','APP_SLUG','"jadwal-ronda"'
         }
         iuranWarga {
             dimension 'app'
             applicationId 'id.sewanapp.iuranwarga'
             resValue 'string','app_name','Iuran Warga'
-            buildConfigField 'String','APP_URL','"https://mencedel51-spec.github.io/sewanapp-store/aplikasi/iuran-warga.html?v=115"'
+            buildConfigField 'String','APP_URL','"https://mencedel51-spec.github.io/sewanapp-store/aplikasi/iuran-warga.html?v=116"'
             buildConfigField 'String','APP_SLUG','"iuran-warga"'
         }
         posyanduAnak {
             dimension 'app'
             applicationId 'id.sewanapp.posyanduanak'
             resValue 'string','app_name','Posyandu Anak'
-            buildConfigField 'String','APP_URL','"https://mencedel51-spec.github.io/sewanapp-store/aplikasi/posyandu-anak.html?v=115"'
+            buildConfigField 'String','APP_URL','"https://mencedel51-spec.github.io/sewanapp-store/aplikasi/posyandu-anak.html?v=116"'
             buildConfigField 'String','APP_SLUG','"posyandu-anak"'
         }
         jadwalPengajian {
             dimension 'app'
             applicationId 'id.sewanapp.jadwalpengajian'
             resValue 'string','app_name','Jadwal Pengajian'
-            buildConfigField 'String','APP_URL','"https://mencedel51-spec.github.io/sewanapp-store/aplikasi/jadwal-pengajian.html?v=115"'
+            buildConfigField 'String','APP_URL','"https://mencedel51-spec.github.io/sewanapp-store/aplikasi/jadwal-pengajian.html?v=116"'
             buildConfigField 'String','APP_SLUG','"jadwal-pengajian"'
         }
         laporLampuJalan {
             dimension 'app'
             applicationId 'id.sewanapp.laporlampujalan'
             resValue 'string','app_name','Lapor Lampu Jalan'
-            buildConfigField 'String','APP_URL','"https://mencedel51-spec.github.io/sewanapp-store/aplikasi/lapor-lampu-jalan.html?v=115"'
+            buildConfigField 'String','APP_URL','"https://mencedel51-spec.github.io/sewanapp-store/aplikasi/lapor-lampu-jalan.html?v=116"'
             buildConfigField 'String','APP_SLUG','"lapor-lampu-jalan"'
         }
         bankSampah {
             dimension 'app'
             applicationId 'id.sewanapp.banksampah'
             resValue 'string','app_name','Bank Sampah'
-            buildConfigField 'String','APP_URL','"https://mencedel51-spec.github.io/sewanapp-store/aplikasi/bank-sampah.html?v=115"'
+            buildConfigField 'String','APP_URL','"https://mencedel51-spec.github.io/sewanapp-store/aplikasi/bank-sampah.html?v=116"'
             buildConfigField 'String','APP_SLUG','"bank-sampah"'
         }
         arisanWarga {
             dimension 'app'
             applicationId 'id.sewanapp.arisanwarga'
             resValue 'string','app_name','Arisan Warga'
-            buildConfigField 'String','APP_URL','"https://mencedel51-spec.github.io/sewanapp-store/aplikasi/arisan-warga.html?v=115"'
+            buildConfigField 'String','APP_URL','"https://mencedel51-spec.github.io/sewanapp-store/aplikasi/arisan-warga.html?v=116"'
             buildConfigField 'String','APP_SLUG','"arisan-warga"'
         }
         lesPrivat {
             dimension 'app'
             applicationId 'id.sewanapp.lesprivatjadwal'
             resValue 'string','app_name','Les Privat Jadwal'
-            buildConfigField 'String','APP_URL','"https://mencedel51-spec.github.io/sewanapp-store/aplikasi/les-privat-jadwal.html?v=115"'
+            buildConfigField 'String','APP_URL','"https://mencedel51-spec.github.io/sewanapp-store/aplikasi/les-privat-jadwal.html?v=116"'
             buildConfigField 'String','APP_SLUG','"les-privat-jadwal"'
         }
         laundryKiloan {
             dimension 'app'
             applicationId 'id.sewanapp.laundrykiloan'
             resValue 'string','app_name','Laundry Kiloan'
-            buildConfigField 'String','APP_URL','"https://mencedel51-spec.github.io/sewanapp-store/aplikasi/laundry-kiloan.html?v=115"'
+            buildConfigField 'String','APP_URL','"https://mencedel51-spec.github.io/sewanapp-store/aplikasi/laundry-kiloan.html?v=116"'
             buildConfigField 'String','APP_SLUG','"laundry-kiloan"'
         }
         stokGudang {
             dimension 'app'
             applicationId 'id.sewanapp.stokgudang'
             resValue 'string','app_name','Stok & Gudang'
-            buildConfigField 'String','APP_URL','"https://mencedel51-spec.github.io/sewanapp-store/aplikasi/stok-gudang.html?v=115"'
+            buildConfigField 'String','APP_URL','"https://mencedel51-spec.github.io/sewanapp-store/aplikasi/stok-gudang.html?v=116"'
             buildConfigField 'String','APP_SLUG','"stok-gudang"'
         }
         warungMakanMenu {
             dimension 'app'
             applicationId 'id.sewanapp.warungmakanmenu'
             resValue 'string','app_name','Warung Makan Menu'
-            buildConfigField 'String','APP_URL','"https://mencedel51-spec.github.io/sewanapp-store/aplikasi/warung-makan-menu.html?v=115"'
+            buildConfigField 'String','APP_URL','"https://mencedel51-spec.github.io/sewanapp-store/aplikasi/warung-makan-menu.html?v=116"'
             buildConfigField 'String','APP_SLUG','"warung-makan-menu"'
         }
         tokoSembakoStok {
             dimension 'app'
             applicationId 'id.sewanapp.tokosembakostok'
             resValue 'string','app_name','Toko Sembako Stok'
-            buildConfigField 'String','APP_URL','"https://mencedel51-spec.github.io/sewanapp-store/aplikasi/toko-sembako-stok.html?v=115"'
+            buildConfigField 'String','APP_URL','"https://mencedel51-spec.github.io/sewanapp-store/aplikasi/toko-sembako-stok.html?v=116"'
             buildConfigField 'String','APP_SLUG','"toko-sembako-stok"'
         }
         jasaCuciAc {
             dimension 'app'
             applicationId 'id.sewanapp.jasacuciac'
             resValue 'string','app_name','Jasa Cuci AC'
-            buildConfigField 'String','APP_URL','"https://mencedel51-spec.github.io/sewanapp-store/aplikasi/jasa-cuci-ac.html?v=115"'
+            buildConfigField 'String','APP_URL','"https://mencedel51-spec.github.io/sewanapp-store/aplikasi/jasa-cuci-ac.html?v=116"'
             buildConfigField 'String','APP_SLUG','"jasa-cuci-ac"'
         }
         pengumumanRw {
             dimension 'app'
             applicationId 'id.sewanapp.pengumumanrw'
             resValue 'string','app_name','Pengumuman RW'
-            buildConfigField 'String','APP_URL','"https://mencedel51-spec.github.io/sewanapp-store/aplikasi/pengumuman-rw.html?v=115"'
+            buildConfigField 'String','APP_URL','"https://mencedel51-spec.github.io/sewanapp-store/aplikasi/pengumuman-rw.html?v=116"'
             buildConfigField 'String','APP_SLUG','"pengumuman-rw"'
         }
     }
