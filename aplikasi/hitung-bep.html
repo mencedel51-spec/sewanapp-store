@@ -141,7 +141,7 @@ nav.tab-bawah button.aktif{color:var(--biru);box-shadow:inset 0 3px 0 var(--kuni
 .langkah h3{margin:4px 0 2px;font-size:18px}
 .langkah p{margin:0;color:var(--muted);font-size:14px;line-height:1.45}
 details.rincian{margin:8px 0;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
-.faq-item{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0}.faq-item summary{font-weight:800;cursor:pointer;min-height:32px}.faq-item p{margin:8px 0;line-height:1.5}
+.faq-item{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0}.faq-item summary{font-weight:800;cursor:pointer;min-height:32px}.faq-item p{margin:8px 0;line-height:1.5}.label-platform{display:inline-block;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;margin-right:6px;vertical-align:middle}.label-tiktok{background:#111;color:#fff}.label-shopee{background:#ee4d2d;color:#fff}.label-keduanya{background:#e6f4ea;color:#006b4f}.saring-platform{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.saring-platform button{padding:6px 12px;border-radius:999px}.saring-platform button.aktif{outline:3px solid var(--kuning,#f5c518)}
 details.rincian summary{font-weight:800;cursor:pointer;min-height:32px;color:var(--biru)}
 .jawaban-manusia{background:var(--softhijau);border:1px solid var(--hijau);border-radius:14px;padding:14px;margin:10px 0;font-size:17px;line-height:1.55}
 .jawaban-manusia.rugi{background:var(--softmerah);border-color:var(--merah)}
@@ -452,14 +452,30 @@ details.rincian summary{font-weight:800;cursor:pointer;min-height:32px;color:var
 <div class="catatan">💡 BEP adalah titik awal untuk memahami kesehatan keuangan bisnis, bukan satu-satunya indikator keberhasilan.</div>
 </section>
 
-<section class="card"><h2 class="bisa-lipat" onclick="lipatKartu(this)" title="Ketuk untuk buka/tutup">❓ Tanya jawab seller</h2>
-<p class="muted"><b>Buat apa:</b> jawaban cepat pertanyaan yang paling sering ditanyakan seller soal untung dan titik impas, bahasa awam. Ketuk pertanyaan untuk membuka jawabannya, atau cari kata kuncinya.</p>
+<section class="card"><h2 class="bisa-lipat" onclick="lipatKartu(this)" title="Ketuk untuk buka/tutup">❓ Tanya jawab jualan TikTok &amp; Shopee</h2>
+<p class="muted"><b>Buat apa:</b> jawaban cepat seputar jualan di TikTok Shop dan Shopee, dari mulai jualan, produk, live, iklan, sampai retur dan pelanggaran, plus soal untung dan titik impas. Bahasa awam, ketuk pertanyaan untuk membuka jawabannya, saring per platform, atau cari kata kuncinya. Jawaban di sini panduan umum, bukan janji pasti laku; tarif potongan resmi selalu cek di Seller Center tokomu.</p>
+<div class="saring-platform" role="group" aria-label="Saring pertanyaan per platform">
+<button type="button" id="saring-semua" class="aktif" onclick="saringPlatform('Semua')">Semua</button>
+<button type="button" id="saring-tiktok" onclick="saringPlatform('TikTok')">TikTok</button>
+<button type="button" id="saring-shopee" onclick="saringPlatform('Shopee')">Shopee</button>
+<button type="button" id="saring-keduanya" onclick="saringPlatform('Keduanya')">Keduanya</button>
+</div>
 <label>Cari pertanyaan</label>
-<input id="faq-cari" type="search" placeholder="Contoh: flash sale, iklan, stok" oninput="saringFaq()">
+<input id="faq-cari" type="search" placeholder="Contoh: live, iklan, retur, pelanggaran" oninput="saringFaq()">
 <div id="daftarFaq"></div>
 <p class="muted" id="faq-kosong" style="display:none">Tidak ada pertanyaan yang cocok. Coba kata lain, atau tanyakan lewat WhatsApp di bawah.</p>
-<h3>Masih bingung? Konsultasi lewat WhatsApp</h3>
-<p class="muted">Konsultasi dibalas <b>manual</b> oleh pemilik SewanApp Store, bukan jawaban otomatis dan tidak selalu instan. Tombol di bawah menyiapkan pesan berisi ringkasan hitunganmu saat ini; kamu bisa mengubahnya dulu sebelum mengirim, tidak terkirim otomatis.</p>
+<h3>Masih bingung? Konsultasi jualan lewat WhatsApp</h3>
+<p class="muted">Konsultasi seputar jualan di TikTok/Shopee dan hitungan toko, dibalas <b>manual</b> oleh pemilik SewanApp Store, bukan jawaban otomatis dan tidak selalu instan. Pilih topiknya, tombol di bawah menyiapkan pesan berisi topik itu plus ringkasan hitunganmu saat ini bila sudah diisi; kamu bisa mengubahnya dulu sebelum mengirim, tidak terkirim otomatis.</p>
+<label>Topik konsultasi</label>
+<select id="konsultasi-topik">
+<option value="Mulai jualan">Mulai jualan</option>
+<option value="Produk dan harga">Produk dan harga</option>
+<option value="Live/video">Live/video</option>
+<option value="Iklan">Iklan</option>
+<option value="Orderan sepi">Orderan sepi</option>
+<option value="Retur/pelanggaran">Retur/pelanggaran</option>
+<option value="Hitungan BEP">Hitungan BEP</option>
+</select>
 <button type="button" class="kuning" onclick="konsultasiWa()">💬 Konsultasi via WhatsApp</button>
 </section>
 
@@ -1029,16 +1045,35 @@ var FAQ=[
  ['Potongan Shopee/TikTok saya berapa?','Lihat laporan penghasilan di Seller Center tokomu, tiap toko, kategori, dan program bisa beda. Aplikasi ini tidak memakai tarif resmi; isi persen sesuai laporanmu di kartu Potongan Shopee/TikTok, atau impor laporan Excel/CSV-nya di tab Laporan supaya terisi sendiri.'],
  ['Sudah di atas BEP, berarti toko saya aman?','Belum tentu aman sepenuhnya. Di atas BEP berarti bulan itu untung, tapi perhatikan jarak aman dari rugi, refund, stok, dan modal yang tertanam. BEP adalah titik awal memahami kesehatan toko, bukan satu-satunya ukuran.']
 ];
+var FAQ_JUALAN=[["Keduanya", "Baru mau mulai jualan, langkah pertamanya apa?", "Mulai dari satu platform dan sedikit produk dulu. Siapkan KTP dan rekening untuk verifikasi toko, foto produk yang jelas, lalu isi nama produk, harga, stok, dan berat paket dengan benar. Hitung dulu harga amanmu di aplikasi ini supaya tidak jual rugi. Jangan langsung stok banyak; uji dulu produk mana yang ada pembelinya."], ["Keduanya", "Produk apa yang laku dijual?", "Tidak ada produk yang pasti laku untuk semua orang. Cari produk yang masalahnya jelas, harganya masuk akal, gampang dikirim dan tidak gampang rusak, dan marginnya masih cukup setelah potongan platform. Lihat produk yang sedang ramai di platform sebagai bahan riset, lalu bedakan dengan foto, bundel, atau pelayanan yang lebih baik. Uji kecil dulu sebelum stok besar."], ["Keduanya", "Foto dan video produk pakai HP saja bisa?", "Bisa. Pakai cahaya terang dekat jendela, latar bersih, foto dari beberapa sisi, dan tunjukkan ukuran aslinya (misalnya dipegang tangan atau di samping benda pembanding). Video pendek: tunjukkan cara pakai dan hasil nyatanya dalam beberapa detik pertama. Foto harus sesuai barang asli supaya pembeli tidak kecewa dan retur."], ["Keduanya", "Judul produk dan kata kunci pencarian bagaimana?", "Tulis judul seperti pembeli mencari: nama barang + bahan/ukuran/warna + kegunaan. Contoh: Tumbler Stainless 900ml Anti Tumpah untuk Kopi dan Es. Hindari kata berlebihan yang tidak sesuai barang, huruf kapital semua, dan merek orang lain. Isi juga deskripsi, variasi, dan atribut produk selengkapnya supaya gampang ditemukan."], ["Keduanya", "Harga dan promo/flash sale, kapan ikut?", "Ikut promo hanya kalau harga setelah diskon masih di atas biaya tiap barang. Cek dulu di kartu Harga flash sale aman tidak di tab Strategi: diskon membuat untung per barang turun dan titik impas naik. Naikkan harga coret secara tidak wajar bisa kena aturan platform, jadi harga awal harus harga jual aslimu."], ["Keduanya", "Voucher dan gratis ongkir, siapa yang menanggung?", "Tergantung programnya: ada yang ditanggung platform, ada yang ditanggung seller sebagian atau penuh. Sebelum ikut program gratis ongkir atau membuat voucher toko, baca syaratnya di Seller Center dan hitung biayanya per pesanan. Biaya yang kamu tanggung masukkan ke biaya tiap barang di tab Hitung supaya tidak terasa boncos belakangan."], ["Keduanya", "Komisi platform dan biaya layanan berapa?", "Besarnya beda-beda tergantung platform, kategori produk, dan program yang kamu ikuti, dan bisa berubah. Aplikasi ini tidak memakai tarif resmi. Lihat potongan aslimu di laporan penghasilan Seller Center, lalu isi persennya di kartu Potongan Shopee/TikTok tab Produk. Contoh di aplikasi hanya contoh hitungan."], ["TikTok", "Komisi afiliasi TikTok berapa yang wajar?", "Tergantung margin barangmu. Komisi afiliasi mengurangi untung kotor per barang, jadi titik impas naik. Contoh komisi 5% dari harga Rp100.000 = Rp5.000/barang, BEP naik dari 400 ke 500 barang. Mulai dari persen kecil yang masih menyisakan untung, lalu naikkan hanya untuk produk yang terbukti laku. Cek di kartu Komisi afiliasi tab Produk."], ["Shopee", "Komisi afiliasi Shopee bagaimana cara kerjanya?", "Di Shopee, afiliasi mempromosikan produkmu dan mendapat komisi dari penjualan yang berhasil, besarnya kamu atur sesuai program yang berlaku di tokomu. Komisi itu potongan dari hasil penjualanmu, jadi harus masuk hitungan biaya tiap barang. Cek syarat dan persennya di Seller Center, lalu isi di kartu Komisi afiliasi tab Produk untuk melihat BEP sesudahnya."], ["TikTok", "Live jualan jam berapa dan cara bicaranya bagaimana?", "Pilih jam saat pembelimu santai, umumnya malam hari, lalu konsisten di jam yang sama supaya penonton hafal. Mulai dengan hook jelas: sebut masalah dan manfaat produk dalam kalimat pertama, tunjukkan barangnya langsung, sebut harga dan promo, lalu ajak klik keranjang kuning. Ulangi penjelasan tiap ada penonton baru masuk, dan jawab pertanyaan dengan ramah. Tidak ada jam yang menjamin ramai; uji beberapa jam dan catat hasilnya."], ["TikTok", "Video pendek yang menjual itu seperti apa?", "Tiga detik pertama harus jelas: tunjukkan masalah atau hasil akhirnya dulu, baru cara pakainya. Satu video satu produk dan satu manfaat utama. Tampilkan barang asli, harga atau promo bila ada, dan ajakan klik keranjang. Posting rutin dan ulangi gaya video yang paling banyak menghasilkan klik dan penjualan, bukan hanya yang paling banyak ditonton."], ["Shopee", "Video di Shopee perlu juga?", "Perlu sebagai pendukung. Video produk yang jelas membantu pembeli yakin, apalagi untuk barang yang perlu ditunjukkan cara pakainya. Pakai video yang sama dengan yang kamu buat untuk TikTok selama tidak ada tanda air platform lain dan sesuai aturan Shopee. Fokus utamanya tetap foto, judul, harga, dan ulasan yang baik."], ["TikTok", "Iklan GMV Max TikTok kapan mulai dan budget amannya berapa?", "Mulai iklan setelah produkmu terbukti ada yang beli tanpa iklan dan marginnya cukup. Mulai dari budget harian kecil yang siap kamu relakan untuk uji beberapa hari, satu produk yang paling laku dulu. Pantau ROAS-nya: ROAS di bawah ROAS minimum impas berarti iklan belum balik modal. Hitung ROAS amanmu di kartu Iklanmu balik modal tidak di tab Strategi. Jangan menaikkan budget hanya karena penjualan naik, cek untung bersihnya."], ["Shopee", "Iklan Shopee kapan mulai dan budget amannya berapa?", "Sama seperti iklan lain: mulai setelah produk ada penjualan dan ulasan awal. Mulai budget harian kecil untuk satu-dua produk terlaris, kata kunci yang sesuai barangmu, lalu evaluasi beberapa hari: klik banyak tapi tidak beli berarti foto, harga, atau ulasan perlu diperbaiki dulu. Bandingkan biaya iklan per pesanan dengan untung kotor per barang di tab Strategi supaya tidak boncos."], ["Keduanya", "Rating jelek dan ulasan buruk bagaimana menanganinya?", "Balas dengan sopan, minta maaf atas pengalaman pembeli, dan tawarkan penyelesaian sesuai aturan platform, misalnya retur bila barang memang bermasalah. Jangan membeli ulasan, jangan meminta pembeli mengubah ulasan dengan imbalan, dan jangan berdebat di kolom ulasan. Perbaiki penyebabnya: foto yang tidak sesuai, packing kurang aman, atau pengiriman lambat."], ["Keduanya", "Chat pembeli harus dibalas secepat apa?", "Sebisa mungkin cepat, terutama jam ramai, karena pembeli yang menunggu lama biasanya pindah ke toko lain. Siapkan jawaban siap pakai untuk pertanyaan yang sering muncul: stok, ukuran, pengiriman, dan garansi. Tetap jawab dengan ramah dan jujur; jangan mengarahkan transaksi ke luar platform, itu melanggar aturan dan akunmu bisa kena sanksi."], ["Keduanya", "Packing dan pengiriman yang aman bagaimana?", "Bungkus sesuai sifat barang: barang pecah belah pakai pelindung dan kardus, barang cair pastikan tutup rapat dan ada lapisan penyerap. Tempel label pengiriman dengan jelas, foto paket sebelum diserahkan ke kurir sebagai bukti. Atur jadwal pickup atau antar ke drop point supaya pesanan tidak terlambat dikirim, karena keterlambatan memengaruhi penilaian toko."], ["Keduanya", "Retur/refund dan banding bagaimana?", "Kalau barang yang diterima pembeli rusak, salah kirim, atau tidak sesuai deskripsi, pembeli berhak mengajukan retur/refund lewat platform. Tanggapi dalam batas waktu yang ditentukan, siapkan bukti foto/video packing dan resi bila kamu merasa barang sudah benar, lalu ajukan banding lewat menu resmi platform. Jangan menyelesaikan retur di luar platform. Persen refund masukkan ke kartu Barang batal/kembali supaya BEP-mu realistis."], ["Keduanya", "Pelanggaran dan poin penalti itu apa?", "Platform memberi poin penalti bila seller melanggar aturan, misalnya terlambat kirim, membatalkan pesanan, produk terlarang, atau mengarahkan transaksi keluar platform. Poin yang menumpuk bisa membuat toko dibatasi ikut promo, diturunkan tampilannya, sampai diblokir. Baca pemberitahuan pelanggarannya di Seller Center, perbaiki penyebabnya, dan ajukan banding bila kamu punya bukti tidak melanggar."], ["Keduanya", "Akun toko dibatasi atau diblokir, harus bagaimana?", "Baca dulu alasan resminya di pemberitahuan Seller Center, jangan panik dan jangan membuat akun baru untuk menghindari sanksi karena itu bisa memperberat masalah. Siapkan dokumen dan bukti yang diminta, ajukan banding lewat jalur resmi dengan penjelasan jujur dan perbaikan yang sudah kamu lakukan. Sambil menunggu, jangan mengulangi pelanggaran yang sama."], ["Keduanya", "Stok habis dan pre-order aman tidak?", "Jangan menjual stok yang tidak ada. Atur jumlah stok sesuai barang siap kirim, dan perbarui bila ada penjualan di luar platform. Pre-order hanya untuk barang yang memang butuh waktu produksi, tulis lama waktunya dengan jelas, dan pastikan sanggup menepatinya. Cek stok minimum amanmu di kartu Stok harus berapa di tab Strategi."], ["Keduanya", "Seller baru sepi orderan, wajar tidak?", "Wajar di awal karena toko belum punya ulasan dan riwayat penjualan. Perbaiki foto dan judul, harga yang masuk akal, balas chat cepat, posting video rutin, dan live di jam yang konsisten. Minta pembeli yang puas memberi ulasan lewat cara resmi platform, bukan dibeli. Evaluasi tiap minggu: yang diperbaiki satu-satu, jangan ganti semua sekaligus. Tidak ada cara yang menjamin langsung ramai."], ["Keduanya", "Kapan boleh naik harga?", "Naikkan harga bila biaya naik, stok terbatas, atau produkmu terbukti dicari pembeli. Naikkan bertahap dan pantau penjualan beberapa hari sesudahnya. Pastikan harga baru tetap masuk akal dibanding toko lain dan manfaat barangmu. Harga paling rendah yang aman bisa dicek di kartu Harga jual paling rendah yang aman tab Produk."], ["Keduanya", "Laporan penghasilan dan pencairan dana bagaimana membacanya?", "Di Seller Center ada laporan penghasilan per pesanan: harga jual dikurangi komisi, biaya layanan, ongkir yang kamu tanggung, voucher, dan refund, sisanya yang diterima dan dicairkan ke saldo/rekening sesuai jadwal platform. Unduh laporan Excel/CSV-nya dan impor di tab Laporan aplikasi ini supaya potongan per pesanan terisi sendiri. Selisih kecil biasanya dari pembulatan atau biaya program; cocokkan per pesanan bila ragu."]];
+var platformAktif='Semua';
+function semuaFaq(){
+ return FAQ_JUALAN.map(function(x){return{platform:x[0],tanya:x[1],jawab:x[2]}})
+  .concat(FAQ.map(function(x){return{platform:'Keduanya',tanya:x[0],jawab:x[1]}}));
+}
 function renderFaq(){
  var wadah=document.getElementById('daftarFaq');if(!wadah)return;
- wadah.innerHTML=FAQ.map(function(x,i){
-  return '<details class="faq-item" data-faq="'+i+'"><summary>'+esc(x[0])+'</summary><p>'+esc(x[1])+'</p></details>'}).join('');
+ wadah.innerHTML=semuaFaq().map(function(x,i){
+  var kelas=x.platform==='TikTok'?'label-tiktok':(x.platform==='Shopee'?'label-shopee':'label-keduanya');
+  return '<details class="faq-item" data-faq="'+i+'" data-platform="'+esc(x.platform)+'"><summary><span class="label-platform '+kelas+'">'+esc(x.platform)+'</span>'+esc(x.tanya)+'</summary><p>'+esc(x.jawab)+'</p></details>'}).join('');
 }
+window.saringPlatform=function(platform){
+ platformAktif=platform;
+ ['Semua','TikTok','Shopee','Keduanya'].forEach(function(nama){
+  var tombol=document.getElementById('saring-'+nama.toLowerCase());
+  if(tombol)tombol.classList.toggle('aktif',nama===platform);
+ });
+ window.saringFaq();
+};
 window.saringFaq=function(){
  var kata=(document.getElementById('faq-cari').value||'').toLowerCase().trim();
+ var daftar=semuaFaq();
  var tampil=0;
  document.querySelectorAll('#daftarFaq .faq-item').forEach(function(el,i){
-  var cocok=!kata||(FAQ[i][0]+' '+FAQ[i][1]).toLowerCase().indexOf(kata)>=0;
+  var x=daftar[i];
+  var cocokPlatform=platformAktif==='Semua'||x.platform===platformAktif;
+  var cocokKata=!kata||(x.platform+' '+x.tanya+' '+x.jawab).toLowerCase().indexOf(kata)>=0;
+  var cocok=cocokPlatform&&cocokKata;
   el.style.display=cocok?'':'none';if(cocok)tampil++;
  });
  var kosong=document.getElementById('faq-kosong');
@@ -1047,7 +1082,8 @@ window.saringFaq=function(){
 window.konsultasiWa=function(){
  var h=hitungBep(bacaForm());hasilTerakhir=h;
  var d=h.data;
- var baris=['Halo, saya pengguna aplikasi Hitung BEP Bisnis (SewanApp Store), mau konsultasi soal hitungan toko saya.',''];
+ var topikEl=document.getElementById('konsultasi-topik');var topik=topikEl?topikEl.value:'Hitungan BEP';
+ var baris=['Halo, saya pengguna aplikasi Hitung BEP Bisnis (SewanApp Store), mau konsultasi jualan TikTok/Shopee.','Topik konsultasi: '+topik,''];
  if(d.harga>0){
   baris.push('Ringkasan hitungan saya saat ini:');
   if(d.nama)baris.push('- Toko/barang: '+d.nama);
