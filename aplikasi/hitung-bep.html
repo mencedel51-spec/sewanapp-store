@@ -51,7 +51,7 @@ tr.impas-baris td{background:var(--softkuning);font-weight:800}
 .badge.rugi{background:var(--softmerah);color:var(--merah)}
 .badge.untung{background:var(--softhijau);color:var(--hijau)}
 .badge.impas{background:var(--softkuning);color:#8a6100}
-canvas#grafik,canvas#grafikBulanan{width:100%;height:auto;background:var(--card);border:1px solid var(--line);border-radius:12px}
+canvas#grafikBulanan{width:100%;height:auto;background:var(--card);border:1px solid var(--line);border-radius:12px}
 input[type=file]{padding:9px}
 ol.kesalahan{padding-left:22px}ol.kesalahan li{margin:8px 0}
 html,body{max-width:100%;overflow-x:hidden}main,.card,section,div{max-width:100%}
@@ -79,6 +79,50 @@ nav.tab-bawah button.aktif{color:var(--biru);box-shadow:inset 0 3px 0 var(--kuni
 .card>h2.bisa-lipat::after{content:'▾';color:var(--biru);font-size:20px;flex:none}
 .card.lipat>h2.bisa-lipat::after{content:'▸'}
 .card.lipat>*:not(h2){display:none}
+
+/* Batang zona posisi penjualan (pengganti grafik garis, 27 Des 2026):
+   label tidak bertumpuk, terbaca seller awam di HP sempit. */
+.zona-angka{display:flex;gap:8px;margin:10px 0 4px}
+.zona-angka>div{flex:1;background:var(--soft);border-radius:12px;padding:10px;text-align:center;min-width:0}
+.zona-angka span{display:block;font-size:12px;font-weight:700;color:var(--muted)}
+.zona-angka b{font-size:22px;white-space:nowrap}
+.zona-angka .impas b{color:#8a6100}.zona-angka .kamu.untung b{color:var(--hijau)}
+.zona-angka .kamu.rugi b{color:var(--merah)}.zona-angka .kamu.impas b{color:#8a6100}
+@media(prefers-color-scheme:dark){.zona-angka .impas b,.zona-angka .kamu.impas b{color:#ffd97a}}
+.zona-bungkus{margin:34px 2px 0}
+.zona-batang{position:relative;height:52px;border-radius:14px;overflow:visible;border:1px solid var(--line)}
+.zona-rugi{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#f3b8b2,#f8d7d3);border-radius:13px 0 0 13px;display:flex;align-items:center;justify-content:center;font-weight:900;color:#a11d12;letter-spacing:.05em;min-width:0;overflow:hidden}
+.zona-untung{position:absolute;top:0;bottom:0;right:0;background:linear-gradient(90deg,#cdeed9,#a9dfc0);border-radius:0 13px 13px 0;display:flex;align-items:center;justify-content:center;font-weight:900;color:#075e33;letter-spacing:.05em;min-width:0;overflow:hidden}
+@media(prefers-color-scheme:dark){.zona-rugi{background:#5a201a;color:#ffb4a8}.zona-untung{background:#154a30;color:#8fe3b4}}
+.zona-garis-impas{position:absolute;top:-6px;bottom:-6px;width:4px;margin-left:-2px;background:var(--kuning);border-radius:4px;z-index:2}
+.zona-titik-impas{position:absolute;top:50%;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;background:var(--amber);border:3px solid #8a6100;z-index:3}
+.zona-penanda{position:absolute;top:-32px;transform:translateX(-50%);z-index:4;text-align:center;white-space:nowrap}
+.zona-penanda .pill{display:inline-block;background:var(--navy);color:#fff;font-size:12px;font-weight:800;padding:3px 9px;border-radius:99px}
+.zona-penanda .panah{display:block;color:var(--navy);font-size:14px;line-height:1}
+@media(prefers-color-scheme:dark){.zona-penanda .pill{background:#eef6ff;color:#0a1f33}.zona-penanda .panah{color:#eef6ff}}
+.zona-label{position:relative;height:24px;margin-top:6px;font-size:12px;font-weight:700;color:var(--muted)}
+.zona-label .kiri{position:absolute;left:0}
+.zona-label .kanan{position:absolute;right:0}
+.zona-label .tengah{position:absolute;transform:translateX(-50%);color:#8a6100;white-space:nowrap}
+@media(prefers-color-scheme:dark){.zona-label .tengah{color:#ffd97a}}
+.zona-kalimat{background:var(--soft);border-radius:12px;padding:12px;margin:8px 0;font-size:16px;line-height:1.45}
+.zona-kartu{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.zona-kartu>div{border-radius:12px;padding:10px 6px;text-align:center;border:1px solid var(--line);min-width:0}
+.zona-kartu .rugi{background:var(--softmerah)}.zona-kartu .impas{background:var(--softkuning)}.zona-kartu .untung{background:var(--softhijau)}
+.zona-kartu b{display:block;font-size:15px;white-space:nowrap}
+.zona-kartu span{display:block;font-size:12px;color:var(--muted);white-space:nowrap}
+.zona-kartu .nilai{font-weight:900;font-size:14px;white-space:nowrap}
+.zona-kartu .rugi .nilai{color:var(--merah)}.zona-kartu .untung .nilai{color:var(--hijau)}.zona-kartu .impas .nilai{color:#8a6100}
+@media(prefers-color-scheme:dark){.zona-kartu .impas .nilai{color:#ffd97a}}
+/* Skenario kartu baris: angka ringkas, badge tidak terpotong di HP */
+.skenario-baris{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;margin:8px 0;background:var(--card)}
+.skenario-baris.impas-baris{background:var(--softkuning);border-color:var(--kuning)}
+.skenario-kiri{min-width:0}.skenario-kiri b{display:block;white-space:nowrap}
+.skenario-kiri span{font-size:13px;color:var(--muted);white-space:nowrap}
+.skenario-kanan{text-align:right;flex:none}
+.skenario-kanan .laba{display:block;font-weight:900;white-space:nowrap}
+.skenario-kanan .badge{white-space:nowrap;margin:3px 0 0}
+
 @media print{nav.tab-bawah,.bar-ringkasan{display:none!important}.tab-panel{display:block!important}.card.lipat>*{display:block!important}main{padding-bottom:0}}
 </style><script src="../dialog.js?v=20261226c"></script><script src="../berkas.js?v=20261226c"></script></head><body>
 <header>
@@ -142,10 +186,9 @@ nav.tab-bawah button.aktif{color:var(--biru);box-shadow:inset 0 3px 0 var(--kuni
 </div>
 <div class="stats" id="statsHasil"></div>
 <div id="statusAktual"></div>
-<h3>Grafik pendapatan vs total biaya</h3>
-<canvas id="grafik" width="680" height="420" aria-label="Grafik titik BEP"></canvas>
-<p class="muted">Garis biru: total pendapatan. Garis gelap: total biaya. Area merah: rugi. Area hijau: untung. Titik kuning: BEP.</p>
-<h3>Tabel skenario penjualan</h3>
+<h3>Posisi penjualanmu</h3>
+<div id="posisiPenjualan"><p class="muted">Batang posisi muncul setelah BEP terhitung.</p></div>
+<h3>Skenario penjualan</h3>
 <div id="tabelSkenario"><p class="muted">Tabel skenario muncul setelah BEP terhitung.</p></div>
 <div class="row">
 <button type="button" onclick="simpanPerhitungan()">Simpan perhitungan ini</button>
@@ -448,7 +491,7 @@ window.bukaTab=function(nama){
   if(tombol)tombol.classList.toggle('aktif',t===nama);
  });
  window.scrollTo(0,0);
- /* Canvas di tab yang baru dibuka digambar ulang agar ukurannya benar. */
+ /* Hasil di tab yang baru dibuka dihitung ulang agar tampil segar. */
  if(nama==='hitung')window.hitung();
  else if(nama==='laporan'&&typeof renderBulanan==='function')renderBulanan();
 };
@@ -521,7 +564,7 @@ window.hitung=function(){
  }else if(h.valid){
   sa.innerHTML='<div class="catatan">Isi penjualan aktual / target (unit per bulan) untuk melihat status rugi, impas, atau untung.</div>';
  }else sa.innerHTML='';
- gambarGrafik(h);
+ renderPosisi(h);
  renderSkenario(h);
  renderTargetMargin(h);
  renderMultiHasil(h);
@@ -530,91 +573,83 @@ window.hitung=function(){
  renderSeller(h);
  perbaruiBarRingkasan(h,d);
 };
+
+function rpRingkas(n){
+ var v=Math.round(Number(n||0)),a=Math.abs(v),tanda=v<0?'-':'';
+ if(a>=1000000000)return tanda+'Rp'+(Math.round(a/100000000)/10).toLocaleString('id-ID')+' M';
+ if(a>=1000000)return tanda+'Rp'+(Math.round(a/100000)/10).toLocaleString('id-ID')+' jt';
+ if(a>=1000)return tanda+'Rp'+Math.round(a/1000).toLocaleString('id-ID')+' rb';
+ return rp(v);
+}
+function renderPosisi(h){
+ var wadah=document.getElementById('posisiPenjualan');if(!wadah)return;
+ var d=h.data;
+ if(d.harga<=0){
+  wadah.innerHTML='<div class="catatan">Isi harga jual, biaya variabel, dan biaya tetap dulu. Batang posisi rugi–impas–untung muncul otomatis, atau ketuk contoh Seller Marketplace di atas.</div>';
+  return;
+ }
+ if(!h.valid){
+  wadah.innerHTML='<div class="peringatan">⚠ BEP tidak tercapai: harga jual '+rp(d.harga)+' tidak menutup biaya variabel '+rp(h.variabel)+' per unit, jadi penjualan sebanyak apa pun tetap rugi. Naikkan harga jual atau turunkan biaya variabel dulu, baru batang posisi bisa digambar.</div>';
+  return;
+ }
+ var aktual=d.aktual||0;
+ var skala=Math.max(h.bepUnit,aktual)*1.2;
+ if(aktual<=0)skala=h.bepUnit*1.5;
+ var pBep=h.bepUnit/skala*100;
+ var pAktual=Math.min(100,aktual/skala*100);
+ var pLabelBep=Math.min(86,Math.max(14,pBep));
+ var pLabelAktual=Math.min(88,Math.max(12,pAktual));
+ var kelasAktual=aktual>h.bepUnit?'untung':(aktual<h.bepUnit&&aktual>0?'rugi':'impas');
+ var kalimat;
+ if(aktual<=0){
+  kalimat='Jual <b>'+h.bepUnit.toLocaleString('id-ID')+' unit</b> sebulan = impas (omzet '+rp(h.bepRupiah)+'). Di bawah itu rugi, di atas itu untung. Isi penjualan aktualmu untuk melihat posisimu di batang ini.';
+ }else if(aktual<h.bepUnit){
+  kalimat='Jual <b>'+h.bepUnit.toLocaleString('id-ID')+' unit</b> = impas. Kamu baru <b>'+aktual.toLocaleString('id-ID')+' unit</b>, kurang <b>'+(h.bepUnit-aktual).toLocaleString('id-ID')+' unit lagi</b> untuk impas. Sekarang masih rugi '+rp(Math.abs(h.labaAktual))+'.';
+ }else if(aktual===h.bepUnit){
+  kalimat='Jual <b>'+h.bepUnit.toLocaleString('id-ID')+' unit</b> = impas. Penjualanmu tepat <b>'+aktual.toLocaleString('id-ID')+' unit</b>: tidak rugi, belum untung. Satu unit lagi mulai untung '+rp(h.cm)+'.';
+ }else{
+  kalimat='Jual <b>'+h.bepUnit.toLocaleString('id-ID')+' unit</b> = impas. Kamu sudah <b>'+aktual.toLocaleString('id-ID')+' unit</b>, '+(aktual-h.bepUnit).toLocaleString('id-ID')+' unit di atas impas, untung <b>'+rp(h.labaAktual)+'</b>.';
+ }
+ var unitBawah=Math.max(0,Math.round(h.bepUnit*0.75));
+ var unitAtas=aktual>0?aktual:Math.round(h.bepUnit*1.25);
+ var labaBawah=labaPada(h,unitBawah),labaAtas=labaPada(h,unitAtas);
+ var statusAtas=labaAtas>0?'UNTUNG':(labaAtas<0?'RUGI':'IMPAS');
+ wadah.innerHTML=
+  '<div class="zona-angka"><div class="impas"><span>IMPAS (BEP)</span><b>'+h.bepUnit.toLocaleString('id-ID')+' unit</b></div>'+
+  '<div class="kamu '+kelasAktual+'"><span>PENJUALANMU</span><b>'+(aktual>0?aktual.toLocaleString('id-ID')+' unit':'belum diisi')+'</b></div></div>'+
+  '<div class="zona-bungkus"><div class="zona-batang" role="img" aria-label="Batang posisi: rugi di bawah '+h.bepUnit.toLocaleString('id-ID')+' unit, impas tepat '+h.bepUnit.toLocaleString('id-ID')+' unit, untung di atasnya. Penjualanmu '+aktual.toLocaleString('id-ID')+' unit.">'+
+  '<div class="zona-rugi" style="width:'+pBep+'%">'+(pBep>=18?'RUGI':'')+'</div>'+
+  '<div class="zona-untung" style="left:'+pBep+'%">'+(100-pBep>=18?'UNTUNG':'')+'</div>'+
+  '<div class="zona-garis-impas" style="left:'+pBep+'%"></div>'+
+  '<div class="zona-titik-impas" style="left:'+pBep+'%"></div>'+
+  (aktual>0?'<div class="zona-penanda" style="left:'+pLabelAktual+'%"><span class="pill">▼ Kamu '+aktual.toLocaleString('id-ID')+'</span></div>':'')+
+  '</div>'+
+  '<div class="zona-label"><span class="kiri">0 unit</span>'+
+  '<span class="tengah" style="left:'+pLabelBep+'%">IMPAS '+h.bepUnit.toLocaleString('id-ID')+' unit</span>'+
+  '<span class="kanan">'+Math.round(skala).toLocaleString('id-ID')+' unit</span></div></div>'+
+  '<p class="zona-kalimat">'+kalimat+'</p>'+
+  '<div class="zona-kartu">'+
+  '<div class="rugi"><b>RUGI</b><span>jual '+unitBawah.toLocaleString('id-ID')+' unit</span><span class="nilai">'+rpRingkas(labaBawah)+'</span></div>'+
+  '<div class="impas"><b>IMPAS</b><span>jual '+h.bepUnit.toLocaleString('id-ID')+' unit</span><span class="nilai">Rp0</span></div>'+
+  '<div class="'+statusAtas.toLowerCase()+'"><b>'+statusAtas+'</b><span>'+(aktual>0?'penjualanmu ':'jual ')+unitAtas.toLocaleString('id-ID')+' unit</span><span class="nilai">'+(labaAtas>0?'+':'')+rpRingkas(labaAtas)+'</span></div>'+
+  '</div>';
+}
+
 function renderSkenario(h){
  var wadah=document.getElementById('tabelSkenario');
- if(!h.valid){wadah.innerHTML='<p class="muted">Tabel skenario muncul setelah BEP terhitung.</p>';return}
+ if(!h.valid){wadah.innerHTML='<p class="muted">Skenario muncul setelah BEP terhitung.</p>';return}
  var persen=[50,75,100,125,150];
- var baris=persen.map(function(p){
+ wadah.innerHTML=persen.map(function(p){
   var unit=Math.round(h.bepUnit*p/100);
   var laba=labaPada(h,unit);
   var status=laba>0?'UNTUNG':(laba<0?'RUGI':'IMPAS');
-  return '<tr'+(p===100?' class="impas-baris"':'')+'><td>'+p+'% BEP</td><td>'+unit.toLocaleString('id-ID')+
-   '</td><td>'+rp(unit*h.data.harga)+'</td><td>'+(laba>0?'+':'')+rp(laba)+
-   '</td><td><span class="badge '+status.toLowerCase()+'">'+status+'</span></td></tr>';
- }).join('');
- wadah.innerHTML='<table><tr><th>Skenario</th><th>Unit</th><th>Omzet</th><th>Laba/Rugi</th><th>Status</th></tr>'+baris+'</table>'+
-  '<p class="muted">Dengan asumsi harga jual, biaya variabel per unit, dan biaya tetap tidak berubah.</p>';
+  return '<div class="skenario-baris'+(p===100?' impas-baris':'')+'">'+
+   '<div class="skenario-kiri"><b>'+p+'% BEP · '+unit.toLocaleString('id-ID')+' unit</b>'+
+   '<span>Omzet '+rpRingkas(unit*h.data.harga)+'</span></div>'+
+   '<div class="skenario-kanan"><span class="laba">'+(laba>0?'+':'')+rpRingkas(laba)+'</span>'+
+   '<span class="badge '+status.toLowerCase()+'">'+status+'</span></div></div>';
+ }).join('')+'<p class="muted">Angka omzet dan laba dibulatkan ringkas (jt = juta). Dengan asumsi harga jual, biaya variabel per unit, dan biaya tetap tidak berubah.</p>';
 }
-function gambarGrafik(h){
- var c=document.getElementById('grafik');if(!c||!c.getContext)return;
- var dpr=window.devicePixelRatio||1;
- var lebarCss=c.clientWidth||680,tinggiCss=Math.round(lebarCss*0.62);
- c.width=lebarCss*dpr;c.height=tinggiCss*dpr;c.style.height=tinggiCss+'px';
- var x=c.getContext('2d');x.scale(dpr,dpr);
- var gelap=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches;
- var warnaTeks=gelap?'#eef6ff':'#12283d',warnaGaris=gelap?'#7db8ff':'#1565d8',
-     warnaBiaya=gelap?'#eef6ff':'#0a1f33',warnaSumbu=gelap?'#b9cddd':'#52697d';
- x.clearRect(0,0,lebarCss,tinggiCss);
- var kiri=54,kanan=14,atas=26,bawah=38;
- var w=lebarCss-kiri-kanan,hh=tinggiCss-atas-bawah;
- x.font='12px system-ui,sans-serif';x.fillStyle=warnaSumbu;
- if(!h.valid||h.data.harga<=0){
-  x.fillStyle=warnaTeks;x.font='bold 15px system-ui,sans-serif';x.textAlign='center';
-  x.fillText('Grafik muncul setelah harga dan biaya terisi',lebarCss/2,tinggiCss/2-8);
-  x.font='13px system-ui,sans-serif';x.fillStyle=warnaSumbu;
-  x.fillText('dan Contribution Margin positif.',lebarCss/2,tinggiCss/2+16);
-  return;
- }
- var maksUnit=Math.max(h.bepUnit*1.6,h.data.aktual*1.15,10);
- var maksUang=Math.max(maksUnit*h.data.harga,h.tetap+maksUnit*h.variabel)*1.05;
- function px(u){return kiri+w*u/maksUnit}
- function py(v){return atas+hh-hh*v/maksUang}
- /* area rugi & untung */
- x.beginPath();x.moveTo(px(0),py(h.tetap));x.lineTo(px(h.bepUnit),py(h.bepUnit*h.data.harga));x.lineTo(px(0),py(0));x.closePath();
- x.fillStyle='rgba(217,45,32,.16)';x.fill();
- x.beginPath();x.moveTo(px(h.bepUnit),py(h.bepUnit*h.data.harga));
- x.lineTo(px(maksUnit),py(maksUnit*h.data.harga));
- x.lineTo(px(maksUnit),py(h.tetap+maksUnit*h.variabel));x.closePath();
- x.fillStyle='rgba(10,138,75,.18)';x.fill();
- /* sumbu */
- x.strokeStyle=warnaSumbu;x.lineWidth=1.5;
- x.beginPath();x.moveTo(kiri,atas-8);x.lineTo(kiri,atas+hh);x.lineTo(kiri+w+6,atas+hh);x.stroke();
- /* garis biaya tetap awal */
- x.setLineDash([4,4]);x.strokeStyle=warnaSumbu;
- x.beginPath();x.moveTo(px(0),py(h.tetap));x.lineTo(px(h.bepUnit),py(h.tetap));x.stroke();x.setLineDash([]);
- /* garis pendapatan & biaya */
- x.lineWidth=3;x.strokeStyle=warnaGaris;
- x.beginPath();x.moveTo(px(0),py(0));x.lineTo(px(maksUnit),py(maksUnit*h.data.harga));x.stroke();
- x.strokeStyle=warnaBiaya;
- x.beginPath();x.moveTo(px(0),py(h.tetap));x.lineTo(px(maksUnit),py(h.tetap+maksUnit*h.variabel));x.stroke();
- /* titik BEP */
- x.setLineDash([4,4]);x.strokeStyle='#f5a800';x.lineWidth=1.5;
- x.beginPath();x.moveTo(px(h.bepUnit),py(h.bepUnit*h.data.harga));x.lineTo(px(h.bepUnit),atas+hh);x.stroke();x.setLineDash([]);
- x.beginPath();x.arc(px(h.bepUnit),py(h.bepUnit*h.data.harga),7,0,Math.PI*2);
- x.fillStyle='#ffb703';x.fill();x.strokeStyle='#8a6100';x.lineWidth=2;x.stroke();
- /* penanda penjualan aktual */
- if(h.data.aktual>0&&h.data.aktual<=maksUnit){
-  x.beginPath();x.arc(px(h.data.aktual),py(h.data.aktual*h.data.harga),5,0,Math.PI*2);
-  x.fillStyle=h.labaAktual>=0?'#0a8a4b':'#d92d20';x.fill();
- }
- /* label */
- x.font='bold 12px system-ui,sans-serif';x.textAlign='center';
- x.fillStyle='#8a6100';
- var labelX=Math.min(Math.max(px(h.bepUnit),kiri+44),lebarCss-54);
- x.fillText('TITIK BEP',labelX,Math.max(14,py(h.bepUnit*h.data.harga)-14));
- x.fillStyle='#d92d20';x.fillText('RUGI',px(h.bepUnit*0.42),py(h.tetap*0.45));
- x.fillStyle='#0a8a4b';x.fillText('UNTUNG',px(h.bepUnit+(maksUnit-h.bepUnit)*0.55),py(maksUnit*h.data.harga*0.72));
- x.font='12px system-ui,sans-serif';x.fillStyle=warnaGaris;x.textAlign='right';
- x.fillText('Total Pendapatan',lebarCss-kanan,Math.max(14,py(maksUnit*h.data.harga)-6));
- x.fillStyle=warnaBiaya;
- x.fillText('Total Biaya',lebarCss-kanan,py(h.tetap+maksUnit*h.variabel)+16);
- x.fillStyle=warnaSumbu;x.textAlign='center';
- x.fillText('Jumlah penjualan (unit)',kiri+w/2,tinggiCss-8);
- x.fillText(h.bepUnit.toLocaleString('id-ID'),px(h.bepUnit),atas+hh+16);
- x.save();x.translate(14,atas+hh/2);x.rotate(-Math.PI/2);x.fillText('Nilai uang',0,0);x.restore();
- x.textAlign='left';x.fillText('Biaya Tetap',kiri+4,py(h.tetap)-6);
-}
-
 /* ===== 8 fitur seller (27 Des 2026): impor laporan, HPP detail,
    potongan platform %, BEP iklan, refund, antarbulan, ekspor,
    target harian ===== */
@@ -842,11 +877,12 @@ function renderBulanan(){
    ', BEP '+arah(ini.bepUnit-lalu.bepUnit,function(v){return v.toLocaleString('id-ID')+' unit'})+
    ', laba '+arah(ini.laba-lalu.laba,rp)+'.</div>';
  }
- wadah.innerHTML=banding+'<table><tr><th>Bulan</th><th>Omzet</th><th>Unit</th><th>BEP</th><th>Laba</th><th></th></tr>'+
+ wadah.innerHTML=banding+
   daftar.map(function(x){
-   return '<tr><td>'+esc(namaBulan(x.bulan))+'</td><td>'+rp(x.omzet)+'</td><td>'+Number(x.unit).toLocaleString('id-ID')+
-    '</td><td>'+Number(x.bepUnit).toLocaleString('id-ID')+'</td><td>'+(x.laba>=0?'+':'')+rp(x.laba)+
-    '</td><td><button type="button" class="alt" onclick="hapusSnapshot(\''+esc(x.bulan)+'\')">Hapus</button></td></tr>'}).join('')+'</table>';
+   return '<div class="skenario-baris"><div class="skenario-kiri"><b>'+esc(namaBulan(x.bulan))+'</b>'+
+    '<span>Omzet '+rpRingkas(x.omzet)+' · '+Number(x.unit).toLocaleString('id-ID')+' unit · BEP '+Number(x.bepUnit).toLocaleString('id-ID')+' unit</span></div>'+
+    '<div class="skenario-kanan"><span class="laba">'+(x.laba>=0?'+':'')+rpRingkas(x.laba)+'</span>'+
+    '<button type="button" class="alt" onclick="hapusSnapshot(\''+esc(x.bulan)+'\')">Hapus</button></div></div>'}).join('');
  gambarGrafikBulanan(daftar);
 }
 function gambarGrafikBulanan(daftar){
@@ -940,7 +976,7 @@ function bacaZip(buffer){
   var awal=p+30+namaLokal+extraLokal;
   var padat=bytes.subarray(awal,awal+e.ukuranPadat);
   if(e.metode===0)return Promise.resolve(new TextDecoder().decode(padat));
-  if(e.metode!==8||typeof DecompressionStream==='undefined')
+  if(e.metode!==8||typeof DecompressionStream==='undefined'||typeof Blob==='undefined'||!Blob.prototype.stream||typeof Response==='undefined')
    return Promise.reject(new Error('browser ini belum bisa membuka isi XLSX; simpan laporan sebagai CSV lalu impor lagi'));
   var aliran=new Blob([padat]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
   return new Response(aliran).text();
@@ -1162,14 +1198,16 @@ function renderMultiHasil(h){
  var catatanPorsi=Math.abs(m.totalPorsi-100)>0.01?
   '<div class="catatan">Total porsi yang diisi '+persenFmt(m.totalPorsi)+', dinormalisasi menjadi 100% untuk perhitungan.</div>':'';
  var baris=m.baris.map(function(b){
-  return '<tr><td>'+esc(b.nama)+'</td><td>'+persenFmt(b.porsi*100)+'</td><td>'+rp(b.cm)+
-   '</td><td>'+(Math.round(b.unitBep*10)/10).toLocaleString('id-ID')+'</td><td>'+rp(b.rupiahBep)+'</td></tr>';
+  return '<div class="skenario-baris"><div class="skenario-kiri"><b>'+esc(b.nama)+'</b>'+
+   '<span>Porsi '+persenFmt(b.porsi*100)+' · CM '+rpRingkas(b.cm)+'/unit</span></div>'+
+   '<div class="skenario-kanan"><span class="laba">'+(Math.round(b.unitBep*10)/10).toLocaleString('id-ID')+' unit</span>'+
+   '<span class="badge impas">BEP '+rpRingkas(b.rupiahBep)+'</span></div></div>';
  }).join('');
  wadah.innerHTML=catatanPorsi+
   '<div class="stats"><div class="stat"><b>'+rp(m.cmTertimbang)+'</b>CM tertimbang / unit</div>'+
   '<div class="stat"><b>'+m.bepTotal.toLocaleString('id-ID')+' unit</b>BEP total gabungan</div>'+
   '<div class="stat kuning"><b>'+rp(m.bepRupiah)+'</b>BEP rupiah gabungan</div></div>'+
-  '<table><tr><th>Produk</th><th>Porsi</th><th>CM/unit</th><th>BEP unit</th><th>BEP rupiah</th></tr>'+baris+'</table>'+
+  baris+
   '<p class="muted">BEP per produk mengikuti bauran penjualan. Bila bauran berubah, BEP gabungan ikut berubah.</p>';
 }
 function hitungTargetLaba(h){
@@ -1440,7 +1478,7 @@ function renderSimpanan(){
 window.render=function(){renderSimpanan();renderBulanan();window.hitung()};
 isiForm(db.draf&&db.draf.harga?db.draf:{hari:30});
 renderSimpanan();renderBulanan();window.hitung();
-window.addEventListener('resize',function(){if(hasilTerakhir)gambarGrafik(hasilTerakhir)});
+window.addEventListener('resize',function(){if(hasilTerakhir)renderPosisi(hasilTerakhir)});
 window.__sewanApp={get db(){return db},set db(v){var n=normalisasi(v);if(n){db=n;simpanLokal();isiForm(db.draf&&db.draf.harga?db.draf:{hari:30});renderSimpanan();renderBulanan();window.hitung()}},render:window.render,KEY:KEY};
 })();
 </script>
