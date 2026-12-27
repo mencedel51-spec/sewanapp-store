@@ -144,6 +144,13 @@ details.rincian summary{font-weight:800;cursor:pointer;min-height:32px;color:var
 .jawaban-manusia.impas{background:var(--softkuning);border-color:var(--kuning)}
 .petunjuk-contoh{background:var(--softkuning);border:1px solid var(--kuning);border-radius:12px;padding:12px;margin:10px 0;font-weight:700}
 
+.wizard-langkah{display:none}.wizard-langkah.aktif{display:block}
+.wizard-tanya{font-size:22px;font-weight:900;line-height:1.35;margin:8px 0}
+.wizard-input{font-size:24px!important;font-weight:800;text-align:center;padding:16px!important}
+.wizard-chip{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.wizard-chip button{flex:1;min-width:96px;padding:12px 8px;border-radius:999px}
+.wizard-nav{display:flex;gap:10px;margin-top:14px}.wizard-nav button{flex:1;padding:16px;font-size:17px}
+.wizard-hasil{font-size:21px;font-weight:800;line-height:1.55;background:var(--softhijau);border:1px solid var(--hijau);border-radius:14px;padding:16px}
 .qr-bayar{display:block;width:min(320px,86vw);height:auto;margin:12px auto;border:1px solid var(--line);border-radius:16px;background:#fff;padding:10px;box-sizing:border-box}
 .qr-nominal{text-align:center;font-size:26px;font-weight:900;margin:6px 0}
 .qr-penerima{text-align:center;font-weight:800}
@@ -159,7 +166,43 @@ details.rincian summary{font-weight:800;cursor:pointer;min-height:32px;color:var
 <main>
 <div class="tab-panel aktif" id="tab-hitung" role="tabpanel">
 <div class="tab-judul">Hitung untung tokomu — cukup jawab 3 langkah, jawaban langsung keluar</div>
-<section class="card"><h2>Cukup jawab 3 langkah ini</h2>
+<section class="card" id="kartu-wizard"><h2>Hitung cepat, jawab 4 pertanyaan saja</h2>
+<p class="muted" id="wizardProgres">Pertanyaan 1 dari 4</p>
+<div class="wizard-langkah aktif" id="wizard-1">
+<div class="wizard-tanya">1. Harga jual 1 barangmu berapa?</div>
+<p class="muted">Harga yang dibayar pembeli. Contoh: Rp100.000.</p>
+<input id="w-harga" type="text" inputmode="numeric" class="angka-ribuan wizard-input" placeholder="100.000" oninput="formatRibuan(this)">
+<div class="wizard-chip"><button type="button" class="alt" onclick="wizardIsi('w-harga',25000)">Rp25.000</button><button type="button" class="alt" onclick="wizardIsi('w-harga',50000)">Rp50.000</button><button type="button" class="alt" onclick="wizardIsi('w-harga',100000)">Rp100.000</button></div>
+</div>
+<div class="wizard-langkah" id="wizard-2">
+<div class="wizard-tanya">2. Modal + biaya 1 barang berapa?</div>
+<p class="muted">Semua biaya tiap 1 barang laku: modal barang, kemasan, potongan Shopee/TikTok, iklan, ongkir yang kamu tanggung. Contoh: Rp75.000.</p>
+<input id="w-modal" type="text" inputmode="numeric" class="angka-ribuan wizard-input" placeholder="75.000" oninput="formatRibuan(this)">
+<div class="wizard-chip"><button type="button" class="alt" onclick="wizardIsi('w-modal',20000)">Rp20.000</button><button type="button" class="alt" onclick="wizardIsi('w-modal',40000)">Rp40.000</button><button type="button" class="alt" onclick="wizardIsi('w-modal',75000)">Rp75.000</button></div>
+</div>
+<div class="wizard-langkah" id="wizard-3">
+<div class="wizard-tanya">3. Biaya tetap sebulan berapa?</div>
+<p class="muted">Yang tetap keluar tiap bulan walau sepi: sewa, gaji, internet, listrik. Contoh: Rp10.000.000. Kalau tidak ada, isi 0.</p>
+<input id="w-tetap" type="text" inputmode="numeric" class="angka-ribuan wizard-input" placeholder="10.000.000" oninput="formatRibuan(this)">
+<div class="wizard-chip"><button type="button" class="alt" onclick="wizardIsi('w-tetap',0)">Rp0</button><button type="button" class="alt" onclick="wizardIsi('w-tetap',1000000)">Rp1.000.000</button><button type="button" class="alt" onclick="wizardIsi('w-tetap',5000000)">Rp5.000.000</button></div>
+</div>
+<div class="wizard-langkah" id="wizard-4">
+<div class="wizard-tanya">4. Sudah terjual berapa barang bulan ini?</div>
+<p class="muted">Boleh dikosongkan kalau belum tahu. Contoh: 500.</p>
+<input id="w-aktual" type="number" min="0" inputmode="numeric" class="wizard-input" placeholder="500">
+<div class="wizard-chip"><button type="button" class="alt" onclick="wizardIsi('w-aktual',100)">100</button><button type="button" class="alt" onclick="wizardIsi('w-aktual',300)">300</button><button type="button" class="alt" onclick="wizardIsi('w-aktual',500)">500</button></div>
+</div>
+<div class="wizard-langkah" id="wizard-5">
+<div class="wizard-hasil" id="wizardHasil"></div>
+<div class="row"><button type="button" class="alt" onclick="wizardRincian()">Lihat rincian</button><button type="button" class="alt" onclick="wizardUlang()">Hitung lagi</button></div>
+</div>
+<div class="wizard-nav">
+<button type="button" class="alt" id="wizardKembali" onclick="wizardGeser(-1)" style="display:none">← Kembali</button>
+<button type="button" class="kuning" id="wizardLanjut" onclick="wizardGeser(1)">Lanjut →</button>
+</div>
+<p class="muted">Tidak tahu angkanya? <button type="button" class="alt" onclick="isiContohSeller();wizardContoh()">Lihat contoh seller dulu</button> Trial gratis, tidak perlu login atau bayar dulu untuk mencoba.</p>
+</section>
+<section class="card"><h2>Atau isi rinciannya sendiri</h2>
 <p class="muted">Untuk seller Shopee/TikTok. Orderan ramai belum tentu untung, karena ada potongan Shopee/TikTok, iklan, dan barang batal. Isi angkanya, aplikasi yang menghitung. Tidak tahu angkanya? Ketuk contoh dulu.</p>
 <div class="row">
 <button type="button" class="kuning" onclick="isiContohSeller()">🛒 Contoh: Seller Marketplace</button>
@@ -217,6 +260,7 @@ details.rincian summary{font-weight:800;cursor:pointer;min-height:32px;color:var
 <div class="angka" id="bepUnitBesar">— unit</div>
 <div id="bepKeterangan">Isi harga jual, biaya variabel, dan biaya tetap untuk melihat hasil.</div>
 </div>
+<details class="rincian" id="rincianHasil"><summary>Lihat rincian (margin, posisi penjualan, skenario)</summary>
 <div class="stats" id="statsHasil"></div>
 <h3>Untungmu berapa?</h3>
 <div id="marginKeuntungan"></div>
@@ -225,6 +269,7 @@ details.rincian summary{font-weight:800;cursor:pointer;min-height:32px;color:var
 <div id="posisiPenjualan"><p class="muted">Batang posisi muncul setelah BEP terhitung.</p></div>
 <h3>Kalau penjualan segini, hasilnya?</h3>
 <div id="tabelSkenario"><p class="muted">Tabel skenario muncul setelah BEP terhitung.</p></div>
+</details>
 <div class="row">
 <button type="button" onclick="simpanPerhitungan()">Simpan perhitungan ini</button>
 <button type="button" class="alt" onclick="bagikanHasilWa()">Bagikan hasil ke WhatsApp</button>
@@ -1133,6 +1178,64 @@ window.salinNominalBayar=function(){
  var pk=window.paketBayar();
  window.salinTeksBayar(String(pk.nominal),'Nominal '+rp(pk.nominal)+' tersalin. Tempel saat membayar di e-wallet/m-banking.');
 };
+var wizardLangkah=1;
+window.wizardIsi=function(id,nilai){
+ var el=document.getElementById(id);if(!el)return;
+ el.value=nilai?Number(nilai).toLocaleString('id-ID'):'0';
+ el.focus();
+};
+function wizardTampil(){
+ for(var i=1;i<=5;i++){var el=document.getElementById('wizard-'+i);if(el)el.classList.toggle('aktif',i===wizardLangkah);}
+ var p=document.getElementById('wizardProgres');
+ if(p)p.textContent=wizardLangkah<=4?('Pertanyaan '+wizardLangkah+' dari 4'):'Jawaban untuk tokomu';
+ var k=document.getElementById('wizardKembali');if(k)k.style.display=wizardLangkah>1&&wizardLangkah<=4?'':'none';
+ var l=document.getElementById('wizardLanjut');
+ if(l){l.style.display=wizardLangkah>=5?'none':'';l.textContent=wizardLangkah===4?'Lihat jawaban ✓':'Lanjut →';}
+}
+window.wizardGeser=function(arah){
+ if(arah>0&&wizardLangkah<=4){
+  var id=['','w-harga','w-modal','w-tetap','w-aktual'][wizardLangkah];
+  var nilai=num(id);
+  if(wizardLangkah===1&&nilai<=0){if(window.sewanAlert)sewanAlert('Isi harga jual 1 barang dulu, atau ketuk pilihan cepat di bawahnya.');return;}
+  if(wizardLangkah===2&&nilai<=0){if(window.sewanAlert)sewanAlert('Isi modal + biaya 1 barang dulu, atau ketuk pilihan cepat di bawahnya.');return;}
+ }
+ wizardLangkah=Math.min(5,Math.max(1,wizardLangkah+arah));
+ if(wizardLangkah===5)wizardJawaban();
+ wizardTampil();
+ var kartu=document.getElementById('kartu-wizard');
+ if(kartu)kartu.scrollIntoView({behavior:'smooth',block:'start'});
+};
+function wizardJawaban(){
+ var harga=num('w-harga'),modal=num('w-modal'),tetap=num('w-tetap'),aktual=num('w-aktual');
+ function set(id,v){var el=document.getElementById(id);if(el)el.value=v?Number(v).toLocaleString('id-ID'):'';}
+ set('f-harga',harga);set('f-var-bahan',modal);set('f-var-kemasan',0);set('f-var-komisi',0);set('f-var-lain',0);
+ set('f-tetap-sewa',0);set('f-tetap-gaji',0);set('f-tetap-internet',0);set('f-tetap-lain',tetap);
+ var ak=document.getElementById('f-aktual');if(ak)ak.value=aktual||'';
+ if(window.hitung)hitung();
+ var untungPer=harga-modal,hasil=document.getElementById('wizardHasil');
+ if(!hasil)return;
+ if(untungPer<=0){hasil.innerHTML='⚠️ Harga jualmu belum menutup modal + biaya 1 barang. Tiap barang terjual kamu rugi '+rp(Math.abs(untungPer))+'. Naikkan harga atau turunkan biaya dulu ya.';return;}
+ var impas=tetap>0?Math.ceil(tetap/untungPer):0;
+ var teks='✅ Untung kotor kamu <b>'+rp(untungPer)+' tiap barang</b>.<br>Harus jual <b>'+impas.toLocaleString('id-ID')+' barang sebulan</b> biar impas (tidak rugi).';
+ if(aktual>0){
+  var total=aktual*untungPer-tetap;
+  teks+='<br>Kamu sudah jual '+aktual.toLocaleString('id-ID')+' barang, jadi bulan ini '+(total>=0?'untung <b>'+rp(total)+'</b>. 🎉':'masih rugi <b>'+rp(Math.abs(total))+'</b>, perlu jual '+(impas-aktual).toLocaleString('id-ID')+' barang lagi biar impas.');
+ }
+ hasil.innerHTML=teks;
+}
+window.wizardRincian=function(){
+ var r=document.getElementById('rincianHasil');if(r)r.open=true;
+ var j=document.getElementById('jawabanManusia');
+ if(j)j.scrollIntoView({behavior:'smooth',block:'start'});
+};
+window.wizardUlang=function(){wizardLangkah=1;wizardTampil();};
+window.wizardContoh=function(){
+ function set(id,v){var el=document.getElementById(id);if(el)el.value=Number(v).toLocaleString('id-ID');}
+ set('w-harga',100000);set('w-modal',75000);set('w-tetap',10000000);
+ var ak=document.getElementById('w-aktual');if(ak)ak.value=500;
+ wizardLangkah=5;wizardJawaban();wizardTampil();
+};
+wizardTampil();
 window.bukaPembayaran=function(){
  if(window.bukaTab)bukaTab('belajar');
  var k=document.getElementById('kartu-bayar');
