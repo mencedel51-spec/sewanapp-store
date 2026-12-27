@@ -60,43 +60,43 @@ button{white-space:normal;overflow-wrap:anywhere}p,h1,h2,h3,b,span,label{overflo
 </style><script src="../dialog.js?v=20261226c"></script><script src="../berkas.js?v=20261226c"></script></head><body>
 <header>
 <span class="lencana">BUSINESS FUNDAMENTAL</span>
-<h1>Bisnis sudah ramai pembeli, tapi sebenarnya <span class="kuning">sudah untung belum?</span></h1>
-<p>Jangan hanya menghitung omzet. Kenali dulu <b style="color:var(--amber)">BREAK EVEN POINT (BEP)</b> bisnis kamu!</p>
+<h1>Orderan Shopee/TikTok ramai, tapi sebenarnya <span class="kuning">sudah untung belum?</span></h1>
+<p>Jangan hanya menghitung omzet. Setelah HPP, kemasan, potongan platform, iklan, dan refund, kenali dulu <b style="color:var(--amber)">BREAK EVEN POINT (BEP)</b> toko kamu!</p>
 <p class="kecil">Hitung BEP Bisnis · SewanApp Store · Trial 7 hari · Rp29.000/bulan</p>
 </header>
 <main>
 
 <section class="card"><h2>Hitung BEP usahamu</h2>
-<p class="muted">BEP (Break Even Point) adalah titik ketika total pendapatan sama dengan total biaya. Artinya bisnis belum untung, tetapi juga tidak rugi.</p>
+<p class="muted">Untuk seller Shopee/TikTok: BEP (Break Even Point) adalah titik ketika total pendapatan sama dengan total biaya. Orderan ramai belum tentu untung bila potongan platform, iklan, dan refund belum tertutup.</p>
 <div class="row">
-<button type="button" class="kuning" onclick="isiContohKopi()">☕ Contoh: Kedai Kopi Sejahtera</button>
+<button type="button" class="kuning" onclick="isiContohSeller()">🛒 Contoh: Seller Marketplace</button>
 <button type="button" class="alt" onclick="kosongkanForm()">Kosongkan isian</button>
 </div>
 <label>Nama usaha / produk</label>
-<input id="f-nama" type="text" placeholder="Contoh: Kedai Kopi Sejahtera" oninput="hitung()">
+<input id="f-nama" type="text" placeholder="Contoh: Toko Tumbler Marketplace" oninput="hitung()">
 <label>Harga jual per unit (Rp) *</label>
-<input id="f-harga" type="number" min="0" inputmode="numeric" placeholder="Contoh: 50000" oninput="hitung()">
+<input id="f-harga" type="number" min="0" inputmode="numeric" placeholder="Contoh: 100000" oninput="hitung()">
 
 <h3>Biaya variabel per unit</h3>
-<p class="muted">Biaya yang berubah mengikuti jumlah produk yang diproduksi atau dijual: bahan baku, kemasan per produk, komisi per unit, biaya produksi per unit.</p>
+<p class="muted">Biaya yang berubah mengikuti jumlah pesanan terjual: HPP produk, kemasan, komisi/biaya platform dan layanan, iklan per pesanan, serta ongkir yang ditanggung seller. Angka potongan pada contoh bukan tarif resmi — isi sesuai laporan tokomu.</p>
 <div class="row">
-<div><label>Bahan baku / modal produk (Rp)</label><input id="f-var-bahan" type="number" min="0" inputmode="numeric" placeholder="0" oninput="hitung()"></div>
-<div><label>Kemasan per unit (Rp)</label><input id="f-var-kemasan" type="number" min="0" inputmode="numeric" placeholder="0" oninput="hitung()"></div>
+<div><label>HPP / modal produk (Rp)</label><input id="f-var-bahan" type="number" min="0" inputmode="numeric" placeholder="0" oninput="hitung()"></div>
+<div><label>Kemasan per pesanan (Rp)</label><input id="f-var-kemasan" type="number" min="0" inputmode="numeric" placeholder="0" oninput="hitung()"></div>
 </div>
 <div class="row">
-<div><label>Komisi per unit (Rp)</label><input id="f-var-komisi" type="number" min="0" inputmode="numeric" placeholder="0" oninput="hitung()"></div>
-<div><label>Biaya variabel lain (Rp)</label><input id="f-var-lain" type="number" min="0" inputmode="numeric" placeholder="0" oninput="hitung()"></div>
+<div><label>Komisi &amp; biaya platform per pesanan (Rp)</label><input id="f-var-komisi" type="number" min="0" inputmode="numeric" placeholder="0" oninput="hitung()"></div>
+<div><label>Iklan per pesanan + ongkir ditanggung seller (Rp)</label><input id="f-var-lain" type="number" min="0" inputmode="numeric" placeholder="0" oninput="hitung()"></div>
 </div>
 <div class="total-rincian" id="totalVariabel">Total biaya variabel per unit: Rp0</div>
 
 <h3>Biaya tetap per bulan</h3>
-<p class="muted">Biaya yang relatif tidak berubah meskipun jumlah produk terjual berubah: sewa tempat, gaji tetap, internet, langganan software.</p>
+<p class="muted">Biaya yang relatif tidak berubah meskipun orderan naik-turun: sewa gudang/tempat, gaji admin, internet, dan langganan aplikasi.</p>
 <div class="row">
-<div><label>Sewa tempat (Rp/bulan)</label><input id="f-tetap-sewa" type="number" min="0" inputmode="numeric" placeholder="0" oninput="hitung()"></div>
-<div><label>Gaji tetap (Rp/bulan)</label><input id="f-tetap-gaji" type="number" min="0" inputmode="numeric" placeholder="0" oninput="hitung()"></div>
+<div><label>Sewa gudang / tempat (Rp/bulan)</label><input id="f-tetap-sewa" type="number" min="0" inputmode="numeric" placeholder="0" oninput="hitung()"></div>
+<div><label>Gaji admin (Rp/bulan)</label><input id="f-tetap-gaji" type="number" min="0" inputmode="numeric" placeholder="0" oninput="hitung()"></div>
 </div>
 <div class="row">
-<div><label>Internet / listrik / langganan (Rp/bulan)</label><input id="f-tetap-internet" type="number" min="0" inputmode="numeric" placeholder="0" oninput="hitung()"></div>
+<div><label>Internet / listrik / langganan aplikasi (Rp/bulan)</label><input id="f-tetap-internet" type="number" min="0" inputmode="numeric" placeholder="0" oninput="hitung()"></div>
 <div><label>Biaya tetap lain (Rp/bulan)</label><input id="f-tetap-lain" type="number" min="0" inputmode="numeric" placeholder="0" oninput="hitung()"></div>
 </div>
 <div class="total-rincian" id="totalTetap">Total biaya tetap per bulan: Rp0</div>
@@ -156,7 +156,7 @@ button{white-space:normal;overflow-wrap:anywhere}p,h1,h2,h3,b,span,label{overflo
 <section class="card"><h2>Harga jual minimum aman</h2>
 <p class="muted">Tentukan harga jual terendah yang masih menutup biaya dan memberi laba. Isi laba per unit (Rp) <b>atau</b> margin laba (% dari harga jual); bila dua-duanya diisi, aplikasi memakai harga yang lebih tinggi.</p>
 <div class="row">
-<div><label>Biaya variabel per unit (Rp)</label><input id="hm-var" type="number" min="0" inputmode="numeric" placeholder="Contoh: 25000" oninput="fiturBerubah()"></div>
+<div><label>Biaya variabel per unit (Rp)</label><input id="hm-var" type="number" min="0" inputmode="numeric" placeholder="Contoh: 75000" oninput="fiturBerubah()"></div>
 <div><label>Biaya tetap per bulan (Rp)</label><input id="hm-tetap" type="number" min="0" inputmode="numeric" placeholder="Contoh: 10000000" oninput="fiturBerubah()"></div>
 </div>
 <div class="row">
@@ -170,7 +170,7 @@ button{white-space:normal;overflow-wrap:anywhere}p,h1,h2,h3,b,span,label{overflo
 </section>
 
 <section class="card"><h2>Simulasi naik-turun</h2>
-<p class="muted">Uji keputusan cepat: harga naik, bahan naik, penjualan turun — BEP dan labanya jadi berapa? Isi persen perubahan (boleh negatif, contoh -20). Kosong = tidak berubah.</p>
+<p class="muted">Uji keputusan cepat: harga naik, HPP/potongan naik, orderan turun — BEP dan labanya jadi berapa? Isi persen perubahan (boleh negatif, contoh -20). Kosong = tidak berubah.</p>
 <div class="row">
 <div><label>Harga jual berubah (%)</label><input id="sim-harga" type="number" inputmode="decimal" placeholder="0" oninput="fiturBerubah()"></div>
 <div><label>Biaya variabel berubah (%)</label><input id="sim-var" type="number" inputmode="decimal" placeholder="0" oninput="fiturBerubah()"></div>
@@ -201,14 +201,14 @@ button{white-space:normal;overflow-wrap:anywhere}p,h1,h2,h3,b,span,label{overflo
 <div class="status-kartu impas"><div class="ikon">=</div><b>IMPAS</b><div class="muted">Pendapatan = Biaya</div></div>
 <div class="status-kartu untung"><div class="ikon">↗</div><b>UNTUNG</b><div class="muted">Pendapatan &gt; Biaya</div></div>
 </div>
-<div class="catatan"><b>Contoh Kedai Kopi Sejahtera:</b> harga jual Rp50.000/unit, biaya variabel Rp25.000/unit, biaya tetap Rp10.000.000/bulan. CM = Rp25.000, BEP = 400 unit, BEP rupiah = Rp20.000.000. Ingat: omzet Rp20 juta bukan berarti keuntungan Rp20 juta — itu omzet untuk menutup seluruh biaya. Jual 300 unit rugi −Rp2,5 juta, 400 unit impas Rp0, 500 unit untung +Rp2,5 juta.</div>
+<div class="catatan"><b>Contoh Seller Marketplace (toko tumbler fiktif):</b> harga jual Rp100.000/unit. Biaya variabel Rp75.000/unit, terdiri dari HPP Rp55.000 + kemasan Rp5.000 + komisi/biaya platform Rp10.000 + iklan/ongkir ditanggung seller Rp5.000. Biaya tetap Rp10.000.000/bulan, terdiri dari sewa gudang Rp3.000.000 + gaji admin Rp5.000.000 + internet/langganan aplikasi Rp1.000.000 + lain-lain Rp1.000.000. CM = Rp25.000, BEP = 400 unit, BEP rupiah = Rp40.000.000. Ingat: omzet Rp40 juta bukan berarti keuntungan Rp40 juta — itu omzet untuk menutup seluruh biaya. Jual 300 unit rugi −Rp2,5 juta, 400 unit impas Rp0, 500 unit untung +Rp2,5 juta. Angka potongan platform ini hanya contoh, bukan tarif resmi; isi sesuai laporan tokomu.</div>
 </section>
 
 <section class="card"><h2>Jangan sampai salah memahami BEP!</h2>
 <ol class="kesalahan">
-<li>Menganggap omzet sebagai keuntungan.</li>
-<li>Tidak memasukkan seluruh biaya tetap.</li>
-<li>Melupakan biaya variabel.</li>
+<li>Menganggap omzet marketplace sebagai keuntungan, padahal belum dipotong HPP, biaya platform, iklan, dan refund.</li>
+<li>Tidak memasukkan seluruh biaya tetap, seperti gaji admin, sewa gudang, internet, dan langganan aplikasi.</li>
+<li>Melupakan biaya variabel per pesanan: kemasan, komisi/biaya layanan, iklan, dan ongkir yang ditanggung seller.</li>
 <li>Menentukan target penjualan tanpa menghitung BEP.</li>
 <li>Menganggap penjualan di atas BEP otomatis membuat bisnis aman.</li>
 </ol>
@@ -306,7 +306,7 @@ window.hitung=function(){
  var angka=document.getElementById('bepUnitBesar');
  var ket=document.getElementById('bepKeterangan');
  if(d.harga<=0){
-  peringatan.innerHTML='<div class="catatan">Isi harga jual per unit dulu, lalu biaya variabel dan biaya tetap. Hasil BEP muncul otomatis. Atau ketuk contoh Kedai Kopi Sejahtera di atas.</div>';
+  peringatan.innerHTML='<div class="catatan">Isi harga jual per unit dulu, lalu biaya variabel dan biaya tetap. Hasil BEP muncul otomatis. Atau ketuk contoh Seller Marketplace di atas.</div>';
   angka.textContent='— unit';angka.className='angka kuning';
   ket.textContent='Isi harga jual, biaya variabel, dan biaya tetap untuk melihat hasil.';
  }else if(h.cm<=0){
@@ -463,7 +463,7 @@ function renderProdukInputs(){
  }
  wadah.innerHTML=daftarProduk.map(function(p,i){
   return '<div class="item"><b>Produk '+(i+1)+'</b>'+
-  '<label>Nama produk</label><input type="text" value="'+esc(p.nama||'')+'" placeholder="Contoh: Kopi susu" oninput="updateProduk('+i+',\'nama\',this)">'+
+  '<label>Nama produk</label><input type="text" value="'+esc(p.nama||'')+'" placeholder="Contoh: Tumbler 900ml" oninput="updateProduk('+i+',\'nama\',this)">'+
   '<div class="row"><div><label>Harga jual (Rp)</label><input type="number" min="0" inputmode="numeric" value="'+(p.harga||'')+'" placeholder="0" oninput="updateProduk('+i+',\'harga\',this)"></div>'+
   '<div><label>Biaya variabel/unit (Rp)</label><input type="number" min="0" inputmode="numeric" value="'+(p.variabel||'')+'" placeholder="0" oninput="updateProduk('+i+',\'variabel\',this)"></div>'+
   '<div><label>Porsi penjualan (%)</label><input type="number" min="0" inputmode="decimal" value="'+(p.porsi||'')+'" placeholder="0" oninput="updateProduk('+i+',\'porsi\',this)"></div></div>'+
@@ -488,10 +488,10 @@ window.hapusProduk=function(i){
 };
 window.contohMulti=function(){
  daftarProduk=[
-  {nama:'Kopi susu',harga:50000,variabel:25000,porsi:60},
-  {nama:'Teh manis',harga:30000,variabel:10000,porsi:40}];
+  {nama:'Tumbler 900ml',harga:100000,variabel:75000,porsi:60},
+  {nama:'Botol anak 600ml',harga:50000,variabel:30000,porsi:40}];
  renderProdukInputs();db.draf=bacaForm();simpanLokal();renderMultiHasil(hasilTerakhir);
- if(window.sewanAlert)sewanAlert('Contoh 2 produk terisi: Kopi susu porsi 60%, Teh manis porsi 40%. Biaya tetap memakai isian utama di atas — isi contoh Kedai Kopi Sejahtera dulu bila biaya tetap masih kosong.');
+ if(window.sewanAlert)sewanAlert('Contoh 2 produk seller terisi: Tumbler 900ml porsi 60%, Botol anak 600ml porsi 40%. Biaya tetap memakai isian utama di atas — isi contoh Seller Marketplace dulu bila biaya tetap masih kosong.');
 };
 function renderMultiHasil(h){
  var wadah=document.getElementById('hasilMulti');if(!wadah)return;
@@ -647,13 +647,13 @@ window.fiturBerubah=function(){
  renderHargaMin();renderSimulasi(hasilTerakhir);
  renderMultiHasil(hasilTerakhir);renderTargetMargin(hasilTerakhir);
 };
-window.isiContohKopi=function(){
- isiForm({nama:'Kedai Kopi Sejahtera',harga:50000,varBahan:25000,varKemasan:0,varKomisi:0,varLain:0,
-  tetapSewa:10000000,tetapGaji:0,tetapInternet:0,tetapLain:0,aktual:500,hari:30,
-  targetLaba:5000000,produk:[],hargaMin:{variabel:25000,tetap:10000000,target:500,laba:5000,margin:0},
+window.isiContohSeller=function(){
+ isiForm({nama:'Contoh Seller Marketplace — Toko Tumbler',harga:100000,varBahan:55000,varKemasan:5000,varKomisi:10000,varLain:5000,
+  tetapSewa:3000000,tetapGaji:5000000,tetapInternet:1000000,tetapLain:1000000,aktual:500,hari:30,
+  targetLaba:5000000,produk:[],hargaMin:{variabel:75000,tetap:10000000,target:500,laba:5000,margin:0},
   sim:{harga:0,variabel:0,tetap:0,jual:0}});
  window.hitung();
- if(window.sewanAlert)sewanAlert('Contoh Kedai Kopi Sejahtera terisi: harga Rp50.000, biaya variabel Rp25.000, biaya tetap Rp10.000.000/bulan. BEP 400 unit, BEP rupiah Rp20.000.000. Ganti angkanya dengan angka usahamu.');
+ if(window.sewanAlert)sewanAlert('Contoh Seller Marketplace terisi: harga Rp100.000, biaya variabel Rp75.000 (HPP Rp55.000 + kemasan Rp5.000 + platform Rp10.000 + iklan/ongkir Rp5.000), biaya tetap Rp10.000.000/bulan. BEP 400 unit, BEP rupiah Rp40.000.000. Angka potongan hanya contoh, ganti sesuai laporan tokomu.');
  document.getElementById('hasilBesar').scrollIntoView({behavior:'smooth'});
 };
 window.kosongkanForm=function(){
