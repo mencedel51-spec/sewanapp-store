@@ -7,6 +7,16 @@ window.SewanSync = (function () {
   function setSinkron(v) { statusSinkron = v; try { window.dispatchEvent(new CustomEvent('sewan-sync-status', { detail: v })); } catch (e) {} }
 
   function setStatus(t) { if (statusEl) statusEl.textContent = t; }
+  function identitasUser() {
+    if (!user) return '';
+    var md = user.user_metadata || {};
+    if (md.nomor_hp) return '0' + String(md.nomor_hp).replace(/^62/, '');
+    return user.email || '';
+  }
+  function setPaket(t) {
+    var el = document.getElementById('syncPaket');
+    if (el) el.innerHTML = '<b>Status paket:</b> ' + t;
+  }
 
   /* --- Pesan login/daftar bahasa Indonesia + deteksi salah ketik email --- */
   var DOMAIN_SALAH_KETIK = {
@@ -72,23 +82,111 @@ window.SewanSync = (function () {
         '<p class="muted">Server belum tersambung, data masih di HP ini saja.</p>';
       main.insertBefore(sec, main.firstChild); return;
     }
+    var dua = !!(opts && opts.loginDuaPilihan);
     sec.innerHTML = '<h2>Akun &amp; sinkron antar HP</h2>' +
-      '<p class="muted" id="syncStatus">Memuat layanan sinkron… Bila sudah termuat, login dengan email yang sama di HP lain agar data sama.</p>' +
-      '<div id="syncForm"><input id="syncEmail" type="email" placeholder="Email, contoh: nama@gmail.com" autocomplete="email" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false">' +
+      '<p class="muted" id="syncStatus">Memuat layanan sinkron… Bila sudah termuat, login dengan akun yang sama di HP lain agar data sama.</p>' +
+      (dua ? '<p class="muted" id="syncPaket"><b>Status paket:</b> Trial gratis 7 hari (belum login). Login supaya trial dan paketmu tercatat dan data tersinkron.</p>' : '') +
+      '<div id="syncForm">' +
+      (dua ?
+        '<h3 style="margin:10px 0 6px">Pilihan 1: Email Google</h3>' +
+        '<button id="syncGoogle" style="width:100%">Masuk dengan Google</button>' +
+        '<p class="muted" id="syncGoogleStatus">Memeriksa apakah login Google sudah aktif…</p>' +
+        '<h3 style="margin:14px 0 6px">Pilihan 2: Nomor HP</h3>' +
+        '<input id="syncHp" type="tel" placeholder="Nomor HP, contoh: 081234567890" autocomplete="tel" inputmode="tel">' +
+        '<input id="syncPassHp" type="password" placeholder="Kata sandi (min. 6 huruf)" autocomplete="current-password">' +
+        '<div class="row"><button id="syncLoginHp">Login nomor HP</button>' +
+        '<button class="alt" id="syncDaftarHp">Daftar baru (trial 7 hari)</button></div>' +
+        '<p class="muted">Login nomor HP memakai kata sandi buatanmu sendiri, tanpa kode SMS. Ingat kata sandinya ya, karena tidak ada kiriman SMS untuk reset; bila lupa, hubungi pemilik lewat WhatsApp.</p>' +
+        '<details><summary style="font-weight:700;cursor:pointer">Sudah punya akun email lama?</summary>' : '') +
+      '<input id="syncEmail" type="email" placeholder="Email, contoh: nama@gmail.com" autocomplete="email" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false">' +
       '<input id="syncPass" type="password" placeholder="Kata sandi (min. 6 huruf)" autocomplete="current-password">' +
       '<div class="row"><button id="syncLogin">Login</button>' +
       '<button class="alt" id="syncDaftar">Daftar baru (trial 7 hari)</button></div>' +
-      '<button class="alt" id="syncLupa" style="width:100%;margin-top:8px">Lupa kata sandi?</button></div>' +
+      '<button class="alt" id="syncLupa" style="width:100%;margin-top:8px">Lupa kata sandi?</button>' +
+      (dua ? '</details>' : '') + '</div>' +
       '<button class="alt" id="syncKeluar" style="display:none">Keluar akun</button>';
     main.insertBefore(sec, main.firstChild);
     statusEl = sec.querySelector('#syncStatus');
     sec.querySelector('#syncLogin').onclick = function () { auth(false, sec); };
+    if (dua) {
+      sec.querySelector('#syncLoginHp').onclick = function () { authHp(false, sec); };
+      sec.querySelector('#syncDaftarHp').onclick = function () { authHp(true, sec); };
+      sec.querySelector('#syncGoogle').onclick = function () { loginGoogle(sec); };
+      cekGoogleAktif(sec);
+    }
     sec.querySelector('#syncDaftar').onclick = function () { auth(true, sec); };
     sec.querySelector('#syncLupa').onclick = function () { lupaKataSandi(sec); };
     sec.querySelector('#syncKeluar').onclick = function () {
       if (!sb) { location.reload(); return; }
       sb.auth.signOut().then(function () { location.reload(); });
     };
+  }
+
+  var googleAktif = null;
+  function cekGoogleAktif(sec) {
+    var el = sec.querySelector('#syncGoogleStatus');
+    var btn = sec.querySelector('#syncGoogle');
+    fetch(CONFIG.url + '/auth/v1/settings', { headers: { apikey: CONFIG.anonKey } })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        googleAktif = !!(j && j.external && j.external.google);
+        if (googleAktif) { if (el) el.textContent = 'Login Google aktif. Ketuk tombol di atas, pilih akun Google-mu.'; if (btn) btn.disabled = false; }
+        else {
+          if (el) el.textContent = 'Login Google belum diaktifkan pemilik, jadi tombol ini belum bisa dipakai. Pakai Pilihan 2 nomor HP dulu ya.';
+          if (btn) btn.disabled = true;
+        }
+      })
+      .catch(function () { if (el) el.textContent = 'Belum bisa memeriksa login Google. Periksa internet, atau pakai Pilihan 2 nomor HP.'; });
+  }
+  function loginGoogle(sec) {
+    if (!googleAktif) { beriTahu('Login Google belum diaktifkan pemilik. Pakai Pilihan 2 nomor HP dulu ya.'); return; }
+    if (!sb) { beriTahu('Layanan sinkron belum termuat. Periksa internet, tunggu sebentar, lalu coba lagi.'); return; }
+    setStatus('Membuka login Google…');
+    sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + location.pathname } })
+      .then(function (r) { if (r.error) beriTahu('Login Google belum berhasil. Coba lagi, atau pakai Pilihan 2 nomor HP.'); })
+      .catch(function () { beriTahu('Login Google belum berhasil. Coba lagi, atau pakai Pilihan 2 nomor HP.'); });
+  }
+  function normalHp(v) {
+    var d = String(v || '').replace(/\D/g, '');
+    if (d.indexOf('62') === 0) return d;
+    if (d.indexOf('0') === 0) return '62' + d.slice(1);
+    if (d.indexOf('8') === 0) return '62' + d;
+    return d;
+  }
+  function authHp(daftar, sec) {
+    var hpEl = sec.querySelector('#syncHp');
+    var passEl = sec.querySelector('#syncPassHp');
+    var hp = normalHp(hpEl.value);
+    var pass = passEl.value;
+    if (!/^628\d{7,13}$/.test(hp)) { beriTahu('Nomor HP belum benar. Contoh yang benar: 081234567890.'); hpEl.focus(); return; }
+    if (!pass) { beriTahu('Isi kata sandi dulu, minimal 6 huruf.'); passEl.focus(); return; }
+    if (pass.length < 6) { beriTahu('Kata sandi terlalu pendek, minimal 6 huruf.'); passEl.focus(); return; }
+    if (!sb) { beriTahu('Layanan sinkron belum termuat. Periksa internet, tunggu sebentar, lalu coba lagi. Data lokal tetap aman.'); return; }
+    /* Nomor HP jadi akun lewat email turunan internal; kata sandi hanya
+       dikirim ke Supabase Auth (tersimpan ter-hash di sana), tidak disimpan
+       mentah di aplikasi. Tanpa SMS/OTP berbayar. */
+    var emailTurunan = 'hp' + hp + '@hp.sewanappstore.id';
+    setStatus(daftar ? 'Mendaftar dengan nomor HP…' : 'Login dengan nomor HP…');
+    var p = daftar ? sb.auth.signUp({ email: emailTurunan, password: pass, options: { data: { nomor_hp: hp } } })
+                   : sb.auth.signInWithPassword({ email: emailTurunan, password: pass });
+    p.then(function (r) {
+      if (r.error) {
+        var m = ((r.error && r.error.message) || '').toLowerCase();
+        if (m.indexOf('already registered') >= 0 || m.indexOf('already been registered') >= 0 || m.indexOf('user already exists') >= 0)
+          beriTahu('Nomor HP ini sudah terdaftar. Ketuk Login nomor HP.');
+        else if (m.indexOf('invalid login credentials') >= 0 || m.indexOf('invalid credentials') >= 0)
+          beriTahu('Nomor HP atau kata sandi salah. Periksa lagi, atau ketuk Daftar baru bila belum punya akun.');
+        else beriTahu(pesanErrorAuth(r.error, daftar, '').replace(/email/gi, 'nomor HP'));
+        return;
+      }
+      if (daftar && !r.data.session) {
+        var identities = r.data.user && r.data.user.identities;
+        if (identities && identities.length === 0) { beriTahu('Nomor HP ini sudah terdaftar. Ketuk Login nomor HP.'); return; }
+        beriTahu('Pendaftaran diterima. Ketuk Login nomor HP untuk masuk.');
+        return;
+      }
+      mulaiSesi(sec);
+    }).catch(function (e) { beriTahu(pesanErrorAuth(e, daftar, '').replace(/email/gi, 'nomor HP')); });
   }
 
   function auth(daftar, sec) {
@@ -210,7 +308,7 @@ window.SewanSync = (function () {
       sb.from('licenses').insert({ user_id: user.id, app_slug: opts.app })
         .then(function () { return cekLisensi(); })
         .then(function (info) { setStatus(info); return tarik(); })
-        .then(function () { mulaiRealtime(); setStatus('Tersinkron realtime sebagai ' + user.email + '. Data sama di semua HP yang login akun ini.'); })
+        .then(function () { mulaiRealtime(); setStatus('Tersinkron realtime sebagai ' + identitasUser() + '. Data sama di semua HP yang login akun ini.'); })
         .catch(function () { setStatus('Sinkron belum berhasil. Periksa internet, lalu coba lagi. Data lokal tetap aman.'); });
     });
   }
@@ -227,7 +325,7 @@ window.SewanSync = (function () {
   function pesanLihatSaja() {
     var pesan = 'Mode lihat saja — trial 7 hari sudah selesai.\n\n' +
       'Data tetap bisa dilihat, diunduh CSV, dicetak, dan dibagikan ke WhatsApp. ' +
-      'Untuk menambah, mengubah, atau menghapus data, aktifkan Rp29.000/bulan lewat WhatsApp pemilik.';
+      'Untuk menambah, mengubah, atau menghapus data, aktifkan '+(opts&&opts.hargaLabel?opts.hargaLabel:'Rp29.000/bulan')+' lewat WhatsApp pemilik.';
     if (typeof window.sewanAlert === 'function') window.sewanAlert(pesan);
     else setStatus(pesan);
   }
@@ -281,7 +379,7 @@ window.SewanSync = (function () {
     d.innerHTML = '<div style="background:var(--card,#fff);color:var(--d,#172A35);border-radius:20px;padding:26px;width:100%;max-width:420px;box-sizing:border-box;text-align:center">' +
       '<h2 style="margin:0 0 8px;color:var(--e,#006B4F)">Trial 7 hari selesai</h2>' +
       '<p>Data kamu aman dan tidak dihapus. Kamu masih bisa melihat detail, mengunduh CSV, mencetak, dan membagikan ke WhatsApp. Untuk lanjut menambah/mengubah data, aktifkan Rp29.000 per bulan.</p>' +
-      '<a href="https://wa.me/6289675521808?text=' + encodeURIComponent('Halo Kak, saya mau aktivasi aplikasi SewanApp Store Rp29.000/bulan. Email saya: ' + (user ? user.email : '')) + '" style="display:block;background:#006B4F;color:#fff;padding:14px;border-radius:12px;font-weight:700;text-decoration:none;margin:14px 0">Aktivasi via WhatsApp</a>' +
+      '<a href="https://wa.me/6289675521808?text=' + encodeURIComponent('Halo Kak, saya mau aktivasi aplikasi SewanApp Store '+(opts&&opts.hargaLabel?opts.hargaLabel:'Rp29.000/bulan')+'. Akun saya: ' + identitasUser()) + '" style="display:block;background:#006B4F;color:#fff;padding:14px;border-radius:12px;font-weight:700;text-decoration:none;margin:14px 0">Aktivasi via WhatsApp</a>' +
       '<button id="syncLockLihat" style="background:var(--card,#fff);color:var(--e,#006B4F);border:1px solid var(--e,#006B4F);padding:12px;border-radius:12px;font-weight:700;width:100%">Lihat data saja</button></div>';
     document.body.appendChild(d);
     d.querySelector('#syncLockLihat').onclick = function () {
@@ -292,7 +390,7 @@ window.SewanSync = (function () {
         b.id = 'syncBannerLihatSaja';
         b.style.cssText = 'background:#b42318;color:#fff;padding:12px;text-align:center;font-weight:700;line-height:1.5';
         b.innerHTML = 'Mode lihat saja — trial habis. Detail, CSV, cetak, dan WhatsApp tetap bisa. ' +
-          '<a href="https://wa.me/6289675521808?text=' + encodeURIComponent('Halo Kak, saya mau aktivasi aplikasi SewanApp Store Rp29.000/bulan. Email saya: ' + (user ? user.email : '')) + '" style="color:#fff;text-decoration:underline">Aktivasi Rp29.000/bulan via WhatsApp</a>';
+          '<a href="https://wa.me/6289675521808?text=' + encodeURIComponent('Halo Kak, saya mau aktivasi aplikasi SewanApp Store '+(opts&&opts.hargaLabel?opts.hargaLabel:'Rp29.000/bulan')+'. Akun saya: ' + identitasUser()) + '" style="color:#fff;text-decoration:underline">Aktivasi '+(opts&&opts.hargaLabel?opts.hargaLabel:'Rp29.000/bulan')+' via WhatsApp</a>';
         document.body.insertBefore(b, document.body.firstChild);
       }
       /* Keluar akun harus tetap bisa diketuk. */
@@ -307,11 +405,17 @@ window.SewanSync = (function () {
       .then(function (r) {
         if (r.error || !r.data) return 'Lisensi belum terbaca.';
         var now = Date.now();
-        if (r.data.paid_until && Date.parse(r.data.paid_until) > now) return 'Aktif berbayar.';
+        if (r.data.paid_until && Date.parse(r.data.paid_until) > now) {
+          if (new Date(r.data.paid_until).getFullYear() > 2100) { setPaket('Selamanya — sekali bayar, akses selamanya untuk aplikasi ini.'); return 'Paket Selamanya aktif.'; }
+          var sampai = new Date(r.data.paid_until).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+          setPaket('Bulanan — aktif sampai ' + sampai + '.');
+          return 'Paket Bulanan aktif sampai ' + sampai + '.';
+        }
         var sisa = Math.ceil((Date.parse(r.data.trial_ends_at) - now) / 86400000);
-        if (sisa > 0) return 'Trial gratis sisa ' + sisa + ' hari.';
+        if (sisa > 0) { setPaket('Trial gratis, sisa ' + sisa + ' hari. Sesudahnya ' + (opts && opts.hargaLabel ? opts.hargaLabel : 'Rp29.000/bulan') + '.'); return 'Trial gratis sisa ' + sisa + ' hari.'; }
+        setPaket('Trial habis. Aktifkan ' + (opts && opts.hargaLabel ? opts.hargaLabel : 'Rp29.000/bulan') + ' untuk lanjut.');
         kunci();
-        return 'Trial habis. Aplikasi terkunci, aktivasi Rp29.000/bulan.';
+        return 'Trial habis. Aplikasi terkunci, aktivasi '+(opts&&opts.hargaLabel?opts.hargaLabel:'Rp29.000/bulan')+'.';
       });
   }
 
@@ -323,7 +427,7 @@ window.SewanSync = (function () {
         if (r.data && r.data.updated_at > localTs()) {
           opts.set(r.data.data);
           localStorage.setItem(tsKey(), r.data.updated_at); setSinkron('tersinkron');
-          setStatus('Data terbaru diterima realtime sebagai ' + user.email + '.');
+          setStatus('Data terbaru diterima realtime sebagai ' + identitasUser() + '.');
         } else if (!cekSaja) {
           return dorong(true);
         }
@@ -342,7 +446,7 @@ window.SewanSync = (function () {
             if (row && row.app_slug === opts.app && row.updated_at > localTs()) {
               opts.set(row.data);
               localStorage.setItem(tsKey(), row.updated_at); setSinkron('tersinkron');
-              setStatus('Data terbaru diterima realtime sebagai ' + user.email + '.');
+              setStatus('Data terbaru diterima realtime sebagai ' + identitasUser() + '.');
             } else {
               tarik(true).catch(function () {});
             }
