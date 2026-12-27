@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Hitung BEP Bisnis — SewanApp Store</title>
+<title>Konsultan Seller — SewanApp Store</title>
 <style>
 :root{color-scheme:light dark;--navy:#0a1f33;--navy2:#102e4a;--biru:#1565d8;--kuning:#f5a800;--amber:#ffb703;--hijau:#0a8a4b;--merah:#d92d20;--bg:#eef3f8;--card:#fff;--d:#12283d;--muted:#52697d;--line:#d5e0ea;--input:#fff;--soft:#eaf2fb;--softkuning:#fff4d6;--softhijau:#e6f6ec;--softmerah:#fdecea}
 @media(prefers-color-scheme:dark){:root{--bg:#081826;--card:#102e4a;--d:#eef6ff;--muted:#b9cddd;--line:#2b4c6b;--input:#0a2238;--soft:#143655;--softkuning:#4a3a10;--softhijau:#123d2a;--softmerah:#4a1712}}
@@ -158,7 +158,7 @@ details.rincian summary{font-weight:800;cursor:pointer;min-height:32px;color:var
 <header>
 <h1>Orderan Shopee/TikTok ramai, tapi sebenarnya <span class="kuning">sudah untung belum?</span></h1>
 <p>Jangan hanya menghitung omzet. Setelah HPP, kemasan, potongan platform, iklan, dan refund, kenali dulu <b style="color:var(--amber)">BREAK EVEN POINT (BEP)</b> toko kamu!</p>
-<p class="kecil">Hitung BEP Bisnis · SewanApp Store · Trial 7 hari · Rp19.000/bulan · Rp99.000 selamanya</p>
+<p class="kecil">Konsultan Seller · SewanApp Store · Trial 7 hari · Rp19.000/bulan · Rp99.000 selamanya</p>
 <p><button type="button" class="kuning" onclick="bukaPembayaran()">💳 Bayar / perpanjang mulai Rp19.000 via QRIS</button></p>
 </header>
 <main>
@@ -554,7 +554,7 @@ details.rincian summary{font-weight:800;cursor:pointer;min-height:32px;color:var
 </section>
 </div>
 </main>
-<nav class="tab-bawah" aria-label="Menu Hitung BEP"><div class="tab-dalam"><button type="button" id="tombol-tab-hitung" class="aktif" onclick="bukaTab('hitung')" aria-label="Tab Hitung"><span class="tab-ikon">🧮</span><span>Hitung</span></button><button type="button" id="tombol-tab-produk" class="" onclick="bukaTab('produk')" aria-label="Tab Produk"><span class="tab-ikon">🛍️</span><span>Produk</span></button><button type="button" id="tombol-tab-strategi" class="" onclick="bukaTab('strategi')" aria-label="Tab Strategi"><span class="tab-ikon">🎯</span><span>Strategi</span></button><button type="button" id="tombol-tab-laporan" class="" onclick="bukaTab('laporan')" aria-label="Tab Laporan"><span class="tab-ikon">📄</span><span>Laporan</span></button><button type="button" id="tombol-tab-belajar" class="" onclick="bukaTab('belajar')" aria-label="Tab Belajar"><span class="tab-ikon">📚</span><span>Belajar</span></button></div></nav>
+<nav class="tab-bawah" aria-label="Menu Konsultan Seller"><div class="tab-dalam"><button type="button" id="tombol-tab-hitung" class="aktif" onclick="bukaTab('hitung')" aria-label="Tab Hitung"><span class="tab-ikon">🧮</span><span>Hitung</span></button><button type="button" id="tombol-tab-produk" class="" onclick="bukaTab('produk')" aria-label="Tab Produk"><span class="tab-ikon">🛍️</span><span>Produk</span></button><button type="button" id="tombol-tab-strategi" class="" onclick="bukaTab('strategi')" aria-label="Tab Strategi"><span class="tab-ikon">🎯</span><span>Strategi</span></button><button type="button" id="tombol-tab-laporan" class="" onclick="bukaTab('laporan')" aria-label="Tab Laporan"><span class="tab-ikon">📄</span><span>Laporan</span></button><button type="button" id="tombol-tab-belajar" class="" onclick="bukaTab('belajar')" aria-label="Tab Belajar"><span class="tab-ikon">📚</span><span>Belajar</span></button></div></nav>
 <script>
 (function(){
 'use strict';
@@ -1141,7 +1141,7 @@ window.konsultasiWa=function(){
  var h=hitungBep(bacaForm());hasilTerakhir=h;
  var d=h.data;
  var topikEl=document.getElementById('konsultasi-topik');var topik=topikEl?topikEl.value:'Hitungan BEP';
- var baris=['Halo, saya pengguna aplikasi Hitung BEP Bisnis (SewanApp Store), mau konsultasi jualan TikTok/Shopee.','Topik konsultasi: '+topik,''];
+ var baris=['Halo, saya pengguna aplikasi Konsultan Seller (SewanApp Store), mau konsultasi jualan TikTok/Shopee.','Topik konsultasi: '+topik,''];
  if(d.harga>0){
   baris.push('Ringkasan hitungan saya saat ini:');
   if(d.nama)baris.push('- Toko/barang: '+d.nama);
@@ -1244,7 +1244,7 @@ window.kirimBuktiWa=function(){
  var tanggal=kini.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
  var jam=kini.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}).replace('.',':');
  var pk=window.paketBayar();
- var baris=['Halo, saya sudah membayar aplikasi Hitung BEP Bisnis (SewanApp Store).',
+ var baris=['Halo, saya sudah membayar aplikasi Konsultan Seller (SewanApp Store).',
  'Paket: '+pk.label,
  'Nominal: '+rp(pk.nominal),
  'Tanggal/jam bayar: '+tanggal+', pukul '+jam+' WIB',
@@ -1301,7 +1301,7 @@ window.eksporCsv=function(){
  var h=hitungBep(bacaForm());hasilTerakhir=h;
  if(h.data.harga<=0)return sewanAlert('Isi harga jual dan biaya dulu, ringkasannya baru bisa diekspor.');
  var d=h.data;
- var baris=[['Hitung BEP Bisnis — SewanApp Store'],['Nama usaha/produk',d.nama||''],
+ var baris=[['Konsultan Seller — SewanApp Store'],['Nama usaha/produk',d.nama||''],
   ['Harga jual per unit',Math.round(d.harga)],['Biaya variabel per unit',Math.round(h.variabel)],
   ['Biaya tetap per bulan',Math.round(h.tetap)],['Contribution Margin per unit',Math.round(h.cm)],
   ['Margin per unit (%)',Math.round(h.marginPersen*10)/10],
@@ -1334,7 +1334,7 @@ window.eksporCsv=function(){
  baris.push([],['Catatan','Omzet BEP bukan keuntungan, itu omzet untuk menutup seluruh biaya.']);
  var csv=baris.map(function(r){return r.map(csvSel).join(';')}).join('\r\n');
  var nama='hitung-bep-'+new Date().toISOString().slice(0,10)+'.csv';
- if(window.sewanUnduhCsv)sewanUnduhCsv(csv,nama,'Ringkasan Hitung BEP Bisnis');
+ if(window.sewanUnduhCsv)sewanUnduhCsv(csv,nama,'Ringkasan Konsultan Seller');
  else{
   var a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));
@@ -1904,7 +1904,7 @@ window.kosongkanForm=function(){
 };
 function teksHasil(h){
  if(!h||h.data.harga<=0)return '';
- var d=h.data,baris=['*Hitung BEP Bisnis'+(d.nama?' — '+d.nama:'')+'*',
+ var d=h.data,baris=['*Konsultan Seller'+(d.nama?' — '+d.nama:'')+'*',
   'Harga jual: '+rp(d.harga)+'/unit',
   'Biaya variabel: '+rp(h.variabel)+'/unit',
   'Biaya tetap: '+rp(h.tetap)+'/bulan',
@@ -1994,8 +1994,8 @@ window.cetakHasil=function(){
  var teks=teksHasil(hitungBep(bacaForm()));
  if(!teks)return sewanAlert('Isi harga jual dan biaya dulu, hasil BEP-nya baru bisa dicetak.');
  var area=document.getElementById('areaCetak');
- if(area)area.innerHTML='<h2>Laporan Hitung BEP Bisnis</h2><pre>'+esc(teks.replace(/\*/g,''))+'</pre>';
- if(window.sewanCetak)sewanCetak('Laporan Hitung BEP Bisnis');
+ if(area)area.innerHTML='<h2>Laporan Konsultan Seller</h2><pre>'+esc(teks.replace(/\*/g,''))+'</pre>';
+ if(window.sewanCetak)sewanCetak('Laporan Konsultan Seller');
  else sewanAlert(teks.replace(/\*/g,''));
 };
 window.resetData=function(){
