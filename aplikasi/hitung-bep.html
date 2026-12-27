@@ -171,18 +171,18 @@ details.rincian summary{font-weight:800;cursor:pointer;min-height:32px;color:var
 <div class="langkah"><span class="nomor">1</span><div><h3>Harga jual 1 barang berapa?</h3>
 <p>Harga yang dibayar pembeli untuk 1 barang. Contoh: Rp100.000.</p></div></div>
 <label>Harga jual 1 barang (Rp) *</label>
-<input id="f-harga" type="number" min="0" inputmode="numeric" placeholder="Contoh: 100000" oninput="hitung()">
+<input id="f-harga" type="text" min="0" inputmode="numeric" class="angka-ribuan" placeholder="Contoh: 100.000" oninput="formatRibuan(this);hitung()">
 
 <div class="langkah"><span class="nomor">2</span><div><h3>Biaya tiap barang terjual berapa?</h3>
 <p>Semua biaya yang keluar tiap 1 barang laku: modal barang, kemasan, potongan Shopee/TikTok, iklan, dan ongkir yang kamu tanggung. Isi rinciannya di bawah, totalnya terhitung sendiri.</p></div></div>
 <details class="rincian" id="rincianVariabel"><summary>Rincian biaya tiap barang (ketuk untuk buka/tutup)</summary>
 <div class="row">
-<div><label>Modal barangnya (HPP) (Rp)</label><input id="f-var-bahan" type="number" min="0" inputmode="numeric" placeholder="0" oninput="hitung()"></div>
-<div><label>Kemasan / packing (Rp)</label><input id="f-var-kemasan" type="number" min="0" inputmode="numeric" placeholder="0" oninput="hitung()"></div>
+<div><label>Modal barangnya (HPP) (Rp)</label><input id="f-var-bahan" type="text" min="0" inputmode="numeric" class="angka-ribuan" placeholder="0" oninput="formatRibuan(this);hitung()"></div>
+<div><label>Kemasan / packing (Rp)</label><input id="f-var-kemasan" type="text" min="0" inputmode="numeric" class="angka-ribuan" placeholder="0" oninput="formatRibuan(this);hitung()"></div>
 </div>
 <div class="row">
-<div><label>Potongan Shopee/TikTok per pesanan (Rp)</label><input id="f-var-komisi" type="number" min="0" inputmode="numeric" placeholder="0" oninput="hitung()"></div>
-<div><label>Iklan + ongkir yang kamu tanggung (Rp)</label><input id="f-var-lain" type="number" min="0" inputmode="numeric" placeholder="0" oninput="hitung()"></div>
+<div><label>Potongan Shopee/TikTok per pesanan (Rp)</label><input id="f-var-komisi" type="text" min="0" inputmode="numeric" class="angka-ribuan" placeholder="0" oninput="formatRibuan(this);hitung()"></div>
+<div><label>Iklan + ongkir yang kamu tanggung (Rp)</label><input id="f-var-lain" type="text" min="0" inputmode="numeric" class="angka-ribuan" placeholder="0" oninput="formatRibuan(this);hitung()"></div>
 </div>
 </details>
 <div class="total-rincian" id="totalVariabel">Total biaya tiap barang terjual: Rp0</div>
@@ -191,12 +191,12 @@ details.rincian summary{font-weight:800;cursor:pointer;min-height:32px;color:var
 <p>Biaya yang tetap keluar tiap bulan walau orderan sepi: sewa tempat/gudang, gaji admin, internet, langganan aplikasi. Lalu isi berapa barang sudah terjual bulan ini.</p></div></div>
 <details class="rincian" id="rincianTetap"><summary>Rincian biaya tetap sebulan (ketuk untuk buka/tutup)</summary>
 <div class="row">
-<div><label>Sewa gudang / tempat (Rp/bulan)</label><input id="f-tetap-sewa" type="number" min="0" inputmode="numeric" placeholder="0" oninput="hitung()"></div>
-<div><label>Gaji admin (Rp/bulan)</label><input id="f-tetap-gaji" type="number" min="0" inputmode="numeric" placeholder="0" oninput="hitung()"></div>
+<div><label>Sewa gudang / tempat (Rp/bulan)</label><input id="f-tetap-sewa" type="text" min="0" inputmode="numeric" class="angka-ribuan" placeholder="0" oninput="formatRibuan(this);hitung()"></div>
+<div><label>Gaji admin (Rp/bulan)</label><input id="f-tetap-gaji" type="text" min="0" inputmode="numeric" class="angka-ribuan" placeholder="0" oninput="formatRibuan(this);hitung()"></div>
 </div>
 <div class="row">
-<div><label>Internet / listrik / langganan aplikasi (Rp/bulan)</label><input id="f-tetap-internet" type="number" min="0" inputmode="numeric" placeholder="0" oninput="hitung()"></div>
-<div><label>Biaya tetap lain-lain (Rp/bulan)</label><input id="f-tetap-lain" type="number" min="0" inputmode="numeric" placeholder="0" oninput="hitung()"></div>
+<div><label>Internet / listrik / langganan aplikasi (Rp/bulan)</label><input id="f-tetap-internet" type="text" min="0" inputmode="numeric" class="angka-ribuan" placeholder="0" oninput="formatRibuan(this);hitung()"></div>
+<div><label>Biaya tetap lain-lain (Rp/bulan)</label><input id="f-tetap-lain" type="text" min="0" inputmode="numeric" class="angka-ribuan" placeholder="0" oninput="formatRibuan(this);hitung()"></div>
 </div>
 </details>
 <div class="total-rincian" id="totalTetap">Total biaya tetap sebulan: Rp0</div>
@@ -255,12 +255,12 @@ details.rincian summary{font-weight:800;cursor:pointer;min-height:32px;color:var
 <section class="card lipat"><h2 class="bisa-lipat" onclick="lipatKartu(this)" title="Ketuk untuk buka/tutup">🧮 Hitung modal 1 barang (HPP)</h2>
 <p class="muted"><b>Buat apa:</b> menghitung modal 1 barang dengan benar, termasuk barang rusak. Modal per unit jangan asal tebak. Isi rinciannya, termasuk susut/rusak produksi.</p>
 <div class="row">
-<div><label>Bahan baku per unit (Rp)</label><input id="hpp-bahan" type="number" min="0" inputmode="numeric" placeholder="0" oninput="fiturBerubah()"></div>
-<div><label>Kemasan per unit (Rp)</label><input id="hpp-kemasan" type="number" min="0" inputmode="numeric" placeholder="0" oninput="fiturBerubah()"></div>
+<div><label>Bahan baku per unit (Rp)</label><input id="hpp-bahan" type="text" min="0" inputmode="numeric" class="angka-ribuan" placeholder="0" oninput="formatRibuan(this);fiturBerubah()"></div>
+<div><label>Kemasan per unit (Rp)</label><input id="hpp-kemasan" type="text" min="0" inputmode="numeric" class="angka-ribuan" placeholder="0" oninput="formatRibuan(this);fiturBerubah()"></div>
 </div>
 <div class="row">
-<div><label>Tenaga kerja per unit (Rp)</label><input id="hpp-tenaga" type="number" min="0" inputmode="numeric" placeholder="0" oninput="fiturBerubah()"></div>
-<div><label>Biaya lain per unit (Rp)</label><input id="hpp-lain" type="number" min="0" inputmode="numeric" placeholder="0" oninput="fiturBerubah()"></div>
+<div><label>Tenaga kerja per unit (Rp)</label><input id="hpp-tenaga" type="text" min="0" inputmode="numeric" class="angka-ribuan" placeholder="0" oninput="formatRibuan(this);fiturBerubah()"></div>
+<div><label>Biaya lain per unit (Rp)</label><input id="hpp-lain" type="text" min="0" inputmode="numeric" class="angka-ribuan" placeholder="0" oninput="formatRibuan(this);fiturBerubah()"></div>
 </div>
 <label>Susut / rusak (%)</label>
 <input id="hpp-susut" type="number" min="0" max="99" inputmode="decimal" placeholder="Contoh: 5" oninput="fiturBerubah()">
@@ -294,12 +294,12 @@ details.rincian summary{font-weight:800;cursor:pointer;min-height:32px;color:var
 <section class="card"><h2 class="bisa-lipat" onclick="lipatKartu(this)" title="Ketuk untuk buka/tutup">Harga jual paling rendah yang aman</h2>
 <p class="muted"><b>Buat apa:</b> tahu harga paling murah yang masih aman, biar tidak perang harga sampai rugi. Tentukan harga jual terendah yang masih menutup biaya dan memberi laba. Isi laba per unit (Rp) <b>atau</b> margin laba (% dari harga jual); bila dua-duanya diisi, aplikasi memakai harga yang lebih tinggi.</p>
 <div class="row">
-<div><label>Biaya tiap barang terjual (Rp)</label><input id="hm-var" type="number" min="0" inputmode="numeric" placeholder="Contoh: 75000" oninput="fiturBerubah()"></div>
-<div><label>Biaya tetap per bulan (Rp)</label><input id="hm-tetap" type="number" min="0" inputmode="numeric" placeholder="Contoh: 10000000" oninput="fiturBerubah()"></div>
+<div><label>Biaya tiap barang terjual (Rp)</label><input id="hm-var" type="text" min="0" inputmode="numeric" class="angka-ribuan" placeholder="Contoh: 75.000" oninput="formatRibuan(this);fiturBerubah()"></div>
+<div><label>Biaya tetap per bulan (Rp)</label><input id="hm-tetap" type="text" min="0" inputmode="numeric" class="angka-ribuan" placeholder="Contoh: 100.00000" oninput="formatRibuan(this);fiturBerubah()"></div>
 </div>
 <div class="row">
 <div><label>Target terjual berapa barang sebulan?</label><input id="hm-target" type="number" min="0" inputmode="numeric" placeholder="Contoh: 500" oninput="fiturBerubah()"></div>
-<div><label>Mau untung berapa per barang? (Rp)</label><input id="hm-laba" type="number" min="0" inputmode="numeric" placeholder="Contoh: 5000" oninput="fiturBerubah()"></div>
+<div><label>Mau untung berapa per barang? (Rp)</label><input id="hm-laba" type="text" min="0" inputmode="numeric" class="angka-ribuan" placeholder="Contoh: 5.000" oninput="formatRibuan(this);fiturBerubah()"></div>
 </div>
 <label>Atau mau untung berapa persen dari harga? (%)</label>
 <input id="hm-margin" type="number" min="0" max="99" inputmode="decimal" placeholder="Contoh: 20" oninput="fiturBerubah()">
@@ -313,7 +313,7 @@ details.rincian summary{font-weight:800;cursor:pointer;min-height:32px;color:var
 <section class="card"><h2 class="bisa-lipat" onclick="lipatKartu(this)" title="Ketuk untuk buka/tutup">Mau untung berapa? &amp; jarak aman dari rugi</h2>
 <p class="muted"><b>Buat apa:</b> tahu harus jual berapa untuk untung sesuai target, dan seberapa jauh kamu dari rugi. Titik impas itu belum untung. Di sini hitung penjualan untuk <b>untung sebesar targetmu</b>, dan seberapa jauh penjualan sekarang dari titik rugi.</p>
 <label>Mau untung berapa sebulan? (Rp)</label>
-<input id="f-target-laba" type="number" min="0" inputmode="numeric" placeholder="Contoh: 5000000" oninput="hitung()">
+<input id="f-target-laba" type="text" min="0" inputmode="numeric" class="angka-ribuan" placeholder="Contoh: 5.000000" oninput="formatRibuan(this);hitung()">
 <div id="hasilTarget"><p class="muted">Isi target laba untuk melihat unit dan omzet yang harus dicapai.</p></div>
 <h3>Jarak aman dari rugi</h3>
 <div id="hasilMargin"><p class="muted">Margin keamanan muncul setelah BEP dan penjualan aktual terisi.</p></div>
@@ -323,7 +323,7 @@ details.rincian summary{font-weight:800;cursor:pointer;min-height:32px;color:var
 <p class="muted"><b>Buat apa:</b> sebelum ikut flash sale, cek dulu harga diskonnya masih untung atau malah rugi tiap barang. Isi diskon persen <b>atau</b> harga flash sale-nya; bila dua-duanya diisi, harga flash sale yang dipakai.</p>
 <div class="row">
 <div><label>Diskon flash sale (%)</label><input id="flash-diskon" type="number" min="0" max="99" inputmode="decimal" placeholder="Contoh: 10" oninput="fiturBerubah()"></div>
-<div><label>Atau harga flash sale (Rp)</label><input id="flash-harga" type="number" min="0" inputmode="numeric" placeholder="Contoh: 90000" oninput="fiturBerubah()"></div>
+<div><label>Atau harga flash sale (Rp)</label><input id="flash-harga" type="text" min="0" inputmode="numeric" class="angka-ribuan" placeholder="Contoh: 90.000" oninput="formatRibuan(this);fiturBerubah()"></div>
 </div>
 <div id="hasilFlash"><p class="muted">Isi diskon atau harga flash sale untuk melihat untung/rugi per barang dan BEP barunya.</p></div>
 </section>
@@ -331,8 +331,8 @@ details.rincian summary{font-weight:800;cursor:pointer;min-height:32px;color:var
 <section class="card"><h2 class="bisa-lipat" onclick="lipatKartu(this)" title="Ketuk untuk buka/tutup">💰 Modal balik kapan?</h2>
 <p class="muted"><b>Buat apa:</b> tahu berapa bulan modal awalmu kembali dari keuntungan toko. Untung per bulan memakai keuntungan dari hitungan utama; isi sendiri bila mau memakai angka lain.</p>
 <div class="row">
-<div><label>Modal awal (Rp)</label><input id="modal-awal" type="number" min="0" inputmode="numeric" placeholder="Contoh: 25000000" oninput="fiturBerubah()"></div>
-<div><label>Untung per bulan (Rp, boleh kosong)</label><input id="modal-untung" type="number" min="0" inputmode="numeric" placeholder="Kosong = dari hitungan utama" oninput="fiturBerubah()"></div>
+<div><label>Modal awal (Rp)</label><input id="modal-awal" type="text" min="0" inputmode="numeric" class="angka-ribuan" placeholder="Contoh: 25.000.000" oninput="formatRibuan(this);fiturBerubah()"></div>
+<div><label>Untung per bulan (Rp, boleh kosong)</label><input id="modal-untung" type="text" min="0" inputmode="numeric" class="angka-ribuan" placeholder="Kosong = dari hitungan utama" oninput="formatRibuan(this);fiturBerubah()"></div>
 </div>
 <div id="hasilModal"><p class="muted">Isi modal awal untuk melihat berapa bulan modalmu kembali.</p></div>
 </section>
@@ -345,7 +345,7 @@ details.rincian summary{font-weight:800;cursor:pointer;min-height:32px;color:var
 </div>
 <div class="row">
 <div><label>Stok sekarang (barang)</label><input id="stok-sekarang" type="number" min="0" inputmode="numeric" placeholder="Contoh: 80" oninput="fiturBerubah()"></div>
-<div><label>Modal per barang (Rp, boleh kosong)</label><input id="stok-modal" type="number" min="0" inputmode="numeric" placeholder="Kosong = HPP isian utama" oninput="fiturBerubah()"></div>
+<div><label>Modal per barang (Rp, boleh kosong)</label><input id="stok-modal" type="text" min="0" inputmode="numeric" class="angka-ribuan" placeholder="Kosong = HPP isian utama" oninput="formatRibuan(this);fiturBerubah()"></div>
 </div>
 <div id="hasilStok"><p class="muted">Isi target terjual per bulan untuk melihat stok minimum dan modal stoknya.</p></div>
 </section>
@@ -367,8 +367,8 @@ details.rincian summary{font-weight:800;cursor:pointer;min-height:32px;color:var
 <section class="card lipat"><h2 class="bisa-lipat" onclick="lipatKartu(this)" title="Ketuk untuk buka/tutup">📣 Iklanmu balik modal tidak?</h2>
 <p class="muted"><b>Buat apa:</b> tahu iklanmu menguntungkan atau malah membakar uang. Iklan harus menghasilkan penjualan tambahan yang marginnya menutup budget iklan. Margin per unit memakai Contribution Margin dari isian utama.</p>
 <div class="row">
-<div><label>Biaya iklan per hari (Rp)</label><input id="iklan-harian" type="number" min="0" inputmode="numeric" placeholder="0" oninput="fiturBerubah()"></div>
-<div><label>atau biaya iklan per bulan (Rp)</label><input id="iklan-bulanan" type="number" min="0" inputmode="numeric" placeholder="0" oninput="fiturBerubah()"></div>
+<div><label>Biaya iklan per hari (Rp)</label><input id="iklan-harian" type="text" min="0" inputmode="numeric" class="angka-ribuan" placeholder="0" oninput="formatRibuan(this);fiturBerubah()"></div>
+<div><label>atau biaya iklan per bulan (Rp)</label><input id="iklan-bulanan" type="text" min="0" inputmode="numeric" class="angka-ribuan" placeholder="0" oninput="formatRibuan(this);fiturBerubah()"></div>
 </div>
 <label>Hasil iklan dari dashboard (ROAS, boleh kosong)</label>
 <input id="iklan-roas" type="number" min="0" inputmode="decimal" placeholder="Contoh: 5" oninput="fiturBerubah()">
@@ -495,7 +495,7 @@ details.rincian summary{font-weight:800;cursor:pointer;min-height:32px;color:var
 <button type="button" class="alt" onclick="simpanQr()">⬇️ Simpan gambar QR ke HP</button>
 </div>
 <div class="row">
-<button type="button" class="alt" onclick="salinTeksBayar('29000','Nominal Rp29.000 tersalin. Tempel saat membayar di e-wallet/m-banking.')">Salin nominal 29000</button>
+<button type="button" class="alt" onclick="salinTeksBayar('29000','Nominal Rp29.000 tersalin. Tempel saat membayar di e-wallet/m-banking.')">Salin nominal Rp29.000</button>
 <button type="button" class="alt" onclick="salinTeksBayar('089675521808','Nomor WhatsApp 089675521808 tersalin.')">Salin nomor WA</button>
 </div>
 </section>
@@ -514,10 +514,21 @@ var KEY='sewanapp-hitung-bep-v1';
 var db=null, hasilTerakhir=null, daftarProduk=[];
 var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
 var rp=function(n){var v=Math.round(Number(n||0));return (v<0?'-Rp':'Rp')+Math.abs(v).toLocaleString('id-ID')};
-var num=function(id){var el=document.getElementById(id);var n=Number(el?el.value:0);return isNaN(n)?0:Math.max(0,n)};
+var angkaDari=function(v){var t=String(v==null?'':v).trim().replace(/\s/g,'');if(/^-?\d{1,3}(\.\d{3})+(,\d+)?$/.test(t))t=t.replace(/\./g,'').replace(',','.');else t=t.replace(',','.');var n=Number(t);return isNaN(n)?0:n};
+var num=function(id){var el=document.getElementById(id);return Math.max(0,angkaDari(el?el.value:0))};
 var teks=function(id){var el=document.getElementById(id);return el?el.value.trim():''};
-var numTanda=function(id){var el=document.getElementById(id);var n=Number(el?el.value:0);return isNaN(n)?0:n};
+var numTanda=function(id){var el=document.getElementById(id);return angkaDari(el?el.value:0)};
 var persenFmt=function(n){return (Math.round(n*10)/10).toLocaleString('id-ID')+'%'};
+var ID_RUPIAH=['f-harga','f-var-bahan','f-var-kemasan','f-var-komisi','f-var-lain','f-tetap-sewa','f-tetap-gaji','f-tetap-internet','f-tetap-lain','hpp-bahan','hpp-kemasan','hpp-tenaga','hpp-lain','hm-var','hm-tetap','hm-laba','f-target-laba','flash-harga','modal-awal','modal-untung','stok-modal','iklan-harian','iklan-bulanan'];
+window.formatRibuan=function(el){
+ if(!el)return;
+ var digit=String(el.value||'').replace(/\D/g,'').replace(/^0+(?=\d)/,'');
+ el.value=digit?Number(digit).toLocaleString('id-ID'):'';
+};
+function formatSemuaRibuan(){
+ ID_RUPIAH.forEach(function(id){var el=document.getElementById(id);if(el&&el.value!=='')el.value=Math.round(angkaDari(el.value)).toLocaleString('id-ID')});
+ document.querySelectorAll('.angka-ribuan-produk').forEach(function(el){if(el.value!=='')el.value=Math.round(angkaDari(el.value)).toLocaleString('id-ID')});
+}
 function idBaru(){return Date.now()+Math.floor(Math.random()*1000)}
 function normalisasi(d){
  if(!d||typeof d!=='object')return null;
@@ -590,6 +601,7 @@ function isiForm(d){
  var elPeng=document.getElementById('f-pengingat');
  if(elPeng)elPeng.checked=!!d.pengingat;
  renderProdukInputs();
+ formatSemuaRibuan();
 }
 function hitungBep(d){
  var afiliasiRp=(d.harga>0&&d.afiliasiPersen>0)?d.harga*Math.min(99,d.afiliasiPersen)/100:0;
@@ -1550,15 +1562,15 @@ function renderProdukInputs(){
  wadah.innerHTML=daftarProduk.map(function(p,i){
   return '<div class="item"><b>Produk '+(i+1)+'</b>'+
   '<label>Nama barang</label><input type="text" value="'+esc(p.nama||'')+'" placeholder="Contoh: Tumbler 900ml" oninput="updateProduk('+i+',\'nama\',this)">'+
-  '<div class="row"><div><label>Harga jual (Rp)</label><input type="number" min="0" inputmode="numeric" value="'+(p.harga||'')+'" placeholder="0" oninput="updateProduk('+i+',\'harga\',this)"></div>'+
-  '<div><label>Biaya tiap barang (Rp)</label><input type="number" min="0" inputmode="numeric" value="'+(p.variabel||'')+'" placeholder="0" oninput="updateProduk('+i+',\'variabel\',this)"></div>'+
+  '<div class="row"><div><label>Harga jual (Rp)</label><input type="text" inputmode="numeric" class="angka-ribuan-produk" value="'+(p.harga?Math.round(p.harga).toLocaleString('id-ID'):'')+'" placeholder="0" oninput="formatRibuan(this);updateProduk('+i+',\'harga\',this)"></div>'+
+  '<div><label>Biaya tiap barang (Rp)</label><input type="text" inputmode="numeric" class="angka-ribuan-produk" value="'+(p.variabel?Math.round(p.variabel).toLocaleString('id-ID'):'')+'" placeholder="0" oninput="formatRibuan(this);updateProduk('+i+',\'variabel\',this)"></div>'+
   '<div><label>Bagian dari total jualan (%)</label><input type="number" min="0" inputmode="decimal" value="'+(p.porsi||'')+'" placeholder="0" oninput="updateProduk('+i+',\'porsi\',this)"></div></div>'+
   '<button type="button" class="alt" onclick="hapusProduk('+i+')">Hapus produk ini</button></div>';
  }).join('');
 }
 window.updateProduk=function(i,field,el){
  if(!daftarProduk[i])return;
- daftarProduk[i][field]=field==='nama'?el.value:Math.max(0,Number(el.value)||0);
+ daftarProduk[i][field]=field==='nama'?el.value:Math.max(0,angkaDari(el.value));
  db.draf=bacaForm();simpanLokal();
  renderMultiHasil(hasilTerakhir);
 };
