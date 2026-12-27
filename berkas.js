@@ -8,7 +8,7 @@
   /* SATU-SATUNYA tempat menaikkan versi katalog/APK.
      Parent: ubah angka ini saja (mis. '1.0.19'), lalu katalog, tautan APK,
      dan teks bagikan ikut berubah. Nama rilis GitHub mengikuti pola v<versi>-apk. */
-  window.SEWAN_VERSI_APK = '1.0.20';
+  window.SEWAN_VERSI_APK = '1.0.21';
   window.SEWAN_SITUS = 'https://mencedel51-spec.github.io/sewanapp-store/';
   window.sewanUrlApk = function (slug) {
     return 'https://github.com/mencedel51-spec/sewanapp-store/releases/download/v' +
@@ -249,7 +249,7 @@
     'toko-sembako-stok':'Stok sembako lengkap: barcode, satuan dus-renteng-sachet, harga modal/ecer/grosir, laba otomatis, opname, kedaluwarsa, kulakan WA agen, dan laporan otomatis.',
     'jasa-cuci-ac':'Order cuci/servis/freon/bongkar pasang AC, jadwal teknisi, foto sebelum/sesudah, garansi, pengingat WhatsApp, laporan otomatis.',
     'pengumuman-rw':'Pengumuman warga berkategori dengan foto, penanda hari ini, bagikan WhatsApp, arsip, dan laporan otomatis.',
-    'hitung-bep':'Hitung titik impas bisnis: BEP unit, BEP rupiah, grafik rugi-impas-untung, dan skenario penjualan.'
+    'hitung-bep':'Hitung titik impas bisnis: BEP unit/rupiah, target laba, margin keamanan, BEP multi-produk, harga minimum, dan simulasi naik-turun.'
   };
   window.sewanBagikanAplikasi = function (nama, manfaat, slug) {
     var dasar = window.SEWAN_SITUS;
