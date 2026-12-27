@@ -11,6 +11,9 @@
   window.SEWAN_VERSI_APK = '1.0.32';
   window.SEWAN_SITUS = 'https://mencedel51-spec.github.io/sewanapp-store/';
   window.sewanUrlApk = function (slug) {
+    if (slug === 'hitung-bep') {
+      return 'https://sewanapp-store.netlify.app/unduh/konsultan-seller.apk';
+    }
     return 'https://github.com/mencedel51-spec/sewanapp-store/releases/download/v' +
       window.SEWAN_VERSI_APK + '-apk/' + slug + '.apk';
   };
