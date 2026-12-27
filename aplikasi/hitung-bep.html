@@ -148,6 +148,9 @@ details.rincian summary{font-weight:800;cursor:pointer;min-height:32px;color:var
 .jawaban-manusia.impas{background:var(--softkuning);border-color:var(--kuning)}
 .petunjuk-contoh{background:var(--softkuning);border:1px solid var(--kuning);border-radius:12px;padding:12px;margin:10px 0;font-weight:700}
 
+.qr-bayar{display:block;width:min(320px,86vw);height:auto;margin:12px auto;border:1px solid var(--line);border-radius:16px;background:#fff;padding:10px;box-sizing:border-box}
+.qr-nominal{text-align:center;font-size:26px;font-weight:900;margin:6px 0}
+.qr-penerima{text-align:center;font-weight:800}
 @media print{nav.tab-bawah,.bar-ringkasan{display:none!important}.tab-panel{display:block!important}.card.lipat>*{display:block!important}main{padding-bottom:0}}
 </style><script src="../dialog.js?v=20261226c"></script><script src="../berkas.js?v=20261226c"></script></head><body>
 <header>
@@ -155,6 +158,7 @@ details.rincian summary{font-weight:800;cursor:pointer;min-height:32px;color:var
 <h1>Orderan Shopee/TikTok ramai, tapi sebenarnya <span class="kuning">sudah untung belum?</span></h1>
 <p>Jangan hanya menghitung omzet. Setelah HPP, kemasan, potongan platform, iklan, dan refund, kenali dulu <b style="color:var(--amber)">BREAK EVEN POINT (BEP)</b> toko kamu!</p>
 <p class="kecil">Hitung BEP Bisnis · SewanApp Store · Trial 7 hari · Rp29.000/bulan</p>
+<p><button type="button" class="kuning" onclick="bukaPembayaran()">💳 Bayar / perpanjang Rp29.000 via QRIS</button></p>
 </header>
 <main>
 <div class="tab-panel aktif" id="tab-hitung" role="tabpanel">
@@ -479,9 +483,30 @@ details.rincian summary{font-weight:800;cursor:pointer;min-height:32px;color:var
 <button type="button" class="kuning" onclick="konsultasiWa()">💬 Konsultasi via WhatsApp</button>
 </section>
 
+<section class="card" id="kartu-bayar"><h2>💳 Bayar / perpanjang aplikasi ini</h2>
+<p class="muted"><b>Buat apa:</b> trial gratis 7 hari tetap ada. Sesudah trial, lanjutannya <b>Rp29.000/bulan</b>. Bayar langsung pakai QRIS di bawah ini, tidak perlu tanya-tanya dulu.</p>
+<img class="qr-bayar" id="gambar-qr-bayar" src="qris-sewaan-home-service.jpg" alt="QRIS pembayaran SewanApp Store atas nama SEWAAN - HOME SERVICE" width="700" height="700">
+<p class="qr-penerima">Penerima: SEWAAN - HOME SERVICE</p>
+<p class="qr-nominal">Rp29.000<span class="muted" style="font-size:15px;font-weight:700"> / bulan</span></p>
+<ol>
+<li><b>Pindai QR</b> di atas pakai e-wallet atau m-banking apa saja, lalu bayar <b>Rp29.000</b>. Pastikan nama penerimanya <b>SEWAAN - HOME SERVICE</b>. Jangan bayar ke QR lain.</li>
+<li>Ketuk tombol <b>Kirim bukti bayar via WhatsApp</b> di bawah. Pesannya sudah terisi otomatis, tinggal isi namamu dan <b>lampirkan tangkapan layar bukti bayarnya</b>.</li>
+<li><b>Kode aktivasi dikirim setelah bukti bayar dicek manual</b> oleh pemilik. Aktivasi tidak otomatis dan aplikasi tidak terbuka sendiri hanya karena sudah membayar, jadi bukti bayarnya jangan lupa dikirim ya.</li>
+</ol>
+<p class="muted">Tidak bisa memindai layar HP sendiri? Ketuk <b>Simpan gambar QR ke HP</b>, lalu di aplikasi e-wallet/m-banking pilih pindai dari galeri.</p>
+<div class="row">
+<button type="button" class="kuning" onclick="kirimBuktiWa()">💬 Kirim bukti bayar via WhatsApp</button>
+<button type="button" class="alt" onclick="simpanQr()">⬇️ Simpan gambar QR ke HP</button>
+</div>
+<div class="row">
+<button type="button" class="alt" onclick="salinTeksBayar('29000','Nominal Rp29.000 tersalin. Tempel saat membayar di e-wallet/m-banking.')">Salin nominal 29000</button>
+<button type="button" class="alt" onclick="salinTeksBayar('089675521808','Nomor WhatsApp 089675521808 tersalin.')">Salin nomor WA</button>
+</div>
+</section>
+
 <section class="card">
 <button type="button" class="danger" onclick="resetData()">Hapus semua perhitungan di HP ini</button>
-<p class="muted">Daftar untuk trial 7 hari lewat kartu Akun di atas. Setelah login, perhitungan tersinkron antar HP dengan akun yang sama. Hari ke-8 aplikasi menjadi mode lihat saja sampai aktivasi Rp29.000/bulan via WhatsApp 089675521808, data tidak dihapus. Pembayaran diverifikasi manual oleh pemilik, tidak ada pembayaran otomatis. Tersedia juga versi APK dari katalog SewanApp Store.</p>
+<p class="muted">Daftar untuk trial 7 hari lewat kartu Akun di atas. Setelah login, perhitungan tersinkron antar HP dengan akun yang sama. Hari ke-8 aplikasi menjadi mode lihat saja sampai aktivasi Rp29.000/bulan, data tidak dihapus. Bayar langsung pakai QRIS di kartu Bayar / perpanjang aplikasi ini di atas (penerima SEWAAN - HOME SERVICE), lalu kirim bukti bayarnya via WhatsApp 089675521808. Bukti dicek manual oleh pemilik dan kode aktivasi dikirim sesudahnya, tidak ada pembayaran atau aktivasi otomatis. Tersedia juga versi APK dari katalog SewanApp Store.</p>
 </section>
 </div>
 </main>
@@ -1102,6 +1127,49 @@ window.konsultasiWa=function(){
  if(window.sewanBukaWa)sewanBukaWa('089675521808',teks);
  else window.open('https://api.whatsapp.com/send?phone=6289675521808&text='+encodeURIComponent(teks),'_blank');
  if(window.sewanAlert)sewanAlert('Pesan konsultasi disiapkan di WhatsApp dengan ringkasan hitunganmu. Periksa dan ubah dulu sebelum mengirim. Konsultasi dibalas manual, tidak selalu instan.');
+};
+window.bukaPembayaran=function(){
+ if(window.bukaTab)bukaTab('belajar');
+ var k=document.getElementById('kartu-bayar');
+ if(k)setTimeout(function(){k.scrollIntoView({behavior:'smooth',block:'start'})},60);
+};
+window.kirimBuktiWa=function(){
+ var kini=new Date();
+ var tanggal=kini.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+ var jam=kini.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}).replace('.',':');
+ var baris=['Halo, saya sudah membayar aplikasi Hitung BEP Bisnis (SewanApp Store).',
+ 'Nominal: Rp29.000 untuk 1 bulan',
+ 'Tanggal/jam bayar: '+tanggal+', pukul '+jam+' WIB',
+ 'Nama pembeli: ',
+ 'Email akun trial saya: ',
+ '',
+ 'Bukti bayarnya saya lampirkan di pesan ini. Mohon kode aktivasinya setelah dicek ya. Terima kasih.'];
+ var teks=baris.join('\n');
+ if(window.sewanBukaWa)sewanBukaWa('089675521808',teks);
+ else window.open('https://api.whatsapp.com/send?phone=6289675521808&text='+encodeURIComponent(teks),'_blank');
+ if(window.sewanAlert)sewanAlert('Pesan bukti bayar disiapkan di WhatsApp. Isi nama dan email akunmu, lalu lampirkan tangkapan layar bukti bayarnya sebelum mengirim. Kode aktivasi dikirim setelah bukti dicek manual.');
+};
+window.simpanQr=function(){
+ var img=document.getElementById('gambar-qr-bayar');
+ function gagal(){if(window.sewanAlert)sewanAlert('Gambar QR belum bisa disimpan dari sini. Tangkap layar kartu pembayaran ini, lalu pindai dari galeri e-wallet/m-banking.');}
+ try{
+  var c=document.createElement('canvas');c.width=img.naturalWidth||700;c.height=img.naturalHeight||700;
+  var ctx=c.getContext('2d');ctx.fillStyle='#ffffff';ctx.fillRect(0,0,c.width,c.height);
+  ctx.drawImage(img,0,0,c.width,c.height);
+  var dataUrl=c.toDataURL('image/jpeg',0.95);
+  if(window.sewanSimpanFoto){sewanSimpanFoto(dataUrl,'qris-sewaan-home-service.jpg');}
+  else{
+   var a=document.createElement('a');a.href=dataUrl;a.download='qris-sewaan-home-service.jpg';
+   document.body.appendChild(a);a.click();a.remove();
+   if(window.sewanAlert)sewanAlert('Gambar QR disimpan ke folder unduhan HP ini. Pindai dari galeri e-wallet/m-banking.');
+  }
+ }catch(e){gagal();}
+};
+window.salinTeksBayar=function(teks,pesan){
+ function manual(){if(window.sewanAlert)sewanAlert('Salin teks ini:\n\n'+teks);}
+ if(navigator.clipboard&&navigator.clipboard.writeText){
+  navigator.clipboard.writeText(teks).then(function(){if(window.sewanAlert)sewanAlert(pesan);},manual);
+ }else manual();
 };
 window.pakaiHpp=function(){
  var hpp=hitungHpp(bacaForm().hpp);
