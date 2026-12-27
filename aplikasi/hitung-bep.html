@@ -62,7 +62,7 @@ button{white-space:normal;overflow-wrap:anywhere}p,h1,h2,h3,b,span,label{overflo
 
 /* Menu tab bawah ala aplikasi HP (27 Des 2026): fitur dibagi 5 tab,
    tidak lagi scroll panjang satu halaman. */
-main{padding-bottom:176px}
+main{padding-bottom:96px}
 .tab-panel{display:none}
 .tab-panel.aktif{display:block}
 .tab-judul{font-size:15px;font-weight:800;color:var(--muted);margin:14px 2px 0;letter-spacing:.02em}
@@ -72,10 +72,6 @@ nav.tab-bawah button{flex:1 1 0;margin:0;padding:8px 2px 7px;background:transpar
 nav.tab-bawah button .tab-ikon{font-size:21px;line-height:1}
 nav.tab-bawah button.aktif{color:var(--biru);box-shadow:inset 0 3px 0 var(--kuning)}
 @media(prefers-color-scheme:dark){nav.tab-bawah button.aktif{color:#7db8ff}}
-.bar-ringkasan{position:fixed;left:0;right:0;bottom:calc(60px + env(safe-area-inset-bottom));z-index:899;display:flex;justify-content:center;pointer-events:none;padding:0 10px}
-.bar-ringkasan button{pointer-events:auto;margin:0;max-width:740px;width:100%;background:linear-gradient(150deg,#071a2c,#0a1f33 60%,#123a5e);color:#fff;border:1px solid #2b4c6b;border-radius:14px;padding:9px 14px;font-size:14px;font-weight:700;box-shadow:0 4px 14px #0004;display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left}
-.bar-ringkasan .bar-bep{color:#2ee06f;font-size:16px;font-weight:900;white-space:nowrap}
-.bar-ringkasan .bar-status{white-space:nowrap}
 .card>h2.bisa-lipat{cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:44px;margin-bottom:0}
 .card>h2.bisa-lipat::after{content:'▾';color:var(--biru);font-size:20px;flex:none}
 .card.lipat>h2.bisa-lipat::after{content:'▸'}
@@ -151,7 +147,7 @@ details.rincian summary{font-weight:800;cursor:pointer;min-height:32px;color:var
 .qr-bayar{display:block;width:min(320px,86vw);height:auto;margin:12px auto;border:1px solid var(--line);border-radius:16px;background:#fff;padding:10px;box-sizing:border-box}
 .qr-nominal{text-align:center;font-size:26px;font-weight:900;margin:6px 0}
 .qr-penerima{text-align:center;font-weight:800}
-@media print{nav.tab-bawah,.bar-ringkasan{display:none!important}.tab-panel{display:block!important}.card.lipat>*{display:block!important}main{padding-bottom:0}}
+@media print{nav.tab-bawah{display:none!important}.tab-panel{display:block!important}.card.lipat>*{display:block!important}main{padding-bottom:0}}
 </style><script src="../dialog.js?v=20261226c"></script><script src="../berkas.js?v=20261226c"></script></head><body>
 <header>
 <span class="lencana">BUSINESS FUNDAMENTAL</span>
@@ -510,7 +506,6 @@ details.rincian summary{font-weight:800;cursor:pointer;min-height:32px;color:var
 </section>
 </div>
 </main>
-<div class="bar-ringkasan"><button type="button" onclick="bukaTab('hitung')" aria-label="Lihat hasil BEP di tab Hitung"><span class="bar-bep" id="barBep">BEP — unit</span><span id="barRupiah">Isi angka di tab Hitung</span><span class="bar-status" id="barStatus"></span></button></div>
 <nav class="tab-bawah" aria-label="Menu Hitung BEP"><div class="tab-dalam"><button type="button" id="tombol-tab-hitung" class="aktif" onclick="bukaTab('hitung')" aria-label="Tab Hitung"><span class="tab-ikon">🧮</span><span>Hitung</span></button><button type="button" id="tombol-tab-produk" class="" onclick="bukaTab('produk')" aria-label="Tab Produk"><span class="tab-ikon">🛍️</span><span>Produk</span></button><button type="button" id="tombol-tab-strategi" class="" onclick="bukaTab('strategi')" aria-label="Tab Strategi"><span class="tab-ikon">🎯</span><span>Strategi</span></button><button type="button" id="tombol-tab-laporan" class="" onclick="bukaTab('laporan')" aria-label="Tab Laporan"><span class="tab-ikon">📄</span><span>Laporan</span></button><button type="button" id="tombol-tab-belajar" class="" onclick="bukaTab('belajar')" aria-label="Tab Belajar"><span class="tab-ikon">📚</span><span>Belajar</span></button></div></nav>
 <script>
 (function(){
@@ -640,27 +635,6 @@ window.lipatKartu=function(h2){
  var kartu=h2&&h2.parentElement;
  if(kartu)kartu.classList.toggle('lipat');
 };
-function perbaruiBarRingkasan(h,d){
- var bep=document.getElementById('barBep');
- var rupiah=document.getElementById('barRupiah');
- var status=document.getElementById('barStatus');
- if(!bep||!rupiah||!status)return;
- if(h&&h.valid){
-  bep.textContent='Impas '+h.bepUnit.toLocaleString('id-ID')+' barang';
-  rupiah.textContent='Omzet impas '+rp(h.bepRupiah)+' · untung/barang '+persenFmt(h.marginPersen);
-  status.textContent=h.statusAktual?(h.statusAktual+(h.marginBersihPersen!=null?' '+persenFmt(h.marginBersihPersen):'')):'';
-  status.style.color=h.statusAktual==='UNTUNG'?'#2ee06f':(h.statusAktual==='RUGI'?'#ff8a7a':'#ffd97a');
- }else if(d&&d.harga>0){
-  bep.textContent='Belum bisa impas';
-  rupiah.textContent='Margin '+persenFmt(h.marginPersen)+' · harga harus di atas biaya variabel';
-  status.textContent=h.statusAktual||'';
-  status.style.color='#ff8a7a';
- }else{
-  bep.textContent='Impas — barang';
-  rupiah.textContent='Isi 3 langkah di tab Hitung';
-  status.textContent='';
- }
-}
 window.hitung=function(){
  var d=bacaForm();
  db.draf=d;simpanLokal();
@@ -716,7 +690,6 @@ window.hitung=function(){
  renderSimulasi(h);
  renderSeller(h);
  renderFiturBaru(h);
- perbaruiBarRingkasan(h,d);
 };
 
 function renderJawabanManusia(h){
