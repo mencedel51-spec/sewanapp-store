@@ -58,6 +58,28 @@ html,body{max-width:100%;overflow-x:hidden}main,.card,section,div{max-width:100%
 img,video,canvas{max-width:100%}input,select,textarea,button{max-width:100%;min-width:0}
 button{white-space:normal;overflow-wrap:anywhere}p,h1,h2,h3,b,span,label{overflow-wrap:anywhere}
 @media(max-width:420px){main{padding:10px}.card{padding:12px}header{padding:18px 14px}header h1{font-size:24px}.hasil-besar .angka{font-size:36px}button{padding:10px 8px}}
+
+/* Menu tab bawah ala aplikasi HP (27 Des 2026): fitur dibagi 5 tab,
+   tidak lagi scroll panjang satu halaman. */
+main{padding-bottom:176px}
+.tab-panel{display:none}
+.tab-panel.aktif{display:block}
+.tab-judul{font-size:15px;font-weight:800;color:var(--muted);margin:14px 2px 0;letter-spacing:.02em}
+nav.tab-bawah{position:fixed;left:0;right:0;bottom:0;z-index:900;background:var(--card);border-top:1px solid var(--line);box-shadow:0 -2px 12px #0002;padding-bottom:env(safe-area-inset-bottom)}
+nav.tab-bawah .tab-dalam{max-width:760px;margin:auto;display:flex}
+nav.tab-bawah button{flex:1 1 0;margin:0;padding:8px 2px 7px;background:transparent;color:var(--muted);border-radius:0;font-size:12px;font-weight:700;line-height:1.15;min-height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+nav.tab-bawah button .tab-ikon{font-size:21px;line-height:1}
+nav.tab-bawah button.aktif{color:var(--biru);box-shadow:inset 0 3px 0 var(--kuning)}
+@media(prefers-color-scheme:dark){nav.tab-bawah button.aktif{color:#7db8ff}}
+.bar-ringkasan{position:fixed;left:0;right:0;bottom:calc(60px + env(safe-area-inset-bottom));z-index:899;display:flex;justify-content:center;pointer-events:none;padding:0 10px}
+.bar-ringkasan button{pointer-events:auto;margin:0;max-width:740px;width:100%;background:linear-gradient(150deg,#071a2c,#0a1f33 60%,#123a5e);color:#fff;border:1px solid #2b4c6b;border-radius:14px;padding:9px 14px;font-size:14px;font-weight:700;box-shadow:0 4px 14px #0004;display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left}
+.bar-ringkasan .bar-bep{color:#2ee06f;font-size:16px;font-weight:900;white-space:nowrap}
+.bar-ringkasan .bar-status{white-space:nowrap}
+.card>h2.bisa-lipat{cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:44px;margin-bottom:0}
+.card>h2.bisa-lipat::after{content:'▾';color:var(--biru);font-size:20px;flex:none}
+.card.lipat>h2.bisa-lipat::after{content:'▸'}
+.card.lipat>*:not(h2){display:none}
+@media print{nav.tab-bawah,.bar-ringkasan{display:none!important}.tab-panel{display:block!important}.card.lipat>*{display:block!important}main{padding-bottom:0}}
 </style><script src="../dialog.js?v=20261226c"></script><script src="../berkas.js?v=20261226c"></script></head><body>
 <header>
 <span class="lencana">BUSINESS FUNDAMENTAL</span>
@@ -66,7 +88,8 @@ button{white-space:normal;overflow-wrap:anywhere}p,h1,h2,h3,b,span,label{overflo
 <p class="kecil">Hitung BEP Bisnis · SewanApp Store · Trial 7 hari · Rp29.000/bulan</p>
 </header>
 <main>
-
+<div class="tab-panel aktif" id="tab-hitung" role="tabpanel">
+<div class="tab-judul">Hitung BEP — isi angka, hasil langsung keluar</div>
 <section class="card"><h2>Hitung BEP usahamu</h2>
 <p class="muted">Untuk seller Shopee/TikTok: BEP (Break Even Point) adalah titik ketika total pendapatan sama dengan total biaya. Orderan ramai belum tentu untung bila potongan platform, iklan, dan refund belum tertutup.</p>
 <div class="row">
@@ -134,21 +157,14 @@ button{white-space:normal;overflow-wrap:anywhere}p,h1,h2,h3,b,span,label{overflo
 </div>
 <div class="row">
 <button type="button" class="alt" onclick="eksporCsv()">⬇ Ekspor Excel/CSV</button>
-<button type="button" class="alt" onclick="document.getElementById('kartuEkspor').scrollIntoView({behavior:'smooth'})">Lihat pilihan ekspor</button>
+<button type="button" class="alt" onclick="bukaTab('laporan')">Lihat pilihan ekspor</button>
 </div>
 </section>
+</div>
 
-
-<section class="card"><h2>Target laba &amp; margin keamanan</h2>
-<p class="muted">BEP itu impas. Di sini hitung penjualan untuk <b>untung sebesar targetmu</b>, dan seberapa jauh penjualan sekarang dari titik rugi.</p>
-<label>Target laba per bulan (Rp)</label>
-<input id="f-target-laba" type="number" min="0" inputmode="numeric" placeholder="Contoh: 5000000" oninput="hitung()">
-<div id="hasilTarget"><p class="muted">Isi target laba untuk melihat unit dan omzet yang harus dicapai.</p></div>
-<h3>Margin keamanan (margin of safety)</h3>
-<div id="hasilMargin"><p class="muted">Margin keamanan muncul setelah BEP dan penjualan aktual terisi.</p></div>
-</section>
-
-<section class="card"><h2>BEP multi-produk</h2>
+<div class="tab-panel" id="tab-produk" role="tabpanel">
+<div class="tab-judul">Produk & harga — banyak produk, HPP, potongan, harga aman</div>
+<section class="card"><h2 class="bisa-lipat" onclick="lipatKartu(this)" title="Ketuk untuk buka/tutup">BEP multi-produk</h2>
 <p class="muted">Usaha jual banyak produk? Isi tiap produk dengan <b>porsi/bauran penjualan</b> (persen dari total unit terjual). Biaya tetap memakai total biaya tetap per bulan dari isian utama di atas. Porsi tidak harus pas 100% — bila tidak, aplikasi menormalisasikannya dan menuliskannya jelas.</p>
 <div id="daftarProduk"></div>
 <div class="row">
@@ -158,45 +174,7 @@ button{white-space:normal;overflow-wrap:anywhere}p,h1,h2,h3,b,span,label{overflo
 <div id="hasilMulti"><p class="muted">Tambah minimal 2 produk untuk melihat BEP gabungan.</p></div>
 </section>
 
-<section class="card"><h2>Harga jual minimum aman</h2>
-<p class="muted">Tentukan harga jual terendah yang masih menutup biaya dan memberi laba. Isi laba per unit (Rp) <b>atau</b> margin laba (% dari harga jual); bila dua-duanya diisi, aplikasi memakai harga yang lebih tinggi.</p>
-<div class="row">
-<div><label>Biaya variabel per unit (Rp)</label><input id="hm-var" type="number" min="0" inputmode="numeric" placeholder="Contoh: 75000" oninput="fiturBerubah()"></div>
-<div><label>Biaya tetap per bulan (Rp)</label><input id="hm-tetap" type="number" min="0" inputmode="numeric" placeholder="Contoh: 10000000" oninput="fiturBerubah()"></div>
-</div>
-<div class="row">
-<div><label>Target unit terjual per bulan</label><input id="hm-target" type="number" min="0" inputmode="numeric" placeholder="Contoh: 500" oninput="fiturBerubah()"></div>
-<div><label>Laba diinginkan per unit (Rp)</label><input id="hm-laba" type="number" min="0" inputmode="numeric" placeholder="Contoh: 5000" oninput="fiturBerubah()"></div>
-</div>
-<label>Atau margin laba dari harga jual (%)</label>
-<input id="hm-margin" type="number" min="0" max="99" inputmode="decimal" placeholder="Contoh: 20" oninput="fiturBerubah()">
-<button type="button" class="alt" onclick="pakaiAngkaUtamaHargaMin()">Pakai angka dari isian utama</button>
-<div id="hasilHargaMin"><p class="muted">Isi biaya variabel, biaya tetap, dan target unit untuk melihat harga minimum.</p></div>
-</section>
-
-<section class="card"><h2>Simulasi naik-turun</h2>
-<p class="muted">Uji keputusan cepat: harga naik, HPP/potongan naik, orderan turun — BEP dan labanya jadi berapa? Isi persen perubahan (boleh negatif, contoh -20). Kosong = tidak berubah.</p>
-<div class="row">
-<div><label>Harga jual berubah (%)</label><input id="sim-harga" type="number" inputmode="decimal" placeholder="0" oninput="fiturBerubah()"></div>
-<div><label>Biaya variabel berubah (%)</label><input id="sim-var" type="number" inputmode="decimal" placeholder="0" oninput="fiturBerubah()"></div>
-</div>
-<div class="row">
-<div><label>Biaya tetap berubah (%)</label><input id="sim-tetap" type="number" inputmode="decimal" placeholder="0" oninput="fiturBerubah()"></div>
-<div><label>Penjualan berubah (%)</label><input id="sim-jual" type="number" inputmode="decimal" placeholder="0" oninput="fiturBerubah()"></div>
-</div>
-<button type="button" class="alt" onclick="resetSimulasi()">Reset simulasi</button>
-<div id="hasilSimulasi"><p class="muted">Simulasi muncul setelah BEP utama terhitung.</p></div>
-</section>
-
-
-<section class="card"><h2>📥 Impor laporan marketplace</h2>
-<p class="muted">Unggah file laporan penghasilan <b>TikTok Shop / Shopee</b> (Excel .xlsx atau CSV) dari HP. File dibaca <b>di HP ini saja, tidak diunggah ke server mana pun</b>. Aplikasi mengenali kolom subtotal penjualan, pengembalian dana, total biaya, komisi, afiliasi, ongkir, dan biaya layanan secara fleksibel.</p>
-<label>Pilih file laporan (.xlsx / .csv)</label>
-<input id="impor-file" type="file" accept=".xlsx,.csv,.xls,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" onchange="imporLaporan(this)">
-<div id="hasilImpor"><p class="muted">Belum ada laporan diimpor. Unduh laporan penghasilan dari Seller Center, lalu pilih filenya di sini.</p></div>
-</section>
-
-<section class="card"><h2>🧮 Hitung HPP detail</h2>
+<section class="card lipat"><h2 class="bisa-lipat" onclick="lipatKartu(this)" title="Ketuk untuk buka/tutup">🧮 Hitung HPP detail</h2>
 <p class="muted">Modal per unit jangan asal tebak. Isi rinciannya, termasuk susut/rusak produksi.</p>
 <div class="row">
 <div><label>Bahan baku per unit (Rp)</label><input id="hpp-bahan" type="number" min="0" inputmode="numeric" placeholder="0" oninput="fiturBerubah()"></div>
@@ -212,7 +190,7 @@ button{white-space:normal;overflow-wrap:anywhere}p,h1,h2,h3,b,span,label{overflo
 <button type="button" onclick="pakaiHpp()">Pakai HPP ini ke biaya variabel</button>
 </section>
 
-<section class="card"><h2>🏪 Potongan platform (%)</h2>
+<section class="card lipat"><h2 class="bisa-lipat" onclick="lipatKartu(this)" title="Ketuk untuk buka/tutup">🏪 Potongan platform (%)</h2>
 <p class="muted">Isi persen potongan <b>sesuai laporan tokomu</b> — ini bukan tarif resmi, tiap toko/kategori/program bisa beda. Dihitung dari harga jual di isian utama.</p>
 <div class="row">
 <div><label>Komisi platform (%)</label><input id="plat-komisi" type="number" min="0" inputmode="decimal" placeholder="0" oninput="fiturBerubah()"></div>
@@ -228,7 +206,49 @@ button{white-space:normal;overflow-wrap:anywhere}p,h1,h2,h3,b,span,label{overflo
 <button type="button" onclick="pakaiPlatform()">Pakai potongan ini ke biaya variabel</button>
 </section>
 
-<section class="card"><h2>📣 BEP iklan</h2>
+<section class="card"><h2 class="bisa-lipat" onclick="lipatKartu(this)" title="Ketuk untuk buka/tutup">Harga jual minimum aman</h2>
+<p class="muted">Tentukan harga jual terendah yang masih menutup biaya dan memberi laba. Isi laba per unit (Rp) <b>atau</b> margin laba (% dari harga jual); bila dua-duanya diisi, aplikasi memakai harga yang lebih tinggi.</p>
+<div class="row">
+<div><label>Biaya variabel per unit (Rp)</label><input id="hm-var" type="number" min="0" inputmode="numeric" placeholder="Contoh: 75000" oninput="fiturBerubah()"></div>
+<div><label>Biaya tetap per bulan (Rp)</label><input id="hm-tetap" type="number" min="0" inputmode="numeric" placeholder="Contoh: 10000000" oninput="fiturBerubah()"></div>
+</div>
+<div class="row">
+<div><label>Target unit terjual per bulan</label><input id="hm-target" type="number" min="0" inputmode="numeric" placeholder="Contoh: 500" oninput="fiturBerubah()"></div>
+<div><label>Laba diinginkan per unit (Rp)</label><input id="hm-laba" type="number" min="0" inputmode="numeric" placeholder="Contoh: 5000" oninput="fiturBerubah()"></div>
+</div>
+<label>Atau margin laba dari harga jual (%)</label>
+<input id="hm-margin" type="number" min="0" max="99" inputmode="decimal" placeholder="Contoh: 20" oninput="fiturBerubah()">
+<button type="button" class="alt" onclick="pakaiAngkaUtamaHargaMin()">Pakai angka dari isian utama</button>
+<div id="hasilHargaMin"><p class="muted">Isi biaya variabel, biaya tetap, dan target unit untuk melihat harga minimum.</p></div>
+</section>
+</div>
+
+<div class="tab-panel" id="tab-strategi" role="tabpanel">
+<div class="tab-judul">Strategi — target laba, simulasi, iklan, refund, target harian</div>
+<section class="card"><h2 class="bisa-lipat" onclick="lipatKartu(this)" title="Ketuk untuk buka/tutup">Target laba &amp; margin keamanan</h2>
+<p class="muted">BEP itu impas. Di sini hitung penjualan untuk <b>untung sebesar targetmu</b>, dan seberapa jauh penjualan sekarang dari titik rugi.</p>
+<label>Target laba per bulan (Rp)</label>
+<input id="f-target-laba" type="number" min="0" inputmode="numeric" placeholder="Contoh: 5000000" oninput="hitung()">
+<div id="hasilTarget"><p class="muted">Isi target laba untuk melihat unit dan omzet yang harus dicapai.</p></div>
+<h3>Margin keamanan (margin of safety)</h3>
+<div id="hasilMargin"><p class="muted">Margin keamanan muncul setelah BEP dan penjualan aktual terisi.</p></div>
+</section>
+
+<section class="card lipat"><h2 class="bisa-lipat" onclick="lipatKartu(this)" title="Ketuk untuk buka/tutup">Simulasi naik-turun</h2>
+<p class="muted">Uji keputusan cepat: harga naik, HPP/potongan naik, orderan turun — BEP dan labanya jadi berapa? Isi persen perubahan (boleh negatif, contoh -20). Kosong = tidak berubah.</p>
+<div class="row">
+<div><label>Harga jual berubah (%)</label><input id="sim-harga" type="number" inputmode="decimal" placeholder="0" oninput="fiturBerubah()"></div>
+<div><label>Biaya variabel berubah (%)</label><input id="sim-var" type="number" inputmode="decimal" placeholder="0" oninput="fiturBerubah()"></div>
+</div>
+<div class="row">
+<div><label>Biaya tetap berubah (%)</label><input id="sim-tetap" type="number" inputmode="decimal" placeholder="0" oninput="fiturBerubah()"></div>
+<div><label>Penjualan berubah (%)</label><input id="sim-jual" type="number" inputmode="decimal" placeholder="0" oninput="fiturBerubah()"></div>
+</div>
+<button type="button" class="alt" onclick="resetSimulasi()">Reset simulasi</button>
+<div id="hasilSimulasi"><p class="muted">Simulasi muncul setelah BEP utama terhitung.</p></div>
+</section>
+
+<section class="card lipat"><h2 class="bisa-lipat" onclick="lipatKartu(this)" title="Ketuk untuk buka/tutup">📣 BEP iklan</h2>
 <p class="muted">Iklan harus menghasilkan penjualan tambahan yang marginnya menutup budget iklan. Margin per unit memakai Contribution Margin dari isian utama.</p>
 <div class="row">
 <div><label>Budget iklan per hari (Rp)</label><input id="iklan-harian" type="number" min="0" inputmode="numeric" placeholder="0" oninput="fiturBerubah()"></div>
@@ -239,7 +259,7 @@ button{white-space:normal;overflow-wrap:anywhere}p,h1,h2,h3,b,span,label{overflo
 <div id="hasilIklan"><p class="muted">Isi budget iklan untuk melihat ROAS minimum impas.</p></div>
 </section>
 
-<section class="card"><h2>↩ Refund &amp; target harian</h2>
+<section class="card"><h2 class="bisa-lipat" onclick="lipatKartu(this)" title="Ketuk untuk buka/tutup">↩ Refund &amp; target harian</h2>
 <p class="muted">Pesanan batal/refund membuat unit yang harus masuk lebih banyak dari BEP bersih. Target harian membagi sisa unit ke sisa hari bulan ini.</p>
 <div class="row">
 <div><label>Pesanan batal / refund (%)</label><input id="f-refund" type="number" min="0" max="99" inputmode="decimal" placeholder="Contoh: 5" oninput="fiturBerubah()"></div>
@@ -250,8 +270,18 @@ button{white-space:normal;overflow-wrap:anywhere}p,h1,h2,h3,b,span,label{overflo
 <p class="muted">Pengingat tampil di dalam aplikasi saat dibuka. Aplikasi web/APK ini tidak mengirim notifikasi sistem ke HP.</p>
 <div id="pengingatHarian"></div>
 </section>
+</div>
 
-<section class="card"><h2>📅 Perbandingan antarbulan</h2>
+<div class="tab-panel" id="tab-laporan" role="tabpanel">
+<div class="tab-judul">Laporan — impor, antarbulan, ekspor, tersimpan</div>
+<section class="card"><h2 class="bisa-lipat" onclick="lipatKartu(this)" title="Ketuk untuk buka/tutup">📥 Impor laporan marketplace</h2>
+<p class="muted">Unggah file laporan penghasilan <b>TikTok Shop / Shopee</b> (Excel .xlsx atau CSV) dari HP. File dibaca <b>di HP ini saja, tidak diunggah ke server mana pun</b>. Aplikasi mengenali kolom subtotal penjualan, pengembalian dana, total biaya, komisi, afiliasi, ongkir, dan biaya layanan secara fleksibel.</p>
+<label>Pilih file laporan (.xlsx / .csv)</label>
+<input id="impor-file" type="file" accept=".xlsx,.csv,.xls,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" onchange="imporLaporan(this)">
+<div id="hasilImpor"><p class="muted">Belum ada laporan diimpor. Unduh laporan penghasilan dari Seller Center, lalu pilih filenya di sini.</p></div>
+</section>
+
+<section class="card lipat"><h2 class="bisa-lipat" onclick="lipatKartu(this)" title="Ketuk untuk buka/tutup">📅 Perbandingan antarbulan</h2>
 <p class="muted">Simpan potret (snapshot) perhitungan bulan ini, lalu bandingkan omzet, unit, BEP, dan laba dengan bulan sebelumnya.</p>
 <label>Bulan snapshot</label>
 <input id="snap-bulan" type="month">
@@ -260,7 +290,7 @@ button{white-space:normal;overflow-wrap:anywhere}p,h1,h2,h3,b,span,label{overflo
 <canvas id="grafikBulanan" width="680" height="300" aria-label="Grafik tren antarbulan"></canvas>
 </section>
 
-<section class="card" id="kartuEkspor"><h2>⬇ Ekspor laporan</h2>
+<section class="card" id="kartuEkspor"><h2 class="bisa-lipat" onclick="lipatKartu(this)" title="Ketuk untuk buka/tutup">⬇ Ekspor laporan</h2>
 <p class="muted">Unduh ringkasan perhitungan sebagai file Excel/CSV untuk dibuka di Excel/Google Sheets, atau cetak/simpan PDF lewat menu cetak HP.</p>
 <div class="row">
 <button type="button" onclick="eksporCsv()">⬇ Unduh Excel/CSV</button>
@@ -270,11 +300,14 @@ button{white-space:normal;overflow-wrap:anywhere}p,h1,h2,h3,b,span,label{overflo
 <div id="areaCetak" style="display:none"></div>
 </section>
 
-<section class="card"><h2>Perhitungan tersimpan</h2>
+<section class="card"><h2 class="bisa-lipat" onclick="lipatKartu(this)" title="Ketuk untuk buka/tutup">Perhitungan tersimpan</h2>
 <div id="daftarSimpanan"></div>
 </section>
+</div>
 
-<section class="card"><h2>Cara menghitung BEP</h2>
+<div class="tab-panel" id="tab-belajar" role="tabpanel">
+<div class="tab-judul">Belajar — rumus BEP dan kesalahan yang harus dihindari</div>
+<section class="card"><h2 class="bisa-lipat" onclick="lipatKartu(this)" title="Ketuk untuk buka/tutup">Cara menghitung BEP</h2>
 <p><b>Step 01 — Contribution Margin (CM)</b></p>
 <div class="rumus">CM = Harga Jual − Biaya Variabel per Unit</div>
 <p class="muted">Selisih harga jual dengan biaya variabel per unit.</p>
@@ -291,7 +324,7 @@ button{white-space:normal;overflow-wrap:anywhere}p,h1,h2,h3,b,span,label{overflo
 <div class="catatan"><b>Contoh Seller Marketplace (toko tumbler fiktif):</b> harga jual Rp100.000/unit. Biaya variabel Rp75.000/unit, terdiri dari HPP Rp55.000 + kemasan Rp5.000 + komisi/biaya platform Rp10.000 + iklan/ongkir ditanggung seller Rp5.000. Biaya tetap Rp10.000.000/bulan, terdiri dari sewa gudang Rp3.000.000 + gaji admin Rp5.000.000 + internet/langganan aplikasi Rp1.000.000 + lain-lain Rp1.000.000. CM = Rp25.000, BEP = 400 unit, BEP rupiah = Rp40.000.000. Ingat: omzet Rp40 juta bukan berarti keuntungan Rp40 juta — itu omzet untuk menutup seluruh biaya. Jual 300 unit rugi −Rp2,5 juta, 400 unit impas Rp0, 500 unit untung +Rp2,5 juta. Angka potongan platform ini hanya contoh, bukan tarif resmi; isi sesuai laporan tokomu.</div>
 </section>
 
-<section class="card"><h2>Jangan sampai salah memahami BEP!</h2>
+<section class="card lipat"><h2 class="bisa-lipat" onclick="lipatKartu(this)" title="Ketuk untuk buka/tutup">Jangan sampai salah memahami BEP!</h2>
 <ol class="kesalahan">
 <li>Menganggap omzet marketplace sebagai keuntungan, padahal belum dipotong HPP, biaya platform, iklan, dan refund.</li>
 <li>Tidak memasukkan seluruh biaya tetap, seperti gaji admin, sewa gudang, internet, dan langganan aplikasi.</li>
@@ -306,7 +339,10 @@ button{white-space:normal;overflow-wrap:anywhere}p,h1,h2,h3,b,span,label{overflo
 <button type="button" class="danger" onclick="resetData()">Hapus semua perhitungan di HP ini</button>
 <p class="muted">Daftar untuk trial 7 hari lewat kartu Akun di atas. Setelah login, perhitungan tersinkron antar HP dengan akun yang sama. Hari ke-8 aplikasi menjadi mode lihat saja sampai aktivasi Rp29.000/bulan via WhatsApp 089675521808, data tidak dihapus. Pembayaran diverifikasi manual oleh pemilik, tidak ada pembayaran otomatis. Tersedia juga versi APK dari katalog SewanApp Store.</p>
 </section>
+</div>
 </main>
+<div class="bar-ringkasan"><button type="button" onclick="bukaTab('hitung')" aria-label="Lihat hasil BEP di tab Hitung"><span class="bar-bep" id="barBep">BEP — unit</span><span id="barRupiah">Isi angka di tab Hitung</span><span class="bar-status" id="barStatus"></span></button></div>
+<nav class="tab-bawah" aria-label="Menu Hitung BEP"><div class="tab-dalam"><button type="button" id="tombol-tab-hitung" class="aktif" onclick="bukaTab('hitung')" aria-label="Tab Hitung"><span class="tab-ikon">🧮</span><span>Hitung</span></button><button type="button" id="tombol-tab-produk" class="" onclick="bukaTab('produk')" aria-label="Tab Produk"><span class="tab-ikon">🛍️</span><span>Produk</span></button><button type="button" id="tombol-tab-strategi" class="" onclick="bukaTab('strategi')" aria-label="Tab Strategi"><span class="tab-ikon">🎯</span><span>Strategi</span></button><button type="button" id="tombol-tab-laporan" class="" onclick="bukaTab('laporan')" aria-label="Tab Laporan"><span class="tab-ikon">📄</span><span>Laporan</span></button><button type="button" id="tombol-tab-belajar" class="" onclick="bukaTab('belajar')" aria-label="Tab Belajar"><span class="tab-ikon">📚</span><span>Belajar</span></button></div></nav>
 <script>
 (function(){
 'use strict';
@@ -402,6 +438,44 @@ function hitungBep(d){
  return h;
 }
 function labaPada(h,unit){return unit*h.cm-h.tetap}
+
+/* Menu tab bawah: satu tab tampil, isian tidak hilang, hasil tetap sinkron. */
+window.bukaTab=function(nama){
+ ['hitung','produk','strategi','laporan','belajar'].forEach(function(t){
+  var panel=document.getElementById('tab-'+t);
+  var tombol=document.getElementById('tombol-tab-'+t);
+  if(panel)panel.classList.toggle('aktif',t===nama);
+  if(tombol)tombol.classList.toggle('aktif',t===nama);
+ });
+ window.scrollTo(0,0);
+ /* Canvas di tab yang baru dibuka digambar ulang agar ukurannya benar. */
+ if(nama==='hitung')window.hitung();
+ else if(nama==='laporan'&&typeof renderBulanan==='function')renderBulanan();
+};
+window.lipatKartu=function(h2){
+ var kartu=h2&&h2.parentElement;
+ if(kartu)kartu.classList.toggle('lipat');
+};
+function perbaruiBarRingkasan(h,d){
+ var bep=document.getElementById('barBep');
+ var rupiah=document.getElementById('barRupiah');
+ var status=document.getElementById('barStatus');
+ if(!bep||!rupiah||!status)return;
+ if(h&&h.valid){
+  bep.textContent='BEP '+h.bepUnit.toLocaleString('id-ID')+' unit';
+  rupiah.textContent='Omzet impas '+rp(h.bepRupiah);
+  status.textContent=h.statusAktual||'';
+  status.style.color=h.statusAktual==='UNTUNG'?'#2ee06f':(h.statusAktual==='RUGI'?'#ff8a7a':'#ffd97a');
+ }else if(d&&d.harga>0){
+  bep.textContent='BEP tidak tercapai';
+  rupiah.textContent='Harga harus di atas biaya variabel';
+  status.textContent='';
+ }else{
+  bep.textContent='BEP — unit';
+  rupiah.textContent='Isi angka di tab Hitung';
+  status.textContent='';
+ }
+}
 window.hitung=function(){
  var d=bacaForm();
  db.draf=d;simpanLokal();
@@ -454,6 +528,7 @@ window.hitung=function(){
  renderHargaMin();
  renderSimulasi(h);
  renderSeller(h);
+ perbaruiBarRingkasan(h,d);
 };
 function renderSkenario(h){
  var wadah=document.getElementById('tabelSkenario');
@@ -1013,7 +1088,7 @@ window.pakaiImpor=function(){
  if(!num('f-harga')&&r.rataHarga>0)document.getElementById('f-harga').value=Math.round(r.rataHarga);
  window.hitung();
  sewanAlert('Laporan dipakai: potongan platform rata-rata '+rp(r.potonganPerPesanan)+'/pesanan masuk biaya variabel, penjualan aktual '+r.pesanan.toLocaleString('id-ID')+' pesanan, refund '+persenFmt(r.refundPersenPesanan)+'. Lengkapi HPP, kemasan, dan biaya tetap agar BEP-nya utuh.');
- document.getElementById('hasilBesar').scrollIntoView({behavior:'smooth'});
+ window.bukaTab('hitung');
 };
 
 
@@ -1242,7 +1317,7 @@ window.isiContohSeller=function(){
   iklan:{harian:0,bulanan:2500000,roas:0},refundPersen:5,pengingat:false});
  window.hitung();
  if(window.sewanAlert)sewanAlert('Contoh Seller Marketplace terisi: harga Rp100.000, biaya variabel Rp75.000 (HPP Rp55.000 + kemasan Rp5.000 + platform Rp10.000 + iklan/ongkir Rp5.000), biaya tetap Rp10.000.000/bulan. BEP 400 unit, BEP rupiah Rp40.000.000. Angka potongan hanya contoh, ganti sesuai laporan tokomu.');
- document.getElementById('hasilBesar').scrollIntoView({behavior:'smooth'});
+ window.bukaTab('hitung');
 };
 window.kosongkanForm=function(){
  isiForm({nama:'',harga:0,varBahan:0,varKemasan:0,varKomisi:0,varLain:0,tetapSewa:0,tetapGaji:0,
@@ -1302,8 +1377,8 @@ window.simpanPerhitungan=function(){
 };
 window.bukaSimpanan=function(id){
  var item=db.items.find(function(x){return x.id===id});if(!item)return;
- isiForm(item);window.hitung();
- document.getElementById('hasilBesar').scrollIntoView({behavior:'smooth'});
+ isiForm(item);window.bukaTab('hitung');
+ window.bukaTab('hitung');
 };
 window.hapusSimpanan=function(id){
  var item=db.items.find(function(x){return x.id===id});if(!item)return;
