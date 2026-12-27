@@ -17,7 +17,7 @@ jobs:
         env:
           KS_B64: ${{ secrets.SEWANAPP_KEYSTORE_B64 }}
         run: echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/release.p12"
-      - name: Build 19 APK release
+      - name: Build 20 APK release
         working-directory: android-apps
         env:
           KEYSTORE_PATH: ${{ runner.temp }}/release.p12
@@ -32,6 +32,6 @@ jobs:
             cp "$f" "dist/$flavor.apk"
           done
           ls -l dist; cd dist && sha256sum *.apk > SHA256SUMS.txt && cat SHA256SUMS.txt
-          test "$(ls *.apk | wc -l)" = "19"
+          test "$(ls *.apk | wc -l)" = "20"
       - uses: actions/upload-artifact@v4
         with: {name: apk-sewanapp-store, path: dist/}

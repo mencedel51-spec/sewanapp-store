@@ -1,0 +1,473 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hitung BEP Bisnis — SewanApp Store</title>
+<style>
+:root{color-scheme:light dark;--navy:#0a1f33;--navy2:#102e4a;--biru:#1565d8;--kuning:#f5a800;--amber:#ffb703;--hijau:#0a8a4b;--merah:#d92d20;--bg:#eef3f8;--card:#fff;--d:#12283d;--muted:#52697d;--line:#d5e0ea;--input:#fff;--soft:#eaf2fb;--softkuning:#fff4d6;--softhijau:#e6f6ec;--softmerah:#fdecea}
+@media(prefers-color-scheme:dark){:root{--bg:#081826;--card:#102e4a;--d:#eef6ff;--muted:#b9cddd;--line:#2b4c6b;--input:#0a2238;--soft:#143655;--softkuning:#4a3a10;--softhijau:#123d2a;--softmerah:#4a1712}}
+*{box-sizing:border-box}body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;background:var(--bg);color:var(--d)}
+header{background:linear-gradient(150deg,#071a2c,#0a1f33 55%,#123a5e);color:#fff;padding:22px 18px 26px}
+header .lencana{display:inline-block;background:rgba(21,101,216,.35);border:1px solid #3d8bff;color:#cfe6ff;padding:4px 12px;border-radius:8px;font-size:12px;font-weight:800;letter-spacing:.08em}
+header h1{margin:12px 0 6px;font-size:28px;line-height:1.18;max-width:760px}
+header h1 .kuning{color:var(--amber)}
+header p{margin:6px 0 0;opacity:.94;max-width:760px;font-size:16px}
+header .kecil{font-size:13px;opacity:.85}
+main{max-width:760px;margin:auto;padding:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0;box-shadow:0 1px 5px #0001}
+h2{margin:0 0 10px;font-size:20px}h3{margin:16px 0 6px;font-size:16px}
+input,select,textarea{width:100%;padding:11px;margin:5px 0;border:1px solid var(--line);border-radius:10px;font-size:16px;background:var(--input);color:var(--d)}
+button{background:var(--biru);color:#fff;border:0;padding:11px 14px;border-radius:10px;font-weight:700;margin:3px;cursor:pointer;font-size:15px}
+button.kuning{background:var(--kuning);color:#231600}
+button.alt{background:var(--card);color:var(--biru);border:1px solid var(--biru)}
+button.danger{background:var(--merah);color:#fff}
+button:disabled,input:disabled{opacity:.55;cursor:not-allowed}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1 1 140px;min-width:0}
+.muted{color:var(--muted);font-size:14px}
+label{font-size:13px;font-weight:700;display:block;margin-top:6px}
+.total-rincian{background:var(--soft);border-radius:10px;padding:10px 12px;margin:8px 0;font-weight:700}
+.hasil-besar{background:linear-gradient(150deg,#071a2c,#0a1f33 60%,#123a5e);color:#fff;border-radius:16px;padding:18px;text-align:center;margin:12px 0}
+.hasil-besar .angka{font-size:44px;font-weight:900;color:#2ee06f;line-height:1.1}
+.hasil-besar .angka.kuning{color:var(--amber)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+.stat{background:var(--soft);border-radius:12px;padding:12px;text-align:center}
+.stat b{display:block;font-size:19px;color:var(--biru);overflow-wrap:anywhere}
+.stat.kuning{background:var(--softkuning)}.stat.kuning b{color:#8a6100}
+@media(prefers-color-scheme:dark){.stat.kuning b{color:#ffd97a}.stat b{color:#7db8ff}}
+.status-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:10px 0}
+.status-kartu{border-radius:14px;padding:14px;text-align:center;border:1px solid var(--line)}
+.status-kartu .ikon{width:44px;height:44px;border-radius:50%;margin:0 auto 6px;display:grid;place-items:center;color:#fff;font-size:22px;font-weight:900}
+.status-kartu.rugi{background:var(--softmerah)}.status-kartu.rugi .ikon{background:var(--merah)}
+.status-kartu.impas{background:var(--soft)}.status-kartu.impas .ikon{background:var(--biru)}
+.status-kartu.untung{background:var(--softhijau)}.status-kartu.untung .ikon{background:var(--hijau)}
+.status-kartu b{font-size:17px;letter-spacing:.04em}
+.peringatan{background:var(--softmerah);border:1px solid var(--merah);color:var(--d);border-radius:12px;padding:12px;margin:10px 0;font-weight:600}
+.catatan{background:var(--soft);border-radius:12px;padding:12px;margin:10px 0}
+.rumus{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:12px;margin:8px 0;font-weight:700;text-align:center;font-size:16px}
+table{width:100%;border-collapse:collapse;font-size:14px;table-layout:fixed}
+th,td{border-bottom:1px solid var(--line);padding:8px;text-align:right;overflow-wrap:anywhere}
+th:first-child,td:first-child{text-align:left}
+tr.impas-baris td{background:var(--softkuning);font-weight:800}
+.item{padding:12px 0;border-bottom:1px solid var(--line)}.item:last-child{border-bottom:0}
+.badge{display:inline-block;padding:2px 9px;border-radius:99px;background:var(--soft);color:var(--biru);font-size:13px;font-weight:700;margin:2px 2px 2px 0}
+.badge.rugi{background:var(--softmerah);color:var(--merah)}
+.badge.untung{background:var(--softhijau);color:var(--hijau)}
+.badge.impas{background:var(--softkuning);color:#8a6100}
+canvas#grafik{width:100%;height:auto;background:var(--card);border:1px solid var(--line);border-radius:12px}
+ol.kesalahan{padding-left:22px}ol.kesalahan li{margin:8px 0}
+html,body{max-width:100%;overflow-x:hidden}main,.card,section,div{max-width:100%}
+img,video,canvas{max-width:100%}input,select,textarea,button{max-width:100%;min-width:0}
+button{white-space:normal;overflow-wrap:anywhere}p,h1,h2,h3,b,span,label{overflow-wrap:anywhere}
+@media(max-width:420px){main{padding:10px}.card{padding:12px}header{padding:18px 14px}header h1{font-size:24px}.hasil-besar .angka{font-size:36px}button{padding:10px 8px}}
+</style><script src="../dialog.js?v=20261226c"></script><script src="../berkas.js?v=20261226c"></script></head><body>
+<header>
+<span class="lencana">BUSINESS FUNDAMENTAL</span>
+<h1>Bisnis sudah ramai pembeli, tapi sebenarnya <span class="kuning">sudah untung belum?</span></h1>
+<p>Jangan hanya menghitung omzet. Kenali dulu <b style="color:var(--amber)">BREAK EVEN POINT (BEP)</b> bisnis kamu!</p>
+<p class="kecil">Hitung BEP Bisnis · SewanApp Store · Trial 7 hari · Rp29.000/bulan</p>
+</header>
+<main>
+
+<section class="card"><h2>Hitung BEP usahamu</h2>
+<p class="muted">BEP (Break Even Point) adalah titik ketika total pendapatan sama dengan total biaya. Artinya bisnis belum untung, tetapi juga tidak rugi.</p>
+<div class="row">
+<button type="button" class="kuning" onclick="isiContohKopi()">☕ Contoh: Kedai Kopi Sejahtera</button>
+<button type="button" class="alt" onclick="kosongkanForm()">Kosongkan isian</button>
+</div>
+<label>Nama usaha / produk</label>
+<input id="f-nama" type="text" placeholder="Contoh: Kedai Kopi Sejahtera" oninput="hitung()">
+<label>Harga jual per unit (Rp) *</label>
+<input id="f-harga" type="number" min="0" inputmode="numeric" placeholder="Contoh: 50000" oninput="hitung()">
+
+<h3>Biaya variabel per unit</h3>
+<p class="muted">Biaya yang berubah mengikuti jumlah produk yang diproduksi atau dijual: bahan baku, kemasan per produk, komisi per unit, biaya produksi per unit.</p>
+<div class="row">
+<div><label>Bahan baku / modal produk (Rp)</label><input id="f-var-bahan" type="number" min="0" inputmode="numeric" placeholder="0" oninput="hitung()"></div>
+<div><label>Kemasan per unit (Rp)</label><input id="f-var-kemasan" type="number" min="0" inputmode="numeric" placeholder="0" oninput="hitung()"></div>
+</div>
+<div class="row">
+<div><label>Komisi per unit (Rp)</label><input id="f-var-komisi" type="number" min="0" inputmode="numeric" placeholder="0" oninput="hitung()"></div>
+<div><label>Biaya variabel lain (Rp)</label><input id="f-var-lain" type="number" min="0" inputmode="numeric" placeholder="0" oninput="hitung()"></div>
+</div>
+<div class="total-rincian" id="totalVariabel">Total biaya variabel per unit: Rp0</div>
+
+<h3>Biaya tetap per bulan</h3>
+<p class="muted">Biaya yang relatif tidak berubah meskipun jumlah produk terjual berubah: sewa tempat, gaji tetap, internet, langganan software.</p>
+<div class="row">
+<div><label>Sewa tempat (Rp/bulan)</label><input id="f-tetap-sewa" type="number" min="0" inputmode="numeric" placeholder="0" oninput="hitung()"></div>
+<div><label>Gaji tetap (Rp/bulan)</label><input id="f-tetap-gaji" type="number" min="0" inputmode="numeric" placeholder="0" oninput="hitung()"></div>
+</div>
+<div class="row">
+<div><label>Internet / listrik / langganan (Rp/bulan)</label><input id="f-tetap-internet" type="number" min="0" inputmode="numeric" placeholder="0" oninput="hitung()"></div>
+<div><label>Biaya tetap lain (Rp/bulan)</label><input id="f-tetap-lain" type="number" min="0" inputmode="numeric" placeholder="0" oninput="hitung()"></div>
+</div>
+<div class="total-rincian" id="totalTetap">Total biaya tetap per bulan: Rp0</div>
+
+<div class="row">
+<div><label>Penjualan aktual / target (unit per bulan)</label>
+<input id="f-aktual" type="number" min="0" inputmode="numeric" placeholder="Contoh: 500" oninput="hitung()"></div>
+<div><label>Hari buka per bulan</label>
+<input id="f-hari" type="number" min="1" max="31" inputmode="numeric" value="30" oninput="hitung()"></div>
+</div>
+</section>
+
+<section class="card"><h2>Hasil BEP</h2>
+<div id="peringatan"></div>
+<div class="hasil-besar" id="hasilBesar">
+<div>BEP bisnis ini adalah</div>
+<div class="angka" id="bepUnitBesar">— unit</div>
+<div id="bepKeterangan">Isi harga jual, biaya variabel, dan biaya tetap untuk melihat hasil.</div>
+</div>
+<div class="stats" id="statsHasil"></div>
+<div id="statusAktual"></div>
+<h3>Grafik pendapatan vs total biaya</h3>
+<canvas id="grafik" width="680" height="420" aria-label="Grafik titik BEP"></canvas>
+<p class="muted">Garis biru: total pendapatan. Garis gelap: total biaya. Area merah: rugi. Area hijau: untung. Titik kuning: BEP.</p>
+<h3>Tabel skenario penjualan</h3>
+<div id="tabelSkenario"><p class="muted">Tabel skenario muncul setelah BEP terhitung.</p></div>
+<div class="row">
+<button type="button" onclick="simpanPerhitungan()">Simpan perhitungan ini</button>
+<button type="button" class="alt" onclick="bagikanHasilWa()">Bagikan hasil ke WhatsApp</button>
+</div>
+<div class="row">
+<button type="button" class="alt" onclick="salinHasil()">Salin hasil</button>
+<button type="button" class="alt" onclick="cetakHasil()">Cetak hasil</button>
+</div>
+</section>
+
+<section class="card"><h2>Perhitungan tersimpan</h2>
+<div id="daftarSimpanan"></div>
+</section>
+
+<section class="card"><h2>Cara menghitung BEP</h2>
+<p><b>Step 01 — Contribution Margin (CM)</b></p>
+<div class="rumus">CM = Harga Jual − Biaya Variabel per Unit</div>
+<p class="muted">Selisih harga jual dengan biaya variabel per unit.</p>
+<p><b>Step 02 — BEP Unit</b></p>
+<div class="rumus">BEP Unit = Biaya Tetap ÷ CM per Unit</div>
+<p><b>Step 03 — BEP Rupiah</b></p>
+<div class="rumus">BEP Rupiah = BEP Unit × Harga Jual</div>
+<div class="peringatan">⚠ Jika CM nol atau negatif, BEP tidak dapat dicapai dengan struktur harga dan biaya tersebut. Naikkan harga jual atau turunkan biaya variabel per unit.</div>
+<div class="status-grid">
+<div class="status-kartu rugi"><div class="ikon">↘</div><b>RUGI</b><div class="muted">Pendapatan &lt; Biaya</div></div>
+<div class="status-kartu impas"><div class="ikon">=</div><b>IMPAS</b><div class="muted">Pendapatan = Biaya</div></div>
+<div class="status-kartu untung"><div class="ikon">↗</div><b>UNTUNG</b><div class="muted">Pendapatan &gt; Biaya</div></div>
+</div>
+<div class="catatan"><b>Contoh Kedai Kopi Sejahtera:</b> harga jual Rp50.000/unit, biaya variabel Rp25.000/unit, biaya tetap Rp10.000.000/bulan. CM = Rp25.000, BEP = 400 unit, BEP rupiah = Rp20.000.000. Ingat: omzet Rp20 juta bukan berarti keuntungan Rp20 juta — itu omzet untuk menutup seluruh biaya. Jual 300 unit rugi −Rp2,5 juta, 400 unit impas Rp0, 500 unit untung +Rp2,5 juta.</div>
+</section>
+
+<section class="card"><h2>Jangan sampai salah memahami BEP!</h2>
+<ol class="kesalahan">
+<li>Menganggap omzet sebagai keuntungan.</li>
+<li>Tidak memasukkan seluruh biaya tetap.</li>
+<li>Melupakan biaya variabel.</li>
+<li>Menentukan target penjualan tanpa menghitung BEP.</li>
+<li>Menganggap penjualan di atas BEP otomatis membuat bisnis aman.</li>
+</ol>
+<div class="catatan">💡 BEP adalah titik awal untuk memahami kesehatan keuangan bisnis, bukan satu-satunya indikator keberhasilan.</div>
+</section>
+
+<section class="card">
+<button type="button" class="danger" onclick="resetData()">Hapus semua perhitungan di HP ini</button>
+<p class="muted">Daftar untuk trial 7 hari lewat kartu Akun di atas. Setelah login, perhitungan tersinkron antar HP dengan akun yang sama. Hari ke-8 aplikasi menjadi mode lihat saja sampai aktivasi Rp29.000/bulan via WhatsApp 089675521808, data tidak dihapus. Pembayaran diverifikasi manual oleh pemilik, tidak ada pembayaran otomatis. Tersedia juga versi APK dari katalog SewanApp Store.</p>
+</section>
+</main>
+<script>
+(function(){
+'use strict';
+var KEY='sewanapp-hitung-bep-v1';
+var db=null, hasilTerakhir=null;
+var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+var rp=function(n){var v=Math.round(Number(n||0));return (v<0?'-Rp':'Rp')+Math.abs(v).toLocaleString('id-ID')};
+var num=function(id){var el=document.getElementById(id);var n=Number(el?el.value:0);return isNaN(n)?0:Math.max(0,n)};
+var teks=function(id){var el=document.getElementById(id);return el?el.value.trim():''};
+function idBaru(){return Date.now()+Math.floor(Math.random()*1000)}
+function normalisasi(d){
+ if(!d||typeof d!=='object')return null;
+ if(!Array.isArray(d.items))d.items=[];
+ if(!d.draf||typeof d.draf!=='object')d.draf={};
+ return d;
+}
+try{db=normalisasi(JSON.parse(localStorage.getItem(KEY)||'null'))}catch(e){db=null}
+if(!db)db={items:[],draf:{}};
+function simpanLokal(){
+ try{localStorage.setItem(KEY,JSON.stringify(db));return true}catch(e){
+  if(window.sewanAlert)sewanAlert('Data belum tersimpan di HP ini. Penyimpanan mungkin penuh. Hapus data lama, kosongkan ruang, lalu coba lagi.');
+  return false;
+ }
+}
+function simpan(){if(!simpanLokal())return false;renderSimpanan();if(window.SewanSync)SewanSync.push();return true}
+var FIELD=['f-nama','f-harga','f-var-bahan','f-var-kemasan','f-var-komisi','f-var-lain',
+ 'f-tetap-sewa','f-tetap-gaji','f-tetap-internet','f-tetap-lain','f-aktual','f-hari'];
+function bacaForm(){
+ return {nama:teks('f-nama'),harga:num('f-harga'),
+  varBahan:num('f-var-bahan'),varKemasan:num('f-var-kemasan'),varKomisi:num('f-var-komisi'),varLain:num('f-var-lain'),
+  tetapSewa:num('f-tetap-sewa'),tetapGaji:num('f-tetap-gaji'),tetapInternet:num('f-tetap-internet'),tetapLain:num('f-tetap-lain'),
+  aktual:num('f-aktual'),hari:Math.min(31,Math.max(1,num('f-hari')||30))};
+}
+function isiForm(d){
+ if(!d)return;
+ var peta={'f-nama':d.nama,'f-harga':d.harga,'f-var-bahan':d.varBahan,'f-var-kemasan':d.varKemasan,
+  'f-var-komisi':d.varKomisi,'f-var-lain':d.varLain,'f-tetap-sewa':d.tetapSewa,'f-tetap-gaji':d.tetapGaji,
+  'f-tetap-internet':d.tetapInternet,'f-tetap-lain':d.tetapLain,'f-aktual':d.aktual,'f-hari':d.hari||30};
+ FIELD.forEach(function(id){var v=peta[id];document.getElementById(id).value=(v==null||v===0&&id!=='f-hari')?'':v});
+ if(!document.getElementById('f-hari').value)document.getElementById('f-hari').value=30;
+}
+function hitungBep(d){
+ var variabel=d.varBahan+d.varKemasan+d.varKomisi+d.varLain;
+ var tetap=d.tetapSewa+d.tetapGaji+d.tetapInternet+d.tetapLain;
+ var cm=d.harga-variabel;
+ var h={data:d,variabel:variabel,tetap:tetap,cm:cm,valid:false,bepUnit:0,bepRupiah:0,bepHari:0,
+  labaAktual:null,statusAktual:''};
+ if(d.harga>0&&cm>0){
+  h.valid=true;
+  h.bepUnit=Math.ceil(tetap/cm);
+  h.bepRupiah=h.bepUnit*d.harga;
+  h.bepHari=h.bepUnit/(d.hari||30);
+  if(d.aktual>0){
+   h.labaAktual=d.aktual*cm-tetap;
+   h.statusAktual=h.labaAktual>0?'UNTUNG':(h.labaAktual<0?'RUGI':'IMPAS');
+  }
+ }
+ return h;
+}
+function labaPada(h,unit){return unit*h.cm-h.tetap}
+window.hitung=function(){
+ var d=bacaForm();
+ db.draf=d;simpanLokal();
+ var h=hitungBep(d);hasilTerakhir=h;
+ document.getElementById('totalVariabel').textContent='Total biaya variabel per unit: '+rp(h.variabel);
+ document.getElementById('totalTetap').textContent='Total biaya tetap per bulan: '+rp(h.tetap);
+ var peringatan=document.getElementById('peringatan');
+ var angka=document.getElementById('bepUnitBesar');
+ var ket=document.getElementById('bepKeterangan');
+ if(d.harga<=0){
+  peringatan.innerHTML='<div class="catatan">Isi harga jual per unit dulu, lalu biaya variabel dan biaya tetap. Hasil BEP muncul otomatis. Atau ketuk contoh Kedai Kopi Sejahtera di atas.</div>';
+  angka.textContent='— unit';angka.className='angka kuning';
+  ket.textContent='Isi harga jual, biaya variabel, dan biaya tetap untuk melihat hasil.';
+ }else if(h.cm<=0){
+  peringatan.innerHTML='<div class="peringatan">⚠ Contribution Margin '+rp(h.cm)+' (harga jual '+rp(d.harga)+' − biaya variabel '+rp(h.variabel)+'). Jika CM nol atau negatif, BEP tidak dapat dicapai dengan struktur harga dan biaya tersebut. Setiap unit terjual tidak menutup biaya variabelnya. Naikkan harga jual atau turunkan biaya variabel per unit.</div>';
+  angka.textContent='BEP tidak tercapai';angka.className='angka kuning';
+  ket.textContent='Harga jual harus lebih besar dari biaya variabel per unit.';
+ }else{
+  peringatan.innerHTML='';
+  angka.textContent=h.bepUnit.toLocaleString('id-ID')+' UNIT';angka.className='angka';
+  ket.textContent='Jadi, BEP '+(d.nama?esc(d.nama):'bisnis ini')+' adalah '+h.bepUnit.toLocaleString('id-ID')+' unit per bulan.';
+ }
+ var stats=[
+  ['Contribution Margin (CM)',d.harga>0?rp(h.cm):'—'],
+  ['BEP unit / bulan',h.valid?h.bepUnit.toLocaleString('id-ID')+' unit':'—'],
+  ['BEP rupiah (omzet impas)',h.valid?rp(h.bepRupiah):'—'],
+  ['BEP per hari',h.valid?(Math.ceil(h.bepHari*10)/10).toLocaleString('id-ID')+' unit/hari':'—'],
+  ['Biaya variabel / unit',rp(h.variabel)],
+  ['Biaya tetap / bulan',rp(h.tetap)]
+ ];
+ document.getElementById('statsHasil').innerHTML=stats.map(function(x,i){
+  return '<div class="stat'+(i===2?' kuning':'')+'"><b>'+esc(x[1])+'</b>'+esc(x[0])+'</div>'}).join('');
+ var sa=document.getElementById('statusAktual');
+ if(h.valid&&h.labaAktual!=null){
+  var kelas=h.statusAktual.toLowerCase();
+  var selisih=d.aktual-h.bepUnit;
+  sa.innerHTML='<div class="status-grid"><div class="status-kartu '+kelas+'"><div class="ikon">'+
+   (kelas==='rugi'?'↘':kelas==='untung'?'↗':'=')+'</div><b>'+h.statusAktual+'</b>'+
+   '<div>Penjualan '+d.aktual.toLocaleString('id-ID')+' unit → '+(h.labaAktual>=0?'+':'')+rp(h.labaAktual)+'</div>'+
+   '<div class="muted">'+(selisih>0?selisih.toLocaleString('id-ID')+' unit di atas BEP':
+     selisih<0?Math.abs(selisih).toLocaleString('id-ID')+' unit lagi menuju BEP':'Tepat di titik BEP')+
+   ' · omzet '+rp(d.aktual*d.harga)+'</div></div></div>';
+ }else if(h.valid){
+  sa.innerHTML='<div class="catatan">Isi penjualan aktual / target (unit per bulan) untuk melihat status rugi, impas, atau untung.</div>';
+ }else sa.innerHTML='';
+ gambarGrafik(h);
+ renderSkenario(h);
+};
+function renderSkenario(h){
+ var wadah=document.getElementById('tabelSkenario');
+ if(!h.valid){wadah.innerHTML='<p class="muted">Tabel skenario muncul setelah BEP terhitung.</p>';return}
+ var persen=[50,75,100,125,150];
+ var baris=persen.map(function(p){
+  var unit=Math.round(h.bepUnit*p/100);
+  var laba=labaPada(h,unit);
+  var status=laba>0?'UNTUNG':(laba<0?'RUGI':'IMPAS');
+  return '<tr'+(p===100?' class="impas-baris"':'')+'><td>'+p+'% BEP</td><td>'+unit.toLocaleString('id-ID')+
+   '</td><td>'+rp(unit*h.data.harga)+'</td><td>'+(laba>0?'+':'')+rp(laba)+
+   '</td><td><span class="badge '+status.toLowerCase()+'">'+status+'</span></td></tr>';
+ }).join('');
+ wadah.innerHTML='<table><tr><th>Skenario</th><th>Unit</th><th>Omzet</th><th>Laba/Rugi</th><th>Status</th></tr>'+baris+'</table>'+
+  '<p class="muted">Dengan asumsi harga jual, biaya variabel per unit, dan biaya tetap tidak berubah.</p>';
+}
+function gambarGrafik(h){
+ var c=document.getElementById('grafik');if(!c||!c.getContext)return;
+ var dpr=window.devicePixelRatio||1;
+ var lebarCss=c.clientWidth||680,tinggiCss=Math.round(lebarCss*0.62);
+ c.width=lebarCss*dpr;c.height=tinggiCss*dpr;c.style.height=tinggiCss+'px';
+ var x=c.getContext('2d');x.scale(dpr,dpr);
+ var gelap=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches;
+ var warnaTeks=gelap?'#eef6ff':'#12283d',warnaGaris=gelap?'#7db8ff':'#1565d8',
+     warnaBiaya=gelap?'#eef6ff':'#0a1f33',warnaSumbu=gelap?'#b9cddd':'#52697d';
+ x.clearRect(0,0,lebarCss,tinggiCss);
+ var kiri=54,kanan=14,atas=26,bawah=38;
+ var w=lebarCss-kiri-kanan,hh=tinggiCss-atas-bawah;
+ x.font='12px system-ui,sans-serif';x.fillStyle=warnaSumbu;
+ if(!h.valid||h.data.harga<=0){
+  x.fillStyle=warnaTeks;x.font='bold 15px system-ui,sans-serif';x.textAlign='center';
+  x.fillText('Grafik muncul setelah harga dan biaya terisi',lebarCss/2,tinggiCss/2-8);
+  x.font='13px system-ui,sans-serif';x.fillStyle=warnaSumbu;
+  x.fillText('dan Contribution Margin positif.',lebarCss/2,tinggiCss/2+16);
+  return;
+ }
+ var maksUnit=Math.max(h.bepUnit*1.6,h.data.aktual*1.15,10);
+ var maksUang=Math.max(maksUnit*h.data.harga,h.tetap+maksUnit*h.variabel)*1.05;
+ function px(u){return kiri+w*u/maksUnit}
+ function py(v){return atas+hh-hh*v/maksUang}
+ /* area rugi & untung */
+ x.beginPath();x.moveTo(px(0),py(h.tetap));x.lineTo(px(h.bepUnit),py(h.bepUnit*h.data.harga));x.lineTo(px(0),py(0));x.closePath();
+ x.fillStyle='rgba(217,45,32,.16)';x.fill();
+ x.beginPath();x.moveTo(px(h.bepUnit),py(h.bepUnit*h.data.harga));
+ x.lineTo(px(maksUnit),py(maksUnit*h.data.harga));
+ x.lineTo(px(maksUnit),py(h.tetap+maksUnit*h.variabel));x.closePath();
+ x.fillStyle='rgba(10,138,75,.18)';x.fill();
+ /* sumbu */
+ x.strokeStyle=warnaSumbu;x.lineWidth=1.5;
+ x.beginPath();x.moveTo(kiri,atas-8);x.lineTo(kiri,atas+hh);x.lineTo(kiri+w+6,atas+hh);x.stroke();
+ /* garis biaya tetap awal */
+ x.setLineDash([4,4]);x.strokeStyle=warnaSumbu;
+ x.beginPath();x.moveTo(px(0),py(h.tetap));x.lineTo(px(h.bepUnit),py(h.tetap));x.stroke();x.setLineDash([]);
+ /* garis pendapatan & biaya */
+ x.lineWidth=3;x.strokeStyle=warnaGaris;
+ x.beginPath();x.moveTo(px(0),py(0));x.lineTo(px(maksUnit),py(maksUnit*h.data.harga));x.stroke();
+ x.strokeStyle=warnaBiaya;
+ x.beginPath();x.moveTo(px(0),py(h.tetap));x.lineTo(px(maksUnit),py(h.tetap+maksUnit*h.variabel));x.stroke();
+ /* titik BEP */
+ x.setLineDash([4,4]);x.strokeStyle='#f5a800';x.lineWidth=1.5;
+ x.beginPath();x.moveTo(px(h.bepUnit),py(h.bepUnit*h.data.harga));x.lineTo(px(h.bepUnit),atas+hh);x.stroke();x.setLineDash([]);
+ x.beginPath();x.arc(px(h.bepUnit),py(h.bepUnit*h.data.harga),7,0,Math.PI*2);
+ x.fillStyle='#ffb703';x.fill();x.strokeStyle='#8a6100';x.lineWidth=2;x.stroke();
+ /* penanda penjualan aktual */
+ if(h.data.aktual>0&&h.data.aktual<=maksUnit){
+  x.beginPath();x.arc(px(h.data.aktual),py(h.data.aktual*h.data.harga),5,0,Math.PI*2);
+  x.fillStyle=h.labaAktual>=0?'#0a8a4b':'#d92d20';x.fill();
+ }
+ /* label */
+ x.font='bold 12px system-ui,sans-serif';x.textAlign='center';
+ x.fillStyle='#8a6100';
+ var labelX=Math.min(Math.max(px(h.bepUnit),kiri+44),lebarCss-54);
+ x.fillText('TITIK BEP',labelX,Math.max(14,py(h.bepUnit*h.data.harga)-14));
+ x.fillStyle='#d92d20';x.fillText('RUGI',px(h.bepUnit*0.42),py(h.tetap*0.45));
+ x.fillStyle='#0a8a4b';x.fillText('UNTUNG',px(h.bepUnit+(maksUnit-h.bepUnit)*0.55),py(maksUnit*h.data.harga*0.72));
+ x.font='12px system-ui,sans-serif';x.fillStyle=warnaGaris;x.textAlign='right';
+ x.fillText('Total Pendapatan',lebarCss-kanan,Math.max(14,py(maksUnit*h.data.harga)-6));
+ x.fillStyle=warnaBiaya;
+ x.fillText('Total Biaya',lebarCss-kanan,py(h.tetap+maksUnit*h.variabel)+16);
+ x.fillStyle=warnaSumbu;x.textAlign='center';
+ x.fillText('Jumlah penjualan (unit)',kiri+w/2,tinggiCss-8);
+ x.fillText(h.bepUnit.toLocaleString('id-ID'),px(h.bepUnit),atas+hh+16);
+ x.save();x.translate(14,atas+hh/2);x.rotate(-Math.PI/2);x.fillText('Nilai uang',0,0);x.restore();
+ x.textAlign='left';x.fillText('Biaya Tetap',kiri+4,py(h.tetap)-6);
+}
+window.isiContohKopi=function(){
+ isiForm({nama:'Kedai Kopi Sejahtera',harga:50000,varBahan:25000,varKemasan:0,varKomisi:0,varLain:0,
+  tetapSewa:10000000,tetapGaji:0,tetapInternet:0,tetapLain:0,aktual:500,hari:30});
+ window.hitung();
+ if(window.sewanAlert)sewanAlert('Contoh Kedai Kopi Sejahtera terisi: harga Rp50.000, biaya variabel Rp25.000, biaya tetap Rp10.000.000/bulan. BEP 400 unit, BEP rupiah Rp20.000.000. Ganti angkanya dengan angka usahamu.');
+ document.getElementById('hasilBesar').scrollIntoView({behavior:'smooth'});
+};
+window.kosongkanForm=function(){
+ isiForm({nama:'',harga:0,varBahan:0,varKemasan:0,varKomisi:0,varLain:0,tetapSewa:0,tetapGaji:0,
+  tetapInternet:0,tetapLain:0,aktual:0,hari:30});
+ window.hitung();
+ if(window.sewanAlert)sewanAlert('Isian dikosongkan. Isi harga jual, biaya variabel, dan biaya tetap usahamu.');
+};
+function teksHasil(h){
+ if(!h||h.data.harga<=0)return '';
+ var d=h.data,baris=['*Hitung BEP Bisnis'+(d.nama?' — '+d.nama:'')+'*',
+  'Harga jual: '+rp(d.harga)+'/unit',
+  'Biaya variabel: '+rp(h.variabel)+'/unit',
+  'Biaya tetap: '+rp(h.tetap)+'/bulan',
+  'Contribution Margin: '+rp(h.cm)+'/unit'];
+ if(h.valid){
+  baris.push('*BEP: '+h.bepUnit.toLocaleString('id-ID')+' unit/bulan*');
+  baris.push('BEP rupiah (omzet impas): '+rp(h.bepRupiah));
+  baris.push('BEP per hari: '+(Math.ceil(h.bepHari*10)/10).toLocaleString('id-ID')+' unit/hari');
+  if(h.labaAktual!=null)baris.push('Penjualan '+d.aktual.toLocaleString('id-ID')+' unit: '+h.statusAktual+' '+(h.labaAktual>=0?'+':'')+rp(h.labaAktual));
+ }else{
+  baris.push('BEP tidak tercapai: CM nol/negatif. Naikkan harga atau turunkan biaya variabel.');
+ }
+ baris.push('Ingat: omzet BEP bukan keuntungan, itu omzet untuk menutup seluruh biaya.');
+ return baris.join('\n');
+}
+window.simpanPerhitungan=function(){
+ var h=hasilTerakhir||hitungBep(bacaForm());
+ if(h.data.harga<=0)return sewanAlert('Isi harga jual dulu sebelum menyimpan perhitungan.');
+ if(!h.data.nama)return sewanAlert('Isi nama usaha / produk dulu supaya perhitungan tersimpan mudah dikenali.');
+ var item=JSON.parse(JSON.stringify(h.data));item.id=idBaru();item.tanggal=new Date().toISOString();
+ db.items.unshift(item);
+ if(simpan())sewanAlert('Perhitungan "'+item.nama+'" tersimpan.'+(h.valid?' BEP '+h.bepUnit.toLocaleString('id-ID')+' unit/bulan.':''));
+};
+window.bukaSimpanan=function(id){
+ var item=db.items.find(function(x){return x.id===id});if(!item)return;
+ isiForm(item);window.hitung();
+ document.getElementById('hasilBesar').scrollIntoView({behavior:'smooth'});
+};
+window.hapusSimpanan=function(id){
+ var item=db.items.find(function(x){return x.id===id});if(!item)return;
+ sewanConfirm('Hapus perhitungan "'+item.nama+'"?',function(){
+  db.items=db.items.filter(function(x){return x.id!==id});simpan();});
+};
+window.bagikanSimpananWa=function(id){
+ var item=db.items.find(function(x){return x.id===id});if(!item)return;
+ var teks=teksHasil(hitungBep(item));
+ if(window.sewanBukaWa)sewanBukaWa('',teks);
+ else window.open('https://api.whatsapp.com/send?text='+encodeURIComponent(teks),'_blank');
+};
+window.bagikanHasilWa=function(){
+ var teks=teksHasil(hasilTerakhir||hitungBep(bacaForm()));
+ if(!teks)return sewanAlert('Isi harga jual dan biaya dulu, hasil BEP-nya baru bisa dibagikan.');
+ if(window.sewanBukaWa)sewanBukaWa('',teks);
+ else window.open('https://api.whatsapp.com/send?text='+encodeURIComponent(teks),'_blank');
+};
+window.salinHasil=function(){
+ var teks=teksHasil(hasilTerakhir||hitungBep(bacaForm()));
+ if(!teks)return sewanAlert('Isi harga jual dan biaya dulu, hasil BEP-nya baru bisa disalin.');
+ function manual(){sewanAlert('Salin hasil ini:\n\n'+teks)}
+ if(navigator.clipboard&&navigator.clipboard.writeText)
+  navigator.clipboard.writeText(teks).then(function(){sewanAlert('Hasil BEP sudah disalin.')},manual);
+ else manual();
+};
+window.cetakHasil=function(){
+ var teks=teksHasil(hasilTerakhir||hitungBep(bacaForm()));
+ if(!teks)return sewanAlert('Isi harga jual dan biaya dulu, hasil BEP-nya baru bisa dicetak.');
+ if(window.sewanCetak)sewanCetak('Hasil Hitung BEP Bisnis');
+ else sewanAlert(teks.replace(/\*/g,''));
+};
+window.resetData=function(){
+ if(!db.items.length&&!db.draf.harga)return sewanAlert('Belum ada perhitungan tersimpan di HP ini.');
+ sewanConfirm('Hapus SEMUA perhitungan BEP di HP ini? Bila sudah login, data kosong ini juga tersinkron ke akunmu.',function(){
+  db={items:[],draf:{}};window.kosongkanForm();simpan();});
+};
+function renderSimpanan(){
+ var wadah=document.getElementById('daftarSimpanan');
+ if(!db.items.length){
+  wadah.innerHTML='<p class="muted">Belum ada perhitungan tersimpan. Isi angka usahamu di atas, lalu ketuk Simpan perhitungan ini.</p>';
+  return;
+ }
+ wadah.innerHTML=db.items.map(function(item){
+  var h=hitungBep(item);
+  var badge=h.valid?'<span class="badge impas">BEP '+h.bepUnit.toLocaleString('id-ID')+' unit</span>':
+   '<span class="badge rugi">BEP tidak tercapai</span>';
+  var status=h.labaAktual!=null?' <span class="badge '+h.statusAktual.toLowerCase()+'">'+h.statusAktual+' '+(h.labaAktual>=0?'+':'')+rp(h.labaAktual)+'</span>':'';
+  return '<div class="item"><b>'+esc(item.nama||'Tanpa nama')+'</b><br>'+badge+status+
+   '<div class="muted">Harga '+rp(item.harga)+' · variabel '+rp(h.variabel)+'/unit · tetap '+rp(h.tetap)+'/bulan'+
+   (h.valid?' · BEP rupiah '+rp(h.bepRupiah):'')+'</div>'+
+   '<div class="row"><button type="button" class="alt" onclick="bukaSimpanan('+item.id+')">Buka</button>'+
+   '<button type="button" class="alt" onclick="bagikanSimpananWa('+item.id+')">Bagikan WA</button>'+
+   '<button type="button" class="alt" onclick="hapusSimpanan('+item.id+')">Hapus</button></div></div>';
+ }).join('');
+}
+window.render=function(){renderSimpanan();window.hitung()};
+isiForm(db.draf&&db.draf.harga?db.draf:{hari:30});
+renderSimpanan();window.hitung();
+window.addEventListener('resize',function(){if(hasilTerakhir)gambarGrafik(hasilTerakhir)});
+window.__sewanApp={get db(){return db},set db(v){var n=normalisasi(v);if(n){db=n;simpanLokal();isiForm(db.draf&&db.draf.harga?db.draf:{hari:30});renderSimpanan();window.hitung()}},render:window.render,KEY:KEY};
+})();
+</script>
+<script src="../server-sinkron/config.js"></script><script src="../server-sinkron/sinkron.js?v=20261226c"></script>
+<script>SewanSync.init({app:'hitung-bep',storageKey:__sewanApp.KEY,get:function(){return __sewanApp.db},set:function(d){__sewanApp.db=d}});</script>
+</body></html>

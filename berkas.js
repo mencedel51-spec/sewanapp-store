@@ -8,7 +8,7 @@
   /* SATU-SATUNYA tempat menaikkan versi katalog/APK.
      Parent: ubah angka ini saja (mis. '1.0.19'), lalu katalog, tautan APK,
      dan teks bagikan ikut berubah. Nama rilis GitHub mengikuti pola v<versi>-apk. */
-  window.SEWAN_VERSI_APK = '1.0.19';
+  window.SEWAN_VERSI_APK = '1.0.20';
   window.SEWAN_SITUS = 'https://mencedel51-spec.github.io/sewanapp-store/';
   window.sewanUrlApk = function (slug) {
     return 'https://github.com/mencedel51-spec/sewanapp-store/releases/download/v' +
@@ -248,7 +248,8 @@
     'warung-makan-menu':'Menu warung makan dan catatan pesanan pembeli.',
     'toko-sembako-stok':'Stok sembako lengkap: barcode, satuan dus-renteng-sachet, harga modal/ecer/grosir, laba otomatis, opname, kedaluwarsa, kulakan WA agen, dan laporan otomatis.',
     'jasa-cuci-ac':'Order cuci/servis/freon/bongkar pasang AC, jadwal teknisi, foto sebelum/sesudah, garansi, pengingat WhatsApp, laporan otomatis.',
-    'pengumuman-rw':'Pengumuman warga berkategori dengan foto, penanda hari ini, bagikan WhatsApp, arsip, dan laporan otomatis.'
+    'pengumuman-rw':'Pengumuman warga berkategori dengan foto, penanda hari ini, bagikan WhatsApp, arsip, dan laporan otomatis.',
+    'hitung-bep':'Hitung titik impas bisnis: BEP unit, BEP rupiah, grafik rugi-impas-untung, dan skenario penjualan.'
   };
   window.sewanBagikanAplikasi = function (nama, manfaat, slug) {
     var dasar = window.SEWAN_SITUS;
@@ -278,7 +279,7 @@
      Slug diambil dari URL, jadi HTML aplikasi tidak perlu diubah satu-satu. */
   var SLUG_KATALOG = ['absen-karyawan', 'absen-murid', 'rekapku', 'kasir-warung',
     'cctv-warga', 'iuran-warga', 'posyandu-anak', 'arisan-warga', 'laundry-kiloan',
-    'stok-gudang', 'warung-makan-menu', 'toko-sembako-stok', 'pengumuman-rw'];
+    'stok-gudang', 'warung-makan-menu', 'toko-sembako-stok', 'pengumuman-rw', 'hitung-bep'];
   document.addEventListener('DOMContentLoaded', function () {
     var m = location.pathname.match(/\/aplikasi\/([a-z0-9-]+)\.html/);
     if (!m || SLUG_KATALOG.indexOf(m[1]) < 0) return;
