@@ -122,6 +122,29 @@ nav.tab-bawah button.aktif{color:var(--biru);box-shadow:inset 0 3px 0 var(--kuni
 .skenario-kanan{text-align:right;flex:none}
 .skenario-kanan .laba{display:block;font-weight:900;white-space:nowrap}
 .skenario-kanan .badge{white-space:nowrap;margin:3px 0 0}
+/* Kartu margin & keuntungan di hasil utama (27 Des 2026) */
+.margin-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.margin-kartu{border-radius:14px;padding:14px;text-align:center;border:1px solid var(--line);min-width:0}
+.margin-kartu .label-atas{display:block;font-size:12px;font-weight:800;letter-spacing:.04em;color:var(--muted)}
+.margin-kartu .nilai-besar{display:block;font-size:24px;font-weight:900;line-height:1.15;margin:4px 0;overflow-wrap:anywhere}
+.margin-kartu .persen-besar{display:block;font-size:19px;font-weight:900}
+.margin-kartu .penjelas{display:block;font-size:13px;color:var(--muted);margin-top:4px;line-height:1.4}
+.margin-kartu.untung{background:var(--softhijau)}.margin-kartu.untung .nilai-besar,.margin-kartu.untung .persen-besar{color:var(--hijau)}
+.margin-kartu.rugi{background:var(--softmerah)}.margin-kartu.rugi .nilai-besar,.margin-kartu.rugi .persen-besar{color:var(--merah)}
+.margin-kartu.impas{background:var(--softkuning)}.margin-kartu.impas .nilai-besar,.margin-kartu.impas .persen-besar{color:#8a6100}
+@media(prefers-color-scheme:dark){.margin-kartu.impas .nilai-besar,.margin-kartu.impas .persen-besar{color:#ffd97a}}
+@media(max-width:420px){.margin-kartu .nilai-besar{font-size:20px}}
+/* Alur sederhana 3 langkah bahasa awam (27 Des 2026) */
+.langkah{display:flex;gap:10px;align-items:flex-start;margin:18px 0 4px}
+.langkah .nomor{flex:none;width:34px;height:34px;border-radius:50%;background:var(--kuning);color:#231600;font-weight:900;font-size:18px;display:grid;place-items:center}
+.langkah h3{margin:4px 0 2px;font-size:18px}
+.langkah p{margin:0;color:var(--muted);font-size:14px;line-height:1.45}
+details.rincian{margin:8px 0;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+details.rincian summary{font-weight:800;cursor:pointer;min-height:32px;color:var(--biru)}
+.jawaban-manusia{background:var(--softhijau);border:1px solid var(--hijau);border-radius:14px;padding:14px;margin:10px 0;font-size:17px;line-height:1.55}
+.jawaban-manusia.rugi{background:var(--softmerah);border-color:var(--merah)}
+.jawaban-manusia.impas{background:var(--softkuning);border-color:var(--kuning)}
+.petunjuk-contoh{background:var(--softkuning);border:1px solid var(--kuning);border-radius:12px;padding:12px;margin:10px 0;font-weight:700}
 
 @media print{nav.tab-bawah,.bar-ringkasan{display:none!important}.tab-panel{display:block!important}.card.lipat>*{display:block!important}main{padding-bottom:0}}
 </style><script src="../dialog.js?v=20261226c"></script><script src="../berkas.js?v=20261226c"></script></head><body>
@@ -133,62 +156,72 @@ nav.tab-bawah button.aktif{color:var(--biru);box-shadow:inset 0 3px 0 var(--kuni
 </header>
 <main>
 <div class="tab-panel aktif" id="tab-hitung" role="tabpanel">
-<div class="tab-judul">Hitung BEP — isi angka, hasil langsung keluar</div>
-<section class="card"><h2>Hitung BEP usahamu</h2>
-<p class="muted">Untuk seller Shopee/TikTok: BEP (Break Even Point) adalah titik ketika total pendapatan sama dengan total biaya. Orderan ramai belum tentu untung bila potongan platform, iklan, dan refund belum tertutup.</p>
+<div class="tab-judul">Hitung untung tokomu — cukup jawab 3 langkah, jawaban langsung keluar</div>
+<section class="card"><h2>Cukup jawab 3 langkah ini</h2>
+<p class="muted">Untuk seller Shopee/TikTok. Orderan ramai belum tentu untung, karena ada potongan Shopee/TikTok, iklan, dan barang batal. Isi angkanya, aplikasi yang menghitung. Tidak tahu angkanya? Ketuk contoh dulu.</p>
 <div class="row">
 <button type="button" class="kuning" onclick="isiContohSeller()">🛒 Contoh: Seller Marketplace</button>
 <button type="button" class="alt" onclick="kosongkanForm()">Kosongkan isian</button>
 </div>
-<label>Nama usaha / produk</label>
+<div class="petunjuk-contoh" id="petunjukContoh" style="display:none">👆 Ini angka contoh toko tumbler. <b>Ganti angka ini dengan angka tokomu</b>, jawabannya berubah sendiri.</div>
+<label>Nama toko / barangmu (boleh kosong)</label>
 <input id="f-nama" type="text" placeholder="Contoh: Toko Tumbler Marketplace" oninput="hitung()">
-<label>Harga jual per unit (Rp) *</label>
+<div class="langkah"><span class="nomor">1</span><div><h3>Harga jual 1 barang berapa?</h3>
+<p>Harga yang dibayar pembeli untuk 1 barang. Contoh: Rp100.000.</p></div></div>
+<label>Harga jual 1 barang (Rp) *</label>
 <input id="f-harga" type="number" min="0" inputmode="numeric" placeholder="Contoh: 100000" oninput="hitung()">
 
-<h3>Biaya variabel per unit</h3>
-<p class="muted">Biaya yang berubah mengikuti jumlah pesanan terjual: HPP produk, kemasan, komisi/biaya platform dan layanan, iklan per pesanan, serta ongkir yang ditanggung seller. Angka potongan pada contoh bukan tarif resmi — isi sesuai laporan tokomu.</p>
+<div class="langkah"><span class="nomor">2</span><div><h3>Biaya tiap barang terjual berapa?</h3>
+<p>Semua biaya yang keluar tiap 1 barang laku: modal barang, kemasan, potongan Shopee/TikTok, iklan, dan ongkir yang kamu tanggung. Isi rinciannya di bawah, totalnya terhitung sendiri.</p></div></div>
+<details class="rincian" id="rincianVariabel"><summary>Rincian biaya tiap barang (ketuk untuk buka/tutup)</summary>
 <div class="row">
-<div><label>HPP / modal produk (Rp)</label><input id="f-var-bahan" type="number" min="0" inputmode="numeric" placeholder="0" oninput="hitung()"></div>
-<div><label>Kemasan per pesanan (Rp)</label><input id="f-var-kemasan" type="number" min="0" inputmode="numeric" placeholder="0" oninput="hitung()"></div>
+<div><label>Modal barangnya (HPP) (Rp)</label><input id="f-var-bahan" type="number" min="0" inputmode="numeric" placeholder="0" oninput="hitung()"></div>
+<div><label>Kemasan / packing (Rp)</label><input id="f-var-kemasan" type="number" min="0" inputmode="numeric" placeholder="0" oninput="hitung()"></div>
 </div>
 <div class="row">
-<div><label>Komisi &amp; biaya platform per pesanan (Rp)</label><input id="f-var-komisi" type="number" min="0" inputmode="numeric" placeholder="0" oninput="hitung()"></div>
-<div><label>Iklan per pesanan + ongkir ditanggung seller (Rp)</label><input id="f-var-lain" type="number" min="0" inputmode="numeric" placeholder="0" oninput="hitung()"></div>
+<div><label>Potongan Shopee/TikTok per pesanan (Rp)</label><input id="f-var-komisi" type="number" min="0" inputmode="numeric" placeholder="0" oninput="hitung()"></div>
+<div><label>Iklan + ongkir yang kamu tanggung (Rp)</label><input id="f-var-lain" type="number" min="0" inputmode="numeric" placeholder="0" oninput="hitung()"></div>
 </div>
-<div class="total-rincian" id="totalVariabel">Total biaya variabel per unit: Rp0</div>
+</details>
+<div class="total-rincian" id="totalVariabel">Total biaya tiap barang terjual: Rp0</div>
 
-<h3>Biaya tetap per bulan</h3>
-<p class="muted">Biaya yang relatif tidak berubah meskipun orderan naik-turun: sewa gudang/tempat, gaji admin, internet, dan langganan aplikasi.</p>
+<div class="langkah"><span class="nomor">3</span><div><h3>Biaya tetap sebulan berapa? Sudah terjual berapa?</h3>
+<p>Biaya yang tetap keluar tiap bulan walau orderan sepi: sewa tempat/gudang, gaji admin, internet, langganan aplikasi. Lalu isi berapa barang sudah terjual bulan ini.</p></div></div>
+<details class="rincian" id="rincianTetap"><summary>Rincian biaya tetap sebulan (ketuk untuk buka/tutup)</summary>
 <div class="row">
 <div><label>Sewa gudang / tempat (Rp/bulan)</label><input id="f-tetap-sewa" type="number" min="0" inputmode="numeric" placeholder="0" oninput="hitung()"></div>
 <div><label>Gaji admin (Rp/bulan)</label><input id="f-tetap-gaji" type="number" min="0" inputmode="numeric" placeholder="0" oninput="hitung()"></div>
 </div>
 <div class="row">
 <div><label>Internet / listrik / langganan aplikasi (Rp/bulan)</label><input id="f-tetap-internet" type="number" min="0" inputmode="numeric" placeholder="0" oninput="hitung()"></div>
-<div><label>Biaya tetap lain (Rp/bulan)</label><input id="f-tetap-lain" type="number" min="0" inputmode="numeric" placeholder="0" oninput="hitung()"></div>
+<div><label>Biaya tetap lain-lain (Rp/bulan)</label><input id="f-tetap-lain" type="number" min="0" inputmode="numeric" placeholder="0" oninput="hitung()"></div>
 </div>
-<div class="total-rincian" id="totalTetap">Total biaya tetap per bulan: Rp0</div>
+</details>
+<div class="total-rincian" id="totalTetap">Total biaya tetap sebulan: Rp0</div>
 
 <div class="row">
-<div><label>Penjualan aktual / target (unit per bulan)</label>
+<div><label>Sudah terjual berapa barang bulan ini?</label>
 <input id="f-aktual" type="number" min="0" inputmode="numeric" placeholder="Contoh: 500" oninput="hitung()"></div>
-<div><label>Hari buka per bulan</label>
+<div><label>Toko buka berapa hari sebulan?</label>
 <input id="f-hari" type="number" min="1" max="31" inputmode="numeric" value="30" oninput="hitung()"></div>
 </div>
 </section>
 
-<section class="card"><h2>Hasil BEP</h2>
+<section class="card"><h2>Jawaban untuk tokomu</h2>
+<div id="jawabanManusia"></div>
 <div id="peringatan"></div>
 <div class="hasil-besar" id="hasilBesar">
-<div>BEP bisnis ini adalah</div>
+<div>Harus jual segini biar impas (tidak rugi, belum untung)</div>
 <div class="angka" id="bepUnitBesar">— unit</div>
 <div id="bepKeterangan">Isi harga jual, biaya variabel, dan biaya tetap untuk melihat hasil.</div>
 </div>
 <div class="stats" id="statsHasil"></div>
+<h3>Untungmu berapa?</h3>
+<div id="marginKeuntungan"></div>
 <div id="statusAktual"></div>
 <h3>Posisi penjualanmu</h3>
 <div id="posisiPenjualan"><p class="muted">Batang posisi muncul setelah BEP terhitung.</p></div>
-<h3>Skenario penjualan</h3>
+<h3>Kalau penjualan segini, hasilnya?</h3>
 <div id="tabelSkenario"><p class="muted">Tabel skenario muncul setelah BEP terhitung.</p></div>
 <div class="row">
 <button type="button" onclick="simpanPerhitungan()">Simpan perhitungan ini</button>
@@ -207,8 +240,8 @@ nav.tab-bawah button.aktif{color:var(--biru);box-shadow:inset 0 3px 0 var(--kuni
 
 <div class="tab-panel" id="tab-produk" role="tabpanel">
 <div class="tab-judul">Produk & harga — banyak produk, HPP, potongan, harga aman</div>
-<section class="card"><h2 class="bisa-lipat" onclick="lipatKartu(this)" title="Ketuk untuk buka/tutup">BEP multi-produk</h2>
-<p class="muted">Usaha jual banyak produk? Isi tiap produk dengan <b>porsi/bauran penjualan</b> (persen dari total unit terjual). Biaya tetap memakai total biaya tetap per bulan dari isian utama di atas. Porsi tidak harus pas 100% — bila tidak, aplikasi menormalisasikannya dan menuliskannya jelas.</p>
+<section class="card"><h2 class="bisa-lipat" onclick="lipatKartu(this)" title="Ketuk untuk buka/tutup">Jual banyak macam barang?</h2>
+<p class="muted"><b>Buat apa:</b> kalau tokomu jual banyak macam barang, ini menghitung titik impas gabungannya. Usaha jual banyak produk? Isi tiap produk dengan <b>porsi/bauran penjualan</b> (persen dari total unit terjual). Biaya tetap memakai total biaya tetap per bulan dari isian utama di atas. Porsi tidak harus pas 100% — bila tidak, aplikasi menormalisasikannya dan menuliskannya jelas.</p>
 <div id="daftarProduk"></div>
 <div class="row">
 <button type="button" onclick="tambahProduk()">+ Tambah produk</button>
@@ -217,8 +250,8 @@ nav.tab-bawah button.aktif{color:var(--biru);box-shadow:inset 0 3px 0 var(--kuni
 <div id="hasilMulti"><p class="muted">Tambah minimal 2 produk untuk melihat BEP gabungan.</p></div>
 </section>
 
-<section class="card lipat"><h2 class="bisa-lipat" onclick="lipatKartu(this)" title="Ketuk untuk buka/tutup">🧮 Hitung HPP detail</h2>
-<p class="muted">Modal per unit jangan asal tebak. Isi rinciannya, termasuk susut/rusak produksi.</p>
+<section class="card lipat"><h2 class="bisa-lipat" onclick="lipatKartu(this)" title="Ketuk untuk buka/tutup">🧮 Hitung modal 1 barang (HPP)</h2>
+<p class="muted"><b>Buat apa:</b> menghitung modal 1 barang dengan benar, termasuk barang rusak. Modal per unit jangan asal tebak. Isi rinciannya, termasuk susut/rusak produksi.</p>
 <div class="row">
 <div><label>Bahan baku per unit (Rp)</label><input id="hpp-bahan" type="number" min="0" inputmode="numeric" placeholder="0" oninput="fiturBerubah()"></div>
 <div><label>Kemasan per unit (Rp)</label><input id="hpp-kemasan" type="number" min="0" inputmode="numeric" placeholder="0" oninput="fiturBerubah()"></div>
@@ -230,11 +263,11 @@ nav.tab-bawah button.aktif{color:var(--biru);box-shadow:inset 0 3px 0 var(--kuni
 <label>Susut / rusak (%)</label>
 <input id="hpp-susut" type="number" min="0" max="99" inputmode="decimal" placeholder="Contoh: 5" oninput="fiturBerubah()">
 <div id="hasilHpp"><p class="muted">Isi rincian HPP untuk melihat modal per unit.</p></div>
-<button type="button" onclick="pakaiHpp()">Pakai HPP ini ke biaya variabel</button>
+<button type="button" onclick="pakaiHpp()">Pakai modal ini</button>
 </section>
 
-<section class="card lipat"><h2 class="bisa-lipat" onclick="lipatKartu(this)" title="Ketuk untuk buka/tutup">🏪 Potongan platform (%)</h2>
-<p class="muted">Isi persen potongan <b>sesuai laporan tokomu</b> — ini bukan tarif resmi, tiap toko/kategori/program bisa beda. Dihitung dari harga jual di isian utama.</p>
+<section class="card lipat"><h2 class="bisa-lipat" onclick="lipatKartu(this)" title="Ketuk untuk buka/tutup">🏪 Potongan Shopee/TikTok (%)</h2>
+<p class="muted"><b>Buat apa:</b> mengubah potongan Shopee/TikTok dari persen jadi rupiah per barang. Isi persen potongan <b>sesuai laporan tokomu</b> — ini bukan tarif resmi, tiap toko/kategori/program bisa beda. Dihitung dari harga jual di isian utama.</p>
 <div class="row">
 <div><label>Komisi platform (%)</label><input id="plat-komisi" type="number" min="0" inputmode="decimal" placeholder="0" oninput="fiturBerubah()"></div>
 <div><label>Biaya layanan (%)</label><input id="plat-layanan" type="number" min="0" inputmode="decimal" placeholder="0" oninput="fiturBerubah()"></div>
@@ -246,20 +279,20 @@ nav.tab-bawah button.aktif{color:var(--biru);box-shadow:inset 0 3px 0 var(--kuni
 <label>Potongan lain (%)</label>
 <input id="plat-lain" type="number" min="0" inputmode="decimal" placeholder="0" oninput="fiturBerubah()">
 <div id="hasilPlatform"><p class="muted">Isi persen potongan dan harga jual untuk melihat potongan per unit.</p></div>
-<button type="button" onclick="pakaiPlatform()">Pakai potongan ini ke biaya variabel</button>
+<button type="button" onclick="pakaiPlatform()">Pakai potongan ini</button>
 </section>
 
-<section class="card"><h2 class="bisa-lipat" onclick="lipatKartu(this)" title="Ketuk untuk buka/tutup">Harga jual minimum aman</h2>
-<p class="muted">Tentukan harga jual terendah yang masih menutup biaya dan memberi laba. Isi laba per unit (Rp) <b>atau</b> margin laba (% dari harga jual); bila dua-duanya diisi, aplikasi memakai harga yang lebih tinggi.</p>
+<section class="card"><h2 class="bisa-lipat" onclick="lipatKartu(this)" title="Ketuk untuk buka/tutup">Harga jual paling rendah yang aman</h2>
+<p class="muted"><b>Buat apa:</b> tahu harga paling murah yang masih aman, biar tidak perang harga sampai rugi. Tentukan harga jual terendah yang masih menutup biaya dan memberi laba. Isi laba per unit (Rp) <b>atau</b> margin laba (% dari harga jual); bila dua-duanya diisi, aplikasi memakai harga yang lebih tinggi.</p>
 <div class="row">
-<div><label>Biaya variabel per unit (Rp)</label><input id="hm-var" type="number" min="0" inputmode="numeric" placeholder="Contoh: 75000" oninput="fiturBerubah()"></div>
+<div><label>Biaya tiap barang terjual (Rp)</label><input id="hm-var" type="number" min="0" inputmode="numeric" placeholder="Contoh: 75000" oninput="fiturBerubah()"></div>
 <div><label>Biaya tetap per bulan (Rp)</label><input id="hm-tetap" type="number" min="0" inputmode="numeric" placeholder="Contoh: 10000000" oninput="fiturBerubah()"></div>
 </div>
 <div class="row">
-<div><label>Target unit terjual per bulan</label><input id="hm-target" type="number" min="0" inputmode="numeric" placeholder="Contoh: 500" oninput="fiturBerubah()"></div>
-<div><label>Laba diinginkan per unit (Rp)</label><input id="hm-laba" type="number" min="0" inputmode="numeric" placeholder="Contoh: 5000" oninput="fiturBerubah()"></div>
+<div><label>Target terjual berapa barang sebulan?</label><input id="hm-target" type="number" min="0" inputmode="numeric" placeholder="Contoh: 500" oninput="fiturBerubah()"></div>
+<div><label>Mau untung berapa per barang? (Rp)</label><input id="hm-laba" type="number" min="0" inputmode="numeric" placeholder="Contoh: 5000" oninput="fiturBerubah()"></div>
 </div>
-<label>Atau margin laba dari harga jual (%)</label>
+<label>Atau mau untung berapa persen dari harga? (%)</label>
 <input id="hm-margin" type="number" min="0" max="99" inputmode="decimal" placeholder="Contoh: 20" oninput="fiturBerubah()">
 <button type="button" class="alt" onclick="pakaiAngkaUtamaHargaMin()">Pakai angka dari isian utama</button>
 <div id="hasilHargaMin"><p class="muted">Isi biaya variabel, biaya tetap, dan target unit untuk melihat harga minimum.</p></div>
@@ -268,44 +301,44 @@ nav.tab-bawah button.aktif{color:var(--biru);box-shadow:inset 0 3px 0 var(--kuni
 
 <div class="tab-panel" id="tab-strategi" role="tabpanel">
 <div class="tab-judul">Strategi — target laba, simulasi, iklan, refund, target harian</div>
-<section class="card"><h2 class="bisa-lipat" onclick="lipatKartu(this)" title="Ketuk untuk buka/tutup">Target laba &amp; margin keamanan</h2>
-<p class="muted">BEP itu impas. Di sini hitung penjualan untuk <b>untung sebesar targetmu</b>, dan seberapa jauh penjualan sekarang dari titik rugi.</p>
-<label>Target laba per bulan (Rp)</label>
+<section class="card"><h2 class="bisa-lipat" onclick="lipatKartu(this)" title="Ketuk untuk buka/tutup">Mau untung berapa? &amp; jarak aman dari rugi</h2>
+<p class="muted"><b>Buat apa:</b> tahu harus jual berapa untuk untung sesuai target, dan seberapa jauh kamu dari rugi. Titik impas itu belum untung. Di sini hitung penjualan untuk <b>untung sebesar targetmu</b>, dan seberapa jauh penjualan sekarang dari titik rugi.</p>
+<label>Mau untung berapa sebulan? (Rp)</label>
 <input id="f-target-laba" type="number" min="0" inputmode="numeric" placeholder="Contoh: 5000000" oninput="hitung()">
 <div id="hasilTarget"><p class="muted">Isi target laba untuk melihat unit dan omzet yang harus dicapai.</p></div>
-<h3>Margin keamanan (margin of safety)</h3>
+<h3>Jarak aman dari rugi</h3>
 <div id="hasilMargin"><p class="muted">Margin keamanan muncul setelah BEP dan penjualan aktual terisi.</p></div>
 </section>
 
-<section class="card lipat"><h2 class="bisa-lipat" onclick="lipatKartu(this)" title="Ketuk untuk buka/tutup">Simulasi naik-turun</h2>
-<p class="muted">Uji keputusan cepat: harga naik, HPP/potongan naik, orderan turun — BEP dan labanya jadi berapa? Isi persen perubahan (boleh negatif, contoh -20). Kosong = tidak berubah.</p>
+<section class="card lipat"><h2 class="bisa-lipat" onclick="lipatKartu(this)" title="Ketuk untuk buka/tutup">Coba-coba: kalau harga/biaya berubah?</h2>
+<p class="muted"><b>Buat apa:</b> coba-coba dulu sebelum mengubah harga atau biaya beneran. Uji keputusan cepat: harga naik, HPP/potongan naik, orderan turun — BEP dan labanya jadi berapa? Isi persen perubahan (boleh negatif, contoh -20). Kosong = tidak berubah.</p>
 <div class="row">
 <div><label>Harga jual berubah (%)</label><input id="sim-harga" type="number" inputmode="decimal" placeholder="0" oninput="fiturBerubah()"></div>
-<div><label>Biaya variabel berubah (%)</label><input id="sim-var" type="number" inputmode="decimal" placeholder="0" oninput="fiturBerubah()"></div>
+<div><label>Biaya tiap barang berubah (%)</label><input id="sim-var" type="number" inputmode="decimal" placeholder="0" oninput="fiturBerubah()"></div>
 </div>
 <div class="row">
 <div><label>Biaya tetap berubah (%)</label><input id="sim-tetap" type="number" inputmode="decimal" placeholder="0" oninput="fiturBerubah()"></div>
 <div><label>Penjualan berubah (%)</label><input id="sim-jual" type="number" inputmode="decimal" placeholder="0" oninput="fiturBerubah()"></div>
 </div>
-<button type="button" class="alt" onclick="resetSimulasi()">Reset simulasi</button>
+<button type="button" class="alt" onclick="resetSimulasi()">Ulangi coba-coba</button>
 <div id="hasilSimulasi"><p class="muted">Simulasi muncul setelah BEP utama terhitung.</p></div>
 </section>
 
-<section class="card lipat"><h2 class="bisa-lipat" onclick="lipatKartu(this)" title="Ketuk untuk buka/tutup">📣 BEP iklan</h2>
-<p class="muted">Iklan harus menghasilkan penjualan tambahan yang marginnya menutup budget iklan. Margin per unit memakai Contribution Margin dari isian utama.</p>
+<section class="card lipat"><h2 class="bisa-lipat" onclick="lipatKartu(this)" title="Ketuk untuk buka/tutup">📣 Iklanmu balik modal tidak?</h2>
+<p class="muted"><b>Buat apa:</b> tahu iklanmu menguntungkan atau malah membakar uang. Iklan harus menghasilkan penjualan tambahan yang marginnya menutup budget iklan. Margin per unit memakai Contribution Margin dari isian utama.</p>
 <div class="row">
-<div><label>Budget iklan per hari (Rp)</label><input id="iklan-harian" type="number" min="0" inputmode="numeric" placeholder="0" oninput="fiturBerubah()"></div>
-<div><label>atau budget iklan per bulan (Rp)</label><input id="iklan-bulanan" type="number" min="0" inputmode="numeric" placeholder="0" oninput="fiturBerubah()"></div>
+<div><label>Biaya iklan per hari (Rp)</label><input id="iklan-harian" type="number" min="0" inputmode="numeric" placeholder="0" oninput="fiturBerubah()"></div>
+<div><label>atau biaya iklan per bulan (Rp)</label><input id="iklan-bulanan" type="number" min="0" inputmode="numeric" placeholder="0" oninput="fiturBerubah()"></div>
 </div>
-<label>ROAS aktual dari dashboard iklan (opsional)</label>
+<label>Hasil iklan dari dashboard (ROAS, boleh kosong)</label>
 <input id="iklan-roas" type="number" min="0" inputmode="decimal" placeholder="Contoh: 5" oninput="fiturBerubah()">
 <div id="hasilIklan"><p class="muted">Isi budget iklan untuk melihat ROAS minimum impas.</p></div>
 </section>
 
-<section class="card"><h2 class="bisa-lipat" onclick="lipatKartu(this)" title="Ketuk untuk buka/tutup">↩ Refund &amp; target harian</h2>
-<p class="muted">Pesanan batal/refund membuat unit yang harus masuk lebih banyak dari BEP bersih. Target harian membagi sisa unit ke sisa hari bulan ini.</p>
+<section class="card"><h2 class="bisa-lipat" onclick="lipatKartu(this)" title="Ketuk untuk buka/tutup">↩ Barang batal/kembali &amp; target jualan harian</h2>
+<p class="muted"><b>Buat apa:</b> menghitung barang batal dan target jualan tiap hari biar bulan ini impas. Pesanan batal membuat unit yang harus masuk lebih banyak dari BEP bersih. Target harian membagi sisa unit ke sisa hari bulan ini.</p>
 <div class="row">
-<div><label>Pesanan batal / refund (%)</label><input id="f-refund" type="number" min="0" max="99" inputmode="decimal" placeholder="Contoh: 5" oninput="fiturBerubah()"></div>
+<div><label>Pesanan batal / barang kembali (%)</label><input id="f-refund" type="number" min="0" max="99" inputmode="decimal" placeholder="Contoh: 5" oninput="fiturBerubah()"></div>
 <div><label>Sisa hari bulan ini</label><input id="f-sisa-hari" type="number" min="1" max="31" inputmode="numeric" oninput="fiturBerubah()"></div>
 </div>
 <div id="hasilRefundHarian"><p class="muted">Isi persen refund dan penjualan aktual untuk melihat BEP kotor dan target per hari.</p></div>
@@ -317,24 +350,24 @@ nav.tab-bawah button.aktif{color:var(--biru);box-shadow:inset 0 3px 0 var(--kuni
 
 <div class="tab-panel" id="tab-laporan" role="tabpanel">
 <div class="tab-judul">Laporan — impor, antarbulan, ekspor, tersimpan</div>
-<section class="card"><h2 class="bisa-lipat" onclick="lipatKartu(this)" title="Ketuk untuk buka/tutup">📥 Impor laporan marketplace</h2>
-<p class="muted">Unggah file laporan penghasilan <b>TikTok Shop / Shopee</b> (Excel .xlsx atau CSV) dari HP. File dibaca <b>di HP ini saja, tidak diunggah ke server mana pun</b>. Aplikasi mengenali kolom subtotal penjualan, pengembalian dana, total biaya, komisi, afiliasi, ongkir, dan biaya layanan secara fleksibel.</p>
+<section class="card"><h2 class="bisa-lipat" onclick="lipatKartu(this)" title="Ketuk untuk buka/tutup">📥 Masukkan laporan Shopee/TikTok</h2>
+<p class="muted"><b>Buat apa:</b> tidak usah hitung manual, masukkan laporan dari Seller Center dan angkanya terisi sendiri. Unggah file laporan penghasilan <b>TikTok Shop / Shopee</b> (Excel .xlsx atau CSV) dari HP. File dibaca <b>di HP ini saja, tidak diunggah ke server mana pun</b>. Aplikasi mengenali kolom subtotal penjualan, pengembalian dana, total biaya, komisi, afiliasi, ongkir, dan biaya layanan secara fleksibel.</p>
 <label>Pilih file laporan (.xlsx / .csv)</label>
 <input id="impor-file" type="file" accept=".xlsx,.csv,.xls,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" onchange="imporLaporan(this)">
 <div id="hasilImpor"><p class="muted">Belum ada laporan diimpor. Unduh laporan penghasilan dari Seller Center, lalu pilih filenya di sini.</p></div>
 </section>
 
-<section class="card lipat"><h2 class="bisa-lipat" onclick="lipatKartu(this)" title="Ketuk untuk buka/tutup">📅 Perbandingan antarbulan</h2>
-<p class="muted">Simpan potret (snapshot) perhitungan bulan ini, lalu bandingkan omzet, unit, BEP, dan laba dengan bulan sebelumnya.</p>
-<label>Bulan snapshot</label>
+<section class="card lipat"><h2 class="bisa-lipat" onclick="lipatKartu(this)" title="Ketuk untuk buka/tutup">📅 Bandingkan bulan ini vs bulan lalu</h2>
+<p class="muted"><b>Buat apa:</b> melihat tokomu membaik atau memburuk dari bulan ke bulan. Simpan catatan perhitungan bulan ini, lalu bandingkan omzet, unit, BEP, dan laba dengan bulan sebelumnya.</p>
+<label>Bulan catatan</label>
 <input id="snap-bulan" type="month">
-<button type="button" onclick="simpanSnapshot()">Simpan snapshot bulan ini</button>
+<button type="button" onclick="simpanSnapshot()">Simpan catatan bulan ini</button>
 <div id="daftarBulanan"></div>
 <canvas id="grafikBulanan" width="680" height="300" aria-label="Grafik tren antarbulan"></canvas>
 </section>
 
-<section class="card" id="kartuEkspor"><h2 class="bisa-lipat" onclick="lipatKartu(this)" title="Ketuk untuk buka/tutup">⬇ Ekspor laporan</h2>
-<p class="muted">Unduh ringkasan perhitungan sebagai file Excel/CSV untuk dibuka di Excel/Google Sheets, atau cetak/simpan PDF lewat menu cetak HP.</p>
+<section class="card" id="kartuEkspor"><h2 class="bisa-lipat" onclick="lipatKartu(this)" title="Ketuk untuk buka/tutup">⬇ Unduh laporan (Excel/PDF)</h2>
+<p class="muted"><b>Buat apa:</b> menyimpan hasil hitungan sebagai file untuk dibagikan atau dicetak. Unduh ringkasan perhitungan sebagai file Excel/CSV untuk dibuka di Excel/Google Sheets, atau cetak/simpan PDF lewat menu cetak HP.</p>
 <div class="row">
 <button type="button" onclick="eksporCsv()">⬇ Unduh Excel/CSV</button>
 <button type="button" class="alt" onclick="cetakHasil()">Cetak / simpan PDF</button>
@@ -350,24 +383,24 @@ nav.tab-bawah button.aktif{color:var(--biru);box-shadow:inset 0 3px 0 var(--kuni
 
 <div class="tab-panel" id="tab-belajar" role="tabpanel">
 <div class="tab-judul">Belajar — rumus BEP dan kesalahan yang harus dihindari</div>
-<section class="card"><h2 class="bisa-lipat" onclick="lipatKartu(this)" title="Ketuk untuk buka/tutup">Cara menghitung BEP</h2>
-<p><b>Step 01 — Contribution Margin (CM)</b></p>
-<div class="rumus">CM = Harga Jual − Biaya Variabel per Unit</div>
-<p class="muted">Selisih harga jual dengan biaya variabel per unit.</p>
-<p><b>Step 02 — BEP Unit</b></p>
-<div class="rumus">BEP Unit = Biaya Tetap ÷ CM per Unit</div>
-<p><b>Step 03 — BEP Rupiah</b></p>
-<div class="rumus">BEP Rupiah = BEP Unit × Harga Jual</div>
-<div class="peringatan">⚠ Jika CM nol atau negatif, BEP tidak dapat dicapai dengan struktur harga dan biaya tersebut. Naikkan harga jual atau turunkan biaya variabel per unit.</div>
+<section class="card"><h2 class="bisa-lipat" onclick="lipatKartu(this)" title="Ketuk untuk buka/tutup">Cara hitung titik impas (BEP)</h2>
+<p><b>Langkah 1 — Untung kotor per barang</b> <span class="muted">(istilah teknis: Contribution Margin/CM)</span></p>
+<div class="rumus">Untung kotor per barang = Harga Jual − Biaya Tiap Barang</div>
+<p class="muted">Sisa uang dari 1 barang terjual, sebelum membayar biaya tetap sebulan. Dibagi harga jual jadi persen margin.</p>
+<p><b>Langkah 2 — Titik impas (BEP)</b></p>
+<div class="rumus">Harus jual = Biaya Tetap Sebulan ÷ Untung Kotor per Barang</div>
+<p><b>Langkah 3 — Omzet biar impas</b></p>
+<div class="rumus">Omzet impas = Harus Jual (barang) × Harga Jual</div>
+<div class="peringatan">⚠ Kalau untung kotor per barang nol atau minus, jualan sebanyak apa pun tetap rugi. Naikkan harga jual atau turunkan biaya tiap barang.</div>
 <div class="status-grid">
 <div class="status-kartu rugi"><div class="ikon">↘</div><b>RUGI</b><div class="muted">Pendapatan &lt; Biaya</div></div>
 <div class="status-kartu impas"><div class="ikon">=</div><b>IMPAS</b><div class="muted">Pendapatan = Biaya</div></div>
 <div class="status-kartu untung"><div class="ikon">↗</div><b>UNTUNG</b><div class="muted">Pendapatan &gt; Biaya</div></div>
 </div>
-<div class="catatan"><b>Contoh Seller Marketplace (toko tumbler fiktif):</b> harga jual Rp100.000/unit. Biaya variabel Rp75.000/unit, terdiri dari HPP Rp55.000 + kemasan Rp5.000 + komisi/biaya platform Rp10.000 + iklan/ongkir ditanggung seller Rp5.000. Biaya tetap Rp10.000.000/bulan, terdiri dari sewa gudang Rp3.000.000 + gaji admin Rp5.000.000 + internet/langganan aplikasi Rp1.000.000 + lain-lain Rp1.000.000. CM = Rp25.000, BEP = 400 unit, BEP rupiah = Rp40.000.000. Ingat: omzet Rp40 juta bukan berarti keuntungan Rp40 juta — itu omzet untuk menutup seluruh biaya. Jual 300 unit rugi −Rp2,5 juta, 400 unit impas Rp0, 500 unit untung +Rp2,5 juta. Angka potongan platform ini hanya contoh, bukan tarif resmi; isi sesuai laporan tokomu.</div>
+<div class="catatan"><b>Contoh Seller Marketplace (toko tumbler fiktif):</b> harga jual Rp100.000/unit. Biaya variabel Rp75.000/unit, terdiri dari HPP Rp55.000 + kemasan Rp5.000 + komisi/biaya platform Rp10.000 + iklan/ongkir ditanggung seller Rp5.000. Biaya tetap Rp10.000.000/bulan, terdiri dari sewa gudang Rp3.000.000 + gaji admin Rp5.000.000 + internet/langganan aplikasi Rp1.000.000 + lain-lain Rp1.000.000. CM = Rp25.000/unit = margin 25% dari harga jual (markup 33,3% dari biaya variabel), BEP = 400 unit, BEP rupiah = Rp40.000.000. Jual 500 unit: keuntungan total +Rp2.500.000 = margin laba bersih 5% dari omzet Rp50.000.000. Ingat: omzet Rp40 juta bukan berarti keuntungan Rp40 juta — itu omzet untuk menutup seluruh biaya. Jual 300 unit rugi −Rp2,5 juta, 400 unit impas Rp0, 500 unit untung +Rp2,5 juta. Angka potongan platform ini hanya contoh, bukan tarif resmi; isi sesuai laporan tokomu.</div>
 </section>
 
-<section class="card lipat"><h2 class="bisa-lipat" onclick="lipatKartu(this)" title="Ketuk untuk buka/tutup">Jangan sampai salah memahami BEP!</h2>
+<section class="card lipat"><h2 class="bisa-lipat" onclick="lipatKartu(this)" title="Ketuk untuk buka/tutup">Kesalahan yang sering bikin seller rugi</h2>
 <ol class="kesalahan">
 <li>Menganggap omzet marketplace sebagai keuntungan, padahal belum dipotong HPP, biaya platform, iklan, dan refund.</li>
 <li>Tidak memasukkan seluruh biaya tetap, seperti gaji admin, sewa gudang, internet, dan langganan aplikasi.</li>
@@ -467,16 +500,21 @@ function hitungBep(d){
  var tetap=d.tetapSewa+d.tetapGaji+d.tetapInternet+d.tetapLain;
  var cm=d.harga-variabel;
  var h={data:d,variabel:variabel,tetap:tetap,cm:cm,valid:false,bepUnit:0,bepRupiah:0,bepHari:0,
-  labaAktual:null,statusAktual:''};
+  labaAktual:null,statusAktual:'',
+  marginPersen:d.harga>0?cm/d.harga*100:null,
+  markupPersen:variabel>0?cm/variabel*100:null,
+  omzetAktual:d.aktual>0?d.aktual*d.harga:null,
+  marginBersihPersen:null};
+ if(d.harga>0&&d.aktual>0){
+  h.labaAktual=d.aktual*cm-tetap;
+  h.statusAktual=h.labaAktual>0?'UNTUNG':(h.labaAktual<0?'RUGI':'IMPAS');
+  h.marginBersihPersen=h.omzetAktual>0?h.labaAktual/h.omzetAktual*100:null;
+ }
  if(d.harga>0&&cm>0){
   h.valid=true;
   h.bepUnit=Math.ceil(tetap/cm);
   h.bepRupiah=h.bepUnit*d.harga;
   h.bepHari=h.bepUnit/(d.hari||30);
-  if(d.aktual>0){
-   h.labaAktual=d.aktual*cm-tetap;
-   h.statusAktual=h.labaAktual>0?'UNTUNG':(h.labaAktual<0?'RUGI':'IMPAS');
-  }
  }
  return h;
 }
@@ -505,17 +543,18 @@ function perbaruiBarRingkasan(h,d){
  var status=document.getElementById('barStatus');
  if(!bep||!rupiah||!status)return;
  if(h&&h.valid){
-  bep.textContent='BEP '+h.bepUnit.toLocaleString('id-ID')+' unit';
-  rupiah.textContent='Omzet impas '+rp(h.bepRupiah);
-  status.textContent=h.statusAktual||'';
+  bep.textContent='Impas '+h.bepUnit.toLocaleString('id-ID')+' barang';
+  rupiah.textContent='Omzet impas '+rp(h.bepRupiah)+' · untung/barang '+persenFmt(h.marginPersen);
+  status.textContent=h.statusAktual?(h.statusAktual+(h.marginBersihPersen!=null?' '+persenFmt(h.marginBersihPersen):'')):'';
   status.style.color=h.statusAktual==='UNTUNG'?'#2ee06f':(h.statusAktual==='RUGI'?'#ff8a7a':'#ffd97a');
  }else if(d&&d.harga>0){
-  bep.textContent='BEP tidak tercapai';
-  rupiah.textContent='Harga harus di atas biaya variabel';
-  status.textContent='';
+  bep.textContent='Belum bisa impas';
+  rupiah.textContent='Margin '+persenFmt(h.marginPersen)+' · harga harus di atas biaya variabel';
+  status.textContent=h.statusAktual||'';
+  status.style.color='#ff8a7a';
  }else{
-  bep.textContent='BEP — unit';
-  rupiah.textContent='Isi angka di tab Hitung';
+  bep.textContent='Impas — barang';
+  rupiah.textContent='Isi 3 langkah di tab Hitung';
   status.textContent='';
  }
 }
@@ -523,46 +562,48 @@ window.hitung=function(){
  var d=bacaForm();
  db.draf=d;simpanLokal();
  var h=hitungBep(d);hasilTerakhir=h;
- document.getElementById('totalVariabel').textContent='Total biaya variabel per unit: '+rp(h.variabel);
- document.getElementById('totalTetap').textContent='Total biaya tetap per bulan: '+rp(h.tetap);
+ document.getElementById('totalVariabel').textContent='Total biaya tiap barang terjual: '+rp(h.variabel);
+ document.getElementById('totalTetap').textContent='Total biaya tetap sebulan: '+rp(h.tetap);
  var peringatan=document.getElementById('peringatan');
  var angka=document.getElementById('bepUnitBesar');
  var ket=document.getElementById('bepKeterangan');
  if(d.harga<=0){
-  peringatan.innerHTML='<div class="catatan">Isi harga jual per unit dulu, lalu biaya variabel dan biaya tetap. Hasil BEP muncul otomatis. Atau ketuk contoh Seller Marketplace di atas.</div>';
+  peringatan.innerHTML='<div class="catatan">Isi 3 langkah di atas: harga jual, biaya tiap barang, biaya tetap sebulan. Jawabannya muncul sendiri. Atau ketuk contoh Seller Marketplace.</div>';
   angka.textContent='— unit';angka.className='angka kuning';
-  ket.textContent='Isi harga jual, biaya variabel, dan biaya tetap untuk melihat hasil.';
+  ket.textContent='Isi 3 langkah di atas untuk melihat jawaban.';
  }else if(h.cm<=0){
-  peringatan.innerHTML='<div class="peringatan">⚠ Contribution Margin '+rp(h.cm)+' (harga jual '+rp(d.harga)+' − biaya variabel '+rp(h.variabel)+'). Jika CM nol atau negatif, BEP tidak dapat dicapai dengan struktur harga dan biaya tersebut. Setiap unit terjual tidak menutup biaya variabelnya. Naikkan harga jual atau turunkan biaya variabel per unit.</div>';
-  angka.textContent='BEP tidak tercapai';angka.className='angka kuning';
-  ket.textContent='Harga jual harus lebih besar dari biaya variabel per unit.';
+  peringatan.innerHTML='<div class="peringatan">⚠ Untung kotor per barang '+rp(h.cm)+' ('+persenFmt(h.marginPersen)+'): harga jual '+rp(d.harga)+' tidak menutup biaya tiap barang '+rp(h.variabel)+'. Jualan sebanyak apa pun tetap rugi. Naikkan harga jual atau turunkan biaya tiap barang.</div>';
+  angka.textContent='Belum bisa impas';angka.className='angka kuning';
+  ket.textContent='Harga jual harus lebih besar dari biaya tiap barang terjual.';
  }else{
   peringatan.innerHTML='';
   angka.textContent=h.bepUnit.toLocaleString('id-ID')+' UNIT';angka.className='angka';
-  ket.textContent='Jadi, BEP '+(d.nama?esc(d.nama):'bisnis ini')+' adalah '+h.bepUnit.toLocaleString('id-ID')+' unit per bulan.';
+  ket.textContent='Jadi, '+(d.nama?esc(d.nama):'tokomu')+' impas kalau jual '+h.bepUnit.toLocaleString('id-ID')+' barang per bulan (titik impas/BEP).';
  }
  var stats=[
-  ['Contribution Margin (CM)',d.harga>0?rp(h.cm):'—'],
-  ['BEP unit / bulan',h.valid?h.bepUnit.toLocaleString('id-ID')+' unit':'—'],
-  ['BEP rupiah (omzet impas)',h.valid?rp(h.bepRupiah):'—'],
-  ['BEP per hari',h.valid?(Math.ceil(h.bepHari*10)/10).toLocaleString('id-ID')+' unit/hari':'—'],
-  ['Biaya variabel / unit',rp(h.variabel)],
-  ['Biaya tetap / bulan',rp(h.tetap)]
+  ['Untung kotor per barang',d.harga>0?rp(h.cm)+' ('+persenFmt(h.marginPersen)+')':'—'],
+  ['Harus jual biar impas',h.valid?h.bepUnit.toLocaleString('id-ID')+' barang':'—'],
+  ['Omzet biar impas',h.valid?rp(h.bepRupiah):'—'],
+  ['Harus jual per hari',h.valid?(Math.ceil(h.bepHari*10)/10).toLocaleString('id-ID')+' barang/hari':'—'],
+  ['Biaya tiap barang',rp(h.variabel)],
+  ['Biaya tetap sebulan',rp(h.tetap)]
  ];
  document.getElementById('statsHasil').innerHTML=stats.map(function(x,i){
   return '<div class="stat'+(i===2?' kuning':'')+'"><b>'+esc(x[1])+'</b>'+esc(x[0])+'</div>'}).join('');
+ renderJawabanManusia(h);
+ renderMarginKeuntungan(h);
  var sa=document.getElementById('statusAktual');
- if(h.valid&&h.labaAktual!=null){
+ if(h.labaAktual!=null){
   var kelas=h.statusAktual.toLowerCase();
   var selisih=d.aktual-h.bepUnit;
   sa.innerHTML='<div class="status-grid"><div class="status-kartu '+kelas+'"><div class="ikon">'+
    (kelas==='rugi'?'↘':kelas==='untung'?'↗':'=')+'</div><b>'+h.statusAktual+'</b>'+
    '<div>Penjualan '+d.aktual.toLocaleString('id-ID')+' unit → '+(h.labaAktual>=0?'+':'')+rp(h.labaAktual)+'</div>'+
-   '<div class="muted">'+(selisih>0?selisih.toLocaleString('id-ID')+' unit di atas BEP':
-     selisih<0?Math.abs(selisih).toLocaleString('id-ID')+' unit lagi menuju BEP':'Tepat di titik BEP')+
-   ' · omzet '+rp(d.aktual*d.harga)+'</div></div></div>';
+   '<div class="muted">'+(h.valid?(selisih>0?selisih.toLocaleString('id-ID')+' unit di atas BEP':
+     selisih<0?Math.abs(selisih).toLocaleString('id-ID')+' unit lagi menuju BEP':'Tepat di titik BEP'):'BEP tidak tercapai, margin per unit negatif')+
+   ' · omzet '+rp(d.aktual*d.harga)+' · margin laba bersih '+persenFmt(h.marginBersihPersen)+'</div></div></div>';
  }else if(h.valid){
-  sa.innerHTML='<div class="catatan">Isi penjualan aktual / target (unit per bulan) untuk melihat status rugi, impas, atau untung.</div>';
+  sa.innerHTML='<div class="catatan">Isi sudah terjual berapa barang bulan ini untuk melihat kamu rugi, impas, atau untung.</div>';
  }else sa.innerHTML='';
  renderPosisi(h);
  renderSkenario(h);
@@ -574,6 +615,58 @@ window.hitung=function(){
  perbaruiBarRingkasan(h,d);
 };
 
+function renderJawabanManusia(h){
+ var wadah=document.getElementById('jawabanManusia');if(!wadah)return;
+ var d=h.data;
+ if(d.harga<=0){
+  wadah.innerHTML='<div class="jawaban-manusia impas">Isi 3 langkah di atas, nanti di sini muncul jawabannya dengan bahasa sederhana: untung per barang berapa, harus jual berapa biar impas, dan kamu sudah untung atau masih rugi.</div>';
+  return;
+ }
+ if(h.cm<=0){
+  wadah.innerHTML='<div class="jawaban-manusia rugi">⚠ <b>Harga jualmu belum menutup biaya tiap barang.</b> Tiap barang terjual kamu rugi '+rp(Math.abs(h.cm))+' ('+persenFmt(h.marginPersen)+'), jadi jualan sebanyak apa pun tetap rugi. Naikkan harga jual atau turunkan biaya tiap barang dulu.</div>';
+  return;
+ }
+ var kalimat='Kamu untung kotor <b>'+rp(h.cm)+' tiap barang</b> ('+persenFmt(h.marginPersen)+' dari harga jual). '+
+  'Harus jual <b>'+h.bepUnit.toLocaleString('id-ID')+' barang sebulan</b> biar impas. ';
+ var kelas='impas';
+ if(h.labaAktual!=null){
+  if(h.labaAktual>0){kelas='';kalimat+='Kamu sudah jual <b>'+d.aktual.toLocaleString('id-ID')+' barang</b>, jadi <b>untung '+rp(h.labaAktual)+'</b> ('+persenFmt(h.marginBersihPersen)+' dari omzet).';}
+  else if(h.labaAktual<0){kelas='rugi';kalimat+='Kamu baru jual <b>'+d.aktual.toLocaleString('id-ID')+' barang</b>, jadi masih <b>rugi '+rp(Math.abs(h.labaAktual))+'</b> ('+persenFmt(h.marginBersihPersen)+' dari omzet). Kurang '+(h.bepUnit-d.aktual).toLocaleString('id-ID')+' barang lagi biar impas.';}
+  else{kalimat+='Kamu sudah jual <b>'+d.aktual.toLocaleString('id-ID')+' barang</b>, tepat impas: tidak rugi, belum untung.';}
+ }else{
+  kalimat+='Isi sudah terjual berapa barang bulan ini, nanti ketahuan kamu sudah untung atau masih rugi.';
+ }
+ wadah.innerHTML='<div class="jawaban-manusia '+kelas+'">'+kalimat+'</div>';
+}
+function renderMarginKeuntungan(h){
+ var wadah=document.getElementById('marginKeuntungan');if(!wadah)return;
+ var d=h.data;
+ if(d.harga<=0){
+  wadah.innerHTML='<div class="catatan">Margin dan keuntungan muncul setelah harga jual dan biaya variabel terisi. Atau ketuk contoh Seller Marketplace di atas.</div>';
+  return;
+ }
+ var kelasUnit=h.cm>0?'untung':(h.cm<0?'rugi':'impas');
+ var kartuUnit='<div class="margin-kartu '+kelasUnit+'"><span class="label-atas">UNTUNG KOTOR PER BARANG (MARGIN)</span>'+
+  '<span class="nilai-besar">'+(h.cm>0?'+':'')+rp(h.cm)+'/unit</span>'+
+  '<span class="persen-besar">'+persenFmt(h.marginPersen)+' dari harga jual</span>'+
+  '<span class="penjelas">Harga '+rp(d.harga)+' − biaya variabel '+rp(h.variabel)+
+  (h.markupPersen!=null?'. Markup-nya '+persenFmt(h.markupPersen)+' dari biaya variabel (margin dihitung dari harga, markup dari biaya).':'')+
+  (h.cm<=0?' ⚠ Margin nol/negatif: tiap unit terjual tidak menutup biaya variabelnya.':'')+'</span></div>';
+ var kartuTotal;
+ if(h.labaAktual!=null){
+  var kelasTotal=h.labaAktual>0?'untung':(h.labaAktual<0?'rugi':'impas');
+  kartuTotal='<div class="margin-kartu '+kelasTotal+'"><span class="label-atas">KEUNTUNGAN TOTALMU BULAN INI</span>'+
+   '<span class="nilai-besar">'+(h.labaAktual>0?'+':'')+rp(h.labaAktual)+'</span>'+
+   '<span class="persen-besar">margin laba bersih '+persenFmt(h.marginBersihPersen)+'</span>'+
+   '<span class="penjelas">'+h.statusAktual+' dari penjualan '+d.aktual.toLocaleString('id-ID')+' unit, omzet '+rp(h.omzetAktual)+
+   ', setelah biaya variabel dan biaya tetap '+rp(h.tetap)+'.</span></div>';
+ }else{
+  kartuTotal='<div class="margin-kartu impas"><span class="label-atas">KEUNTUNGAN TOTALMU BULAN INI</span>'+
+   '<span class="nilai-besar">—</span>'+
+   '<span class="penjelas">Isi sudah terjual berapa barang bulan ini di langkah 3 untuk melihat keuntungan total dan margin laba bersihnya.</span></div>';
+ }
+ wadah.innerHTML='<div class="margin-grid">'+kartuUnit+kartuTotal+'</div>';
+}
 function rpRingkas(n){
  var v=Math.round(Number(n||0)),a=Math.abs(v),tanda=v<0?'-':'';
  if(a>=1000000000)return tanda+'Rp'+(Math.round(a/100000000)/10).toLocaleString('id-ID')+' M';
@@ -798,11 +891,13 @@ window.eksporCsv=function(){
  var d=h.data;
  var baris=[['Hitung BEP Bisnis — SewanApp Store'],['Nama usaha/produk',d.nama||''],
   ['Harga jual per unit',Math.round(d.harga)],['Biaya variabel per unit',Math.round(h.variabel)],
-  ['Biaya tetap per bulan',Math.round(h.tetap)],['Contribution Margin per unit',Math.round(h.cm)]];
+  ['Biaya tetap per bulan',Math.round(h.tetap)],['Contribution Margin per unit',Math.round(h.cm)],
+  ['Margin per unit (%)',Math.round(h.marginPersen*10)/10],
+  ['Markup dari biaya variabel (%)',h.markupPersen!=null?Math.round(h.markupPersen*10)/10:'']];
  if(h.valid){
   baris.push(['BEP unit per bulan',h.bepUnit],['BEP rupiah (omzet impas)',Math.round(h.bepRupiah)],
    ['BEP per hari',Math.round(h.bepHari*10)/10]);
-  if(h.labaAktual!=null)baris.push(['Penjualan aktual (unit)',d.aktual],['Status',h.statusAktual],['Laba/rugi',Math.round(h.labaAktual)]);
+  if(h.labaAktual!=null)baris.push(['Penjualan aktual (unit)',d.aktual],['Omzet aktual',Math.round(h.omzetAktual)],['Status',h.statusAktual],['Keuntungan total (laba/rugi)',Math.round(h.labaAktual)],['Margin laba bersih (%)',Math.round(h.marginBersihPersen*10)/10]);
  }else baris.push(['BEP','Tidak tercapai (CM nol/negatif)']);
  var tLaba=hitungTargetLaba(h);
  if(tLaba)baris.push(['Target laba',Math.round(tLaba.target)],['Unit untuk target laba',tLaba.unit],['Omzet target laba',Math.round(tLaba.omzet)]);
@@ -816,9 +911,9 @@ window.eksporCsv=function(){
  var rf=hitungRefund(h);if(rf)baris.push(['Refund (%)',rf.persen],['BEP kotor (unit)',rf.bepKotor]);
  var th=hitungTargetHarian(h);if(th)baris.push(['Sisa unit menuju BEP',th.sisaUnit],['Target unit per hari',th.perHari],['Sisa hari',th.sisaHari]);
  if(db.bulanan&&db.bulanan.length){
-  baris.push([],['Snapshot antarbulan'],['Bulan','Omzet','Unit','BEP unit','Laba']);
+  baris.push([],['Snapshot antarbulan'],['Bulan','Omzet','Unit','BEP unit','Laba','Margin per unit (%)','Margin laba bersih (%)']);
   db.bulanan.slice().sort(function(a,b){return a.bulan<b.bulan?-1:1}).forEach(function(x){
-   baris.push([x.bulan,Math.round(x.omzet),x.unit,x.bepUnit,Math.round(x.laba)])});
+   baris.push([x.bulan,Math.round(x.omzet),x.unit,x.bepUnit,Math.round(x.laba),x.marginPersen!=null?Math.round(x.marginPersen*10)/10:'',x.marginBersihPersen!=null?Math.round(x.marginBersihPersen*10)/10:''])});
  }
  baris.push([],['Catatan','Omzet BEP bukan keuntungan, itu omzet untuk menutup seluruh biaya.']);
  var csv=baris.map(function(r){return r.map(csvSel).join(';')}).join('\r\n');
@@ -845,6 +940,7 @@ window.simpanSnapshot=function(){
  var bulan=(el&&el.value)||(kini.getFullYear()+'-'+String(kini.getMonth()+1).padStart(2,'0'));
  var snap={bulan:bulan,omzet:(h.data.aktual||0)*h.data.harga,unit:h.data.aktual||0,
   bepUnit:h.bepUnit,bepRupiah:h.bepRupiah,laba:h.labaAktual!=null?h.labaAktual:-h.tetap,
+  cm:h.cm,marginPersen:h.marginPersen,marginBersihPersen:h.marginBersihPersen,
   nama:h.data.nama||''};
  db.bulanan=(db.bulanan||[]).filter(function(x){return x.bulan!==bulan});
  db.bulanan.push(snap);
@@ -880,7 +976,7 @@ function renderBulanan(){
  wadah.innerHTML=banding+
   daftar.map(function(x){
    return '<div class="skenario-baris"><div class="skenario-kiri"><b>'+esc(namaBulan(x.bulan))+'</b>'+
-    '<span>Omzet '+rpRingkas(x.omzet)+' · '+Number(x.unit).toLocaleString('id-ID')+' unit · BEP '+Number(x.bepUnit).toLocaleString('id-ID')+' unit</span></div>'+
+    '<span>Omzet '+rpRingkas(x.omzet)+' · '+Number(x.unit).toLocaleString('id-ID')+' barang · impas '+Number(x.bepUnit).toLocaleString('id-ID')+' barang'+(x.marginBersihPersen!=null?' · margin bersih '+persenFmt(x.marginBersihPersen):'')+'</span></div>'+
     '<div class="skenario-kanan"><span class="laba">'+(x.laba>=0?'+':'')+rpRingkas(x.laba)+'</span>'+
     '<button type="button" class="alt" onclick="hapusSnapshot(\''+esc(x.bulan)+'\')">Hapus</button></div></div>'}).join('');
  gambarGrafikBulanan(daftar);
@@ -1109,7 +1205,7 @@ window.imporLaporan=function(input){
    '<p class="muted">File hanya dibaca di HP ini dan tidak diunggah ke server. Diterima bersih '+
    (r.adaPenyelesaian?'dari kolom penyelesaian pembayaran laporan.':'dihitung omzet − refund − total biaya.')+
    ' HPP dan kemasan tetap isi sendiri karena tidak ada di laporan platform.</p>'+
-   '<button type="button" class="kuning" onclick="pakaiImpor()">Pakai ke hitungan BEP</button>';
+   '<button type="button" class="kuning" onclick="pakaiImpor()">Pakai angka ini untuk hitung</button>';
  }).catch(function(e){
   imporTerakhir=null;
   wadah.innerHTML='<div class="peringatan">⚠ Laporan belum bisa dibaca: '+esc(e&&e.message?e.message:e)+'</div>';
@@ -1158,10 +1254,10 @@ function renderProdukInputs(){
  }
  wadah.innerHTML=daftarProduk.map(function(p,i){
   return '<div class="item"><b>Produk '+(i+1)+'</b>'+
-  '<label>Nama produk</label><input type="text" value="'+esc(p.nama||'')+'" placeholder="Contoh: Tumbler 900ml" oninput="updateProduk('+i+',\'nama\',this)">'+
+  '<label>Nama barang</label><input type="text" value="'+esc(p.nama||'')+'" placeholder="Contoh: Tumbler 900ml" oninput="updateProduk('+i+',\'nama\',this)">'+
   '<div class="row"><div><label>Harga jual (Rp)</label><input type="number" min="0" inputmode="numeric" value="'+(p.harga||'')+'" placeholder="0" oninput="updateProduk('+i+',\'harga\',this)"></div>'+
-  '<div><label>Biaya variabel/unit (Rp)</label><input type="number" min="0" inputmode="numeric" value="'+(p.variabel||'')+'" placeholder="0" oninput="updateProduk('+i+',\'variabel\',this)"></div>'+
-  '<div><label>Porsi penjualan (%)</label><input type="number" min="0" inputmode="decimal" value="'+(p.porsi||'')+'" placeholder="0" oninput="updateProduk('+i+',\'porsi\',this)"></div></div>'+
+  '<div><label>Biaya tiap barang (Rp)</label><input type="number" min="0" inputmode="numeric" value="'+(p.variabel||'')+'" placeholder="0" oninput="updateProduk('+i+',\'variabel\',this)"></div>'+
+  '<div><label>Bagian dari total jualan (%)</label><input type="number" min="0" inputmode="decimal" value="'+(p.porsi||'')+'" placeholder="0" oninput="updateProduk('+i+',\'porsi\',this)"></div></div>'+
   '<button type="button" class="alt" onclick="hapusProduk('+i+')">Hapus produk ini</button></div>';
  }).join('');
 }
@@ -1242,7 +1338,7 @@ function renderTargetMargin(h){
   wt.innerHTML='<div class="stats"><div class="stat"><b>'+t.unit.toLocaleString('id-ID')+' unit</b>Harus terjual / bulan</div>'+
    '<div class="stat kuning"><b>'+rp(t.omzet)+'</b>Omzet untuk laba '+rp(t.target)+'</div>'+
    (t.selisihUnit!=null?'<div class="stat"><b>'+(t.selisihUnit>0?t.selisihUnit.toLocaleString('id-ID')+' unit lagi':t.selisihUnit<0?'Sudah lewat '+Math.abs(t.selisihUnit).toLocaleString('id-ID')+' unit':'Tepat tercapai')+'</b>Selisih dari penjualan aktual</div>':'')+
-   '</div><p class="muted">Rumus: (biaya tetap + target laba) ÷ CM. BEP impasnya '+h.bepUnit.toLocaleString('id-ID')+' unit, target laba menambah '+(t.unit-h.bepUnit).toLocaleString('id-ID')+' unit.</p>';
+   '</div><p class="muted">Margin per unit '+rp(h.cm)+' ('+persenFmt(h.marginPersen)+' dari harga). Target laba '+rp(t.target)+' = margin laba bersih '+persenFmt(t.omzet>0?t.target/t.omzet*100:0)+' dari omzet target. Rumus: (biaya tetap + target laba) ÷ CM. BEP impasnya '+h.bepUnit.toLocaleString('id-ID')+' unit, target laba menambah '+(t.unit-h.bepUnit).toLocaleString('id-ID')+' unit.</p>';
  }else if(h&&h.valid){
   wt.innerHTML='<p class="muted">Isi target laba untuk melihat unit dan omzet yang harus dicapai.</p>';
  }else{
@@ -1274,8 +1370,10 @@ function renderHargaMin(){
  var r=hitungHargaMin(hm);
  if(!r){wadah.innerHTML='<p class="muted">Isi biaya variabel, biaya tetap, dan target unit untuk melihat harga minimum.</p>';return}
  if(hm.margin>=100){wadah.innerHTML='<div class="peringatan">⚠ Margin laba harus di bawah 100% dari harga jual.</div>';return}
+ var marginMin=r.harga>0?(r.harga-hm.variabel)/r.harga*100:0;
  wadah.innerHTML='<div class="stats"><div class="stat"><b>'+rp(r.harga)+'</b>Harga jual minimum aman</div>'+
   '<div class="stat kuning"><b>'+rp(r.saran)+'</b>Harga disarankan (bulat Rp500)</div>'+
+  '<div class="stat"><b>'+rp(r.harga-hm.variabel)+' ('+persenFmt(marginMin)+')</b>Margin per unit di harga minimum</div>'+
   '<div class="stat"><b>'+rp(r.tetapPerUnit)+'</b>Biaya tetap per unit</div></div>'+
   '<p class="muted">Harga minimum = biaya variabel '+rp(hm.variabel)+' + biaya tetap per unit '+rp(r.tetapPerUnit)+
   (r.dariMargin>r.dariLaba?' lalu dibagi (1 − margin '+persenFmt(hm.margin)+')':' + laba '+rp(hm.laba||0)+' per unit')+
@@ -1324,7 +1422,7 @@ function renderSimulasi(h){
  var labaAwal=h.labaAktual!=null?h.labaAktual:0;
  wadah.innerHTML='<table><tr><th>Perbandingan</th><th>Kondisi awal</th><th>Simulasi</th></tr>'+
   baris('Harga jual',h.data.harga,r.harga,fRp)+
-  baris('Biaya variabel/unit',h.variabel,r.variabel,fRp)+
+  baris('Biaya tiap barang',h.variabel,r.variabel,fRp)+
   baris('Biaya tetap/bulan',h.tetap,r.tetap,fRp)+
   baris('Penjualan',h.data.aktual,r.penjualan,fUnit)+
   baris('BEP unit',h.bepUnit,r.bepUnit,fUnit)+
@@ -1353,8 +1451,10 @@ window.isiContohSeller=function(){
   hpp:{bahan:55000,kemasan:5000,tenaga:0,lain:0,susut:0},
   platform:{komisi:10,layanan:0,ongkir:0,afiliasi:0,lain:0},
   iklan:{harian:0,bulanan:2500000,roas:0},refundPersen:5,pengingat:false});
+ var pet=document.getElementById('petunjukContoh');if(pet)pet.style.display='block';
+ ['rincianVariabel','rincianTetap'].forEach(function(id){var el=document.getElementById(id);if(el)el.open=true});
  window.hitung();
- if(window.sewanAlert)sewanAlert('Contoh Seller Marketplace terisi: harga Rp100.000, biaya variabel Rp75.000 (HPP Rp55.000 + kemasan Rp5.000 + platform Rp10.000 + iklan/ongkir Rp5.000), biaya tetap Rp10.000.000/bulan. BEP 400 unit, BEP rupiah Rp40.000.000. Angka potongan hanya contoh, ganti sesuai laporan tokomu.');
+ if(window.sewanAlert)sewanAlert('Contoh Seller Marketplace terisi: harga Rp100.000, biaya variabel Rp75.000 (HPP Rp55.000 + kemasan Rp5.000 + platform Rp10.000 + iklan/ongkir Rp5.000), biaya tetap Rp10.000.000/bulan. BEP 400 unit, BEP rupiah Rp40.000.000. Angka potongan hanya contoh. Ganti angka ini dengan angka tokomu.');
  window.bukaTab('hitung');
 };
 window.kosongkanForm=function(){
@@ -1364,6 +1464,7 @@ window.kosongkanForm=function(){
   hpp:{bahan:0,kemasan:0,tenaga:0,lain:0,susut:0},
   platform:{komisi:0,layanan:0,ongkir:0,afiliasi:0,lain:0},
   iklan:{harian:0,bulanan:0,roas:0},refundPersen:0,pengingat:false});
+ var pet2=document.getElementById('petunjukContoh');if(pet2)pet2.style.display='none';
  window.hitung();
  if(window.sewanAlert)sewanAlert('Isian dikosongkan. Isi harga jual, biaya variabel, dan biaya tetap usahamu.');
 };
@@ -1373,14 +1474,18 @@ function teksHasil(h){
   'Harga jual: '+rp(d.harga)+'/unit',
   'Biaya variabel: '+rp(h.variabel)+'/unit',
   'Biaya tetap: '+rp(h.tetap)+'/bulan',
-  'Contribution Margin: '+rp(h.cm)+'/unit'];
+  'Untung kotor per barang: '+rp(h.cm)+'/barang',
+  'Margin per unit: '+(h.cm>0?'+':'')+rp(h.cm)+' = '+persenFmt(h.marginPersen)+' dari harga jual'+(h.markupPersen!=null?' (markup '+persenFmt(h.markupPersen)+' dari biaya variabel)':'')];
  if(h.valid){
-  baris.push('*BEP: '+h.bepUnit.toLocaleString('id-ID')+' unit/bulan*');
-  baris.push('BEP rupiah (omzet impas): '+rp(h.bepRupiah));
-  baris.push('BEP per hari: '+(Math.ceil(h.bepHari*10)/10).toLocaleString('id-ID')+' unit/hari');
-  if(h.labaAktual!=null)baris.push('Penjualan '+d.aktual.toLocaleString('id-ID')+' unit: '+h.statusAktual+' '+(h.labaAktual>=0?'+':'')+rp(h.labaAktual));
+  baris.push('*Harus jual biar impas (BEP): '+h.bepUnit.toLocaleString('id-ID')+' barang/bulan*');
+  baris.push('Omzet biar impas: '+rp(h.bepRupiah));
+  baris.push('Harus jual per hari: '+(Math.ceil(h.bepHari*10)/10).toLocaleString('id-ID')+' barang/hari');
+  if(h.labaAktual!=null)baris.push('Penjualan '+d.aktual.toLocaleString('id-ID')+' unit: '+h.statusAktual+' '+(h.labaAktual>=0?'+':'')+rp(h.labaAktual),
+   'Keuntungan total: '+(h.labaAktual>0?'+':'')+rp(h.labaAktual)+' (margin laba bersih '+persenFmt(h.marginBersihPersen)+' dari omzet '+rp(h.omzetAktual)+')');
  }else{
   baris.push('BEP tidak tercapai: CM nol/negatif. Naikkan harga atau turunkan biaya variabel.');
+  if(h.labaAktual!=null)baris.push('Penjualan '+d.aktual.toLocaleString('id-ID')+' unit: '+h.statusAktual+' '+(h.labaAktual>=0?'+':'')+rp(h.labaAktual),
+   'Keuntungan total: '+(h.labaAktual>0?'+':'')+rp(h.labaAktual)+' (margin laba bersih '+persenFmt(h.marginBersihPersen)+' dari omzet '+rp(h.omzetAktual)+')');
  }
  var tLaba=hitungTargetLaba(h);
  if(tLaba)baris.push('Target laba '+rp(tLaba.target)+': harus terjual '+tLaba.unit.toLocaleString('id-ID')+' unit, omzet '+rp(tLaba.omzet));
