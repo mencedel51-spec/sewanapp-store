@@ -419,6 +419,27 @@ details.rincian summary{font-weight:800;cursor:pointer;min-height:32px;color:var
 <div id="hasilIklan"><p class="muted">Isi budget iklan untuk melihat ROAS minimum impas.</p></div>
 </section>
 
+<section class="card"><h2 class="bisa-lipat" onclick="lipatKartu(this)" title="Ketuk untuk buka/tutup">🎯 Kalkulator ROAS, ROI &amp; Affiliate</h2>
+<p class="muted"><b>Buat apa:</b> hitung cepat iklan dan affiliate tanpa mengisi BEP utama. ROAS = omzet dari iklan ÷ biaya iklan. ROI = untung bersih iklan ÷ biaya iklan. Isi yang kamu tahu, hasil langsung muncul.</p>
+<div class="row">
+<div><label>Harga jual 1 barang (Rp)</label><input id="roas-harga" type="text" inputmode="numeric" class="angka-ribuan" placeholder="Contoh: 69.000" oninput="formatRibuan(this);hitungRoasAff()"></div>
+<div><label>Untung bersih per penjualan sebelum iklan (Rp)</label><input id="roas-margin" type="text" inputmode="numeric" class="angka-ribuan" placeholder="Contoh: 25.000" oninput="formatRibuan(this);hitungRoasAff()"></div>
+</div>
+<div class="row">
+<div><label>Biaya iklan (Rp)</label><input id="roas-budget" type="text" inputmode="numeric" class="angka-ribuan" placeholder="Contoh: 100.000" oninput="formatRibuan(this);hitungRoasAff()"></div>
+<div><label>Omzet dari iklan itu (Rp)</label><input id="roas-omzet" type="text" inputmode="numeric" class="angka-ribuan" placeholder="Contoh: 350.000" oninput="formatRibuan(this);hitungRoasAff()"></div>
+</div>
+<div class="row">
+<div><label>Jumlah klik iklan / link affiliate</label><input id="roas-klik" type="text" inputmode="numeric" class="angka-ribuan" placeholder="Contoh: 1.000" oninput="formatRibuan(this);hitungRoasAff()"></div>
+<div><label>Konversi: dari klik jadi beli (%)</label><input id="roas-konversi" type="number" min="0" inputmode="decimal" placeholder="Contoh: 2" oninput="hitungRoasAff()"></div>
+</div>
+<div class="row">
+<div><label>Komisi affiliate (% dari harga jual)</label><input id="roas-komisi" type="number" min="0" inputmode="decimal" placeholder="Contoh: 10" oninput="hitungRoasAff()"></div>
+<div><label>Target penghasilan affiliate (Rp, boleh kosong)</label><input id="roas-target" type="text" inputmode="numeric" class="angka-ribuan" placeholder="Contoh: 500.000" oninput="formatRibuan(this);hitungRoasAff()"></div>
+</div>
+<div id="hasilRoasAff"><p class="muted">Isi harga jual dan untung per penjualan untuk melihat ROAS impas, ROI iklan, biaya per penjualan maksimum, dan perkiraan penghasilan affiliate.</p></div>
+</section>
+
 <section class="card"><h2 class="bisa-lipat" onclick="lipatKartu(this)" title="Ketuk untuk buka/tutup">↩ Barang batal/kembali &amp; target jualan harian</h2>
 <p class="muted"><b>Buat apa:</b> menghitung barang batal dan target jualan tiap hari biar bulan ini impas. Pesanan batal membuat unit yang harus masuk lebih banyak dari BEP bersih. Target harian membagi sisa unit ke sisa hari bulan ini.</p>
 <div class="row">
@@ -2072,4 +2093,51 @@ window.__sewanApp={get db(){return db},set db(v){var n=normalisasi(v);if(n){db=n
 </script>
 <script src="../server-sinkron/config.js"></script><script src="../server-sinkron/sinkron.js?v=20261227d"></script>
 <script>SewanSync.init({app:'hitung-bep',trialHari:1,loginDuaPilihan:true,hargaLabel:'Rp19.000/bulan atau Rp99.000 selamanya',storageKey:__sewanApp.KEY,get:function(){return __sewanApp.db},set:function(d){__sewanApp.db=d}});</script>
+<script>
+function angkaRoas(id){var el=document.getElementById(id);if(!el)return 0;return Number(String(el.value||'').replace(/[^0-9]/g,''))||0}
+function angkaPersenRoas(id){var el=document.getElementById(id);if(!el)return 0;return Number(String(el.value||'').replace(',','.'))||0}
+function fmtX(n){return n.toFixed(2).replace('.',',')}
+window.hitungRoasAff=function(){
+ var harga=angkaRoas('roas-harga'),margin=angkaRoas('roas-margin'),budget=angkaRoas('roas-budget'),
+ omzet=angkaRoas('roas-omzet'),klik=angkaRoas('roas-klik'),konv=angkaPersenRoas('roas-konversi'),
+ komisiPersen=angkaPersenRoas('roas-komisi'),target=angkaRoas('roas-target');
+ var w=document.getElementById('hasilRoasAff');if(!w)return;
+ if(harga<=0||margin<=0){w.innerHTML='<p class="muted">Isi harga jual dan untung bersih per penjualan dulu. Untung per penjualan = harga jual dikurangi modal, potongan platform, ongkir, dan packing.</p>';return}
+ var roasImpas=harga/margin;
+ var html='<div class="stats">'+
+  '<div class="stat"><b>'+fmtX(roasImpas)+'</b>ROAS impas (minimum)</div>'+
+  '<div class="stat kuning"><b>'+rp(margin)+'</b>Biaya iklan maks per penjualan</div>'+
+  (konv>0?'<div class="stat"><b>'+rp(margin*konv/100)+'</b>Biaya maks per klik (CPC)</div>':'')+
+  '</div><p class="muted">ROAS iklanmu harus di atas '+fmtX(roasImpas)+' supaya untung. Di bawah itu iklan memakan untungmu. Biaya mendapatkan 1 penjualan jangan lebih dari '+rp(margin)+'.</p>';
+ if(budget>0&&omzet>0){
+  var roas=omzet/budget,unit=omzet/harga,laba=unit*margin-budget,roi=laba/budget*100;
+  var status=laba>0?'UNTUNG':(laba<0?'BONCOS':'IMPAS');
+  html+='<div class="stats"><div class="stat"><b>'+fmtX(roas)+'</b>ROAS iklanmu</div>'+
+   '<div class="stat '+(roi>=0?'':'kuning')+'"><b>'+fmtX(roi)+'%</b>ROI iklan</div>'+
+   '<div class="stat"><b>'+(laba>=0?'+':'')+rp(laba)+'</b>Untung bersih dari iklan</div></div>'+
+   '<p><span class="badge '+(status==='UNTUNG'?'untung':status==='BONCOS'?'rugi':'impas')+'">'+status+'</span> Omzet '+rp(omzet)+' dari iklan '+rp(budget)+' = sekitar '+Math.round(unit).toLocaleString('id-ID')+' penjualan. '+
+   (laba>0?'Iklan ini layak diteruskan, naikkan budget pelan-pelan sambil dipantau.':laba<0?'Iklan ini rugi. Perbaiki foto/judul/harga, atau matikan dan coba produk lain.':'Iklan ini pas impas, belum menghasilkan untung.')+'</p>';
+ }else if(budget>0){
+  html+='<p class="muted">Dengan budget iklan '+rp(budget)+', omzet dari iklan harus minimal '+rp(budget*roasImpas)+' (sekitar '+Math.ceil(budget/margin).toLocaleString('id-ID')+' penjualan) supaya impas.</p>';
+ }
+ if(komisiPersen>0){
+  var komisi=harga*komisiPersen/100;
+  html+='<h3>Penghasilan affiliate</h3><div class="stats"><div class="stat"><b>'+rp(komisi)+'</b>Komisi per penjualan</div>';
+  if(klik>0&&konv>0){
+   var penjualan=klik*konv/100,penghasilan=penjualan*komisi,epc=penghasilan/klik;
+   html+='<div class="stat"><b>'+Math.round(penjualan).toLocaleString('id-ID')+' penjualan</b>Perkiraan dari '+klik.toLocaleString('id-ID')+' klik</div>'+
+    '<div class="stat kuning"><b>'+rp(penghasilan)+'</b>Perkiraan penghasilan</div>'+
+    '<div class="stat"><b>'+rp(epc)+'</b>Penghasilan per klik</div>';
+  }
+  html+='</div>';
+  if(target>0&&konv>0){
+   var jualPerlu=Math.ceil(target/komisi),klikPerlu=Math.ceil(jualPerlu/(konv/100));
+   html+='<p class="muted">Target penghasilan '+rp(target)+' butuh sekitar '+jualPerlu.toLocaleString('id-ID')+' penjualan, atau sekitar '+klikPerlu.toLocaleString('id-ID')+' klik dengan konversi '+fmtX(konv)+'%.</p>';
+  }else if(klik<=0||konv<=0){
+   html+='<p class="muted">Isi jumlah klik dan persen konversi untuk melihat perkiraan penghasilan affiliate.</p>';
+  }
+ }
+ w.innerHTML=html;
+};
+</script>
 </body></html>
