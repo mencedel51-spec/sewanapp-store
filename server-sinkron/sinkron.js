@@ -7,6 +7,7 @@ window.SewanSync = (function () {
   function setSinkron(v) { statusSinkron = v; try { window.dispatchEvent(new CustomEvent('sewan-sync-status', { detail: v })); } catch (e) {} }
 
   function setStatus(t) { if (statusEl) statusEl.textContent = t; }
+  function hariTrial() { return (opts && opts.trialHari) || 7; }
   function identitasUser() {
     if (!user) return '';
     var md = user.user_metadata || {};
@@ -43,7 +44,7 @@ window.SewanSync = (function () {
     var saran = saranEmail(email || '');
     var akhiranSaran = saran ? ' Emailmu sepertinya salah ketik, maksudmu ' + saran + '?' : '';
     if (m.indexOf('invalid login credentials') >= 0 || m.indexOf('invalid credentials') >= 0)
-      return 'Email atau kata sandi salah. Periksa lagi ejaan email dan kata sandimu. Ketuk Lupa kata sandi bila lupa, atau Daftar baru (trial 7 hari) bila belum punya akun.' + akhiranSaran;
+      return 'Email atau kata sandi salah. Periksa lagi ejaan email dan kata sandimu. Ketuk Lupa kata sandi bila lupa, atau Daftar baru (trial ' + hariTrial() + ' hari) bila belum punya akun.' + akhiranSaran;
     if (m.indexOf('email not confirmed') >= 0 || m.indexOf('not confirmed') >= 0)
       return 'Email belum terverifikasi. Cek kotak masuk emailmu, ketuk tautan konfirmasi dari SewanApp Store, lalu login lagi. Cek juga folder spam atau promosi.';
     if (m.indexOf('already registered') >= 0 || m.indexOf('already been registered') >= 0 || m.indexOf('user already exists') >= 0)
@@ -60,7 +61,7 @@ window.SewanSync = (function () {
       return 'Pendaftaran akun baru sedang ditutup sementara. Coba lagi nanti, atau hubungi pemilik lewat WhatsApp.';
     return daftar
       ? 'Pendaftaran belum berhasil. Periksa lagi email dan kata sandimu, lalu coba lagi.' + akhiranSaran
-      : 'Login belum berhasil. Periksa lagi email dan kata sandimu, atau ketuk Daftar baru (trial 7 hari) bila belum punya akun.' + akhiranSaran;
+      : 'Login belum berhasil. Periksa lagi email dan kata sandimu, atau ketuk Daftar baru (trial ' + hariTrial() + ' hari) bila belum punya akun.' + akhiranSaran;
   }
   function tsKey() { return opts.storageKey + '-sync-ts'; }
   function localTs() { return localStorage.getItem(tsKey()) || ''; }
@@ -85,7 +86,7 @@ window.SewanSync = (function () {
     var dua = !!(opts && opts.loginDuaPilihan);
     sec.innerHTML = '<h2>Akun &amp; sinkron antar HP</h2>' +
       '<p class="muted" id="syncStatus">Memuat layanan sinkron… Bila sudah termuat, login dengan akun yang sama di HP lain agar data sama.</p>' +
-      (dua ? '<p class="muted" id="syncPaket"><b>Status paket:</b> Trial gratis 7 hari (belum login). Login supaya trial dan paketmu tercatat dan data tersinkron.</p>' : '') +
+      (dua ? '<p class="muted" id="syncPaket"><b>Status paket:</b> Trial gratis ' + hariTrial() + ' hari (belum login). Login supaya trial dan paketmu tercatat dan data tersinkron.</p>' : '') +
       '<div id="syncForm">' +
       (dua ?
         '<h3 style="margin:10px 0 6px">Pilihan 1: Email Google</h3>' +
@@ -95,13 +96,13 @@ window.SewanSync = (function () {
         '<input id="syncHp" type="tel" placeholder="Nomor HP, contoh: 081234567890" autocomplete="tel" inputmode="tel">' +
         '<input id="syncPassHp" type="password" placeholder="Kata sandi (min. 6 huruf)" autocomplete="current-password">' +
         '<div class="row"><button id="syncLoginHp">Login nomor HP</button>' +
-        '<button class="alt" id="syncDaftarHp">Daftar baru (trial 7 hari)</button></div>' +
+        '<button class="alt" id="syncDaftarHp">Daftar baru (trial ' + hariTrial() + ' hari)</button></div>' +
         '<p class="muted">Login nomor HP memakai kata sandi buatanmu sendiri, tanpa kode SMS. Ingat kata sandinya ya, karena tidak ada kiriman SMS untuk reset; bila lupa, hubungi pemilik lewat WhatsApp.</p>' +
         '<details><summary style="font-weight:700;cursor:pointer">Sudah punya akun email lama?</summary>' : '') +
       '<input id="syncEmail" type="email" placeholder="Email, contoh: nama@gmail.com" autocomplete="email" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false">' +
       '<input id="syncPass" type="password" placeholder="Kata sandi (min. 6 huruf)" autocomplete="current-password">' +
       '<div class="row"><button id="syncLogin">Login</button>' +
-      '<button class="alt" id="syncDaftar">Daftar baru (trial 7 hari)</button></div>' +
+      '<button class="alt" id="syncDaftar">Daftar baru (trial ' + hariTrial() + ' hari)</button></div>' +
       '<button class="alt" id="syncLupa" style="width:100%;margin-top:8px">Lupa kata sandi?</button>' +
       (dua ? '</details>' : '') + '</div>' +
       '<button class="alt" id="syncKeluar" style="display:none">Keluar akun</button>';
@@ -304,8 +305,9 @@ window.SewanSync = (function () {
       user = r.data && r.data.user; if (!user) return; setSinkron('menunggu');
       sec.querySelector('#syncForm').style.display = 'none';
       sec.querySelector('#syncKeluar').style.display = '';
-      // Buat trial 7 hari bila belum ada (dijaga RLS, tidak bisa diperpanjang sendiri).
-      sb.from('licenses').insert({ user_id: user.id, app_slug: opts.app })
+      // Buat trial bila belum ada (dijaga RLS, tidak bisa diperpanjang sendiri).
+      // Konsultan Seller trial 1 hari (opts.trialHari), aplikasi lain 7 hari.
+      sb.from('licenses').insert({ user_id: user.id, app_slug: opts.app, trial_ends_at: new Date(Date.now() + hariTrial() * 86400000).toISOString() })
         .then(function () { return cekLisensi(); })
         .then(function (info) { setStatus(info); return tarik(); })
         .then(function () { mulaiRealtime(); setStatus('Tersinkron realtime sebagai ' + identitasUser() + '. Data sama di semua HP yang login akun ini.'); })
@@ -314,7 +316,7 @@ window.SewanSync = (function () {
   }
 
 
-  /* Mode lihat saja hari ke-8 (trial habis, belum aktivasi):
+  /* Mode lihat saja sesudah trial habis (belum aktivasi):
      BOLEH: ketuk nama/detail, kembali, cari/saring/urut, pilih periode laporan,
      unduh CSV, cetak struk/laporan/nota, kirim/bagikan/salin WhatsApp,
      simpan foto/bukti ke HP, telepon, tutorial/bantuan, aktivasi, Keluar akun.
@@ -323,7 +325,7 @@ window.SewanSync = (function () {
      Tombol TIDAK di-disable semua: detail/CSV/cetak/WA/Keluar harus tetap jalan. */
   var lihatSajaAktif = false;
   function pesanLihatSaja() {
-    var pesan = 'Mode lihat saja — trial 7 hari sudah selesai.\n\n' +
+    var pesan = 'Mode lihat saja — trial ' + hariTrial() + ' hari sudah selesai.\n\n' +
       'Data tetap bisa dilihat, diunduh CSV, dicetak, dan dibagikan ke WhatsApp. ' +
       'Untuk menambah, mengubah, atau menghapus data, aktifkan '+(opts&&opts.hargaLabel?opts.hargaLabel:'Rp29.000/bulan')+' lewat WhatsApp pemilik.';
     if (typeof window.sewanAlert === 'function') window.sewanAlert(pesan);
@@ -377,8 +379,8 @@ window.SewanSync = (function () {
     var d = document.createElement('div'); d.id = 'syncLock';
     d.style.cssText = 'position:fixed;inset:0;background:rgba(23,42,53,.82);z-index:99;display:flex;align-items:center;justify-content:center;padding:20px;box-sizing:border-box';
     d.innerHTML = '<div style="background:var(--card,#fff);color:var(--d,#172A35);border-radius:20px;padding:26px;width:100%;max-width:420px;box-sizing:border-box;text-align:center">' +
-      '<h2 style="margin:0 0 8px;color:var(--e,#006B4F)">Trial 7 hari selesai</h2>' +
-      '<p>Data kamu aman dan tidak dihapus. Kamu masih bisa melihat detail, mengunduh CSV, mencetak, dan membagikan ke WhatsApp. Untuk lanjut menambah/mengubah data, aktifkan Rp29.000 per bulan.</p>' +
+      '<h2 style="margin:0 0 8px;color:var(--e,#006B4F)">Trial ' + hariTrial() + ' hari selesai</h2>' +
+      '<p>Data kamu aman dan tidak dihapus. Kamu masih bisa melihat detail, mengunduh CSV, mencetak, dan membagikan ke WhatsApp. Untuk lanjut menambah/mengubah data, aktifkan '+(opts&&opts.hargaLabel?opts.hargaLabel:'Rp29.000/bulan')+'.</p>' +
       '<a href="https://wa.me/6289675521808?text=' + encodeURIComponent('Halo Kak, saya mau aktivasi aplikasi SewanApp Store '+(opts&&opts.hargaLabel?opts.hargaLabel:'Rp29.000/bulan')+'. Akun saya: ' + identitasUser()) + '" style="display:block;background:#006B4F;color:#fff;padding:14px;border-radius:12px;font-weight:700;text-decoration:none;margin:14px 0">Aktivasi via WhatsApp</a>' +
       '<button id="syncLockLihat" style="background:var(--card,#fff);color:var(--e,#006B4F);border:1px solid var(--e,#006B4F);padding:12px;border-radius:12px;font-weight:700;width:100%">Lihat data saja</button></div>';
     document.body.appendChild(d);

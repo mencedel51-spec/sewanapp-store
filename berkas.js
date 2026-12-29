@@ -257,7 +257,7 @@
   window.sewanBagikanAplikasi = function (nama, manfaat, slug) {
     var dasar = window.SEWAN_SITUS;
     var teks = nama + ' — SewanApp Store\n' + (manfaat || MANFAAT[slug] || 'Aplikasi siap pakai untuk usaha dan warga.') +
-      '\nTrial gratis 7 hari, lanjut Rp29.000/bulan bila cocok.' +
+      (slug === 'hitung-bep' ? '\nTrial gratis 1 hari, lanjut Rp19.000/bulan atau Rp99.000 selamanya bila cocok.' : '\nTrial gratis 7 hari, lanjut Rp29.000/bulan bila cocok.') +
       '\nCoba trial: ' + dasar + 'aplikasi/' + slug + '.html' +
       '\nUnduh APK Android (versi ' + window.SEWAN_VERSI_APK + '): ' + window.sewanUrlApk(slug) +
       '\nTutorial cara pakai: ' + window.sewanUrlTutorial(slug) +

@@ -79,7 +79,7 @@ p,h1,h2,h3,b,span,label{overflow-wrap:anywhere}
 <p class="muted" id="count"></p>
 </div>
 <div class="grid" id="grid"></div>
-<div class="panel note"><b>Trial 7 hari untuk tiap aplikasi.</b> Setelah trial, Rp29.000 per bulan per aplikasi, khusus Konsultan Seller Rp19.000 per bulan atau Rp99.000 selamanya. Aktivasi dan pembayaran diverifikasi manual lewat WhatsApp pemilik. Semua aplikasi di katalog ini siap pakai dan bisa dicoba trial 7 hari.</div>
+<div class="panel note"><b>Trial 7 hari untuk tiap aplikasi.</b> Setelah trial, Rp29.000 per bulan per aplikasi, khusus Konsultan Seller trial 1 hari, lalu Rp19.000 per bulan atau Rp99.000 selamanya. Aktivasi dan pembayaran diverifikasi manual lewat WhatsApp pemilik. Semua aplikasi di katalog ini siap pakai dan bisa dicoba trial.</div>
 
 <div class="panel" id="tutorialPanel">
 <h2 style="margin-top:0">Tutorial cara pakai — 14 aplikasi</h2>
@@ -111,13 +111,13 @@ p,h1,h2,h3,b,span,label{overflow-wrap:anywhere}
 
 <section id="view-faq" class="hidden">
 <div class="panel"><h2>Tanya Jawab</h2>
-<p><b>Bagaimana cara trial?</b><br>Ketuk tombol Coba trial 7 hari pada aplikasi yang sudah tersedia, lalu daftar dengan email di dalam aplikasi. Pastikan ejaan email benar, contohnya nama@gmail.com. Bila login gagal, periksa lagi email dan kata sandi, atau ketuk Daftar baru bila belum punya akun. Trial berjalan 7 hari sejak akun dibuat. Aktivasi setelah trial diverifikasi manual lewat WhatsApp.</p>
+<p><b>Bagaimana cara trial?</b><br>Ketuk tombol Coba trial 7 hari pada aplikasi yang sudah tersedia, lalu daftar dengan email di dalam aplikasi. Pastikan ejaan email benar, contohnya nama@gmail.com. Bila login gagal, periksa lagi email dan kata sandi, atau ketuk Daftar baru bila belum punya akun. Trial berjalan 7 hari sejak akun dibuat, khusus Konsultan Seller trialnya 1 hari. Aktivasi setelah trial diverifikasi manual lewat WhatsApp.</p>
 <p><b>Berapa harganya setelah trial?</b><br>Rp29.000 per bulan untuk tiap aplikasi. Bila tidak lanjut, fitur premium terkunci setelah trial atau masa aktif selesai.</p>
 <p><b>Bagaimana cara membayar?</b><br>Pembayaran diverifikasi manual oleh pemilik lewat WhatsApp. Tidak ada pembayaran otomatis di halaman ini.</p>
 <p><b>Lupa kata sandi atau email sudah terdaftar?</b><br>Buka salah satu aplikasi, isi emailmu di kartu Akun &amp; sinkron antar HP, lalu ketuk Lupa kata sandi?. Tautan reset dikirim ke emailmu; ketuk tautan itu lalu buat kata sandi baru. Jangan bagikan tautan reset ke siapa pun.</p>
 <p><b>Kapan aplikasi bisa dipakai?</b><br>Langsung, ketuk tombol Coba trial 7 hari pada aplikasi pilihanmu lalu daftar dengan email di dalam aplikasi.</p>
 <p><b>Di mana tutorial cara pakainya?</b><br>Buka <a href="tutorial.html">halaman tutorial</a>. Ada panduan langkah demi langkah untuk 14 aplikasi, dan tautannya bisa disalin atau dibagikan ke WhatsApp. Di dalam tiap aplikasi juga ada tombol Tutorial / Bantuan.</p>
-<p><b>Apa yang terjadi di hari ke-8 setelah trial?</b><br>Aplikasi menjadi mode lihat saja: data tetap bisa dilihat, diunduh CSV, dicetak, dan dibagikan ke WhatsApp, tetapi menambah/mengubah/menghapus data menunggu aktivasi Rp29.000 per bulan. Data tidak dihapus.</p>
+<p><b>Apa yang terjadi setelah trial habis (hari ke-8, khusus Konsultan Seller hari ke-2)?</b><br>Aplikasi menjadi mode lihat saja: data tetap bisa dilihat, diunduh CSV, dicetak, dan dibagikan ke WhatsApp, tetapi menambah/mengubah/menghapus data menunggu aktivasi Rp29.000 per bulan. Data tidak dihapus.</p>
 <p><b>Bisa pesan aplikasi/website sendiri?</b><br>Bisa. Ada jasa pembuatan APK Android, website, dan landing page. Ketuk tombol Jasa pembuatan di atas, lalu tanya lewat WhatsApp.</p>
 <p><b>Apakah semua aplikasi sudah jadi?</b><br>Ya, semua aplikasi di katalog ini siap pakai, bisa dicoba trial 7 hari lewat web, dan tersedia versi APK Android lewat tombol Unduh APK di tiap kartu.</p>
 </div>
@@ -461,7 +461,7 @@ const seed={
    "Menu tab bawah Hitung/Produk/Strategi/Laporan/Belajar, tanpa scroll panjang",
    "Login dua pilihan: email Google atau nomor HP, status paket trial/bulanan/selamanya tampil jelas"
   ],
-  "specs": "Siap pakai di browser HP dan tersedia versi APK Android. Login email Google atau nomor HP untuk trial dan sinkron antar HP. Trial 7 hari, lalu Rp19.000 per bulan atau Rp99.000 selamanya.",
+  "specs": "Siap pakai di browser HP dan tersedia versi APK Android. Login email Google atau nomor HP untuk trial dan sinkron antar HP. Trial 1 hari, lalu Rp19.000 per bulan atau Rp99.000 selamanya.",
   "url": "aplikasi/hitung-bep.html"
  }
 ],
@@ -506,6 +506,7 @@ try{db=JSON.parse(localStorage.getItem(KEY))||structuredClone(seed)}catch(e){db=
 function save(){localStorage.setItem(KEY,JSON.stringify(db))}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function rupiah(n){return n==null||n===''?'Harga belum ditetapkan':'Rp'+Number(n).toLocaleString('id-ID')+'/bulan'}
+function trialHariProduk(p){return p.id==='BEP-001'?1:7}
 function statusClass(s){return s==='Siap pakai'?'':(s==='Tidak tersedia'?'tidak':'uji')}
 function showView(v){['katalog','faq','admin'].forEach(x=>document.getElementById('view-'+x).classList.toggle('hidden',x!==v));window.scrollTo({top:0,behavior:'smooth'});if(v==='admin')renderAdmin()}
 function render(){
@@ -520,9 +521,9 @@ function render(){
   <div class="icon">${p.logo?`<img src="${esc(p.logo)}" alt="Logo ${esc(p.name)}" style="width:54px;height:54px;border-radius:14px;display:block">`:esc(p.name.trim()[0]||'A')}</div>
   <span class="status ${statusClass(p.status)}">${esc(p.status)}</span>
   <h3>${esc(p.name)}</h3><div class="muted">${esc(p.cat)} · ${esc(p.platform)} · versi katalog/APK ${esc(VERSI_APK)}</div>
-  <p style="margin:0">${esc(p.desc)}</p><div class="price">${rupiah(p.price)}</div><div class="muted">Trial 7 hari</div>
+  <p style="margin:0">${esc(p.desc)}</p><div class="price">${rupiah(p.price)}</div><div class="muted">Trial ${trialHariProduk(p)} hari</div>
   <div class="row"><button class="secondary" onclick="detail('${esc(p.id)}')">Lihat detail</button>
-  ${p.url?`<a href="${esc(p.url)}"><button class="primary">Coba trial 7 hari</button></a>`:`<button class="primary" onclick="orderWa('${esc(p.id)}')">Trial 7 hari via WhatsApp</button>`}${p.url?`<a href="${esc(urlApk(p))}"><button class="secondary">Unduh APK ${esc(VERSI_APK)}</button></a><a href="${esc(urlTutorial(p))}"><button class="secondary">Tutorial</button></a><button class="secondary" onclick="bagikanProduk('${esc(p.id)}')">↗ Bagikan</button>`:''}</div></article>`).join('')
+  ${p.url?`<a href="${esc(p.url)}"><button class="primary">Coba trial ${trialHariProduk(p)} hari</button></a>`:`<button class="primary" onclick="orderWa('${esc(p.id)}')">Trial ${trialHariProduk(p)} hari via WhatsApp</button>`}${p.url?`<a href="${esc(urlApk(p))}"><button class="secondary">Unduh APK ${esc(VERSI_APK)}</button></a><a href="${esc(urlTutorial(p))}"><button class="secondary">Tutorial</button></a><button class="secondary" onclick="bagikanProduk('${esc(p.id)}')">↗ Bagikan</button>`:''}</div></article>`).join('')
   ||'<div class="panel">Tidak ada produk yang cocok.</div>';
 }
 function detail(id){const p=db.products.find(x=>x.id===id);if(!p)return;
@@ -530,15 +531,15 @@ function detail(id){const p=db.products.find(x=>x.id===id);if(!p)return;
  <p class="muted">${esc(p.id)} · ${esc(p.cat)} · ${esc(p.status)} · versi katalog/APK ${esc(VERSI_APK)}</p><p>${esc(p.desc)}</p>
  <b>Fitur</b><ul>${(p.features||[]).map(f=>`<li>${esc(f)}</li>`).join('')}</ul>
  <b>Spesifikasi sebenarnya</b><p>${esc(p.specs||'-')}</p>
- <p class="price">${rupiah(p.price)} <span class="muted">· Trial 7 hari</span></p>
- <div class="row">${p.url?`<a href="${esc(p.url)}"><button class="primary">Coba trial 7 hari</button></a><button class="secondary" onclick="orderWa('${esc(p.id)}')">Aktivasi via WhatsApp</button>${p.url?`<a href="${esc(urlApk(p))}"><button class="secondary">Unduh APK ${esc(VERSI_APK)}</button></a><a href="${esc(urlTutorial(p))}"><button class="secondary">Tutorial</button></a><button class="secondary" onclick="bagikanProduk('${esc(p.id)}')">↗ Bagikan</button>`:''}`:`<button class="primary" onclick="orderWa('${esc(p.id)}')">Trial 7 hari via WhatsApp</button>`}
+ <p class="price">${rupiah(p.price)} <span class="muted">· Trial ${trialHariProduk(p)} hari</span></p>
+ <div class="row">${p.url?`<a href="${esc(p.url)}"><button class="primary">Coba trial ${trialHariProduk(p)} hari</button></a><button class="secondary" onclick="orderWa('${esc(p.id)}')">Aktivasi via WhatsApp</button>${p.url?`<a href="${esc(urlApk(p))}"><button class="secondary">Unduh APK ${esc(VERSI_APK)}</button></a><a href="${esc(urlTutorial(p))}"><button class="secondary">Tutorial</button></a><button class="secondary" onclick="bagikanProduk('${esc(p.id)}')">↗ Bagikan</button>`:''}`:`<button class="primary" onclick="orderWa('${esc(p.id)}')">Trial ${trialHariProduk(p)} hari via WhatsApp</button>`}
  <button class="secondary" onclick="document.getElementById('detail').removeAttribute('open')">Tutup</button></div>`;
  const dlg=document.getElementById('detail');if(dlg.showModal)dlg.showModal();else dlg.setAttribute('open','');}
 function bagikanProduk(id){const p=db.products.find(x=>x.id===id);if(!p||!p.url)return;sewanBagikanAplikasi(p.name,p.desc,p.url.split('/').pop().replace('.html',''))}
 function orderWa(id){const p=db.products.find(x=>x.id===id);if(!p)return;
  if(!db.config.wa){sewanAlert('Nomor WhatsApp pemilik belum diisi di Admin. Pembelian belum dibuka.');return}
  if(p.price==null){sewanAlert('Harga belum ditetapkan pemilik. Pembelian belum dibuka.');return}
- const msg=`Halo, saya ingin aktivasi aplikasi ini setelah trial 7 hari:%0A%0ANama aplikasi: ${encodeURIComponent(p.name)}%0AID produk: ${encodeURIComponent(p.id)}%0AVersi: ${encodeURIComponent(VERSI_APK)}%0AHarga setelah trial: ${encodeURIComponent(rupiah(p.price))}%0APlatform: ${encodeURIComponent(p.platform)}%0ANama pembeli: `;
+ const msg=`Halo, saya ingin aktivasi aplikasi ini setelah trial ${trialHariProduk(p)} hari:%0A%0ANama aplikasi: ${encodeURIComponent(p.name)}%0AID produk: ${encodeURIComponent(p.id)}%0AVersi: ${encodeURIComponent(VERSI_APK)}%0AHarga setelah trial: ${encodeURIComponent(rupiah(p.price))}%0APlatform: ${encodeURIComponent(p.platform)}%0ANama pembeli: `;
  db.orders.unshift({at:new Date().toISOString(),product:p.name,id:p.id,price:p.price,status:'Pesanan masuk'});
  save();let waNum=db.config.wa.replace(/\D/g,''); if(waNum.startsWith('0'))waNum='62'+waNum.slice(1);
  if(window.sewanBukaWa)sewanBukaWa(waNum,decodeURIComponent(msg));else window.open('https://wa.me/'+waNum+'?text='+msg,'_blank');}

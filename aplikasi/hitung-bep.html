@@ -159,7 +159,7 @@ details.rincian summary{font-weight:800;cursor:pointer;min-height:32px;color:var
 <img src="logo-konsultan-seller.png" alt="Logo Konsultan Seller" width="72" height="72" style="border-radius:18px;display:block;margin-bottom:12px">
 <h1>Orderan Shopee/TikTok ramai, tapi sebenarnya <span class="kuning">sudah untung belum?</span></h1>
 <p>Jangan hanya menghitung omzet. Setelah HPP, kemasan, potongan platform, iklan, dan refund, kenali dulu <b style="color:var(--amber)">BREAK EVEN POINT (BEP)</b> toko kamu!</p>
-<p class="kecil">Konsultan Seller · SewanApp Store · Trial 7 hari · Rp19.000/bulan · Rp99.000 selamanya</p>
+<p class="kecil">Konsultan Seller · SewanApp Store · Trial 1 hari · Rp19.000/bulan · Rp99.000 selamanya</p>
 <p><button type="button" class="kuning" onclick="bukaPembayaran()">💳 Bayar / perpanjang mulai Rp19.000 via QRIS</button></p>
 </header>
 <main>
@@ -559,7 +559,7 @@ details.rincian summary{font-weight:800;cursor:pointer;min-height:32px;color:var
 </section>
 
 <section class="card" id="kartu-bayar"><h2>💳 Bayar / perpanjang aplikasi ini</h2>
-<p class="muted"><b>Buat apa:</b> trial gratis 7 hari tetap ada. Sesudah trial, pilih <b>Bulanan Rp19.000/bulan</b> atau <b>Selamanya Rp99.000 sekali bayar</b> untuk aplikasi ini. Bayar langsung pakai QRIS di bawah ini, tidak perlu tanya-tanya dulu.</p>
+<p class="muted"><b>Buat apa:</b> trial gratis 1 hari tetap ada. Sesudah trial, pilih <b>Bulanan Rp19.000/bulan</b> atau <b>Selamanya Rp99.000 sekali bayar</b> untuk aplikasi ini. Bayar langsung pakai QRIS di bawah ini, tidak perlu tanya-tanya dulu.</p>
 <label>Pilih paket</label>
 <div class="row" role="radiogroup" aria-label="Pilih paket">
 <label style="flex:1;border:1px solid var(--line);border-radius:12px;padding:10px"><input type="radio" name="paket-bayar" value="bulanan" checked onchange="pilihPaketBayar()"> <b>Bulanan</b><br>Rp19.000 / bulan</label>
@@ -586,7 +586,7 @@ details.rincian summary{font-weight:800;cursor:pointer;min-height:32px;color:var
 
 <section class="card">
 <button type="button" class="danger" onclick="resetData()">Hapus semua perhitungan di HP ini</button>
-<p class="muted">Daftar untuk trial 7 hari lewat kartu Akun di atas. Setelah login, perhitungan tersinkron antar HP dengan akun yang sama. Hari ke-8 aplikasi menjadi mode lihat saja sampai aktivasi Rp19.000/bulan atau Rp99.000 selamanya, data tidak dihapus. Bayar langsung pakai QRIS di kartu Bayar / perpanjang aplikasi ini di atas (penerima SEWAAN - HOME SERVICE), lalu kirim bukti bayarnya via WhatsApp 089675521808. Bukti dicek manual oleh pemilik dan kode aktivasi dikirim sesudahnya, tidak ada pembayaran atau aktivasi otomatis. Tersedia juga versi APK dari katalog SewanApp Store.</p>
+<p class="muted">Daftar untuk trial 1 hari lewat kartu Akun di atas. Setelah login, perhitungan tersinkron antar HP dengan akun yang sama. Hari ke-2 aplikasi menjadi mode lihat saja sampai aktivasi Rp19.000/bulan atau Rp99.000 selamanya, data tidak dihapus. Bayar langsung pakai QRIS di kartu Bayar / perpanjang aplikasi ini di atas (penerima SEWAAN - HOME SERVICE), lalu kirim bukti bayarnya via WhatsApp 089675521808. Bukti dicek manual oleh pemilik dan kode aktivasi dikirim sesudahnya, tidak ada pembayaran atau aktivasi otomatis. Tersedia juga versi APK dari katalog SewanApp Store.</p>
 </section>
 </div>
 </main>
@@ -2071,5 +2071,5 @@ window.__sewanApp={get db(){return db},set db(v){var n=normalisasi(v);if(n){db=n
 })();
 </script>
 <script src="../server-sinkron/config.js"></script><script src="../server-sinkron/sinkron.js?v=20261227d"></script>
-<script>SewanSync.init({app:'hitung-bep',loginDuaPilihan:true,hargaLabel:'Rp19.000/bulan atau Rp99.000 selamanya',storageKey:__sewanApp.KEY,get:function(){return __sewanApp.db},set:function(d){__sewanApp.db=d}});</script>
+<script>SewanSync.init({app:'hitung-bep',trialHari:1,loginDuaPilihan:true,hargaLabel:'Rp19.000/bulan atau Rp99.000 selamanya',storageKey:__sewanApp.KEY,get:function(){return __sewanApp.db},set:function(d){__sewanApp.db=d}});</script>
 </body></html>
