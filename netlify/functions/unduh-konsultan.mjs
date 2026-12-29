@@ -13,3 +13,5 @@ export default async () => {
   } catch (e) {}
   return new Response(null, { status: 302, headers: { Location: '/unduh/konsultan-seller.apk' } });
 };
+
+export const config = { path: "/unduh/konsultan-seller" };
