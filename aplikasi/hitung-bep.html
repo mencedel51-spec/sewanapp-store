@@ -735,7 +735,26 @@ var KEY='sewanapp-hitung-bep-v1';
 var db=null, hasilTerakhir=null, daftarProduk=[];
 var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
 var rp=function(n){var v=Math.round(Number(n||0));return (v<0?'-Rp':'Rp')+Math.abs(v).toLocaleString('id-ID')};
-var angkaDari=function(v){var t=String(v==null?'':v).trim().replace(/\s/g,'');if(/^-?\d{1,3}(\.\d{3})+(,\d+)?$/.test(t))t=t.replace(/\./g,'').replace(',','.');else t=t.replace(',','.');var n=Number(t);return isNaN(n)?0:n};
+/* Parser angka Indonesia: menerima titik ribuan (70.000), koma ribuan
+   (70,000), keduanya (12.500.000,50 / 12,500,000.50), dan desimal
+   koma/titik (2,5 / 2.5). Kelompok 3 digit sesudah pemisah = ribuan. */
+var angkaDari=function(v){
+ var t=String(v==null?'':v).trim().replace(/\s/g,'').replace(/^rp\.?/i,'');
+ if(!t)return 0;
+ var negatif=t.charAt(0)==='-';
+ if(negatif||t.charAt(0)==='+')t=t.slice(1);
+ if(t.indexOf('.')>=0&&t.indexOf(',')>=0){
+  var des=t.lastIndexOf('.')>t.lastIndexOf(',')?'.':',';
+  var i=t.lastIndexOf(des);
+  t=t.slice(0,i).replace(/[.,]/g,'')+'.'+t.slice(i+1).replace(/[.,]/g,'');
+ }else if(/^\d{1,3}([.,]\d{3})+$/.test(t)){
+  t=t.replace(/[.,]/g,'');
+ }else{
+  t=t.replace(',','.');
+ }
+ var n=Number(t);
+ return isNaN(n)?0:(negatif?-n:n);
+};
 var num=function(id){var el=document.getElementById(id);return Math.max(0,angkaDari(el?el.value:0))};
 var teks=function(id){var el=document.getElementById(id);return el?el.value.trim():''};
 var numTanda=function(id){var el=document.getElementById(id);return angkaDari(el?el.value:0)};
@@ -2682,8 +2701,32 @@ window.__sewanApp={get db(){return db},set db(v){var n=normalisasi(v);if(n){db=n
 <script src="../server-sinkron/config.js"></script><script src="../server-sinkron/sinkron.js?v=20261227d"></script>
 <script>SewanSync.init({app:'hitung-bep',trialHari:1,loginDuaPilihan:true,hargaLabel:'Rp19.000/bulan atau Rp99.000 selamanya',storageKey:__sewanApp.KEY,get:function(){return __sewanApp.db},set:function(d){__sewanApp.db=d}});</script>
 <script>
-function angkaRoas(id){var el=document.getElementById(id);if(!el)return 0;return Number(String(el.value||'').replace(/[^0-9]/g,''))||0}
-function angkaPersenRoas(id){var el=document.getElementById(id);if(!el)return 0;return Number(String(el.value||'').replace(',','.'))||0}
+/* rp() harus didefinisikan di script ini juga: definisi di script utama
+   berada di dalam IIFE sehingga tidak terlihat dari sini. Tanpa ini
+   ketiga kartu di bawah error "rp is not defined" tepat saat hasil
+   seharusnya tampil, dan pesan "Isi ... dulu" tidak pernah berganti. */
+function rp(n){var v=Math.round(Number(n||0));return (v<0?'-Rp':'Rp')+Math.abs(v).toLocaleString('id-ID')}
+/* Parser sama seperti angkaDari di script utama: titik/koma ribuan
+   (70.000 / 70,000), campuran (12.500.000,50), desimal (2,5 / 2.5). */
+function parseAngkaID(v){
+ var t=String(v==null?'':v).trim().replace(/\s/g,'').replace(/^rp\.?/i,'');
+ if(!t)return 0;
+ var negatif=t.charAt(0)==='-';
+ if(negatif||t.charAt(0)==='+')t=t.slice(1);
+ if(t.indexOf('.')>=0&&t.indexOf(',')>=0){
+  var des=t.lastIndexOf('.')>t.lastIndexOf(',')?'.':',';
+  var i=t.lastIndexOf(des);
+  t=t.slice(0,i).replace(/[.,]/g,'')+'.'+t.slice(i+1).replace(/[.,]/g,'');
+ }else if(/^\d{1,3}([.,]\d{3})+$/.test(t)){
+  t=t.replace(/[.,]/g,'');
+ }else{
+  t=t.replace(',','.');
+ }
+ var n=Number(t);
+ return isNaN(n)?0:(negatif?-n:n);
+}
+function angkaRoas(id){var el=document.getElementById(id);return el?parseAngkaID(el.value):0}
+function angkaPersenRoas(id){var el=document.getElementById(id);return el?parseAngkaID(el.value):0}
 function fmtX(n){return n.toFixed(2).replace('.',',')}
 window.hitungRoasAff=function(){
  var harga=angkaRoas('roas-harga'),margin=angkaRoas('roas-margin'),budget=angkaRoas('roas-budget'),
@@ -2809,6 +2852,18 @@ window.hitungKomisiSehat=function(){
  }
  w.innerHTML=html;
 };
+/* Hitung ulang saat halaman dimuat/dipulihkan (nilai kolom bisa
+   terisi kembali oleh browser tanpa memicu oninput), hanya bila
+   kolomnya memang sudah ada isinya. */
+function hitungUlangStrategi(){
+ var ada=function(ids){return ids.some(function(id){var el=document.getElementById(id);return el&&String(el.value||'').trim()!==''})};
+ if(ada(['roas-harga','roas-margin','roas-budget','roas-omzet','roas-klik','roas-konversi','roas-komisi','roas-target']))window.hitungRoasAff();
+ if(ada(['auto-harga','auto-modal','auto-potongan','auto-target']))window.hitungIklanOtomatis();
+ if(ada(['sehat-harga','sehat-modal','sehat-potongan','sehat-rencana']))window.hitungKomisiSehat();
+}
+hitungUlangStrategi();
+window.addEventListener('load',hitungUlangStrategi);
+window.addEventListener('pageshow',hitungUlangStrategi);
 </script>
 
 <style>
@@ -2948,7 +3003,20 @@ window.bukaPembayaran=function(){
 };
 /* Hitung Persen */
 function angkaP(id){var el=document.getElementById(id);if(!el)return 0;
- var t=String(el.value||'').replace(/\./g,'').replace(',','.');var n=Number(t);return isNaN(n)?0:n;}
+ var t=String(el.value||'').trim().replace(/\s/g,'').replace(/^rp\.?/i,'');
+ if(!t)return 0;
+ var negatif=t.charAt(0)==='-';
+ if(negatif||t.charAt(0)==='+')t=t.slice(1);
+ if(t.indexOf('.')>=0&&t.indexOf(',')>=0){
+  var des=t.lastIndexOf('.')>t.lastIndexOf(',')?'.':',';
+  var i=t.lastIndexOf(des);
+  t=t.slice(0,i).replace(/[.,]/g,'')+'.'+t.slice(i+1).replace(/[.,]/g,'');
+ }else if(/^\d{1,3}([.,]\d{3})+$/.test(t)){
+  t=t.replace(/[.,]/g,'');
+ }else{
+  t=t.replace(',','.');
+ }
+ var n=Number(t);return isNaN(n)?0:(negatif?-n:n);}
 function rpP(n){var v=Math.round(n);return (v<0?'-Rp':'Rp')+Math.abs(v).toLocaleString('id-ID');}
 window.hitungPersen=function(){
  var w=document.getElementById('hasilPersen');if(!w)return;
@@ -2973,6 +3041,16 @@ window.hitungPersen=function(){
  if(persen===0&&akhir<=0)html='<p class="muted">Isi persennya, atau isi angka akhir untuk tahu persen naik/turunnya.</p>';
  w.innerHTML=html;
 };
+/* Hitung ulang bila kolom terisi kembali oleh browser saat dimuat. */
+function hitungUlangPersen(){
+ var ada=['persen-awal','persen-nilai','persen-akhir'].some(function(id){
+  var el=document.getElementById(id);return el&&String(el.value||'').trim()!=='';
+ });
+ if(ada)window.hitungPersen();
+}
+hitungUlangPersen();
+window.addEventListener('load',hitungUlangPersen);
+window.addEventListener('pageshow',hitungUlangPersen);
 })();
 </script>
 
