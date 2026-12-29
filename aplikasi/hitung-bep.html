@@ -439,6 +439,19 @@ details.rincian summary{font-weight:800;cursor:pointer;min-height:32px;color:var
 </div>
 <div id="hasilRoasAff"><p class="muted">Isi harga jual dan untung per penjualan untuk melihat ROAS impas, ROI iklan, biaya per penjualan maksimum, dan perkiraan penghasilan affiliate.</p></div>
 </section>
+<section class="card"><h2 class="bisa-lipat" onclick="lipatKartu(this)" title="Ketuk untuk buka/tutup">🤖 Hitung Iklan Otomatis</h2>
+<p class="muted"><b>Buat apa:</b> cukup isi 4 angka, aplikasi langsung memberi rekomendasi siap pasang di Shopee/TikTok: target ROAS, budget harian aman, dan perkiraan laba. Tidak perlu hitung sendiri.</p>
+<div class="row">
+<div><label>Harga jual 1 barang (Rp)</label><input id="auto-harga" type="text" inputmode="numeric" class="angka-ribuan" placeholder="Contoh: 69.000" oninput="formatRibuan(this);hitungIklanOtomatis()"></div>
+<div><label>Modal / HPP 1 barang (Rp)</label><input id="auto-modal" type="text" inputmode="numeric" class="angka-ribuan" placeholder="Contoh: 35.000" oninput="formatRibuan(this);hitungIklanOtomatis()"></div>
+</div>
+<div class="row">
+<div><label>Potongan platform (%)</label><input id="auto-potongan" type="number" min="0" max="90" inputmode="decimal" placeholder="Contoh: 10" oninput="hitungIklanOtomatis()"></div>
+<div><label>Target penjualan per hari</label><input id="auto-target" type="number" min="1" inputmode="numeric" placeholder="Contoh: 10" oninput="hitungIklanOtomatis()"></div>
+</div>
+<div id="hasilIklanOtomatis"><p class="muted">Isi harga jual, modal, potongan platform, dan target penjualan per hari. Rekomendasi iklannya muncul otomatis di sini.</p></div>
+</section>
+
 
 <section class="card"><h2 class="bisa-lipat" onclick="lipatKartu(this)" title="Ketuk untuk buka/tutup">↩ Barang batal/kembali &amp; target jualan harian</h2>
 <p class="muted"><b>Buat apa:</b> menghitung barang batal dan target jualan tiap hari biar bulan ini impas. Pesanan batal membuat unit yang harus masuk lebih banyak dari BEP bersih. Target harian membagi sisa unit ke sisa hari bulan ini.</p>
@@ -2138,6 +2151,42 @@ window.hitungRoasAff=function(){
   }
  }
  w.innerHTML=html;
+};
+
+window.hitungIklanOtomatis=function(){
+ var harga=angkaRoas('auto-harga'),modal=angkaRoas('auto-modal'),
+ potongan=angkaPersenRoas('auto-potongan'),target=angkaPersenRoas('auto-target');
+ var w=document.getElementById('hasilIklanOtomatis');if(!w)return;
+ if(harga<=0||modal<=0||target<=0){w.innerHTML='<p class="muted">Isi harga jual, modal, dan target penjualan per hari dulu. Potongan platform boleh 0 bila tidak ada.</p>';return}
+ var potonganRp=harga*potongan/100;
+ var margin=harga-potonganRp-modal;
+ if(margin<=0){
+  w.innerHTML='<p><span class="badge rugi">BERISIKO — JANGAN IKLAN DULU</span></p><p>Harga '+rp(harga)+' dikurangi potongan '+rp(potonganRp)+' dan modal '+rp(modal)+' hasilnya <b>'+rp(margin)+'</b> per penjualan. Barang ini rugi sebelum iklan, jadi iklan hanya memperbesar rugi. Naikkan harga jual atau turunkan modal dulu.</p>';
+  return;
+ }
+ var marginPersen=margin/harga*100;
+ var roasImpas=harga/margin;
+ var roasPasang=Math.ceil(roasImpas*1.25*10)/10;
+ var budgetMaks=target*margin;
+ var budgetAman=Math.round(budgetMaks*0.5/1000)*1000; if(budgetAman<=0)budgetAman=Math.round(budgetMaks*0.5);
+ var omzet=harga*target;
+ var labaAman=target*margin-budgetAman;
+ var status,kelas,saran;
+ if(marginPersen>=30){status='AMAN';kelas='untung';saran='Marginmu sehat. Mulai dari budget aman di bawah ini, pantau 3 hari, naikkan pelan-pelan bila ROAS tetap di atas target.'}
+ else if(marginPersen>=15){status='HATI-HATI';kelas='impas';saran='Marginmu tipis. Iklan boleh dicoba kecil dulu, jangan langsung besar. Perbaiki foto, judul, dan harga supaya konversi naik.'}
+ else{status='BERISIKO';kelas='rugi';saran='Marginmu sangat tipis, iklan gampang boncos. Lebih aman naikkan harga atau cari modal lebih murah sebelum pasang iklan.'}
+ w.innerHTML='<p><span class="badge '+kelas+'">'+status+'</span> Untung per penjualan <b>'+rp(margin)+'</b> ('+fmtX(marginPersen)+'% dari harga) sesudah potongan platform '+rp(potonganRp)+'.</p>'+
+ '<div class="stats">'+
+ '<div class="stat kuning"><b>'+fmtX(roasPasang)+'</b>Target ROAS yang dipasang</div>'+
+ '<div class="stat kuning"><b>'+rp(budgetAman)+'/hari</b>Budget iklan harian aman</div>'+
+ '<div class="stat"><b>'+rp(margin)+'</b>Biaya maks per penjualan</div>'+
+ '</div><div class="stats">'+
+ '<div class="stat"><b>'+rp(omzet)+'/hari</b>Perkiraan omzet target</div>'+
+ '<div class="stat"><b>'+rp(labaAman)+'/hari</b>Perkiraan laba bersih sesudah iklan aman</div>'+
+ '<div class="stat"><b>'+fmtX(roasImpas)+'</b>ROAS impas (batas bawah)</div>'+
+ '</div>'+
+ '<p class="muted"><b>Cara pasangnya:</b> di Shopee/TikTok pasang target ROAS <b>'+fmtX(roasPasang)+'</b> dan budget <b>'+rp(budgetAman)+' per hari</b>. Budget paling besar yang masih impas untuk target '+target.toLocaleString('id-ID')+' penjualan/hari adalah '+rp(budgetMaks)+'/hari, jangan lewati itu. Bila ROAS iklanmu turun di bawah '+fmtX(roasImpas)+', iklan sedang rugi: kecilkan budget atau matikan.</p>'+
+ '<p>'+saran+'</p>';
 };
 </script>
 </body></html>
