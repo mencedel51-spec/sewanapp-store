@@ -319,7 +319,7 @@ details.rincian summary{font-weight:800;cursor:pointer;min-height:32px;color:var
 <li>Isi biaya untuk <b>1 barang saja</b>: bahan, kemasan, tenaga, biaya lain. Yang tidak ada, kosongkan saja.</li>
 <li>Isi <b>Susut / rusak (%)</b> kalau ada barang rusak, contoh 5. Tidak ada? Kosongkan.</li>
 <li>Modal 1 barang langsung muncul di bawah, tidak perlu ketuk tombol hitung.</li>
-<li>Kalau angkanya sudah benar, ketuk tombol <b>Pakai modal ini</b>. Modal itu masuk ke isian utama, kemasan di isian utama dikosongkan supaya tidak terhitung dua kali.</li>
+<li>Kalau angkanya sudah benar, ketuk tombol <b>Pakai modal ini</b>. Kamu tetap di kartu ini, modalnya langsung dipakai untuk hitungan lain.</li>
 </ol></div>
 <div class="row">
 <div><label>Bahan baku per barang (Rp)</label><input id="hpp-bahan" type="text" min="0" inputmode="numeric" class="angka-ribuan" placeholder="0" oninput="formatRibuan(this);fiturBerubah()"></div>
@@ -1118,7 +1118,7 @@ function renderSkenario(h){
    '<span class="badge '+status.toLowerCase()+'">'+status+'</span></div></div>';
  }).join('')+'<p class="muted">Angka omzet dan laba dibulatkan ringkas (jt = juta). Dengan asumsi harga jual, biaya tiap barang, dan biaya tetap tidak berubah.</p>';
 }
-/* ===== 8 fitur seller (27 Des 2026): impor laporan, HPP detail,
+/* ===== 8 fitur seller (27 Des 2026): impor laporan, modal 1 barang,
    potongan platform %, BEP iklan, refund, antarbulan, ekspor,
    target harian ===== */
 function sisaHariBulanIni(){
@@ -1181,11 +1181,21 @@ function renderSeller(h){
  var wh=document.getElementById('hasilHpp');
  if(wh){
   var hpp=hitungHpp(d.hpp);
-  wh.innerHTML=hpp?'<div class="stats"><div class="stat"><b>'+rp(hpp.total)+'</b>Modal per barang</div>'+
-   '<div class="stat"><b>'+rp(hpp.dasar)+'</b>Sebelum susut</div>'+
-   '<div class="stat kuning"><b>'+persenFmt(hpp.susut)+'</b>Susut/rusak</div></div>'+
-   '<p class="muted">Modal per barang sudah termasuk barang rusak: rincian biaya dibagi (1 − susut).</p>'
-   :'<p class="muted">Isi rincian modal untuk melihat modal per barang.</p>';
+  if(hpp){
+   var rincian=[['Bahan baku',d.hpp.bahan],['Kemasan',d.hpp.kemasan],['Tenaga kerja',d.hpp.tenaga],['Biaya lain',d.hpp.lain]]
+    .filter(function(x){return x[1]>0})
+    .map(function(x){return '<tr><td>'+x[0]+'</td><td>'+rp(x[1])+'</td></tr>'}).join('');
+   var tambahan=hpp.total-hpp.dasar;
+   wh.innerHTML='<div class="stats"><div class="stat"><b>'+rp(hpp.total)+'</b>Modal 1 barang</div>'+
+    '<div class="stat"><b>'+rp(hpp.dasar)+'</b>Jumlah biaya 1 barang</div>'+
+    '<div class="stat kuning"><b>'+persenFmt(hpp.susut)+'</b>Barang rusak</div></div>'+
+    '<table><tr><th>Biaya untuk 1 barang</th><th>Rupiah</th></tr>'+rincian+
+    '<tr><td><b>Jumlah</b></td><td><b>'+rp(hpp.dasar)+'</b></td></tr>'+
+    (hpp.susut>0?'<tr><td>Tambahan karena barang rusak '+persenFmt(hpp.susut)+'</td><td>'+rp(tambahan)+'</td></tr>':'')+
+    '<tr><td><b>Modal 1 barang</b></td><td><b>'+rp(hpp.total)+'</b></td></tr></table>'+
+    (hpp.susut>0?'<p class="muted">Artinya: dari 100 barang, '+persenFmt(hpp.susut).replace('%','')+' barang rusak. Biaya barang rusak itu ditanggung barang yang laku, jadi modal 1 barang naik dari '+rp(hpp.dasar)+' menjadi '+rp(hpp.total)+'.</p>'
+                :'<p class="muted">Modal 1 barang adalah jumlah semua biaya di atas. Kalau ada barang rusak, isi persen rusaknya, modalnya menyesuaikan sendiri.</p>');
+  }else wh.innerHTML='<p class="muted">Isi biaya 1 barang di atas, modalnya langsung muncul di sini.</p>';
  }
  /* Platform % */
  var wp=document.getElementById('hasilPlatform');
@@ -1555,7 +1565,7 @@ window.pakaiHpp=function(){
  document.getElementById('f-var-bahan').value=ribuan(hpp.total);
  document.getElementById('f-var-kemasan').value='';
  window.hitung();
- catatanDi('catatanHpp','<div class="catatan">✅ Modal '+rp(hpp.total)+' per barang sudah masuk ke isian utama. Kemasan di isian utama dikosongkan karena sudah termasuk di hitungan ini, supaya tidak terhitung dua kali. Lanjut isi harga jual dan biaya tetap di tab Hitung.</div>');
+ catatanDi('catatanHpp','<div class="catatan">✅ Beres. Modal '+rp(hpp.total)+' per barang sudah dipakai. Kamu tetap di kartu ini, ubah angkanya kapan saja lalu ketuk lagi tombol <b>Pakai modal ini</b>.</div>');
 };
 window.pakaiPlatform=function(){
  var d=bacaForm();
@@ -1563,7 +1573,7 @@ window.pakaiPlatform=function(){
  if(!plat){catatanDi('catatanPlatform','<div class="catatan">Belum bisa dipakai. Isi dulu harga jual di isian utama tab Hitung dan minimal satu persen potongan di kartu ini, contoh komisi 10.</div>');return;}
  document.getElementById('f-var-komisi').value=ribuan(plat.totalRp);
  window.hitung();
- catatanDi('catatanPlatform','<div class="catatan">✅ Potongan '+persenFmt(plat.totalPersen)+' = '+rp(plat.totalRp)+' per barang sudah masuk ke isian utama sebagai potongan per pesanan. Hasil impas di tab Hitung sudah memakai angka ini.</div>');
+ catatanDi('catatanPlatform','<div class="catatan">✅ Beres. Potongan '+persenFmt(plat.totalPersen)+' = '+rp(plat.totalRp)+' per barang sudah dipakai. Kamu tetap di kartu ini.</div>');
 };
 /* ---- Ekspor CSV/Excel ---- */
 function csvSel(v){v=String(v==null?'':v);return /[",\n;]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
@@ -1587,7 +1597,7 @@ window.eksporCsv=function(){
  if(mk)baris.push(['Margin keamanan (%)',Math.round(mk.persen*10)/10],['Tingkat margin keamanan',mk.tingkat]);
  var multi=hitungMulti(h.tetap,d.produk);
  if(multi&&!multi.galat)baris.push(['BEP multi-produk (unit gabungan)',multi.bepTotal],['BEP multi-produk (rupiah)',Math.round(multi.bepRupiah)]);
- var hpp=hitungHpp(d.hpp);if(hpp)baris.push(['HPP detail per barang',Math.round(hpp.total)]);
+ var hpp=hitungHpp(d.hpp);if(hpp)baris.push(['Modal 1 barang',Math.round(hpp.total)]);
  var plat=hitungPlatform(d);if(plat)baris.push(['Potongan platform (%)',plat.totalPersen],['Potongan platform per barang',Math.round(plat.totalRp)]);
  var ik=hitungIklan(h);if(ik)baris.push(['Budget iklan per bulan',Math.round(ik.budget)],['ROAS minimum impas',Math.round(ik.roasMin*100)/100],['Unit tambahan dari iklan',ik.unitTambahan]);
  var rf=hitungRefund(h);if(rf)baris.push(['Refund (%)',rf.persen],['BEP kotor (unit)',rf.bepKotor]);
@@ -2930,7 +2940,7 @@ function teksHasil(h){
  var simHasil=hitungSimulasi(h);
  if(simHasil&&simHasil.berubah&&simHasil.valid)baris.push('Simulasi: BEP menjadi '+simHasil.bepUnit.toLocaleString('id-ID')+' barang, laba '+(simHasil.laba>=0?'+':'')+rp(simHasil.laba));
  var hppHasil=hitungHpp(d.hpp);
- if(hppHasil)baris.push('HPP detail: '+rp(hppHasil.total)+'/barang');
+ if(hppHasil)baris.push('Modal 1 barang: '+rp(hppHasil.total)+'/barang');
  var platHasil=hitungPlatform(d);
  if(platHasil)baris.push('Potongan platform '+persenFmt(platHasil.totalPersen)+': '+rp(platHasil.totalRp)+'/barang');
  var iklanHasil=hitungIklan(h);
