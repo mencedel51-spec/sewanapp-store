@@ -376,7 +376,7 @@ details.rincian summary{font-weight:800;cursor:pointer;min-height:32px;color:var
 <p class="muted"><b>Buat apa:</b> tahu berapa bulan modal awalmu kembali dari keuntungan toko. Untung per bulan memakai keuntungan dari hitungan utama; isi sendiri bila mau memakai angka lain.</p>
 <div class="row">
 <div><label>Modal awal (Rp)</label><input id="modal-awal" type="text" min="0" inputmode="numeric" class="angka-ribuan" placeholder="Contoh: 25.000.000" oninput="formatRibuan(this);fiturBerubah()"></div>
-<div><label>Untung per bulan (Rp, boleh kosong)</label><input id="modal-untung" type="text" min="0" inputmode="numeric" class="angka-ribuan" placeholder="Kosong = dari hitungan utama" oninput="formatRibuan(this);fiturBerubah()"></div>
+<div><label>Untung per bulan (Rp) — kosongkan bila dari hitungan utama</label><input id="modal-untung" type="text" min="0" inputmode="numeric" class="angka-ribuan" placeholder="Kosong = dari hitungan utama" oninput="formatRibuan(this);fiturBerubah()"></div>
 </div>
 <div id="hasilModal"><p class="muted">Isi modal awal untuk melihat berapa bulan modalmu kembali.</p></div>
 </section>
@@ -1134,7 +1134,7 @@ function renderFiturBaru(h){
  if(wm){
   var md=hitungModalBalik(h);
   if(!md)wm.innerHTML='<p class="muted">Isi modal awal untuk melihat berapa bulan modalmu kembali.</p>';
-  else if(!md.valid)wm.innerHTML='<div class="peringatan">⚠ Modal '+rp(md.awal)+' belum bisa kembali karena untung per bulan belum ada'+(md.dariSendiri?'':' (penjualan sekarang belum untung)')+'. Isi untung per bulan sendiri bila memakai perkiraan lain.</div>';
+  else if(!md.valid)wm.innerHTML='<div class="catatan">Modal awalmu <b>'+rp(md.awal)+'</b> sudah tercatat. Supaya ketahuan baliknya berapa bulan, aplikasi butuh angka untung per bulan. Kolom "Untung per bulan" boleh tetap kosong kalau hitungan utama di tab Hitung sudah menunjukkan untung; kalau belum, isi perkiraan untung per bulanmu sendiri di kolom itu, contoh 500.000.</div>';
   else wm.innerHTML='<div class="jawaban-manusia">Modal <b>'+rp(md.awal)+'</b> kembali dalam <b>sekitar '+md.bulanBulat.toLocaleString('id-ID')+' bulan</b> ('+(Math.round(md.bulan*10)/10).toLocaleString('id-ID')+' bulan persisnya), perkiraan <b>'+esc(md.perkiraan)+'</b>, dengan untung '+rp(md.untung)+' per bulan'+(md.dariSendiri?' (isianmu sendiri)':' (dari hitungan utama)')+'.</div>';
  }
  var ws=document.getElementById('hasilStok');
@@ -1146,7 +1146,8 @@ function renderFiturBaru(h){
    '<div class="stat"><b>'+(Math.round(st.perHari*10)/10).toLocaleString('id-ID')+'/hari</b>Kebutuhan per hari</div></div>'+
    '<p class="muted">Target '+st.target.toLocaleString('id-ID')+' barang/bulan + cadangan '+st.cadanganHari.toLocaleString('id-ID')+' hari ('+st.cadanganUnit.toLocaleString('id-ID')+' barang). Modal per barang '+rp(st.modalPer)+'.</p>'+
    (st.cukup?'<div class="catatan">✅ Stok sekarang '+st.sekarang.toLocaleString('id-ID')+' barang, sudah di atas minimum.</div>'
-    :'<div class="peringatan">⚠ Stok sekarang '+st.sekarang.toLocaleString('id-ID')+' barang, di bawah minimum. Kurang <b>'+st.kurang.toLocaleString('id-ID')+' barang</b> lagi biar aman.</div>');
+    :(st.sekarang>0?'<div class="peringatan">⚠ Stok sekarang '+st.sekarang.toLocaleString('id-ID')+' barang, di bawah minimum. Kurang <b>'+st.kurang.toLocaleString('id-ID')+' barang</b> lagi biar aman.</div>'
+    :'<div class="catatan">Mau dicek cukup atau tidak? Isi kolom "Stok sekarang" dengan jumlah barang yang ada di tokomu. Kalau belum tahu, kosongkan saja, stok minimumnya tetap terhitung di atas.</div>'));
  }
  var wa=document.getElementById('hasilAfiliasi');
  if(wa){
@@ -1156,7 +1157,7 @@ function renderFiturBaru(h){
    '<div class="stat"><b>'+(af.bepSebelum?af.bepSebelum.toLocaleString('id-ID')+' barang':'—')+'</b>BEP sebelum afiliasi</div>'+
    '<div class="stat kuning"><b>'+(af.bepSesudah?af.bepSesudah.toLocaleString('id-ID')+' barang':'Belum bisa impas')+'</b>BEP sesudah afiliasi</div></div>'+
    '<p class="muted">Untung kotor per barang turun dari '+rp(af.cmSebelum)+' jadi '+rp(af.cmSesudah)+(af.naikUnit!=null?', titik impas naik '+af.naikUnit.toLocaleString('id-ID')+' barang':'')+'. Komisi afiliasi sudah termasuk di total biaya tiap barang pada tab Hitung.</p>'+
-   ((d.platform&&d.platform.afiliasi>0)?'<div class="peringatan">⚠ Afiliasi juga terisi di kartu Potongan Shopee/TikTok ('+persenFmt(d.platform.afiliasi)+'). Kalau tombol Pakai potongan ini pernah diketuk, afiliasinya bisa terhitung dobel. Kosongkan salah satu.</div>':'');
+   ((d.platform&&d.platform.afiliasi>0)?'<div class="catatan">ℹ Afiliasi juga terisi di kartu Potongan Shopee/TikTok ('+persenFmt(d.platform.afiliasi)+'). Kalau tombol Pakai potongan ini pernah diketuk, afiliasinya bisa terhitung dobel. Kosongkan salah satu.</div>':'');
  }
 }
 var FAQ=[
@@ -1713,7 +1714,7 @@ window.imporLaporan=function(input){
    '<button type="button" class="kuning" onclick="pakaiImpor()">Pakai angka ini untuk hitung</button>';
  }).catch(function(e){
   imporTerakhir=null;
-  wadah.innerHTML='<div class="peringatan">⚠ Laporan belum bisa dibaca: '+esc(e&&e.message?e.message:e)+'</div>';
+  wadah.innerHTML='<div class="catatan">Laporan belum bisa dibaca: '+esc(e&&e.message?e.message:e)+'</div>';
  }).then(function(){input.value=''});
 };
 window.pakaiImpor=function(){
@@ -1794,7 +1795,7 @@ function renderMultiHasil(h){
  var tetap=h?h.tetap:0;
  var m=hitungMulti(tetap,daftarProduk);
  if(!m){wadah.innerHTML='<p class="muted">Tambah minimal 2 produk untuk melihat BEP gabungan.</p>';return}
- if(m.galat){wadah.innerHTML='<div class="peringatan">⚠ '+esc(m.galat)+'</div>';return}
+ if(m.galat){var galatRugi=m.galat.indexOf('CM tertimbang')===0;wadah.innerHTML=galatRugi?'<div class="peringatan">⚠ '+esc(m.galat)+'</div>':'<div class="catatan">'+esc(m.galat)+'</div>';return}
  if(tetap<=0){wadah.innerHTML='<div class="catatan">Isi biaya tetap per bulan di isian utama dulu, BEP gabungan dihitung dari biaya tetap itu.</div>';return}
  var catatanPorsi=Math.abs(m.totalPorsi-100)>0.01?
   '<div class="catatan">Total porsi yang diisi '+persenFmt(m.totalPorsi)+', dinormalisasi menjadi 100% untuk perhitungan.</div>':'';
@@ -1874,7 +1875,7 @@ function renderHargaMin(){
  var hm={variabel:num('hm-var'),tetap:num('hm-tetap'),target:num('hm-target'),laba:num('hm-laba'),margin:num('hm-margin')};
  var r=hitungHargaMin(hm);
  if(!r){wadah.innerHTML='<p class="muted">Isi biaya variabel, biaya tetap, dan target unit untuk melihat harga minimum.</p>';return}
- if(hm.margin>=100){wadah.innerHTML='<div class="peringatan">⚠ Margin laba harus di bawah 100% dari harga jual.</div>';return}
+ if(hm.margin>=100){wadah.innerHTML='<div class="catatan">Margin laba harus di bawah 100% dari harga jual. Coba isi angka yang lebih kecil, contoh 20 atau 30.</div>';return}
  var marginMin=r.harga>0?(r.harga-hm.variabel)/r.harga*100:0;
  wadah.innerHTML='<div class="stats"><div class="stat"><b>'+rp(r.harga)+'</b>Harga jual minimum aman</div>'+
   '<div class="stat kuning"><b>'+rp(r.saran)+'</b>Harga disarankan (bulat Rp500)</div>'+
