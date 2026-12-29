@@ -453,6 +453,13 @@ details.rincian summary{font-weight:800;cursor:pointer;min-height:32px;color:var
 </section>
 
 
+<section class="card" id="kartu-persen"><h2 class="bisa-lipat" onclick="lipatKartu(this)" title="Ketuk untuk buka/tutup">🧮 Hitung Persen</h2>
+<p class="muted"><b>Buat apa:</b> hitung persen cepat untuk harga, diskon, dan komisi. Isi angkanya, jawaban langsung keluar.</p>
+<label>Angka awal (Rp)</label><input id="persen-awal" type="text" inputmode="numeric" placeholder="Contoh: 100.000" oninput="hitungPersen()">
+<div class="row"><div><label>Persen (%)</label><input id="persen-nilai" type="number" inputmode="decimal" placeholder="Contoh: 10" oninput="hitungPersen()"></div>
+<div><label>Angka akhir (Rp, untuk persen naik/turun)</label><input id="persen-akhir" type="text" inputmode="numeric" placeholder="Contoh: 120.000" oninput="hitungPersen()"></div></div>
+<div id="hasilPersen"><p class="muted">Isi angka awal dan persen, atau angka awal dan angka akhir.</p></div>
+</section>
 <section class="card"><h2 class="bisa-lipat" onclick="lipatKartu(this)" title="Ketuk untuk buka/tutup">↩ Barang batal/kembali &amp; target jualan harian</h2>
 <p class="muted"><b>Buat apa:</b> menghitung barang batal dan target jualan tiap hari biar bulan ini impas. Pesanan batal membuat unit yang harus masuk lebih banyak dari BEP bersih. Target harian membagi sisa unit ke sisa hari bulan ini.</p>
 <div class="row">
@@ -2346,5 +2353,186 @@ window.hitungIklanOtomatis=function(){
  '<p class="muted"><b>Cara pasangnya:</b> di Shopee/TikTok pasang target ROAS <b>'+fmtX(roasPasang)+'</b> dan budget <b>'+rp(budgetAman)+' per hari</b>. Budget paling besar yang masih impas untuk target '+target.toLocaleString('id-ID')+' penjualan/hari adalah '+rp(budgetMaks)+'/hari, jangan lewati itu. Bila ROAS iklanmu turun di bawah '+fmtX(roasImpas)+', iklan sedang rugi: kecilkan budget atau matikan.</p>'+
  '<p>'+saran+'</p>';
 };
+</script>
+
+<style>
+/* Rombak UX 30 Des 2026: menu alat per tab, satu alat sekali waktu,
+   tidak ada gulir panjang. Header ringkas. */
+header{padding:14px 16px 16px}
+header img{width:44px!important;height:44px!important;margin-bottom:8px!important}
+header h1{font-size:21px}
+header p{font-size:14px}
+.menu-alat{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.menu-alat button{margin:0;min-height:76px;padding:12px 10px;background:var(--card);color:var(--d);border:1px solid var(--line);border-radius:16px;font-size:15px;font-weight:800;text-align:left;line-height:1.3;box-shadow:0 1px 5px #0001}
+.menu-alat button:active{border-color:var(--kuning)}
+.menu-alat button .menu-sub{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-top:4px;line-height:1.35}
+.bar-kembali{display:none;align-items:center;gap:10px;margin:12px 0 0}
+.bar-kembali button{margin:0;padding:10px 16px;border-radius:99px}
+.bar-kembali b{font-size:16px}
+.tab-panel.mode-alat .menu-alat{display:none}
+.tab-panel.mode-alat .bar-kembali{display:flex}
+.tab-panel.mode-menu>section.card{display:none!important}
+.tab-panel.mode-alat>section.card{display:none!important}
+.tab-panel.mode-alat>section.card.alat-aktif{display:block!important}
+@media print{.menu-alat,.bar-kembali{display:none!important}.tab-panel>section.card{display:block!important}}
+</style>
+<script>
+(function(){
+'use strict';
+var SUB={
+ 'Hitung cepat':'Jawab 4 pertanyaan, langsung tahu untung/rugi',
+ 'Atau isi rinciannya':'Isi harga, biaya, dan biaya tetap sendiri',
+ 'Jawaban untuk tokomu':'Titik impas, margin, dan posisi penjualanmu',
+ 'Jual banyak macam':'Titik impas gabungan banyak produk',
+ 'Hitung modal 1 barang':'HPP: bahan, kemasan, tenaga, susut',
+ 'Potongan Shopee':'Ubah persen potongan jadi rupiah',
+ 'Komisi afiliasi':'Pengaruh komisi ke titik impas',
+ 'Harga jual paling rendah':'Harga aman supaya tidak rugi',
+ 'Mau untung berapa':'Target laba dan jarak aman dari rugi',
+ 'Harga flash sale':'Cek diskon masih untung atau rugi',
+ 'Modal balik kapan':'Berapa bulan modal awal kembali',
+ 'Stok harus berapa':'Stok minimum aman dan modal stok',
+ 'Coba-coba':'Simulasi harga/biaya berubah',
+ 'Iklanmu balik modal':'ROAS minimum impas iklanmu',
+ 'Kalkulator ROAS':'ROAS, ROI, dan penghasilan affiliate',
+ 'Hitung Iklan Otomatis':'Rekomendasi target ROAS dan budget aman',
+ 'Hitung Persen':'Persen dari angka, naik/turun harga',
+ 'Barang batal':'Refund dan target jualan harian',
+ 'Masukkan laporan':'Impor Excel/CSV atau screenshot OCR',
+ 'Bandingkan bulan':'Bulan ini vs bulan lalu',
+ 'Unduh laporan':'Ekspor Excel/PDF',
+ 'Perhitungan tersimpan':'Buka lagi hitungan yang disimpan',
+ 'Cara hitung titik impas':'Rumus BEP bahasa awam',
+ 'Kesalahan yang sering':'Yang bikin seller rugi diam-diam',
+ 'Yang dianjurkan':'Kebiasaan seller yang sehat',
+ 'Yang dilarang':'Pelanggaran yang harus dihindari',
+ 'Tanya jawab':'FAQ jualan TikTok dan Shopee',
+ 'Bayar / perpanjang':'QRIS Rp19.000/bulan atau Rp99.000'
+};
+var PRIORITAS=['Kalkulator ROAS','Hitung Iklan Otomatis','Hitung Persen','Harga jual paling rendah','Potongan Shopee','Masukkan laporan','Hitung cepat','Jawaban untuk tokomu'];
+function judulKartu(k){
+ var h=k.querySelector('h2');
+ if(h)return h.textContent.replace(/[▾▸]/g,'').trim();
+ var b=k.querySelector('button');
+ return b?b.textContent.trim():'Alat lain';
+}
+function subJudul(j){
+ for(var kunci in SUB){if(j.indexOf(kunci)>-1)return SUB[kunci];}
+ return 'Ketuk untuk membuka';
+}
+function skor(j){
+ for(var i=0;i<PRIORITAS.length;i++){if(j.indexOf(PRIORITAS[i])>-1)return i;}
+ return 99;
+}
+window.bukaAlat=function(panelId,indeks){
+ var panel=document.getElementById(panelId);if(!panel)return;
+ var kartu=panel.querySelectorAll(':scope > section.card');
+ kartu.forEach(function(k,i){k.classList.toggle('alat-aktif',i===indeks);k.classList.remove('lipat');});
+ panel.classList.remove('mode-menu');panel.classList.add('mode-alat');
+ var nama=panel.querySelector('.bar-kembali b');
+ if(nama&&kartu[indeks])nama.textContent=judulKartu(kartu[indeks]);
+ window.scrollTo(0,0);
+};
+window.kembaliMenu=function(panelId){
+ var panel=document.getElementById(panelId);if(!panel)return;
+ panel.classList.remove('mode-alat');panel.classList.add('mode-menu');
+ window.scrollTo(0,0);
+};
+document.querySelectorAll('.tab-panel').forEach(function(panel){
+ var kartu=Array.prototype.slice.call(panel.querySelectorAll(':scope > section.card'));
+ if(!kartu.length)return;
+ var bar=document.createElement('div');bar.className='bar-kembali';
+ bar.innerHTML='<button type="button" class="alt">← Semua alat</button><b></b>';
+ bar.querySelector('button').onclick=function(){window.kembaliMenu(panel.id);};
+ var menu=document.createElement('div');menu.className='menu-alat';
+ var urut=kartu.map(function(k,i){return{i:i,j:judulKartu(k)};})
+   .sort(function(a,b){return skor(a.j)-skor(b.j)||a.i-b.i;});
+ urut.forEach(function(u){
+  var btn=document.createElement('button');btn.type='button';
+  btn.innerHTML='';
+  btn.appendChild(document.createTextNode(u.j));
+  var sub=document.createElement('span');sub.className='menu-sub';sub.textContent=subJudul(u.j);
+  btn.appendChild(sub);
+  btn.onclick=function(){window.bukaAlat(panel.id,u.i);};
+  menu.appendChild(btn);
+ });
+ var judul=panel.querySelector('.tab-judul');
+ if(judul){judul.after(menu);menu.after(bar);}
+ else{panel.prepend(bar);panel.prepend(menu);}
+ panel.classList.add('mode-menu');
+});
+/* Tab Hitung langsung membuka alat paling sering dipakai. */
+window.bukaAlat('tab-hitung',0);
+/* Tombol bayar di header membuka alat Bayar di tab Belajar. */
+var bayarAsli=window.bukaPembayaran;
+window.bukaPembayaran=function(){
+ if(window.bukaTab)bukaTab('belajar');
+ var panel=document.getElementById('tab-belajar');
+ var kartu=panel?panel.querySelectorAll(':scope > section.card'):[];
+ for(var i=0;i<kartu.length;i++){
+  if(kartu[i].id==='kartu-bayar'){window.bukaAlat('tab-belajar',i);return;}
+ }
+ if(bayarAsli)bayarAsli();
+};
+/* Hitung Persen */
+function angkaP(id){var el=document.getElementById(id);if(!el)return 0;
+ var t=String(el.value||'').replace(/\./g,'').replace(',','.');var n=Number(t);return isNaN(n)?0:n;}
+function rpP(n){var v=Math.round(n);return (v<0?'-Rp':'Rp')+Math.abs(v).toLocaleString('id-ID');}
+window.hitungPersen=function(){
+ var w=document.getElementById('hasilPersen');if(!w)return;
+ var awal=angkaP('persen-awal'),persen=angkaP('persen-nilai'),akhir=angkaP('persen-akhir');
+ ['persen-awal','persen-akhir'].forEach(function(id){
+  var el=document.getElementById(id);var v=angkaP(id);
+  if(el&&document.activeElement!==el)el.value=v?Math.round(v).toLocaleString('id-ID'):'';
+ });
+ if(awal<=0){w.innerHTML='<p class="muted">Isi angka awal dulu, contoh harga jual Rp100.000.</p>';return;}
+ var html='<div class="stats">';
+ if(persen!==0){
+  var potong=awal*persen/100;
+  html+='<div class="stat"><b>'+rpP(potong)+'</b>'+persen.toLocaleString('id-ID')+'% dari '+rpP(awal)+'</div>';
+  html+='<div class="stat"><b>'+rpP(awal-potong)+'</b>Sesudah dikurangi '+persen.toLocaleString('id-ID')+'%</div>';
+  html+='<div class="stat"><b>'+rpP(awal+potong)+'</b>Sesudah ditambah '+persen.toLocaleString('id-ID')+'%</div>';
+ }
+ if(akhir>0){
+  var beda=akhir-awal,naik=beda/awal*100;
+  html+='<div class="stat kuning"><b>'+(naik>=0?'+':'')+(Math.round(naik*10)/10).toLocaleString('id-ID')+'%</b>'+(beda>=0?'Naik ':'Turun ')+rpP(Math.abs(beda))+' dari '+rpP(awal)+' ke '+rpP(akhir)+'</div>';
+ }
+ html+='</div>';
+ if(persen===0&&akhir<=0)html='<p class="muted">Isi persennya, atau isi angka akhir untuk tahu persen naik/turunnya.</p>';
+ w.innerHTML=html;
+};
+})();
+</script>
+
+<script>
+/* Kartu Akun suntikan diringkas: status tetap terlihat, formulir
+   login dibuka hanya bila diketuk, supaya layar pertama langsung alat. */
+(function(){
+ function ringkas(){
+  document.querySelectorAll('main section.card').forEach(function(k){
+   if(k.dataset.ringkas)return;
+   var h=k.querySelector('h2');
+   if(!h||h.textContent.indexOf('Akun & sinkron')<0)return;
+   k.dataset.ringkas='1';
+   var isi=document.createElement('div');isi.style.display='none';
+   Array.prototype.slice.call(k.children).forEach(function(el){
+    if(el!==h)isi.appendChild(el);
+   });
+   var status=isi.querySelector('p');
+   var baris=document.createElement('p');baris.className='muted';
+   baris.textContent=status?status.textContent:'Ketuk untuk masuk atau daftar trial 1 hari.';
+   var tombol=document.createElement('button');tombol.type='button';tombol.className='alt';
+   tombol.textContent='Masuk / daftar trial 1 hari ▾';
+   tombol.onclick=function(){
+    var buka=isi.style.display==='none';
+    isi.style.display=buka?'':'none';
+    tombol.textContent=buka?'Tutup formulir akun ▴':'Masuk / daftar trial 1 hari ▾';
+   };
+   k.appendChild(baris);k.appendChild(tombol);k.appendChild(isi);
+  });
+ }
+ ringkas();
+ new MutationObserver(ringkas).observe(document.body,{childList:true,subtree:true});
+})();
 </script>
 </body></html>
