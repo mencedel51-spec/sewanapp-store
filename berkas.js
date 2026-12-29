@@ -8,7 +8,7 @@
   /* SATU-SATUNYA tempat menaikkan versi katalog/APK.
      Parent: ubah angka ini saja (mis. '1.0.19'), lalu katalog, tautan APK,
      dan teks bagikan ikut berubah. Nama rilis GitHub mengikuti pola v<versi>-apk. */
-  window.SEWAN_VERSI_APK = '1.0.32';
+  window.SEWAN_VERSI_APK = '1.0.33';
   window.SEWAN_SITUS = 'https://sewanapp-store.pages.dev/';
   window.sewanUrlApk = function (slug) {
     if (slug === 'hitung-bep') {

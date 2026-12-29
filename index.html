@@ -160,7 +160,7 @@ p,h1,h2,h3,b,span,label{overflow-wrap:anywhere}
 const KEY='sewanapp-store-v3';
 /* Versi katalog/APK satu sumber di berkas.js (SEWAN_VERSI_APK).
    Parent menaikkan versi cukup di sana; kartu, detail, dan tautan APK ikut. */
-const VERSI_APK=(window.SEWAN_VERSI_APK||'1.0.32');
+const VERSI_APK=(window.SEWAN_VERSI_APK||'1.0.33');
 function slugProduk(p){return p&&p.url?p.url.split('/').pop().replace('.html',''):''}
 function urlApk(p){const slug=slugProduk(p);if(slug==='hitung-bep')return '/unduh/konsultan-seller';return window.sewanUrlApk?sewanUrlApk(slug):'https://github.com/mencedel51-spec/sewanapp-store/releases/download/v'+VERSI_APK+'-apk/'+slug+'.apk'}
 function urlTutorial(p){return 'tutorial.html'+(p&&slugProduk(p)?'#'+slugProduk(p):'')}
@@ -181,7 +181,7 @@ const seed={
   "cat": "Administrasi",
   "status": "Siap pakai",
   "platform": "Web + APK Android",
-  "version": "1.0.32",
+  "version": "1.0.33",
   "price": 29000,
   "desc": "Absen masuk dan pulang karyawan, status hadir, terlambat, izin, dan sakit.",
   "features": [
@@ -199,7 +199,7 @@ const seed={
   "cat": "Pendidikan",
   "status": "Siap pakai",
   "platform": "Web + APK Android",
-  "version": "1.0.32",
+  "version": "1.0.33",
   "price": 29000,
   "desc": "Absensi murid per kelas: hadir, izin, sakit, dan alpa.",
   "features": [
@@ -217,7 +217,7 @@ const seed={
   "cat": "Bisnis dan keuangan",
   "status": "Siap pakai",
   "platform": "Web + APK Android",
-  "version": "1.0.32",
+  "version": "1.0.33",
   "price": 29000,
   "desc": "Produk dan harga, pesanan WhatsApp, stok, omzet, dan laba UMKM dalam satu aplikasi.",
   "features": [
@@ -236,7 +236,7 @@ const seed={
   "cat": "Bisnis dan keuangan",
   "status": "Siap pakai",
   "platform": "Web + APK Android",
-  "version": "1.0.32",
+  "version": "1.0.33",
   "price": 29000,
   "desc": "Kasir sederhana plus catatan utang pelanggan, tanpa ribet.",
   "features": [
@@ -255,7 +255,7 @@ const seed={
   "cat": "Utilitas Android",
   "status": "Siap pakai",
   "platform": "Web + APK Android",
-  "version": "1.0.32",
+  "version": "1.0.33",
   "price": 29000,
   "desc": "Daftar titik CCTV kampung dan status kameranya.",
   "features": [
@@ -272,7 +272,7 @@ const seed={
   "cat": "Administrasi",
   "status": "Siap pakai",
   "platform": "Web + APK Android",
-  "version": "1.0.32",
+  "version": "1.0.33",
   "price": 29000,
   "desc": "Iuran warga per jenis dengan cicilan, tunggakan, QRIS RT/RW, kas, dan laporan otomatis.",
   "features": [
@@ -291,7 +291,7 @@ const seed={
   "cat": "Administrasi",
   "status": "Siap pakai",
   "platform": "Web + APK Android",
-  "version": "1.0.32",
+  "version": "1.0.33",
   "price": 29000,
   "desc": "Posyandu lengkap: nama anak diketuk ke riwayatnya, grafik pertumbuhan, imunisasi, vitamin, ibu hamil, laporan otomatis.",
   "features": [
@@ -310,7 +310,7 @@ const seed={
   "cat": "Administrasi",
   "status": "Siap pakai",
   "platform": "Web + APK Android",
-  "version": "1.0.32",
+  "version": "1.0.33",
   "price": 29000,
   "desc": "Arisan lengkap untuk bendahara: kelompok, undian pemenang, tunggakan, kas, dan laporan otomatis.",
   "features": [
@@ -328,7 +328,7 @@ const seed={
   "cat": "Bisnis dan keuangan",
   "status": "Siap pakai",
   "platform": "Web + APK Android",
-  "version": "1.0.32",
+  "version": "1.0.33",
   "price": 29000,
   "desc": "Laundry lengkap: nomor nota otomatis, status cucian, kilat, antar-jemput, foto cucian, printer nota, laporan otomatis.",
   "features": [
@@ -347,7 +347,7 @@ const seed={
   "cat": "Bisnis dan keuangan",
   "status": "Siap pakai",
   "platform": "Web + APK Android",
-  "version": "1.0.32",
+  "version": "1.0.33",
   "price": 29000,
   "desc": "Kelola stok gudang: barcode, opname, rak, nilai stok, kedaluwarsa, dan kulakan agar barang tidak kehabisan atau selisih.",
   "features": [
@@ -367,7 +367,7 @@ const seed={
   "cat": "Bisnis dan keuangan",
   "status": "Siap pakai",
   "platform": "Web + APK Android",
-  "version": "1.0.32",
+  "version": "1.0.33",
   "price": 29000,
   "desc": "Menu, pesanan antrean, status masak, pembayaran, dan laporan otomatis warung makan.",
   "features": [
@@ -385,7 +385,7 @@ const seed={
   "cat": "Bisnis dan keuangan",
   "status": "Siap pakai",
   "platform": "Web + APK Android",
-  "version": "1.0.32",
+  "version": "1.0.33",
   "price": 29000,
   "desc": "Stok sembako lengkap: barcode, satuan dus-renteng-sachet, harga modal/ecer/grosir, laba otomatis, opname, kedaluwarsa, kulakan WA agen, dan laporan otomatis.",
   "features": [
@@ -407,7 +407,7 @@ const seed={
   "cat": "Administrasi",
   "status": "Siap pakai",
   "platform": "Web + APK Android",
-  "version": "1.0.32",
+  "version": "1.0.33",
   "price": 29000,
   "desc": "Pengumuman warga dan kegiatan kampung: kategori, foto, penanda hari ini, bagikan WhatsApp, arsip, dan laporan otomatis.",
   "features": [
@@ -428,7 +428,7 @@ const seed={
   "cat": "Bisnis dan keuangan",
   "status": "Siap pakai",
   "platform": "Web + APK Android",
-  "version": "1.0.32",
+  "version": "1.0.33",
   "price": 19000,
   "desc": "Untuk seller Shopee/TikTok: orderan ramai tapi sudah untung belum? Hitung titik impas setelah HPP, potongan platform, iklan, refund, flash sale, dan komisi afiliasi.",
   "features": [
