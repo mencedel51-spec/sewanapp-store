@@ -86,7 +86,6 @@ p,h1,h2,h3,b,span,label{overflow-wrap:anywhere}
 <p class="muted">Panduan bahasa sederhana langkah demi langkah untuk tiap aplikasi: daftar, trial 7 hari, aktivasi, hapus data contoh, laporan, WhatsApp, dan cetak. Tautan ini bisa dibagikan ke siapa pun.</p>
 <div class="row">
 <a href="tutorial.html"><button class="primary" type="button">Buka tutorial</button></a>
-<button class="secondary" type="button" onclick="salinTautanTutorial()">Salin tautan tutorial</button>
 <button class="secondary" type="button" onclick="bagikanTutorialWa()">Bagikan tutorial ke WhatsApp</button>
 </div>
 </div>
@@ -116,7 +115,7 @@ p,h1,h2,h3,b,span,label{overflow-wrap:anywhere}
 <p><b>Bagaimana cara membayar?</b><br>Pembayaran diverifikasi manual oleh pemilik lewat WhatsApp. Tidak ada pembayaran otomatis di halaman ini.</p>
 <p><b>Lupa kata sandi atau email sudah terdaftar?</b><br>Buka salah satu aplikasi, isi emailmu di kartu Akun &amp; sinkron antar HP, lalu ketuk Lupa kata sandi?. Tautan reset dikirim ke emailmu; ketuk tautan itu lalu buat kata sandi baru. Jangan bagikan tautan reset ke siapa pun.</p>
 <p><b>Kapan aplikasi bisa dipakai?</b><br>Langsung, ketuk tombol Coba trial 7 hari pada aplikasi pilihanmu lalu daftar dengan email di dalam aplikasi.</p>
-<p><b>Di mana tutorial cara pakainya?</b><br>Buka <a href="tutorial.html">halaman tutorial</a>. Ada panduan langkah demi langkah untuk 14 aplikasi, dan tautannya bisa disalin atau dibagikan ke WhatsApp. Di dalam tiap aplikasi juga ada tombol Tutorial / Bantuan.</p>
+<p><b>Di mana tutorial cara pakainya?</b><br>Buka <a href="tutorial.html">halaman tutorial</a>. Ada panduan langkah demi langkah untuk 14 aplikasi, dan tautannya bisa dibagikan ke WhatsApp. Di dalam tiap aplikasi juga ada tombol Tutorial / Bantuan.</p>
 <p><b>Apa yang terjadi setelah trial habis (hari ke-8, khusus Konsultan Seller hari ke-2)?</b><br>Aplikasi menjadi mode lihat saja: data tetap bisa dilihat, diunduh CSV, dicetak, dan dibagikan ke WhatsApp, tetapi menambah/mengubah/menghapus data menunggu aktivasi Rp29.000 per bulan. Data tidak dihapus.</p>
 <p><b>Bisa pesan aplikasi/website sendiri?</b><br>Bisa. Ada jasa pembuatan APK Android, website, dan landing page. Ketuk tombol Jasa pembuatan di atas, lalu tanya lewat WhatsApp.</p>
 <p><b>Apakah semua aplikasi sudah jadi?</b><br>Ya, semua aplikasi di katalog ini siap pakai, bisa dicoba trial 7 hari lewat web, dan tersedia versi APK Android lewat tombol Unduh APK di tiap kartu.</p>
@@ -165,10 +164,7 @@ const VERSI_APK=(window.SEWAN_VERSI_APK||'1.0.32');
 function slugProduk(p){return p&&p.url?p.url.split('/').pop().replace('.html',''):''}
 function urlApk(p){const slug=slugProduk(p);if(slug==='hitung-bep')return '/unduh/konsultan-seller';return window.sewanUrlApk?sewanUrlApk(slug):'https://github.com/mencedel51-spec/sewanapp-store/releases/download/v'+VERSI_APK+'-apk/'+slug+'.apk'}
 function urlTutorial(p){return 'tutorial.html'+(p&&slugProduk(p)?'#'+slugProduk(p):'')}
-function tautanTutorialPenuh(slug){return window.sewanUrlTutorial?sewanUrlTutorial(slug||''):('https://mencedel51-spec.github.io/sewanapp-store/tutorial.html'+(slug?'#'+slug:''))}
-function salinTautanTutorial(){const t=tautanTutorialPenuh('');
- if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(()=>sewanAlert('Tautan tutorial sudah disalin:\n\n'+t),()=>sewanAlert('Salin tautan tutorial ini:\n\n'+t));
- else sewanAlert('Salin tautan tutorial ini:\n\n'+t);}
+function tautanTutorialPenuh(slug){return window.sewanUrlTutorial?sewanUrlTutorial(slug||''):('https://sewanapp-store.pages.dev/tutorial.html'+(slug?'#'+slug:''))}
 function bagikanTutorialWa(){const teks='Tutorial cara pakai 14 aplikasi SewanApp Store (trial 7 hari, lanjut Rp29.000/bulan):\n'+tautanTutorialPenuh('');
  if(window.sewanBukaWa)sewanBukaWa('',teks);else window.open('https://api.whatsapp.com/send?text='+encodeURIComponent(teks),'_blank');}
 function jasaWa(jenis){let n=String(db.config.wa||'').replace(/\D/g,'');if(n.startsWith('0'))n='62'+n.slice(1);
