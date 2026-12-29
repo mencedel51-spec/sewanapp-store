@@ -163,7 +163,7 @@ const KEY='sewanapp-store-v3';
    Parent menaikkan versi cukup di sana; kartu, detail, dan tautan APK ikut. */
 const VERSI_APK=(window.SEWAN_VERSI_APK||'1.0.32');
 function slugProduk(p){return p&&p.url?p.url.split('/').pop().replace('.html',''):''}
-function urlApk(p){const slug=slugProduk(p);if(slug==='hitung-bep')return 'https://sewanapp-store.netlify.app/unduh/konsultan-seller.apk';return window.sewanUrlApk?sewanUrlApk(slug):'https://github.com/mencedel51-spec/sewanapp-store/releases/download/v'+VERSI_APK+'-apk/'+slug+'.apk'}
+function urlApk(p){const slug=slugProduk(p);if(slug==='hitung-bep')return '/unduh/konsultan-seller';return window.sewanUrlApk?sewanUrlApk(slug):'https://github.com/mencedel51-spec/sewanapp-store/releases/download/v'+VERSI_APK+'-apk/'+slug+'.apk'}
 function urlTutorial(p){return 'tutorial.html'+(p&&slugProduk(p)?'#'+slugProduk(p):'')}
 function tautanTutorialPenuh(slug){return window.sewanUrlTutorial?sewanUrlTutorial(slug||''):('https://mencedel51-spec.github.io/sewanapp-store/tutorial.html'+(slug?'#'+slug:''))}
 function salinTautanTutorial(){const t=tautanTutorialPenuh('');
