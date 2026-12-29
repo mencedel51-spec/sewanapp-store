@@ -153,6 +153,13 @@ details.rincian summary{font-weight:800;cursor:pointer;min-height:32px;color:var
 .qr-bayar{display:block;width:min(320px,86vw);height:auto;margin:12px auto;border:1px solid var(--line);border-radius:16px;background:#fff;padding:10px;box-sizing:border-box}
 .qr-nominal{text-align:center;font-size:26px;font-weight:900;margin:6px 0}
 .qr-penerima{text-align:center;font-weight:800}
+/* Tombol pilih laporan besar & jelas (30 Des 2026): jangan tampilkan
+   tombol "Pilih File" bawaan browser yang membingungkan awam. */
+.tombol-pilih-besar{display:block;width:100%;margin:10px 0 6px;padding:18px 14px;font-size:19px;border-radius:14px;background:var(--kuning);color:#231600}
+.tombol-pilih-kecil{display:block;width:100%;margin:0 0 8px;padding:12px 14px;font-size:15px;border-radius:12px;background:var(--card);color:var(--biru);border:1px solid var(--biru)}
+.nama-file-terpilih{display:none;background:var(--softhijau);border:1px solid var(--hijau);border-radius:12px;padding:10px 12px;margin:8px 0;font-weight:800;overflow-wrap:anywhere}
+.nama-file-terpilih.tampil{display:block}
+.pilihan-afiliasi button{display:block;width:100%;margin:8px 0 0;padding:14px;font-size:16px;border-radius:12px;text-align:left}
 @media print{nav.tab-bawah{display:none!important}.tab-panel{display:block!important}.card.lipat>*{display:block!important}main{padding-bottom:0}}
 </style><script src="../dialog.js?v=20261226c"></script><script src="../berkas.js?v=20261226c"></script></head><body>
 <header>
@@ -202,7 +209,7 @@ details.rincian summary{font-weight:800;cursor:pointer;min-height:32px;color:var
 <p class="muted">Tidak tahu angkanya? <button type="button" class="alt" onclick="isiContohSeller();wizardContoh()">Lihat contoh seller dulu</button> Trial gratis, tidak perlu login atau bayar dulu untuk mencoba.</p>
 </section>
 <section class="card"><h2>Atau isi rinciannya sendiri</h2>
-<p class="muted">Untuk seller Shopee/TikTok. Orderan ramai belum tentu untung, karena ada potongan Shopee/TikTok, iklan, dan barang batal. Isi angkanya, aplikasi yang menghitung. Tidak tahu angkanya? Ketuk contoh dulu.</p>
+<p class="muted">Orderan ramai belum tentu untung. Isi angkanya, aplikasi yang menghitung. Belum tahu angkanya? Ketuk contoh dulu.</p>
 <div class="row">
 <button type="button" class="kuning" onclick="isiContohSeller()">🛒 Contoh: Seller Marketplace</button>
 <button type="button" class="alt" onclick="kosongkanForm()">Kosongkan isian</button>
@@ -216,7 +223,7 @@ details.rincian summary{font-weight:800;cursor:pointer;min-height:32px;color:var
 <input id="f-harga" type="text" min="0" inputmode="numeric" class="angka-ribuan" placeholder="Contoh: 100.000" oninput="formatRibuan(this);hitung()">
 
 <div class="langkah"><span class="nomor">2</span><div><h3>Biaya tiap barang terjual berapa?</h3>
-<p>Semua biaya yang keluar tiap 1 barang laku: modal barang, kemasan, potongan Shopee/TikTok, iklan, dan ongkir yang kamu tanggung. Isi rinciannya di bawah, totalnya terhitung sendiri.</p></div></div>
+<p>Semua biaya tiap 1 barang laku: modal, kemasan, potongan, iklan, ongkir. Isi rinciannya, totalnya terhitung sendiri.</p></div></div>
 <details class="rincian" id="rincianVariabel"><summary>Rincian biaya tiap barang (ketuk untuk buka/tutup)</summary>
 <div class="row">
 <div><label>Modal barangnya (HPP) (Rp)</label><input id="f-var-bahan" type="text" min="0" inputmode="numeric" class="angka-ribuan" placeholder="0" oninput="formatRibuan(this);hitung()"></div>
@@ -287,7 +294,7 @@ details.rincian summary{font-weight:800;cursor:pointer;min-height:32px;color:var
 <div class="tab-panel" id="tab-produk" role="tabpanel">
 <div class="tab-judul">Produk & harga — banyak produk, HPP, potongan, harga aman</div>
 <section class="card"><h2 class="bisa-lipat" onclick="lipatKartu(this)" title="Ketuk untuk buka/tutup">Jual banyak macam barang?</h2>
-<p class="muted"><b>Buat apa:</b> kalau tokomu jual banyak macam barang, ini menghitung titik impas gabungannya. Usaha jual banyak produk? Isi tiap produk dengan <b>porsi/bauran penjualan</b> (persen dari total unit terjual). Biaya tetap memakai total biaya tetap per bulan dari isian utama di atas. Porsi tidak harus pas 100% — bila tidak, aplikasi menormalisasikannya dan menuliskannya jelas.</p>
+<p class="muted"><b>Buat apa:</b> jual banyak macam barang? Isi tiap produk dan porsi jualannya, contoh produk utama 60%, lainnya 40%. Titik impas gabungannya langsung keluar.</p>
 <div id="daftarProduk"></div>
 <div class="row">
 <button type="button" onclick="tambahProduk()">+ Tambah produk</button>
@@ -297,7 +304,7 @@ details.rincian summary{font-weight:800;cursor:pointer;min-height:32px;color:var
 </section>
 
 <section class="card lipat"><h2 class="bisa-lipat" onclick="lipatKartu(this)" title="Ketuk untuk buka/tutup">🧮 Hitung modal 1 barang (HPP)</h2>
-<p class="muted"><b>Buat apa:</b> menghitung modal 1 barang dengan benar, termasuk barang rusak. Modal per unit jangan asal tebak. Isi rinciannya, termasuk susut/rusak produksi.</p>
+<p class="muted"><b>Buat apa:</b> hitung modal 1 barang yang benar, termasuk barang rusak. Isi bahan, kemasan, tenaga, dan susutnya.</p>
 <div class="row">
 <div><label>Bahan baku per unit (Rp)</label><input id="hpp-bahan" type="text" min="0" inputmode="numeric" class="angka-ribuan" placeholder="0" oninput="formatRibuan(this);fiturBerubah()"></div>
 <div><label>Kemasan per unit (Rp)</label><input id="hpp-kemasan" type="text" min="0" inputmode="numeric" class="angka-ribuan" placeholder="0" oninput="formatRibuan(this);fiturBerubah()"></div>
@@ -313,7 +320,7 @@ details.rincian summary{font-weight:800;cursor:pointer;min-height:32px;color:var
 </section>
 
 <section class="card lipat"><h2 class="bisa-lipat" onclick="lipatKartu(this)" title="Ketuk untuk buka/tutup">🏪 Potongan Shopee/TikTok (%)</h2>
-<p class="muted"><b>Buat apa:</b> mengubah potongan Shopee/TikTok dari persen jadi rupiah per barang. Isi persen potongan <b>sesuai laporan tokomu</b> — ini bukan tarif resmi, tiap toko/kategori/program bisa beda. Dihitung dari harga jual di isian utama.</p>
+<p class="muted"><b>Buat apa:</b> ubah potongan Shopee/TikTok dari persen jadi rupiah. Isi persen sesuai laporan tokomu, bukan tarif resmi.</p>
 <div class="row">
 <div><label>Komisi platform (%)</label><input id="plat-komisi" type="number" min="0" inputmode="decimal" placeholder="0" oninput="fiturBerubah()"></div>
 <div><label>Biaya layanan (%)</label><input id="plat-layanan" type="number" min="0" inputmode="decimal" placeholder="0" oninput="fiturBerubah()"></div>
@@ -329,14 +336,14 @@ details.rincian summary{font-weight:800;cursor:pointer;min-height:32px;color:var
 </section>
 
 <section class="card"><h2 class="bisa-lipat" onclick="lipatKartu(this)" title="Ketuk untuk buka/tutup">🤝 Komisi afiliasi</h2>
-<p class="muted"><b>Buat apa:</b> tahu berapa titik impas naik kalau kamu membayar komisi ke afiliasi (orang yang mempromosikan barangmu). Isi persennya, komisi ini langsung masuk biaya tiap barang dan hitungan BEP utama. Isi sesuai pengaturan tokomu, bukan tarif resmi. Jangan isi afiliasi dua kali: kalau sudah termasuk di kartu Potongan Shopee/TikTok di atas, kosongkan di sini.</p>
+<p class="muted"><b>Buat apa:</b> tahu titik impas naik berapa kalau kamu bayar komisi afiliasi. Isi persennya, contoh 5%.</p>
 <label>Komisi afiliasi (% dari harga jual)</label>
 <input id="afiliasi-persen" type="number" min="0" max="99" inputmode="decimal" placeholder="Contoh: 5" oninput="hitung()">
 <div id="hasilAfiliasi"><p class="muted">Isi persen komisi afiliasi untuk melihat potongan per barang dan BEP sebelum/sesudah afiliasi.</p></div>
 </section>
 
 <section class="card"><h2 class="bisa-lipat" onclick="lipatKartu(this)" title="Ketuk untuk buka/tutup">Harga jual paling rendah yang aman</h2>
-<p class="muted"><b>Buat apa:</b> tahu harga paling murah yang masih aman, biar tidak perang harga sampai rugi. Tentukan harga jual terendah yang masih menutup biaya dan memberi laba. Isi laba per unit (Rp) <b>atau</b> margin laba (% dari harga jual); bila dua-duanya diisi, aplikasi memakai harga yang lebih tinggi.</p>
+<p class="muted"><b>Buat apa:</b> tahu harga paling murah yang masih aman. Isi mau untung berapa per barang, contoh Rp5.000.</p>
 <div class="row">
 <div><label>Biaya tiap barang terjual (Rp)</label><input id="hm-var" type="text" min="0" inputmode="numeric" class="angka-ribuan" placeholder="Contoh: 75.000" oninput="formatRibuan(this);fiturBerubah()"></div>
 <div><label>Biaya tetap per bulan (Rp)</label><input id="hm-tetap" type="text" min="0" inputmode="numeric" class="angka-ribuan" placeholder="Contoh: 100.00000" oninput="formatRibuan(this);fiturBerubah()"></div>
@@ -355,7 +362,7 @@ details.rincian summary{font-weight:800;cursor:pointer;min-height:32px;color:var
 <div class="tab-panel" id="tab-strategi" role="tabpanel">
 <div class="tab-judul">Strategi — target laba, simulasi, iklan, refund, target harian</div>
 <section class="card"><h2 class="bisa-lipat" onclick="lipatKartu(this)" title="Ketuk untuk buka/tutup">Mau untung berapa? &amp; jarak aman dari rugi</h2>
-<p class="muted"><b>Buat apa:</b> tahu harus jual berapa untuk untung sesuai target, dan seberapa jauh kamu dari rugi. Titik impas itu belum untung. Di sini hitung penjualan untuk <b>untung sebesar targetmu</b>, dan seberapa jauh penjualan sekarang dari titik rugi.</p>
+<p class="muted"><b>Buat apa:</b> tahu harus jual berapa untuk untung sesuai target. Contoh target untung Rp5.000.000 sebulan.</p>
 <label>Mau untung berapa sebulan? (Rp)</label>
 <input id="f-target-laba" type="text" min="0" inputmode="numeric" class="angka-ribuan" placeholder="Contoh: 5.000000" oninput="formatRibuan(this);hitung()">
 <div id="hasilTarget"><p class="muted">Isi target laba untuk melihat unit dan omzet yang harus dicapai.</p></div>
@@ -364,7 +371,7 @@ details.rincian summary{font-weight:800;cursor:pointer;min-height:32px;color:var
 </section>
 
 <section class="card"><h2 class="bisa-lipat" onclick="lipatKartu(this)" title="Ketuk untuk buka/tutup">⚡ Harga flash sale aman tidak?</h2>
-<p class="muted"><b>Buat apa:</b> sebelum ikut flash sale, cek dulu harga diskonnya masih untung atau malah rugi tiap barang. Isi diskon persen <b>atau</b> harga flash sale-nya; bila dua-duanya diisi, harga flash sale yang dipakai.</p>
+<p class="muted"><b>Buat apa:</b> sebelum ikut flash sale, cek harga diskonnya masih untung atau rugi. Isi diskonnya, contoh 10%.</p>
 <div class="row">
 <div><label>Diskon flash sale (%)</label><input id="flash-diskon" type="number" min="0" max="99" inputmode="decimal" placeholder="Contoh: 10" oninput="fiturBerubah()"></div>
 <div><label>Atau harga flash sale (Rp)</label><input id="flash-harga" type="text" min="0" inputmode="numeric" class="angka-ribuan" placeholder="Contoh: 90.000" oninput="formatRibuan(this);fiturBerubah()"></div>
@@ -373,7 +380,7 @@ details.rincian summary{font-weight:800;cursor:pointer;min-height:32px;color:var
 </section>
 
 <section class="card"><h2 class="bisa-lipat" onclick="lipatKartu(this)" title="Ketuk untuk buka/tutup">💰 Modal balik kapan?</h2>
-<p class="muted"><b>Buat apa:</b> tahu berapa bulan modal awalmu kembali dari keuntungan toko. Untung per bulan memakai keuntungan dari hitungan utama; isi sendiri bila mau memakai angka lain.</p>
+<p class="muted"><b>Buat apa:</b> tahu modal awalmu balik berapa bulan. Contoh modal Rp25.000.000, untung Rp2.500.000 sebulan = balik 10 bulan.</p>
 <div class="row">
 <div><label>Modal awal (Rp)</label><input id="modal-awal" type="text" min="0" inputmode="numeric" class="angka-ribuan" placeholder="Contoh: 25.000.000" oninput="formatRibuan(this);fiturBerubah()"></div>
 <div><label>Untung per bulan (Rp) — kosongkan bila dari hitungan utama</label><input id="modal-untung" type="text" min="0" inputmode="numeric" class="angka-ribuan" placeholder="Kosong = dari hitungan utama" oninput="formatRibuan(this);fiturBerubah()"></div>
@@ -382,7 +389,7 @@ details.rincian summary{font-weight:800;cursor:pointer;min-height:32px;color:var
 </section>
 
 <section class="card"><h2 class="bisa-lipat" onclick="lipatKartu(this)" title="Ketuk untuk buka/tutup">📦 Stok harus berapa?</h2>
-<p class="muted"><b>Buat apa:</b> tahu stok minimum biar tidak kehabisan saat orderan ramai, dan berapa modal yang tertanam di stok itu. Modal per barang memakai modal barang (HPP) di isian utama; isi sendiri bila beda.</p>
+<p class="muted"><b>Buat apa:</b> tahu stok minimum biar tidak kehabisan, dan modal yang tertanam di stok itu.</p>
 <div class="row">
 <div><label>Target terjual per bulan (barang)</label><input id="stok-target" type="number" min="0" inputmode="numeric" placeholder="Contoh: 500" oninput="fiturBerubah()"></div>
 <div><label>Stok cadangan berapa hari?</label><input id="stok-cadangan" type="number" min="0" max="90" inputmode="numeric" placeholder="Contoh: 7" oninput="fiturBerubah()"></div>
@@ -395,7 +402,7 @@ details.rincian summary{font-weight:800;cursor:pointer;min-height:32px;color:var
 </section>
 
 <section class="card lipat"><h2 class="bisa-lipat" onclick="lipatKartu(this)" title="Ketuk untuk buka/tutup">Coba-coba: kalau harga/biaya berubah?</h2>
-<p class="muted"><b>Buat apa:</b> coba-coba dulu sebelum mengubah harga atau biaya beneran. Uji keputusan cepat: harga naik, HPP/potongan naik, orderan turun — BEP dan labanya jadi berapa? Isi persen perubahan (boleh negatif, contoh -20). Kosong = tidak berubah.</p>
+<p class="muted"><b>Buat apa:</b> coba-coba dulu sebelum ubah harga beneran. Contoh harga naik 10%, untungnya jadi berapa?</p>
 <div class="row">
 <div><label>Harga jual berubah (%)</label><input id="sim-harga" type="number" inputmode="decimal" placeholder="0" oninput="fiturBerubah()"></div>
 <div><label>Biaya tiap barang berubah (%)</label><input id="sim-var" type="number" inputmode="decimal" placeholder="0" oninput="fiturBerubah()"></div>
@@ -409,7 +416,7 @@ details.rincian summary{font-weight:800;cursor:pointer;min-height:32px;color:var
 </section>
 
 <section class="card lipat"><h2 class="bisa-lipat" onclick="lipatKartu(this)" title="Ketuk untuk buka/tutup">📣 Iklanmu balik modal tidak?</h2>
-<p class="muted"><b>Buat apa:</b> tahu iklanmu menguntungkan atau malah membakar uang. Iklan harus menghasilkan penjualan tambahan yang marginnya menutup budget iklan. Margin per unit memakai Contribution Margin dari isian utama.</p>
+<p class="muted"><b>Buat apa:</b> tahu iklanmu untung atau membakar uang. Contoh iklan Rp100.000 harus menghasilkan penjualan berapa biar balik modal?</p>
 <div class="row">
 <div><label>Biaya iklan per hari (Rp)</label><input id="iklan-harian" type="text" min="0" inputmode="numeric" class="angka-ribuan" placeholder="0" oninput="formatRibuan(this);fiturBerubah()"></div>
 <div><label>atau biaya iklan per bulan (Rp)</label><input id="iklan-bulanan" type="text" min="0" inputmode="numeric" class="angka-ribuan" placeholder="0" oninput="formatRibuan(this);fiturBerubah()"></div>
@@ -420,7 +427,7 @@ details.rincian summary{font-weight:800;cursor:pointer;min-height:32px;color:var
 </section>
 
 <section class="card"><h2 class="bisa-lipat" onclick="lipatKartu(this)" title="Ketuk untuk buka/tutup">🎯 Kalkulator ROAS, ROI &amp; Affiliate</h2>
-<p class="muted"><b>Buat apa:</b> hitung cepat iklan dan affiliate tanpa mengisi BEP utama. ROAS = omzet dari iklan ÷ biaya iklan. ROI = untung bersih iklan ÷ biaya iklan. Isi yang kamu tahu, hasil langsung muncul.</p>
+<p class="muted"><b>Buat apa:</b> hitung ROAS, ROI, dan komisi affiliate cepat. Isi yang kamu tahu, hasil langsung muncul.</p>
 <div class="row">
 <div><label>Harga jual 1 barang (Rp)</label><input id="roas-harga" type="text" inputmode="numeric" class="angka-ribuan" placeholder="Contoh: 69.000" oninput="formatRibuan(this);hitungRoasAff()"></div>
 <div><label>Untung bersih per penjualan sebelum iklan (Rp)</label><input id="roas-margin" type="text" inputmode="numeric" class="angka-ribuan" placeholder="Contoh: 25.000" oninput="formatRibuan(this);hitungRoasAff()"></div>
@@ -440,7 +447,7 @@ details.rincian summary{font-weight:800;cursor:pointer;min-height:32px;color:var
 <div id="hasilRoasAff"><p class="muted">Isi harga jual dan untung per penjualan untuk melihat ROAS impas, ROI iklan, biaya per penjualan maksimum, dan perkiraan penghasilan affiliate.</p></div>
 </section>
 <section class="card"><h2 class="bisa-lipat" onclick="lipatKartu(this)" title="Ketuk untuk buka/tutup">🤖 Hitung Iklan Otomatis</h2>
-<p class="muted"><b>Buat apa:</b> cukup isi 4 angka, aplikasi langsung memberi rekomendasi siap pasang di Shopee/TikTok: target ROAS, budget harian aman, dan perkiraan laba. Tidak perlu hitung sendiri.</p>
+<p class="muted"><b>Buat apa:</b> isi 4 angka saja, langsung keluar rekomendasi iklan siap pasang: target ROAS dan budget harian aman.</p>
 <div class="row">
 <div><label>Harga jual 1 barang (Rp)</label><input id="auto-harga" type="text" inputmode="numeric" class="angka-ribuan" placeholder="Contoh: 69.000" oninput="formatRibuan(this);hitungIklanOtomatis()"></div>
 <div><label>Modal / HPP 1 barang (Rp)</label><input id="auto-modal" type="text" inputmode="numeric" class="angka-ribuan" placeholder="Contoh: 35.000" oninput="formatRibuan(this);hitungIklanOtomatis()"></div>
@@ -454,7 +461,7 @@ details.rincian summary{font-weight:800;cursor:pointer;min-height:32px;color:var
 
 
 <section class="card"><h2 class="bisa-lipat" onclick="lipatKartu(this)" title="Ketuk untuk buka/tutup">🤝 Komisi Affiliate Sehat Berapa Persen?</h2>
-<p class="muted"><b>Buat apa:</b> tahu berapa persen komisi yang aman kamu berikan ke affiliate (orang yang mempromosikan barangmu) tanpa membuatmu rugi. Aturan sehatnya: sesudah membayar komisi, untungmu masih tersisa minimal 10% dari harga jual.</p>
+<p class="muted"><b>Buat apa:</b> tahu persen komisi affiliate yang aman. Sesudah bayar komisi, untungmu harus tersisa minimal 10% dari harga.</p>
 <div class="row">
 <div><label>Harga jual 1 barang (Rp)</label><input id="sehat-harga" type="text" inputmode="numeric" class="angka-ribuan" placeholder="Contoh: 69.000" onfocus="isiDariOtomatis()" oninput="formatRibuan(this);hitungKomisiSehat()"></div>
 <div><label>Modal / HPP 1 barang (Rp)</label><input id="sehat-modal" type="text" inputmode="numeric" class="angka-ribuan" placeholder="Contoh: 35.000" onfocus="isiDariOtomatis()" oninput="formatRibuan(this);hitungKomisiSehat()"></div>
@@ -474,7 +481,7 @@ details.rincian summary{font-weight:800;cursor:pointer;min-height:32px;color:var
 <div id="hasilPersen"><p class="muted">Isi angka awal dan persen, atau angka awal dan angka akhir.</p></div>
 </section>
 <section class="card"><h2 class="bisa-lipat" onclick="lipatKartu(this)" title="Ketuk untuk buka/tutup">↩ Barang batal/kembali &amp; target jualan harian</h2>
-<p class="muted"><b>Buat apa:</b> menghitung barang batal dan target jualan tiap hari biar bulan ini impas. Pesanan batal membuat unit yang harus masuk lebih banyak dari BEP bersih. Target harian membagi sisa unit ke sisa hari bulan ini.</p>
+<p class="muted"><b>Buat apa:</b> hitung barang batal dan target jualan tiap hari biar bulan ini impas.</p>
 <div class="row">
 <div><label>Pesanan batal / barang kembali (%)</label><input id="f-refund" type="number" min="0" max="99" inputmode="decimal" placeholder="Contoh: 5" oninput="fiturBerubah()"></div>
 <div><label>Sisa hari bulan ini</label><input id="f-sisa-hari" type="number" min="1" max="31" inputmode="numeric" oninput="fiturBerubah()"></div>
@@ -489,15 +496,18 @@ details.rincian summary{font-weight:800;cursor:pointer;min-height:32px;color:var
 <div class="tab-panel" id="tab-laporan" role="tabpanel">
 <div class="tab-judul">Laporan — impor, antarbulan, ekspor, tersimpan</div>
 <section class="card"><h2 class="bisa-lipat" onclick="lipatKartu(this)" title="Ketuk untuk buka/tutup">📥 Masukkan laporan Shopee/TikTok</h2>
-<p class="muted"><b>Buat apa:</b> tidak usah hitung manual, masukkan laporan dari Seller Center dan angkanya terisi sendiri. Unggah file laporan penghasilan <b>TikTok Shop / Shopee</b> (Excel .xlsx atau CSV) dari HP, <b>atau cukup screenshot/gambar laporan penghasilannya</b>. File dan gambar dibaca <b>di HP ini saja, tidak diunggah ke server mana pun</b>. Aplikasi mengenali subtotal penjualan, pengembalian dana, total biaya, komisi, afiliasi, ongkir, dan biaya layanan secara fleksibel.</p>
-<label>Pilih screenshot laporan, atau file Excel/CSV</label>
-<input id="impor-file" type="file" accept="image/*,.xlsx,.csv,.xls,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" onchange="imporSatuTombol(this)">
-<p class="muted">Satu tombol untuk semua: <b>screenshot/gambar</b> halaman ringkasan penghasilan di Seller Center, <b>atau file Excel/CSV</b> laporannya. Aplikasi mengenali sendiri jenisnya. Angka dari gambar dibaca otomatis di HP ini; <b>periksa dan betulkan dulu</b> hasil bacaannya sebelum dipakai, karena bacaan gambar bisa salah. Membaca gambar pertama kali butuh internet untuk mengambil alat bacanya.</p>
-<div id="hasilImpor"><p class="muted">Belum ada laporan diimpor. Unduh laporan penghasilan dari Seller Center atau screenshot halamannya, lalu pilih di sini.</p></div>
+<p class="muted"><b>Buat apa:</b> tidak usah hitung manual. Pilih screenshot laporan penghasilanmu, angkanya terisi sendiri.</p>
+<button type="button" class="tombol-pilih-besar" onclick="document.getElementById('impor-file').click()">📷 Pilih screenshot laporan</button>
+<button type="button" class="tombol-pilih-kecil" onclick="document.getElementById('impor-file-excel').click()">atau file Excel/CSV</button>
+<input id="impor-file" type="file" accept="image/*" style="display:none" onchange="imporSatuTombol(this)">
+<input id="impor-file-excel" type="file" accept=".xlsx,.csv,.xls,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" style="display:none" onchange="imporSatuTombol(this)">
+<div id="namaFileTerpilih" class="nama-file-terpilih" aria-live="polite"></div>
+<p class="muted">Ketuk tombol kuning, pilih screenshot laporan dari galeri. Angka terbaca otomatis, <b>periksa dulu sebelum dipakai</b> karena bacaan bisa salah. Pertama kali butuh internet.</p>
+<div id="hasilImpor"><p class="muted">Belum ada laporan. Screenshot halaman penghasilanmu, lalu pilih di sini.</p></div>
 </section>
 
 <section class="card"><h2 class="bisa-lipat" onclick="lipatKartu(this)" title="Ketuk untuk buka/tutup">📅 Bandingkan bulan ini vs bulan lalu</h2>
-<p class="muted"><b>Buat apa:</b> melihat tokomu membaik atau memburuk dari bulan ke bulan. Simpan catatan perhitungan bulan ini, lalu bandingkan omzet, unit, BEP, dan laba dengan bulan sebelumnya.</p>
+<p class="muted"><b>Buat apa:</b> lihat tokomu membaik atau memburuk dari bulan ke bulan.</p>
 <label>Bulan catatan</label>
 <input id="snap-bulan" type="month">
 <button type="button" onclick="simpanSnapshot()">Simpan catatan bulan ini</button>
@@ -507,7 +517,7 @@ details.rincian summary{font-weight:800;cursor:pointer;min-height:32px;color:var
 </section>
 
 <section class="card" id="kartuEkspor"><h2 class="bisa-lipat" onclick="lipatKartu(this)" title="Ketuk untuk buka/tutup">⬇ Unduh laporan (Excel/PDF)</h2>
-<p class="muted"><b>Buat apa:</b> menyimpan hasil hitungan sebagai file untuk dibagikan atau dicetak. Unduh ringkasan perhitungan sebagai file Excel/CSV untuk dibuka di Excel/Google Sheets, atau cetak/simpan PDF lewat menu cetak HP.</p>
+<p class="muted"><b>Buat apa:</b> simpan hasil hitungan jadi file Excel/CSV atau PDF untuk dibagikan dan dicetak.</p>
 <div class="row">
 <button type="button" onclick="eksporCsv()">⬇ Unduh Excel/CSV</button>
 <button type="button" class="alt" onclick="cetakHasil()">Cetak / simpan PDF</button>
@@ -522,7 +532,7 @@ details.rincian summary{font-weight:800;cursor:pointer;min-height:32px;color:var
 </div>
 
 <div class="tab-panel" id="tab-belajar" role="tabpanel">
-<div class="tab-judul">Belajar — rumus BEP dan kesalahan yang harus dihindari</div>
+<div class="tab-judul">Belajar — rumus, panduan seller, dan kesalahan yang harus dihindari</div>
 <section class="card"><h2 class="bisa-lipat" onclick="lipatKartu(this)" title="Ketuk untuk buka/tutup">Cara hitung titik impas (BEP)</h2>
 <p><b>Langkah 1 — Untung kotor per barang</b> <span class="muted">(istilah teknis: Contribution Margin/CM)</span></p>
 <div class="rumus">Untung kotor per barang = Harga Jual − Biaya Tiap Barang</div>
@@ -537,7 +547,7 @@ details.rincian summary{font-weight:800;cursor:pointer;min-height:32px;color:var
 <div class="status-kartu impas"><div class="ikon">=</div><b>IMPAS</b><div class="muted">Pendapatan = Biaya</div></div>
 <div class="status-kartu untung"><div class="ikon">↗</div><b>UNTUNG</b><div class="muted">Pendapatan &gt; Biaya</div></div>
 </div>
-<div class="catatan"><b>Contoh Seller Marketplace (toko tumbler fiktif):</b> harga jual Rp100.000/unit. Biaya variabel Rp75.000/unit, terdiri dari HPP Rp55.000 + kemasan Rp5.000 + komisi/biaya platform Rp10.000 + iklan/ongkir ditanggung seller Rp5.000. Biaya tetap Rp10.000.000/bulan, terdiri dari sewa gudang Rp3.000.000 + gaji admin Rp5.000.000 + internet/langganan aplikasi Rp1.000.000 + lain-lain Rp1.000.000. CM = Rp25.000/unit = margin 25% dari harga jual (markup 33,3% dari biaya variabel), BEP = 400 unit, BEP rupiah = Rp40.000.000. Jual 500 unit: keuntungan total +Rp2.500.000 = margin laba bersih 5% dari omzet Rp50.000.000. Ingat: omzet Rp40 juta bukan berarti keuntungan Rp40 juta — itu omzet untuk menutup seluruh biaya. Jual 300 unit rugi −Rp2,5 juta, 400 unit impas Rp0, 500 unit untung +Rp2,5 juta. Angka potongan platform ini hanya contoh, bukan tarif resmi; isi sesuai laporan tokomu.</div>
+<div class="catatan"><b>Contoh toko tumbler:</b> harga Rp100.000, biaya tiap barang Rp75.000, untung kotor Rp25.000. Biaya tetap Rp10.000.000 sebulan, jadi harus jual <b>400 barang</b> biar impas. Jual 300 rugi, 500 untung Rp2.500.000. Ingat, omzet besar bukan berarti untung besar.</div>
 </section>
 
 <section class="card lipat"><h2 class="bisa-lipat" onclick="lipatKartu(this)" title="Ketuk untuk buka/tutup">Kesalahan yang sering bikin seller rugi</h2>
@@ -552,7 +562,7 @@ details.rincian summary{font-weight:800;cursor:pointer;min-height:32px;color:var
 </section>
 
 <section class="card"><h2 class="bisa-lipat" onclick="lipatKartu(this)" title="Ketuk untuk buka/tutup">✅ Yang dianjurkan untuk seller</h2>
-<p class="muted"><b>Buat apa:</b> kebiasaan yang membuat toko dipercaya pembeli dan aman dari sanksi. Bisa dicari lewat kotak pencarian tanya jawab di bawah.</p>
+<p class="muted"><b>Buat apa:</b> kebiasaan yang membuat toko dipercaya pembeli dan aman dari sanksi.</p>
 <ul>
 <li class="panduan-item" data-platform="Keduanya"><span class="label-platform label-keduanya">Keduanya</span>Foto dan video asli pakai HP sendiri, barang sesuai aslinya.</li>
 <li class="panduan-item" data-platform="Keduanya"><span class="label-platform label-keduanya">Keduanya</span>Judul jelas dengan kata kunci yang dicari pembeli: nama barang, ukuran/bahan, kegunaan.</li>
@@ -569,7 +579,7 @@ details.rincian summary{font-weight:800;cursor:pointer;min-height:32px;color:var
 </section>
 
 <section class="card"><h2 class="bisa-lipat" onclick="lipatKartu(this)" title="Ketuk untuk buka/tutup">🚫 Yang dilarang untuk seller</h2>
-<p class="muted"><b>Buat apa:</b> hal-hal yang bisa membuat toko kena poin penalti, dibatasi, sampai diblokir. Aturan platform bisa berubah, jadi selalu cek aturan terbaru di Seller Center TikTok Shop dan Shopee tokomu.</p>
+<p class="muted"><b>Buat apa:</b> hal-hal yang bisa membuat toko kena penalti sampai diblokir. Aturan terbaru selalu cek di Seller Center.</p>
 <ul>
 <li class="panduan-item" data-platform="Keduanya"><span class="label-platform label-keduanya">Keduanya</span>Memindahkan transaksi keluar platform, misalnya mengajak bayar langsung di luar aplikasi.</li>
 <li class="panduan-item" data-platform="Keduanya"><span class="label-platform label-keduanya">Keduanya</span>Membeli ulasan, follower, atau orderan palsu.</li>
@@ -587,7 +597,7 @@ details.rincian summary{font-weight:800;cursor:pointer;min-height:32px;color:var
 </section>
 
 <section class="card"><h2 class="bisa-lipat" onclick="lipatKartu(this)" title="Ketuk untuk buka/tutup">❓ Tanya jawab jualan TikTok &amp; Shopee</h2>
-<p class="muted"><b>Buat apa:</b> jawaban cepat seputar jualan di TikTok Shop dan Shopee, dari mulai jualan, produk, live, iklan, sampai retur dan pelanggaran, plus soal untung dan titik impas. Bahasa awam, ketuk pertanyaan untuk membuka jawabannya, saring per platform, atau cari kata kuncinya. Jawaban di sini panduan umum, bukan janji pasti laku; tarif potongan resmi selalu cek di Seller Center tokomu.</p>
+<p class="muted"><b>Buat apa:</b> jawaban cepat soal jualan di TikTok Shop dan Shopee. Ketuk pertanyaan untuk membuka jawabannya.</p>
 <div class="saring-platform" role="group" aria-label="Saring pertanyaan per platform">
 <button type="button" id="saring-semua" class="aktif" onclick="saringPlatform('Semua')">Semua</button>
 <button type="button" id="saring-tiktok" onclick="saringPlatform('TikTok')">TikTok</button>
@@ -599,7 +609,7 @@ details.rincian summary{font-weight:800;cursor:pointer;min-height:32px;color:var
 <div id="daftarFaq"></div>
 <p class="muted" id="faq-kosong" style="display:none">Tidak ada pertanyaan yang cocok. Coba kata lain, atau tanyakan lewat WhatsApp di bawah.</p>
 <h3>Masih bingung? Konsultasi jualan lewat WhatsApp</h3>
-<p class="muted">Konsultasi seputar jualan di TikTok/Shopee dan hitungan toko, dibalas <b>manual</b> oleh pemilik SewanApp Store, bukan jawaban otomatis dan tidak selalu instan. Pilih topiknya, tombol di bawah menyiapkan pesan berisi topik itu plus ringkasan hitunganmu saat ini bila sudah diisi; kamu bisa mengubahnya dulu sebelum mengirim, tidak terkirim otomatis.</p>
+<p class="muted">Tanya soal jualan dan hitungan toko, dibalas <b>manual</b> oleh pemilik SewanApp Store. Pilih topiknya, pesan siap kirim dibuatkan. Kamu bisa mengubahnya dulu, tidak terkirim otomatis.</p>
 <label>Topik konsultasi</label>
 <select id="konsultasi-topik">
 <option value="Mulai jualan">Mulai jualan</option>
@@ -613,8 +623,80 @@ details.rincian summary{font-weight:800;cursor:pointer;min-height:32px;color:var
 <button type="button" class="kuning" onclick="konsultasiWa()">💬 Konsultasi via WhatsApp</button>
 </section>
 
+<section class="card"><h2 class="bisa-lipat" onclick="lipatKartu(this)" title="Ketuk untuk buka/tutup">📷 Foto produk yang benar</h2>
+<p class="muted"><b>Buat apa:</b> foto jelas bikin pembeli percaya dan berani klik. Foto buram atau kepotong bikin orang lewat begitu saja.</p>
+<ol>
+<li>Latar polos satu warna, putih paling aman. Foto dekat jendela siang hari, jangan pakai flash.</li>
+<li>Barang mengisi 60–90% bingkai, utuh dari depan, tidak kepotong.</li>
+<li>Foto beberapa sudut: depan, samping, belakang, dan detail bahan/ukuran.</li>
+<li>Potong persegi 1:1 sebelum upload.</li>
+<li>Foto pertama yang paling jelas. Jangan ada stiker atau tulisan menutupi barang.</li>
+</ol>
+<div class="catatan"><b>TikTok Shop:</b> foto minimal 600×600 piksel persegi, maks. 9 foto, barang minimal 60% bingkai. <b>Shopee:</b> foto harus sesuai barang asli; dilarang foto penjual lain tanpa izin dan label Shopee di foto. Batas ukuran file Shopee belum terverifikasi resmi di sini — cek tulisan di halaman upload tokomu.</div>
+</section>
+
+<section class="card"><h2 class="bisa-lipat" onclick="lipatKartu(this)" title="Ketuk untuk buka/tutup">🧾 Upload pajak &amp; surat pernyataan omzet</h2>
+<p class="muted"><b>Buat apa:</b> sejak 1 Oktober 2026 marketplace memungut pajak PPh 22 sebesar 0,5% dari omzet. Omzet sampai Rp500 juta/tahun bisa tidak dipungut, asal surat pernyataan omzet diupload.</p>
+<p><b>Shopee:</b></p>
+<ol>
+<li>Seller Centre &gt; <b>Toko &gt; Profil Toko &gt; tab Data Diri</b>. Di aplikasi Shopee: <b>Saya &gt; Toko Saya &gt; Keuangan &gt; Data Penghasilan</b>.</li>
+<li>Isi nama, NIK/NPWP, NIB, dan alamat sesuai dokumen resmi. Nama pemilik harus sama dengan nama rekening bank.</li>
+<li>Upload surat pernyataan omzet sesuai format yang disediakan.</li>
+</ol>
+<p><b>TikTok Shop:</b> Seller Center &gt; <b>Pengaturan Akun &gt; Pajak</b>. Perorangan isi NIK 16 digit + alamat penagihan. Info pajak kosong/tidak terverifikasi = penarikan dana diblokir. Lokasi upload surat pernyataan omzet cek di menu Keuangan atau pengumuman akunmu, menunya bisa berubah.</p>
+<div class="peringatan">⚠ Tanpa surat pernyataan, pajak tetap dipungut walau omzetmu kecil. PT/CV tetap dipungut berapa pun omzetnya. Surat berlaku sampai akhir tahun — upload ulang sebelum 1 Januari. Punya SKB? Upload SKB-nya supaya tidak dipungut.</div>
+</section>
+
+<section class="card"><h2 class="bisa-lipat" onclick="lipatKartu(this)" title="Ketuk untuk buka/tutup">🪪 NPWP untuk seller</h2>
+<p class="muted"><b>Buat apa:</b> NPWP dipakai marketplace untuk data pajakmu. Untuk orang pribadi, NPWP sekarang adalah NIK 16 digit yang diaktifkan di DJP.</p>
+<ol>
+<li>Buka <b>coretaxdjp.pajak.go.id</b> &gt; <b>Daftar di sini</b> &gt; <b>Perorangan</b>.</li>
+<li>Pilih <b>Ya, Wajib Pajak Memiliki NIK</b> &gt; <b>Pendaftaran dengan Aktivasi NIK</b>.</li>
+<li>Isi data, swafoto untuk validasi, centang pernyataan, lalu <b>Kirim Pengajuan</b>.</li>
+<li>NPWP dan cetakan PDF dikirim ke email. Kartu fisik tidak dikirim lewat pos. Paling lama 1 hari kerja bila data lengkap.</li>
+</ol>
+<div class="catatan">Bisa juga daftar langsung ke KPP terdekat. Bingung? Telepon Kring Pajak <b>1500200</b>. Jangan pakai NIK/NPWP orang lain. PT/CV memakai NPWP badan, bukan NPWP pemilik.</div>
+</section>
+
+<section class="card"><h2 class="bisa-lipat" onclick="lipatKartu(this)" title="Ketuk untuk buka/tutup">💰 Bruto itu apa?</h2>
+<p class="muted"><b>Buat apa:</b> pajak marketplace dihitung dari bruto, bukan dari untung. Salah paham di sini bikin kaget saat dipotong.</p>
+<div class="rumus">Bruto = total uang penjualan di tagihan, sebelum potongan biaya</div>
+<p>Contoh: kamu jual Rp1.000.000. Pajak 0,5% = <b>Rp5.000</b>, walau untungmu cuma Rp100.000. Jadi bruto bukan keuntungan.</p>
+<div class="catatan">Soal batas Rp500 juta: Shopee menyebut omzet 1 tahun pajak terakhir, sumber DJP lain menyebut omzet tahun berjalan gabungan semua toko online + offline. Rumusannya belum persis sama — untuk kepastian, cek DJP atau konsultan pajak. SPT Tahunan tetap kewajibanmu sendiri.</div>
+</section>
+
+<section class="card"><h2 class="bisa-lipat" onclick="lipatKartu(this)" title="Ketuk untuk buka/tutup">🏷️ NIB lewat OSS (gratis)</h2>
+<p class="muted"><b>Buat apa:</b> NIB adalah nomor izin usaha. Dibuat sendiri gratis di <b>oss.go.id</b> atau aplikasi OSS Indonesia.</p>
+<ol>
+<li>Siapkan NIK e-KTP, email, nomor HP aktif, alamat dan modal usaha.</li>
+<li>Daftar akun <b>Orang Perseorangan</b>, masukkan kode verifikasi.</li>
+<li>Lengkapi profil sesuai KTP.</li>
+<li><b>Perizinan Berusaha</b> &gt; permohonan baru &gt; pilih KBLI yang sesuai jualanmu.</li>
+<li>Isi lokasi dan modal &gt; <b>Validasi Risiko</b> &gt; setujui pernyataan &gt; terbitkan, lalu unduh PDF-nya.</li>
+</ol>
+<div class="catatan">Usaha risiko rendah: NIB langsung terbit. Satu pelaku usaha satu NIB. Hati-hati jasa berbayar mengatasnamakan pemerintah — bikin sendiri gratis. Soal TikTok Shop mewajibkan NIB perorangan, cek pengumuman di akunmu.</div>
+</section>
+
+<section class="card"><h2 class="bisa-lipat" onclick="lipatKartu(this)" title="Ketuk untuk buka/tutup">🎯 Panduan ROAS lengkap</h2>
+<p class="muted"><b>Buat apa:</b> tahu iklanmu balik modal atau bakar uang, dan pasang target yang sehat.</p>
+<div class="rumus">ROAS = omzet dari iklan ÷ biaya iklan</div>
+<p>ROAS 5 artinya keluar Rp10.000 iklan, masuk penjualan Rp50.000. Itu <b>omzet</b>, bukan untung.</p>
+<p><b>Bisa di-setting sebagai target?</b> Bisa. <b>Shopee:</b> mode <b>GMV Max ROAS</b> kamu yang pasang target; <b>GMV Max Auto</b> sistem yang menentukan. <b>TikTok Shop:</b> namanya <b>target ROI</b> di GMV Max, hitungannya sama.</p>
+<p><b>Target vs hasil:</b> target itu angka yang kamu pasang, sistem mengejarnya. Hasil itu angka nyata di laporan, bisa di atas atau di bawah target. Kata Shopee, setelah 7 hari hasil umumnya 80–120% dari target.</p>
+<p><b>Target ketinggian:</b> sistem jadi pilih-pilih, iklan jarang tayang, penjualan turun. Shopee menyarankan target tidak lebih dari 25% di atas rekomendasi tertinggi mereka.</p>
+<p><b>Target sehat dari margin:</b></p>
+<div class="rumus">ROAS impas = 100 ÷ margin sebelum iklan (%)</div>
+<p>Contoh margin 25% → ROAS impas 4. Di bawah 4 kamu rugi. Mau untung, pasang di atas 4, misalnya 5–6. Hitung punyamu di kartu <b>Hitung Iklan Otomatis</b>.</p>
+<p><b>Langkah pasang target:</b></p>
+<ol>
+<li><b>Shopee:</b> Seller Centre &gt; Pusat Promosi &gt; Iklan Shopee &gt; Buat Iklan Baru &gt; Iklan Produk &gt; pilih produk &gt; Strategi Iklan: <b>GMV Max ROAS</b> &gt; isi target (pilih rekomendasi atau angka sendiri) &gt; modal harian &gt; Tampilkan.</li>
+<li><b>TikTok Shop:</b> Seller Center &gt; Shop Ads &gt; Buat iklan GMV Max &gt; Promosikan produk &gt; pilih produk &gt; Tujuan pengoptimalan: isi <b>target ROI</b> &gt; anggaran harian &gt; Tayangkan.</li>
+</ol>
+<div class="catatan">Jangan utak-atik target di masa belajar (Shopee sekitar 7 hari); mengubah target mengulang masa belajar. Ubah pelan-pelan, maks. ±20% sekali ubah. Angka GMV Max TikTok ikut menghitung pesanan organik/afiliasi, jadi terlihat lebih besar — jangan dibandingkan mentah dengan ROAS iklan biasa. Nama menu bisa berubah, ikuti tampilan di akunmu.</div>
+</section>
+
 <section class="card" id="kartu-bayar"><h2>💳 Bayar / perpanjang aplikasi ini</h2>
-<p class="muted"><b>Buat apa:</b> trial gratis 1 hari tetap ada. Sesudah trial, pilih <b>Bulanan Rp19.000/bulan</b> atau <b>Selamanya Rp99.000 sekali bayar</b> untuk aplikasi ini. Bayar langsung pakai QRIS di bawah ini, tidak perlu tanya-tanya dulu.</p>
+<p class="muted"><b>Buat apa:</b> trial gratis 1 hari. Sesudah itu Rp19.000/bulan atau Rp99.000 sekali bayar selamanya, bayar pakai QRIS di bawah.</p>
 <label>Pilih paket</label>
 <div class="row" role="radiogroup" aria-label="Pilih paket">
 <label style="flex:1;border:1px solid var(--line);border-radius:12px;padding:10px"><input type="radio" name="paket-bayar" value="bulanan" checked onchange="pilihPaketBayar()"> <b>Bulanan</b><br>Rp19.000 / bulan</label>
@@ -626,7 +708,7 @@ details.rincian summary{font-weight:800;cursor:pointer;min-height:32px;color:var
 <ol>
 <li><b>Pindai QR</b> di atas pakai e-wallet atau m-banking apa saja, lalu bayar <b id="nominal-langkah">Rp19.000</b> sesuai paket yang dipilih. Pastikan nama penerimanya <b>SEWAAN - HOME SERVICE</b>. Jangan bayar ke QR lain.</li>
 <li>Ketuk tombol <b>Kirim bukti bayar via WhatsApp</b> di bawah. Pesannya sudah terisi otomatis, tinggal isi namamu dan <b>lampirkan tangkapan layar bukti bayarnya</b>.</li>
-<li><b>Kode aktivasi dikirim setelah bukti bayar dicek manual</b> oleh pemilik. Aktivasi tidak otomatis dan aplikasi tidak terbuka sendiri hanya karena sudah membayar, jadi bukti bayarnya jangan lupa dikirim ya.</li>
+<li><b>Kode aktivasi dikirim setelah bukti bayar dicek manual.</b> Jangan lupa kirim buktinya ya.</li>
 </ol>
 <p class="muted">Tidak bisa memindai layar HP sendiri? Ketuk <b>Simpan gambar QR ke HP</b>, lalu di aplikasi e-wallet/m-banking pilih pindai dari galeri.</p>
 <div class="row">
@@ -641,7 +723,7 @@ details.rincian summary{font-weight:800;cursor:pointer;min-height:32px;color:var
 
 <section class="card">
 <button type="button" class="danger" onclick="resetData()">Hapus semua perhitungan di HP ini</button>
-<p class="muted">Daftar untuk trial 1 hari lewat kartu Akun di atas. Setelah login, perhitungan tersinkron antar HP dengan akun yang sama. Hari ke-2 aplikasi menjadi mode lihat saja sampai aktivasi Rp19.000/bulan atau Rp99.000 selamanya, data tidak dihapus. Bayar langsung pakai QRIS di kartu Bayar / perpanjang aplikasi ini di atas (penerima SEWAAN - HOME SERVICE), lalu kirim bukti bayarnya via WhatsApp 089675521808. Bukti dicek manual oleh pemilik dan kode aktivasi dikirim sesudahnya, tidak ada pembayaran atau aktivasi otomatis. Tersedia juga versi APK dari katalog SewanApp Store.</p>
+<p class="muted">Trial 1 hari lewat kartu Akun di atas. Hari ke-2 mode lihat saja sampai bayar Rp19.000/bulan atau Rp99.000 selamanya, data tidak dihapus. Bayar pakai QRIS di kartu Bayar, kirim buktinya via WhatsApp 089675521808, aktivasi dicek manual.</p>
 </section>
 </div>
 </main>
@@ -847,7 +929,7 @@ function renderJawabanManusia(h){
  var wadah=document.getElementById('jawabanManusia');if(!wadah)return;
  var d=h.data;
  if(d.harga<=0){
-  wadah.innerHTML='<div class="jawaban-manusia impas">Isi 3 langkah di atas, nanti di sini muncul jawabannya dengan bahasa sederhana: untung per barang berapa, harus jual berapa biar impas, dan kamu sudah untung atau masih rugi.</div>';
+  wadah.innerHTML='<div class="jawaban-manusia impas">Isi 3 langkah di atas. Jawabannya muncul di sini: untung per barang dan harus jual berapa biar impas.</div>';
   return;
  }
  if(h.cm<=0){
@@ -1155,7 +1237,7 @@ function renderFiturBaru(h){
  if(wm){
   var md=hitungModalBalik(h);
   if(!md)wm.innerHTML='<p class="muted">Isi modal awal untuk melihat berapa bulan modalmu kembali.</p>';
-  else if(!md.valid)wm.innerHTML='<div class="catatan">Modal awalmu <b>'+rp(md.awal)+'</b> sudah tercatat. Supaya ketahuan baliknya berapa bulan, aplikasi butuh angka untung per bulan. Kolom "Untung per bulan" boleh tetap kosong kalau hitungan utama di tab Hitung sudah menunjukkan untung; kalau belum, isi perkiraan untung per bulanmu sendiri di kolom itu, contoh 500.000.</div>';
+  else if(!md.valid)wm.innerHTML='<div class="catatan">Modalmu <b>'+rp(md.awal)+'</b> sudah tercatat. Isi kolom "Untung per bulan", contoh 500.000, biar ketahuan baliknya berapa bulan.</div>';
   else wm.innerHTML='<div class="jawaban-manusia">Modal <b>'+rp(md.awal)+'</b> kembali dalam <b>sekitar '+md.bulanBulat.toLocaleString('id-ID')+' bulan</b> ('+(Math.round(md.bulan*10)/10).toLocaleString('id-ID')+' bulan persisnya), perkiraan <b>'+esc(md.perkiraan)+'</b>, dengan untung '+rp(md.untung)+' per bulan'+(md.dariSendiri?' (isianmu sendiri)':' (dari hitungan utama)')+'.</div>';
  }
  var ws=document.getElementById('hasilStok');
@@ -1168,7 +1250,7 @@ function renderFiturBaru(h){
    '<p class="muted">Target '+st.target.toLocaleString('id-ID')+' barang/bulan + cadangan '+st.cadanganHari.toLocaleString('id-ID')+' hari ('+st.cadanganUnit.toLocaleString('id-ID')+' barang). Modal per barang '+rp(st.modalPer)+'.</p>'+
    (st.cukup?'<div class="catatan">✅ Stok sekarang '+st.sekarang.toLocaleString('id-ID')+' barang, sudah di atas minimum.</div>'
     :(st.sekarang>0?'<div class="peringatan">⚠ Stok sekarang '+st.sekarang.toLocaleString('id-ID')+' barang, di bawah minimum. Kurang <b>'+st.kurang.toLocaleString('id-ID')+' barang</b> lagi biar aman.</div>'
-    :'<div class="catatan">Mau dicek cukup atau tidak? Isi kolom "Stok sekarang" dengan jumlah barang yang ada di tokomu. Kalau belum tahu, kosongkan saja, stok minimumnya tetap terhitung di atas.</div>'));
+    :'<div class="catatan">Isi kolom "Stok sekarang" kalau mau dicek cukup atau tidak. Belum tahu? Kosongkan saja.</div>'));
  }
  var wa=document.getElementById('hasilAfiliasi');
  if(wa){
@@ -1178,9 +1260,22 @@ function renderFiturBaru(h){
    '<div class="stat"><b>'+(af.bepSebelum?af.bepSebelum.toLocaleString('id-ID')+' barang':'—')+'</b>BEP sebelum afiliasi</div>'+
    '<div class="stat kuning"><b>'+(af.bepSesudah?af.bepSesudah.toLocaleString('id-ID')+' barang':'Belum bisa impas')+'</b>BEP sesudah afiliasi</div></div>'+
    '<p class="muted">Untung kotor per barang turun dari '+rp(af.cmSebelum)+' jadi '+rp(af.cmSesudah)+(af.naikUnit!=null?', titik impas naik '+af.naikUnit.toLocaleString('id-ID')+' barang':'')+'. Komisi afiliasi sudah termasuk di total biaya tiap barang pada tab Hitung.</p>'+
-   ((d.platform&&d.platform.afiliasi>0)?'<div class="catatan">ℹ Afiliasi juga terisi di kartu Potongan Shopee/TikTok ('+persenFmt(d.platform.afiliasi)+'). Kalau tombol Pakai potongan ini pernah diketuk, afiliasinya bisa terhitung dobel. Kosongkan salah satu.</div>':'');
+   ((d.platform&&d.platform.afiliasi>0)?'<div class="catatan pilihan-afiliasi"><b>⚠ Afiliasi terisi dua kali</b> ('+persenFmt(d.afiliasiPersen)+' di kartu ini, '+persenFmt(d.platform.afiliasi)+' di Potongan Shopee/TikTok), nanti terhitung dobel. Ketuk yang mau dipakai:'+
+   '<button type="button" onclick="pilihAfiliasi(\'kartu\')">Pakai '+persenFmt(d.afiliasiPersen)+' dari kartu ini saja</button>'+
+   '<button type="button" class="alt" onclick="pilihAfiliasi(\'potongan\')">Pakai '+persenFmt(d.platform.afiliasi)+' dari Potongan Shopee/TikTok saja</button></div>':'');
  }
 }
+/* Afiliasi dobel: ketuk satu pilihan, kolom yang lain otomatis kosong. */
+window.pilihAfiliasi=function(sumber){
+ if(sumber==='kartu'){
+  var plat=document.getElementById('plat-afiliasi');
+  if(plat)plat.value='';
+ }else{
+  var kartu=document.getElementById('afiliasi-persen');
+  if(kartu)kartu.value='';
+ }
+ window.hitung();
+};
 var FAQ=[
  ['Orderan ramai, kok uangnya tidak terasa?','Ramai belum tentu untung. Omzet masih dipotong modal barang (HPP), kemasan, potongan Shopee/TikTok, iklan, ongkir yang kamu tanggung, dan barang batal. Kalau penjualanmu di bawah titik impas (BEP), orderan ramai pun tetap rugi. Cek di tab Hitung: harus jual berapa barang biar impas.'],
  ['BEP itu apa, bedanya dengan untung?','BEP (titik impas) adalah jumlah barang yang harus terjual supaya tidak rugi dan belum untung: pendapatan pas menutup semua biaya. Jual di atas BEP baru untung, di bawah BEP rugi. Omzet BEP bukan keuntungan, itu omzet untuk menutup biaya.'],
@@ -1708,16 +1803,18 @@ window.imporLaporan=function(input){
  var wadah=document.getElementById('hasilImpor');
  var file=input&&input.files&&input.files[0];
  if(!file){if(wadah)wadah.innerHTML='<p class="muted">Belum ada file dipilih.</p>';return}
- if(wadah)wadah.innerHTML='<p class="muted">Membaca '+esc(file.name)+' di HP ini…</p>';
+ tampilNamaFile(file,'sedang dibaca di HP ini…');
+ if(wadah)wadah.innerHTML=batangProses(30,'Membaca file '+esc(file.name)+' di HP ini… 30%');
  var nama=file.name.toLowerCase();
  var janji;
  if(/\.csv$/.test(nama)||file.type==='text/csv')janji=file.text().then(parseCsv);
  else if(/\.xlsx$/.test(nama))janji=file.arrayBuffer().then(parseXlsx);
- else janji=Promise.reject(new Error('format belum didukung. Pakai file .xlsx atau .csv dari Seller Center; file .xls lama simpan ulang sebagai .xlsx/CSV.'));
+ else janji=Promise.reject(new Error('File ini belum bisa dibaca. Pakai file .xlsx atau .csv dari Seller Center.'));
  janji.then(function(rows){
   var r=ringkasLaporan(rows);
-  if(!r)throw new Error('kolom laporan tidak dikenali. Pastikan file adalah laporan penghasilan/penyelesaian TikTok Shop atau Shopee, bukan laporan produk/stok.');
+  if(!r)throw new Error('File ini bukan laporan penghasilan. Pakai laporan penghasilan Shopee atau TikTok Shop.');
   imporTerakhir=r;
+  tampilNamaFile(file,'selesai dibaca, ringkasannya di bawah');
   wadah.innerHTML='<div class="stats">'+
    '<div class="stat"><b>'+rp(r.omzet)+'</b>Omzet ('+r.pesanan.toLocaleString('id-ID')+' pesanan)</div>'+
    '<div class="stat"><b>'+rp(r.refund)+'</b>Refund '+r.refundPesanan.toLocaleString('id-ID')+' pesanan ('+persenFmt(r.refundPersenPesanan)+')</div>'+
@@ -1729,13 +1826,14 @@ window.imporLaporan=function(input){
    [['Komisi platform',r.komisiPlatform],['Komisi dinamis',r.komisiDinamis],['Komisi afiliasi',r.afiliasi],
     ['Biaya layanan',r.layanan],['Ongkir',r.ongkir]].filter(function(x){return x[1]>0})
     .map(function(x){return '<tr><td>'+esc(x[0])+'</td><td>'+rp(x[1])+'</td></tr>'}).join('')+'</table>'+
-   '<p class="muted">File hanya dibaca di HP ini dan tidak diunggah ke server. Diterima bersih '+
-   (r.adaPenyelesaian?'dari kolom penyelesaian pembayaran laporan.':'dihitung omzet − refund − total biaya.')+
-   ' HPP dan kemasan tetap isi sendiri karena tidak ada di laporan platform.</p>'+
+   '<p class="muted">Modal barang dan kemasan tetap isi sendiri, karena tidak ada di laporan ini.</p>'+
    '<button type="button" class="kuning" onclick="pakaiImpor()">Pakai angka ini untuk hitung</button>';
  }).catch(function(e){
   imporTerakhir=null;
-  wadah.innerHTML='<div class="catatan">Laporan belum bisa dibaca: '+esc(e&&e.message?e.message:e)+'</div>';
+  tampilNamaFile(file,'belum bisa dibaca');
+  wadah.innerHTML='<div class="catatan">'+esc(e&&e.message?e.message:'File ini belum bisa dibaca.')+'</div>'+
+   '<button type="button" class="tombol-pilih-besar" onclick="document.getElementById(\'impor-file\').click()">📷 Pilih screenshot laporan</button>'+
+   '<button type="button" class="tombol-pilih-kecil" onclick="document.getElementById(\'impor-file-excel\').click()">atau file Excel/CSV lain</button>';
  }).then(function(){input.value=''});
 };
 window.pakaiImpor=function(){
@@ -1746,7 +1844,7 @@ window.pakaiImpor=function(){
  if(r.refundPersenPesanan>0)document.getElementById('f-refund').value=Math.round(r.refundPersenPesanan*10)/10;
  if(!num('f-harga')&&r.rataHarga>0)document.getElementById('f-harga').value=Math.round(r.rataHarga);
  window.hitung();
- sewanAlert('Laporan dipakai: potongan platform rata-rata '+rp(r.potonganPerPesanan)+'/pesanan masuk biaya variabel, penjualan aktual '+r.pesanan.toLocaleString('id-ID')+' pesanan, refund '+persenFmt(r.refundPersenPesanan)+'. Lengkapi HPP, kemasan, dan biaya tetap agar BEP-nya utuh.');
+ sewanAlert('Angka laporan sudah masuk hitungan. Lengkapi modal barang, kemasan, dan biaya tetapnya ya.');
  window.bukaTab('hitung');
 };
 /* ---- Impor laporan lewat gambar/screenshot (OCR Tesseract.js di HP) ----
@@ -1819,21 +1917,26 @@ function labelOcr(baris){
  var t=String(baris||'').toLowerCase()
   .replace(/0/g,'o').replace(/1/g,'l').replace(/rn/g,'m')
   .replace(/[^a-z\s]/g,' ').replace(/\s+/g,' ').trim();
- function ada(){for(var i=0;i<arguments.length;i++)if(t.indexOf(arguments[i])>=0)return true;return false}
- if(ada('penyelesaian','penghasilan bersih','total penghasilan','jumlah diterima','diterima penjual','saldo akhir'))
+ var tPadat=t.replace(/ /g,'');
+ function ada(){for(var i=0;i<arguments.length;i++){
+  if(t.indexOf(arguments[i])>=0)return true;
+  if(tPadat.indexOf(arguments[i].replace(/ /g,''))>=0)return true;
+ }return false}
+ if(ada('rincian','laporan penghasilan','detail penghasilan'))return null;
+ if(ada('penyelesaian','penyelesa','penghasilan bersih','total penghasilan','penghasilan','jumlah diterima','diterima penjual','saldo akhir'))
   return 'penyelesaian';
- if(ada('pengembalian','refund','retur','dana kembali'))return 'refund';
+ if(ada('pengembalian','pengembalia','refund','retur','dana kembali'))return 'refund';
  if(ada('komisi dinamis'))return 'komisiDinamis';
- if(ada('komisi platform','biaya platform'))return 'komisiPlatform';
- if(ada('afiliasi'))return 'afiliasi';
- if(ada('total biaya','total potongan','total pengeluaran','biaya total'))return 'biaya';
- if((ada('pengiriman','ongkir'))&&!ada('dibayar pembeli','ditanggung pembeli'))return 'ongkir';
- if(ada('biaya layanan','biaya administrasi','biaya program','biaya transaksi','biaya proses','pajak'))
+ if(ada('komisi platform','biaya platform','komisi plat'))return 'komisiPlatform';
+ if(ada('afiliasi','afilia'))return 'afiliasi';
+ if(ada('total biaya','total potongan','total pengeluaran','biaya total','potongan'))return 'biaya';
+ if((ada('pengiriman','pengirima','ongkir','ongki'))&&!ada('dibayar pembeli','ditanggung pembeli'))return 'ongkir';
+ if(ada('biaya layanan','biaya administrasi','administras','layanan','biaya program','biaya transaksi','biaya proses','pajak'))
   return 'layanan';
  if(ada('subtotal')&&!ada('pengiriman','ongkir'))return 'omzet';
- if(ada('total penjualan','total pendapatan','pendapatan produk','penjualan kotor','omzet','nilai pesanan','harga produk'))
+ if(ada('total penjualan','total pendapatan','pendapatan','penjualan','omzet','nilai pesanan','harga produk'))
   return 'omzet';
- if(ada('komisi'))return 'komisiUmum';
+ if(ada('komisi','komis'))return 'komisiUmum';
  return null;
 }
 function parseTeksOcr(teks){
@@ -1908,58 +2011,126 @@ function hitungTerisiOcr(baca){
  for(var k in baca)if(baca[k]>0)n++;
  return n;
 }
+function lengkapiBaca(hasil){
+ /* Diterima bersih tidak mungkin lebih besar dari omzet: biasanya
+    ada digit kelebihan terbaca di depan, buang digit pertamanya. */
+ if(hasil.omzet>0&&hasil.penyelesaian>hasil.omzet){
+  var calon=hasil.penyelesaian%Math.pow(10,String(Math.round(hasil.omzet)).length);
+  if(calon>0&&calon<=hasil.omzet)hasil.penyelesaian=calon;
+ }
+ if(!hasil.biaya&&hasil.omzet&&hasil.penyelesaian){
+  var selisih=hasil.omzet-hasil.refund-hasil.penyelesaian;
+  if(selisih>0)hasil.biaya=selisih;
+ }
+ if(!hasil.omzet&&hasil.penyelesaian&&hasil.biaya)
+  hasil.omzet=hasil.penyelesaian+hasil.refund+hasil.biaya;
+ return hasil;
+}
+function gabungBaca(target,sumber){
+ /* Gabung hasil beberapa cara baca: isi yang masih kosong saja,
+    jangan menimpa dan jangan menjumlah dobel. */
+ for(var k in sumber)if(!target[k]&&sumber[k]>0)target[k]=sumber[k];
+ return lengkapiBaca(target);
+}
+function bacaCukup(baca){
+ var n=hitungTerisiOcr(baca);
+ if(n>=6)return true;
+ return !!(baca.omzet&&baca.penyelesaian&&(baca.biaya||baca.layanan||baca.komisiPlatform));
+}
 function siapkanGambarOcr(file){
  return new Promise(function(selesai,gagal){
   var url=URL.createObjectURL(file),img=new Image();
   img.onload=function(){
    try{
-    var lebarAsli=Math.max(img.naturalWidth,1);
-    var skala=1;
-    if(lebarAsli<1100)skala=1400/lebarAsli;
-    else if(lebarAsli>1800)skala=1800/lebarAsli;
-    var lebar=Math.round(img.naturalWidth*skala);
-    var tinggi=Math.round(img.naturalHeight*skala);
-    var tepi=24;
+    var w0=Math.max(img.naturalWidth,1),h0=Math.max(img.naturalHeight,1);
+    /* Perbesar agresif: teks kecil di screenshot harus jadi besar
+       untuk alat baca. Target lebar 2.400px, dibatasi 8 juta piksel
+       supaya HP kentang tidak kehabisan memori. */
+    var skala=Math.min(3.4,2400/w0,Math.sqrt(8000000/(w0*h0)));
+    if(skala<1)skala=Math.max(skala,1400/w0);
+    var lebar=Math.round(w0*skala),tinggi=Math.round(h0*skala);
+    var tepi=28;
     var kanvas=document.createElement('canvas');
     kanvas.width=lebar+tepi*2;kanvas.height=tinggi+tepi*2;
     var ctx=kanvas.getContext('2d');
     ctx.fillStyle='#ffffff';ctx.fillRect(0,0,kanvas.width,kanvas.height);
+    ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
     ctx.drawImage(img,tepi,tepi,lebar,tinggi);
-    var data=ctx.getImageData(0,0,kanvas.width,kanvas.height),px=data.data,jumlah=0,hitung=0;
+    var data=ctx.getImageData(0,0,kanvas.width,kanvas.height),px=data.data;
+    var jumlah=0,hitung=0;
     for(var i=0;i<px.length;i+=16){jumlah+=0.299*px[i]+0.587*px[i+1]+0.114*px[i+2];hitung++}
     var gelap=hitung&&jumlah/hitung<110;
-    var hist=new Array(256).fill(0);
-    for(var j=0;j<px.length;j+=4){
+    /* Hitam-putih + regangkan kontras dari persentil 2% dan 98%,
+       supaya teks abu tipis jadi tegas. */
+    var hist=new Array(256).fill(0),abu=new Uint8ClampedArray(kanvas.width*kanvas.height);
+    for(var j=0,p=0;j<px.length;j+=4,p++){
      var g=Math.round(0.299*px[j]+0.587*px[j+1]+0.114*px[j+2]);
      if(gelap)g=255-g;
-     px[j]=px[j+1]=px[j+2]=g;
-     hist[g]++;
+     abu[p]=g;hist[g]++;
+    }
+    var total=kanvas.width*kanvas.height;
+    var bawah=0,atas=255,akum=0;
+    for(var a=0;a<256;a++){akum+=hist[a];if(akum>=total*0.02){bawah=a;break}}
+    akum=0;
+    for(var b=255;b>=0;b--){akum+=hist[b];if(akum>=total*0.02){atas=b;break}}
+    if(atas-bawah<40){bawah=0;atas=255}
+    var rentang=255/(atas-bawah);
+    for(var q=0;q<abu.length;q++){
+     var v=(abu[q]-bawah)*rentang;
+     abu[q]=v<0?0:(v>255?255:v);
+    }
+    /* Pertajam tepi huruf (unsharp sederhana) untuk teks kecil/buram */
+    var W=kanvas.width,H=kanvas.height,tajam=new Uint8ClampedArray(abu);
+    for(var y=1;y<H-1;y++){
+     var baris=y*W;
+     for(var x=1;x<W-1;x++){
+      var idx=baris+x;
+      var nilai=abu[idx]*2-(abu[idx-1]+abu[idx+1]+abu[idx-W]+abu[idx+W])/4;
+      tajam[idx]=nilai<0?0:(nilai>255?255:nilai);
+     }
+    }
+    for(var r=0;r<px.length;r+=4){
+     var gv=tajam[r/4];
+     px[r]=px[r+1]=px[r+2]=gv;px[r+3]=255;
     }
     ctx.putImageData(data,0,0);
-    /* Versi hitam-putih tegas (ambang Otsu) untuk percobaan kedua
-       bila bacaan pertama hampir kosong. */
-    var total=kanvas.width*kanvas.height,jumlahTotal=0;
-    for(var h=0;h<256;h++)jumlahTotal+=h*hist[h];
+    /* Versi hitam-putih tegas (ambang Otsu) untuk cara baca lain */
+    var hist2=new Array(256).fill(0);
+    for(var s=0;s<tajam.length;s++)hist2[tajam[s]]++;
+    var jumlahTotal=0;
+    for(var h=0;h<256;h++)jumlahTotal+=h*hist2[h];
     var jumlahB=0,beratB=0,terbaik=0,ambang=180;
     for(var t2=0;t2<256;t2++){
-     beratB+=hist[t2];if(!beratB)continue;
+     beratB+=hist2[t2];if(!beratB)continue;
      var beratF=total-beratB;if(!beratF)break;
-     jumlahB+=t2*hist[t2];
+     jumlahB+=t2*hist2[t2];
      var rataB=jumlahB/beratB,rataF=(jumlahTotal-jumlahB)/beratF;
      var antar=beratB*beratF*(rataB-rataF)*(rataB-rataF);
      if(antar>terbaik){terbaik=antar;ambang=t2}
     }
     var kanvasBiner=document.createElement('canvas');
-    kanvasBiner.width=kanvas.width;kanvasBiner.height=kanvas.height;
+    kanvasBiner.width=W;kanvasBiner.height=H;
     var ctxB=kanvasBiner.getContext('2d');
-    var dataB=ctx.getImageData(0,0,kanvas.width,kanvas.height),pxB=dataB.data;
-    for(var q=0;q<pxB.length;q+=4){
-     var v=pxB[q]>ambang?255:0;
-     pxB[q]=pxB[q+1]=pxB[q+2]=v;
+    var dataB=ctxB.createImageData(W,H),pxB=dataB.data;
+    for(var u=0;u<tajam.length;u++){
+     var bv=tajam[u]>ambang?255:0,o=u*4;
+     pxB[o]=pxB[o+1]=pxB[o+2]=bv;pxB[o+3]=255;
     }
     ctxB.putImageData(dataB,0,0);
-    selesai({kanvas:kanvas,kanvasBiner:kanvasBiner,url:url});
-   }catch(e){selesai({kanvas:file,kanvasBiner:null,url:url})}
+    /* Potongan wilayah: 3 bagian mendatar bertumpuk 15%, dibaca
+       per bagian bila bacaan utuh belum cukup. */
+    var potongan=[],jumlahPotong=3;
+    var tinggiPotong=Math.ceil(H/jumlahPotong*1.15);
+    for(var c=0;c<jumlahPotong;c++){
+     var yAwal=Math.min(H-tinggiPotong,Math.round(c*(H-tinggiPotong)/(jumlahPotong-1)));
+     if(yAwal<0)yAwal=0;
+     var kp=document.createElement('canvas');
+     kp.width=W;kp.height=Math.min(tinggiPotong,H-yAwal);
+     kp.getContext('2d').drawImage(kanvas,0,yAwal,W,kp.height,0,0,W,kp.height);
+     potongan.push(kp);
+    }
+    selesai({kanvas:kanvas,kanvasBiner:kanvasBiner,potongan:potongan,url:url});
+   }catch(e){selesai({kanvas:file,kanvasBiner:null,potongan:[],url:url})}
   };
   img.onerror=function(){URL.revokeObjectURL(url);gagal(new Error('gambar tidak bisa dibuka, coba screenshot lain'))};
   img.src=url;
@@ -1978,9 +2149,19 @@ function muatTesseract(){
 
 /* Satu tombol impor: gambar dibaca OCR, Excel/CSV dibaca seperti
    sebelumnya. Aplikasi mengenali jenis file sendiri. */
+function tampilNamaFile(file,teks){
+ var el=document.getElementById('namaFileTerpilih');
+ if(el){el.className='nama-file-terpilih tampil';
+  el.textContent='📄 File dipilih: '+file.name+(teks?' — '+teks:'');}
+}
 window.imporSatuTombol=function(input){
  var file=input&&input.files&&input.files[0];
  if(!file)return;
+ /* Nama file + batang proses langsung tampil begitu file dipilih,
+    supaya jelas aplikasi sedang bekerja. */
+ tampilNamaFile(file,'sedang dibaca di HP ini…');
+ var wadah=document.getElementById('hasilImpor');
+ if(wadah)wadah.innerHTML=batangProses(5,'Menyiapkan '+esc(file.name)+'… 5%');
  var nama=file.name.toLowerCase();
  if((file.type&&file.type.indexOf('image/')===0)||/\.(png|jpe?g|webp|gif|bmp|heic|heif)$/.test(nama)){
   window.imporGambar(input);
@@ -1997,6 +2178,7 @@ window.imporGambar=function(input){
  var wadah=document.getElementById('hasilImpor');
  var file=input&&input.files&&input.files[0];
  if(!file)return;
+ tampilNamaFile(file,'sedang dibaca di HP ini…');
  if(wadah)wadah.innerHTML=batangProses(5,'Menyiapkan gambar '+esc(file.name)+' di HP ini… 5%');
  var urlPratinjau=null;
  function bacaSekali(T,kanvas,psm,dasar,rentang,label){
@@ -2022,20 +2204,36 @@ window.imporGambar=function(input){
   if(wadah)wadah.innerHTML='<img src="'+urlPratinjau+'" alt="Screenshot laporan" style="max-width:100%;border-radius:12px;border:1px solid var(--line)">'+
    batangProses(15,'Mengambil alat baca gambar… 15%');
   return muatTesseract().then(function(T){
-   return bacaSekali(T,siap.kanvas,null,20,55,'Membaca angka dari gambar…')
-   .then(function(teks){
-    var baca=parseTeksOcr(teks);
-    if(hitungTerisiOcr(baca)>=2||!siap.kanvasBiner)
-     return {teks:teks,baca:baca};
-    /* Bacaan pertama hampir kosong: coba cara kedua yang lebih tegas */
-    var el=document.getElementById('statusOcr');
-    if(el)el.textContent='Bacaan pertama belum ketemu, mencoba cara baca kedua… 78%';
-    return bacaSekali(T,siap.kanvasBiner,'6',78,22,'Mencoba cara baca kedua…')
-    .then(function(teks2){
-     var baca2=parseTeksOcr(teks2);
-     return hitungTerisiOcr(baca2)>hitungTerisiOcr(baca)
-      ?{teks:teks2,baca:baca2}:{teks:teks,baca:baca};
+   /* Baca berurutan dengan beberapa cara sampai angkanya cukup:
+      gambar besar, hitam-putih tegas, per potongan wilayah, lalu
+      mode teks menyebar. Hasil tiap cara digabung, berhenti lebih
+      awal bila sudah cukup supaya tidak lama di HP. */
+   var gabung={pesanan:0,omzet:0,refund:0,biaya:0,komisiPlatform:0,
+    komisiDinamis:0,afiliasi:0,layanan:0,ongkir:0,penyelesaian:0};
+   var semuaTeks=[];
+   var cara=[
+    {kanvas:siap.kanvas,psm:null,dasar:20,rentang:30,label:'Membaca angka dari gambar…'},
+    {kanvas:siap.kanvasBiner,psm:'6',dasar:50,rentang:15,label:'Mencoba cara baca lain…'}
+   ];
+   (siap.potongan||[]).forEach(function(kp,i){
+    cara.push({kanvas:kp,psm:'6',dasar:65+i*8,rentang:8,
+     label:'Membaca per bagian ('+(i+1)+' dari '+siap.potongan.length+')…'});
+   });
+   cara.push({kanvas:siap.kanvas,psm:'11',dasar:90,rentang:10,
+    label:'Mencoba cara baca terakhir…'});
+   var rantai=Promise.resolve();
+   cara.forEach(function(c){
+    rantai=rantai.then(function(){
+     if(bacaCukup(gabung)||!c.kanvas)return null;
+     return bacaSekali(T,c.kanvas,c.psm,c.dasar,c.rentang,c.label)
+     .then(function(teks){
+      semuaTeks.push(teks);
+      gabungBaca(gabung,parseTeksOcr(teks));
+     }).catch(function(){/* satu cara gagal, lanjut cara berikutnya */});
     });
+   });
+   return rantai.then(function(){
+    return {teks:semuaTeks.join('\n---\n'),baca:gabung};
    });
   });
  }).then(function(hasil){
@@ -2046,16 +2244,15 @@ window.imporGambar=function(input){
   if(!terisi){
    /* Jujur bila kosong: jangan tampilkan formulir 0 seolah berhasil */
    ocrTerakhir=null;
+   tampilNamaFile(file,'sudah dibaca, angkanya belum ketemu');
    wadah.innerHTML=pratinjau+
-    '<div class="catatan"><b>Angka laporan belum terbaca dari gambar ini.</b> '+
-    'Biasanya karena screenshotnya bukan halaman ringkasan penghasilan, angkanya terlalu kecil/buram, atau labelnya terpotong. '+
-    'Screenshot yang benar contohnya halaman <b>Rincian Penghasilan</b> Shopee atau <b>Penyelesaian</b> TikTok Shop yang memuat baris seperti '+
-    '<b>Subtotal Pesanan Rp12.500.000</b>, <b>Biaya Administrasi -Rp625.000</b>, dan <b>Total Penghasilan Rp11.100.000</b> dengan tulisan jelas dan tidak terpotong. '+
-    'Gambar hanya dibaca di HP ini, tidak diunggah ke server.</div>'+
+    '<div class="catatan"><b>Gambar ini belum terbaca.</b> Coba screenshot halaman <b>Rincian Penghasilan</b> Shopee atau <b>Penyelesaian</b> TikTok Shop, yang ada tulisan <b>Subtotal Pesanan</b> dan <b>Total Penghasilan</b>.</div>'+
     rincianTeks+
-    '<button type="button" class="kuning" onclick="document.getElementById(\'impor-file\').click()">Pilih screenshot lain / file Excel-CSV</button>';
+    '<button type="button" class="tombol-pilih-besar" onclick="document.getElementById(\'impor-file\').click()">📷 Pilih screenshot lain</button>'+
+    '<button type="button" class="tombol-pilih-kecil" onclick="document.getElementById(\'impor-file-excel\').click()">atau file Excel/CSV</button>';
    return;
   }
+  tampilNamaFile(file,'selesai dibaca, periksa angkanya di bawah');
   ocrTerakhir=baca;
   var kolom=[
    ['pesanan','Jumlah pesanan'],
@@ -2070,9 +2267,7 @@ window.imporGambar=function(input){
    ['penyelesaian','Diterima bersih / penyelesaian (Rp)']
   ];
   wadah.innerHTML=pratinjau+
-   '<div class="catatan"><b>✅ '+terisi+' angka terisi otomatis dari gambar.</b> '+
-   'Periksa sebentar, betulkan hanya yang salah, isi yang masih kosong bila ada, baru ketuk tombol pakai di bawah. '+
-   'Gambar hanya dibaca di HP ini, tidak diunggah ke server.</div>'+
+   '<div class="catatan"><b>✅ '+terisi+' angka terisi otomatis.</b> Periksa sebentar, betulkan yang salah, lalu ketuk tombol pakai di bawah.</div>'+
    kolom.map(function(k){
     var v=baca[k[0]];
     return '<label>'+esc(k[1])+'</label><input id="ocr-'+k[0]+'" inputmode="numeric" value="'+
@@ -2082,7 +2277,10 @@ window.imporGambar=function(input){
    '<button type="button" class="kuning" onclick="pakaiOcr()">Sudah benar — pakai angka ini untuk hitung</button>';
  }).catch(function(e){
   ocrTerakhir=null;
-  if(wadah)wadah.innerHTML='<div class="catatan">Gambar belum bisa dibaca: '+esc(e&&e.message?e.message:e)+'. Coba screenshot yang lebih jelas dan terang, atau pilih file Excel/CSV laporannya.</div>';
+  tampilNamaFile(file,'belum bisa dibaca');
+  if(wadah)wadah.innerHTML='<div class="catatan"><b>Gambar ini belum terbaca.</b> Coba screenshot yang lebih jelas, atau pilih file Excel/CSV-nya.</div>'+
+   '<button type="button" class="tombol-pilih-besar" onclick="document.getElementById(\'impor-file\').click()">📷 Pilih screenshot lain</button>'+
+   '<button type="button" class="tombol-pilih-kecil" onclick="document.getElementById(\'impor-file-excel\').click()">atau file Excel/CSV</button>';
  }).then(function(){input.value=''});
 };
 window.pakaiOcr=function(){
@@ -2164,7 +2362,7 @@ window.contohMulti=function(){
   {nama:'Tumbler 900ml',harga:100000,variabel:75000,porsi:60},
   {nama:'Botol anak 600ml',harga:50000,variabel:30000,porsi:40}];
  renderProdukInputs();db.draf=bacaForm();simpanLokal();renderMultiHasil(hasilTerakhir);
- if(window.sewanAlert)sewanAlert('Contoh 2 produk seller terisi: Tumbler 900ml porsi 60%, Botol anak 600ml porsi 40%. Biaya tetap memakai isian utama di atas — isi contoh Seller Marketplace dulu bila biaya tetap masih kosong.');
+ if(window.sewanAlert)sewanAlert('Contoh 2 produk terisi: Tumbler 60%, Botol anak 40%.');
 };
 function renderMultiHasil(h){
  var wadah=document.getElementById('hasilMulti');if(!wadah)return;
@@ -2338,7 +2536,7 @@ window.isiContohSeller=function(){
  var pet=document.getElementById('petunjukContoh');if(pet)pet.style.display='block';
  ['rincianVariabel','rincianTetap'].forEach(function(id){var el=document.getElementById(id);if(el)el.open=true});
  window.hitung();
- if(window.sewanAlert)sewanAlert('Contoh Seller Marketplace terisi: harga Rp100.000, biaya variabel Rp75.000 (HPP Rp55.000 + kemasan Rp5.000 + platform Rp10.000 + iklan/ongkir Rp5.000), biaya tetap Rp10.000.000/bulan. BEP 400 unit, BEP rupiah Rp40.000.000. Angka potongan hanya contoh. Ganti angka ini dengan angka tokomu.');
+ if(window.sewanAlert)sewanAlert('Contoh terisi: harga Rp100.000, biaya tiap barang Rp75.000, harus jual 400 barang biar impas. Ganti dengan angka tokomu.');
  window.bukaTab('hitung');
 };
 window.kosongkanForm=function(){
@@ -2594,9 +2792,9 @@ window.hitungKomisiSehat=function(){
  '<div class="stat"><b>'+rp(harga*rekomendasi/100)+'</b>Komisi aman per penjualan</div>'+
  '<div class="stat"><b>'+fmtX(batasImpas)+'%</b>Batas maksimum sebelum rugi</div>'+
  '</div>'+
- '<p class="muted">Pasang komisi affiliate <b>'+fmtX(rekomendasi)+'%</b> supaya untungmu masih tersisa minimal 10% dari harga. Komisi di atas '+fmtX(rekomendasi)+'% sampai '+fmtX(batasImpas)+'% masih untung tapi tipis. Komisi di atas '+fmtX(batasImpas)+'% membuatmu rugi di tiap penjualan dari affiliate. Rekomendasi aman itu batas atas yang sehat, bukan kewajiban: mulai saja dari persen kecil, naikkan hanya bila affiliate terbukti mendatangkan penjualan.</p>';
+ '<p class="muted">Pasang komisi <b>'+fmtX(rekomendasi)+'%</b> biar untung tersisa minimal 10% dari harga. Di atas '+fmtX(batasImpas)+'% kamu rugi. Mulai dari persen kecil dulu.</p>';
  if(rekomendasi<=0)
-  html+='<p><span class="badge impas">HATI-HATI</span> Marginmu terlalu tipis untuk komisi yang sehat. Komisi kecil pun membuat sisa untung di bawah 10% harga. Lebih aman naikkan harga atau turunkan modal dulu, baru beri komisi.</p>';
+  html+='<p><span class="badge impas">HATI-HATI</span> Untungmu terlalu tipis untuk komisi. Naikkan harga atau turunkan modal dulu.</p>';
  if(rencana>0){
   var komisiRp=harga*rencana/100;
   var sisa=untungSebelum-komisiRp;
@@ -2666,6 +2864,12 @@ var SUB={
  'Yang dianjurkan':'Kebiasaan seller yang sehat',
  'Yang dilarang':'Pelanggaran yang harus dihindari',
  'Tanya jawab':'FAQ jualan TikTok dan Shopee',
+ 'Foto produk yang benar':'Foto jelas, latar polos, persegi 1:1',
+ 'Upload pajak':'PPh 22 0,5% dan surat pernyataan omzet',
+ 'NPWP untuk seller':'Aktivasi NIK jadi NPWP di Coretax DJP',
+ 'Bruto itu apa':'Omzet di tagihan, bukan untung',
+ 'NIB lewat OSS':'Izin usaha gratis di oss.go.id',
+ 'Panduan ROAS lengkap':'Target ROAS/ROI sehat dari margin',
  'Bayar / perpanjang':'QRIS Rp19.000/bulan atau Rp99.000'
 };
 var PRIORITAS=['Kalkulator ROAS','Hitung Iklan Otomatis','Komisi Affiliate Sehat','Hitung Persen','Harga jual paling rendah','Potongan Shopee','Masukkan laporan','Hitung cepat','Jawaban untuk tokomu'];
