@@ -4,6 +4,126 @@
 window.SewanSync = (function () {
   var CONFIG = { url: window.SEWANAPP_SUPABASE_URL || '', anonKey: window.SEWANAPP_SUPABASE_KEY || '' };
   var sb = null, opts = null, user = null, timer = null, statusEl = null, terkunci = false, saluran = null, pollTimer = null, statusSinkron = 'lokal';
+  var akhirTrialPerangkat = null, sidikJanji = null, sisaJatah = null, berbayarAktif = false, alatTerhitung = {};
+  function ikatPerangkat() { return !!(opts && opts.ikatTrialPerangkat); }
+  function kunciCacheTrial() { return (opts && opts.app ? opts.app : 'app') + '-trial-perangkat-sisa'; }
+  function jatahTrial() { return (opts && opts.jatahTrial) || 3; }
+  function labelTrial() { return ikatPerangkat() ? jatahTrial() + 'x pakai' : hariTrial() + ' hari'; }
+  function teksSisaJatah() {
+    if (sisaJatah == null) return 'Trial gratis ' + jatahTrial() + 'x pakai di HP ini.';
+    if (sisaJatah > 0) return 'Trial gratis ' + jatahTrial() + 'x pakai di HP ini, sisa ' + sisaJatah + ' kali lagi. Satu kali pakai dihitung saat hasil hitungan/impor selesai, alat yang sama dalam satu kunjungan dihitung sekali.';
+    return 'Jatah trial gratis ' + jatahTrial() + 'x pakai di HP ini sudah habis. Aktifkan ' + (opts && opts.hargaLabel ? opts.hargaLabel : 'Rp19.000/bulan') + ' untuk pakai sepuasnya, atau login akun yang sudah berbayar.';
+  }
+  /* Tanda pengenal perangkat: di APK memakai Android ID (tetap walau
+     data aplikasi dihapus/ganti nomor, berubah bila HP di-reset pabrik).
+     Di browser memakai sidik jari perangkat (layar, zona waktu, bahasa,
+     canvas/WebGL). Yang dikirim ke server hanya hasil hash-nya. */
+  function sidikPerangkat() {
+    if (sidikJanji) return sidikJanji;
+    sidikJanji = new Promise(function (selesai) {
+      var bahan = '';
+      try {
+        if (window.SewanAndroid && typeof window.SewanAndroid.deviceId === 'function') {
+          var idApk = window.SewanAndroid.deviceId();
+          if (idApk) bahan = 'apk:' + idApk;
+        }
+      } catch (e) {}
+      if (!bahan) {
+        var bagian = [navigator.userAgent || '', navigator.language || '',
+          (Intl.DateTimeFormat().resolvedOptions().timeZone || ''),
+          screen.width + 'x' + screen.height + 'x' + (screen.colorDepth || ''),
+          navigator.hardwareConcurrency || '', navigator.platform || '',
+          navigator.maxTouchPoints || ''];
+        try {
+          var c = document.createElement('canvas'); c.width = 220; c.height = 40;
+          var x = c.getContext('2d');
+          x.textBaseline = 'top'; x.font = '16px Arial';
+          x.fillStyle = '#f60'; x.fillRect(10, 10, 80, 20);
+          x.fillStyle = '#069'; x.fillText('SewanApp', 12, 12);
+          bagian.push(c.toDataURL());
+        } catch (e) {}
+        try {
+          var gl = document.createElement('canvas').getContext('webgl');
+          var ext = gl && gl.getExtension('WEBGL_debug_renderer_info');
+          if (gl && ext) bagian.push(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) || '');
+        } catch (e) {}
+        bahan = 'web:' + bagian.join('|');
+      }
+      function hashSederhana(t) {
+        var h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+        for (var i = 0; i < t.length; i++) {
+          var ch = t.charCodeAt(i);
+          h1 = Math.imul(h1 ^ ch, 2654435761);
+          h2 = Math.imul(h2 ^ ch, 1597334677);
+        }
+        h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+        h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+        return ('0000000' + (h2 >>> 0).toString(16)).slice(-8) + ('0000000' + (h1 >>> 0).toString(16)).slice(-8);
+      }
+      if (window.crypto && crypto.subtle && window.TextEncoder) {
+        crypto.subtle.digest('SHA-256', new TextEncoder().encode(bahan)).then(function (buf) {
+          selesai(Array.prototype.map.call(new Uint8Array(buf), function (b) {
+            return ('0' + b.toString(16)).slice(-2);
+          }).join(''));
+        }).catch(function () { selesai(hashSederhana(bahan)); });
+      } else selesai(hashSederhana(bahan));
+    });
+    return sidikJanji;
+  }
+  /* Catat/klaim trial perangkat ini di server. Server yang menentukan
+     tanggal akhir: perangkat yang sudah pernah trial selalu menerima
+     tanggal akhir yang sama, ganti nomor/hapus data tidak memulai lagi.
+     Bila tabel/RPC belum dibuat pemilik atau internet mati, kembalikan
+     null (aplikasi tetap jalan; cache lokal tetap menjaga yang sudah
+     tercatat pernah habis). */
+  function klaimTrialPerangkat(akhirUsulan) {
+    if (!ikatPerangkat() || !sb) return Promise.resolve(null);
+    return sidikPerangkat().then(function (sidik) {
+      return sb.rpc('klaim_trial_perangkat', {
+        p_app: opts.app, p_sidik: sidik, p_jatah: jatahTrial()
+      });
+    }).then(function (r) {
+      if (!r || r.error || !r.data) return null;
+      var row = Array.isArray(r.data) ? r.data[0] : r.data;
+      if (!row || row.sisa_jatah == null) return null;
+      sisaJatah = Math.max(0, Number(row.sisa_jatah) || 0);
+      try { localStorage.setItem(kunciCacheTrial(), String(sisaJatah)); } catch (e) {}
+      return sisaJatah;
+    }).catch(function () { return null; });
+  }
+  /* Satu kali pakai dicatat server saat seller benar-benar selesai
+     memakai alat hitung/impor. Alat yang sama dalam satu kunjungan
+     hanya dihitung sekali, mengetik/mengubah angka tidak menghabiskan
+     jatah berkali-kali. Pengguna berbayar tidak pernah dihitung. */
+  function catatPakai(alat) {
+    if (!ikatPerangkat() || berbayarAktif || !alat || alatTerhitung[alat]) return;
+    alatTerhitung[alat] = true;
+    if (sisaJatah != null && sisaJatah <= 0) { kunci(); return; }
+    if (!sb) return;
+    sidikPerangkat().then(function (sidik) {
+      return sb.rpc('pakai_trial_perangkat', {
+        p_app: opts.app, p_sidik: sidik, p_jatah: jatahTrial()
+      });
+    }).then(function (r) {
+      if (!r || r.error || !r.data) return;
+      var row = Array.isArray(r.data) ? r.data[0] : r.data;
+      if (!row || row.sisa_jatah == null) return;
+      sisaJatah = Math.max(0, Number(row.sisa_jatah) || 0);
+      try { localStorage.setItem(kunciCacheTrial(), String(sisaJatah)); } catch (e) {}
+      setPaket(teksSisaJatah());
+      if (sisaJatah <= 0 && !berbayarAktif) {
+        terkunci = true;
+        pasangPenjagaLihatSaja();
+        tampilBannerLihatSaja();
+        beriTahu('Jatah trial gratis ' + jatahTrial() + 'x pakai di HP ini sudah habis. Hasil terakhir tetap bisa kamu lihat, unduh, dan bagikan. Untuk pakai lagi sepuasnya, aktifkan ' + (opts && opts.hargaLabel ? opts.hargaLabel : 'Rp19.000/bulan') + ' lewat kartu Bayar.');
+      }
+    }).catch(function () {});
+  }
+  function bukaKunci() {
+    terkunci = false;
+    var d = document.getElementById('syncLock'); if (d) d.remove();
+    var b = document.getElementById('syncBannerLihatSaja'); if (b) b.remove();
+  }
   function setSinkron(v) { statusSinkron = v; try { window.dispatchEvent(new CustomEvent('sewan-sync-status', { detail: v })); } catch (e) {} }
 
   function setStatus(t) { if (statusEl) statusEl.textContent = t; }
@@ -44,7 +164,7 @@ window.SewanSync = (function () {
     var saran = saranEmail(email || '');
     var akhiranSaran = saran ? ' Emailmu sepertinya salah ketik, maksudmu ' + saran + '?' : '';
     if (m.indexOf('invalid login credentials') >= 0 || m.indexOf('invalid credentials') >= 0)
-      return 'Email atau kata sandi salah. Periksa lagi ejaan email dan kata sandimu. Ketuk Lupa kata sandi bila lupa, atau Daftar baru (trial ' + hariTrial() + ' hari) bila belum punya akun.' + akhiranSaran;
+      return 'Email atau kata sandi salah. Periksa lagi ejaan email dan kata sandimu. Ketuk Lupa kata sandi bila lupa, atau Daftar baru (trial ' + labelTrial() + ') bila belum punya akun.' + akhiranSaran;
     if (m.indexOf('email not confirmed') >= 0 || m.indexOf('not confirmed') >= 0)
       return 'Email belum terverifikasi. Cek kotak masuk emailmu, ketuk tautan konfirmasi dari SewanApp Store, lalu login lagi. Cek juga folder spam atau promosi.';
     if (m.indexOf('already registered') >= 0 || m.indexOf('already been registered') >= 0 || m.indexOf('user already exists') >= 0)
@@ -61,7 +181,7 @@ window.SewanSync = (function () {
       return 'Pendaftaran akun baru sedang ditutup sementara. Coba lagi nanti, atau hubungi pemilik lewat WhatsApp.';
     return daftar
       ? 'Pendaftaran belum berhasil. Periksa lagi email dan kata sandimu, lalu coba lagi.' + akhiranSaran
-      : 'Login belum berhasil. Periksa lagi email dan kata sandimu, atau ketuk Daftar baru (trial ' + hariTrial() + ' hari) bila belum punya akun.' + akhiranSaran;
+      : 'Login belum berhasil. Periksa lagi email dan kata sandimu, atau ketuk Daftar baru (trial ' + labelTrial() + ') bila belum punya akun.' + akhiranSaran;
   }
   function tsKey() { return opts.storageKey + '-sync-ts'; }
   function localTs() { return localStorage.getItem(tsKey()) || ''; }
@@ -86,7 +206,7 @@ window.SewanSync = (function () {
     var dua = !!(opts && opts.loginDuaPilihan);
     sec.innerHTML = '<h2>Akun &amp; sinkron antar HP</h2>' +
       '<p class="muted" id="syncStatus">Memuat layanan sinkron… Bila sudah termuat, login dengan akun yang sama di HP lain agar data sama.</p>' +
-      (dua ? '<p class="muted" id="syncPaket"><b>Status paket:</b> Trial gratis ' + hariTrial() + ' hari (belum login). Login supaya trial dan paketmu tercatat dan data tersinkron.</p>' : '') +
+      (dua ? '<p class="muted" id="syncPaket"><b>Status paket:</b> Trial gratis ' + labelTrial() + ' (belum login). Login supaya trial dan paketmu tercatat dan data tersinkron.</p>' : '') +
       '<div id="syncForm">' +
       (dua ?
         '<h3 style="margin:10px 0 6px">Pilihan 1: Email Google</h3>' +
@@ -96,13 +216,13 @@ window.SewanSync = (function () {
         '<input id="syncHp" type="tel" placeholder="Nomor HP, contoh: 081234567890" autocomplete="tel" inputmode="tel">' +
         '<input id="syncPassHp" type="password" placeholder="Kata sandi (min. 6 huruf)" autocomplete="current-password">' +
         '<div class="row"><button id="syncLoginHp">Login nomor HP</button>' +
-        '<button class="alt" id="syncDaftarHp">Daftar baru (trial ' + hariTrial() + ' hari)</button></div>' +
+        '<button class="alt" id="syncDaftarHp">Daftar baru (trial ' + labelTrial() + ')</button></div>' +
         '<p class="muted">Login nomor HP memakai kata sandi buatanmu sendiri, tanpa kode SMS. Ingat kata sandinya ya, karena tidak ada kiriman SMS untuk reset; bila lupa, hubungi pemilik lewat WhatsApp.</p>' +
         '<details><summary style="font-weight:700;cursor:pointer">Sudah punya akun email lama?</summary>' : '') +
       '<input id="syncEmail" type="email" placeholder="Email, contoh: nama@gmail.com" autocomplete="email" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false">' +
       '<input id="syncPass" type="password" placeholder="Kata sandi (min. 6 huruf)" autocomplete="current-password">' +
       '<div class="row"><button id="syncLogin">Login</button>' +
-      '<button class="alt" id="syncDaftar">Daftar baru (trial ' + hariTrial() + ' hari)</button></div>' +
+      '<button class="alt" id="syncDaftar">Daftar baru (trial ' + labelTrial() + ')</button></div>' +
       '<button class="alt" id="syncLupa" style="width:100%;margin-top:8px">Lupa kata sandi?</button>' +
       (dua ? '</details>' : '') + '</div>' +
       '<button class="alt" id="syncKeluar" style="display:none">Keluar akun</button>';
@@ -305,12 +425,29 @@ window.SewanSync = (function () {
       user = r.data && r.data.user; if (!user) return; setSinkron('menunggu');
       sec.querySelector('#syncForm').style.display = 'none';
       sec.querySelector('#syncKeluar').style.display = '';
-      // Buat trial bila belum ada (dijaga RLS, tidak bisa diperpanjang sendiri).
-      // Konsultan Seller trial 1 hari (opts.trialHari), aplikasi lain 7 hari.
-      sb.from('licenses').insert({ user_id: user.id, app_slug: opts.app, trial_ends_at: new Date(Date.now() + hariTrial() * 86400000).toISOString() })
-        .then(function () { return cekLisensi(); })
+      // Lisensi dibaca dulu: pengguna berbayar yang sah tidak pernah
+      // dikunci aturan perangkat. Trial baru hanya dibuat bila belum
+      // ada lisensi, dan tanggal akhirnya mengikuti catatan perangkat
+      // di server (satu HP satu kali trial, ganti nomor tidak mengulang).
+      sb.from('licenses').select('trial_ends_at,paid_until')
+        .eq('user_id', user.id).eq('app_slug', opts.app).maybeSingle()
+        .then(function (r) {
+          var lis = r && !r.error ? r.data : null;
+          var berbayar = lis && lis.paid_until && Date.parse(lis.paid_until) > Date.now();
+          if (berbayar) { berbayarAktif = true; bukaKunci(); return cekLisensi(lis); }
+          return klaimTrialPerangkat().then(function () {
+            if (!lis) {
+              var akhir = new Date(Date.now() + 86400000).toISOString();
+              return sb.from('licenses').insert({ user_id: user.id, app_slug: opts.app, trial_ends_at: akhir })
+                .then(function () {
+                  return cekLisensi({ trial_ends_at: akhir, paid_until: null });
+                });
+            }
+            return cekLisensi(lis);
+          });
+        })
         .then(function (info) { setStatus(info); return tarik(); })
-        .then(function () { mulaiRealtime(); setStatus('Tersinkron realtime sebagai ' + identitasUser() + '. Data sama di semua HP yang login akun ini.'); })
+        .then(function () { mulaiRealtime(); if (!terkunci) setStatus('Tersinkron realtime sebagai ' + identitasUser() + '. Data sama di semua HP yang login akun ini.'); })
         .catch(function () { setStatus('Sinkron belum berhasil. Periksa internet, lalu coba lagi. Data lokal tetap aman.'); });
     });
   }
@@ -325,7 +462,7 @@ window.SewanSync = (function () {
      Tombol TIDAK di-disable semua: detail/CSV/cetak/WA/Keluar harus tetap jalan. */
   var lihatSajaAktif = false;
   function pesanLihatSaja() {
-    var pesan = 'Mode lihat saja — trial ' + hariTrial() + ' hari sudah selesai.\n\n' +
+    var pesan = 'Mode lihat saja — trial ' + labelTrial() + ' sudah selesai.\n\n' +
       'Data tetap bisa dilihat, diunduh CSV, dicetak, dan dibagikan ke WhatsApp. ' +
       'Untuk menambah, mengubah, atau menghapus data, aktifkan '+(opts&&opts.hargaLabel?opts.hargaLabel:'Rp29.000/bulan')+' lewat WhatsApp pemilik.';
     if (typeof window.sewanAlert === 'function') window.sewanAlert(pesan);
@@ -339,6 +476,21 @@ window.SewanSync = (function () {
     var BLOKIR = /tambah|edit|hapus|simpan|reset|bayar|lunas|tandai|absen masuk|absen pulang|foto absen|ambil foto|pilih foto|ganti foto|undi|konfirmasi|tolak|aktifkan kembali|nonaktifkan|resign|catat|buat pesanan|keranjang|selesai.*transaksi|mulai shift|selesaikan shift|opname|stok masuk|stok keluar|barang masuk|barang keluar|maju|mundur|habis|tersedia|impor|backdate|absenmasuk|absenpulang|fotoabsen|fotohadir|atur|bataltransaksi|batalkan|qty|arsipkan|aktifkan|masukkan ke|checkout/i;
     document.addEventListener('click', function (e) {
       if (!terkunci) return;
+      /* Jatah trial habis: alat hitung/impor tidak bisa dipakai lagi,
+         tetapi menu, kembali, tab, kartu Bayar, dan tanya jawab tetap
+         bisa dibuka untuk melihat hasil dan membayar. */
+      if (ikatPerangkat() && e.target && e.target.closest) {
+        var panelAlat = e.target.closest('.tab-panel');
+        if (panelAlat && !e.target.closest('#kartu-bayar') &&
+            !e.target.closest('.menu-alat') && !e.target.closest('.bar-kembali') &&
+            !e.target.closest('#daftarFaq') && !e.target.closest('.saring-platform')) {
+          var tombolAlat = e.target.closest('button,a,input,select,textarea,summary');
+          var teksBoleh = tombolAlat ? (tombolAlat.textContent || '') : '';
+          if (tombolAlat && !/csv|cetak|whatsapp|bagikan|salin|simpan gambar|simpan foto|unduh|konsultasi/i.test(teksBoleh)) {
+            e.preventDefault(); e.stopPropagation(); pesanLihatSaja(); return;
+          }
+        }
+      }
       var el = e.target && e.target.closest ? e.target.closest('button,a,[onclick],input[type=file]') : null;
       if (!el || el.closest('#syncLock, #syncBannerLihatSaja')) return;
       if (el.id === 'syncKeluar' || el.id === 'sewan-tutorial-aplikasi' || el.id === 'sewan-bagikan-aplikasi') return;
@@ -355,6 +507,12 @@ window.SewanSync = (function () {
     var nilaiLama = new WeakMap();
     document.addEventListener('focusin', function (e) {
       if (e.target && 'value' in e.target) nilaiLama.set(e.target, e.target.value);
+      if (terkunci && ikatPerangkat() && e.target && e.target.closest &&
+          e.target.closest('.tab-panel') && !e.target.closest('#kartu-bayar') &&
+          e.target.id !== 'faq-cari' && e.target.id !== 'konsultasi-topik' &&
+          /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName || '')) {
+        e.target.blur(); pesanLihatSaja();
+      }
     }, true);
     document.addEventListener('change', function (e) {
       if (!terkunci) return;
@@ -373,21 +531,34 @@ window.SewanSync = (function () {
     }, true);
   }
 
+  function tampilBannerLihatSaja() {
+      if (!document.getElementById('syncBannerLihatSaja')) {
+        var b = document.createElement('div');
+        b.id = 'syncBannerLihatSaja';
+        b.style.cssText = 'background:#b42318;color:#fff;padding:12px;text-align:center;font-weight:700;line-height:1.5';
+        b.innerHTML = 'Mode lihat saja — jatah trial habis. Hasil tetap bisa dilihat, diunduh, dicetak, dan dibagikan. ' +
+          '<a href="https://wa.me/6289675521808?text=' + encodeURIComponent('Halo Kak, saya mau aktivasi aplikasi SewanApp Store '+(opts&&opts.hargaLabel?opts.hargaLabel:'Rp19.000/bulan')+'. Akun saya: ' + identitasUser()) + '" style="color:#fff;text-decoration:underline">Aktivasi '+(opts&&opts.hargaLabel?opts.hargaLabel:'Rp19.000/bulan')+' via WhatsApp</a>';
+        document.body.insertBefore(b, document.body.firstChild);
+      }
+      var keluar = document.getElementById('syncKeluar');
+      if (keluar) keluar.disabled = false;
+  }
   function kunci() {
     terkunci = true;
     if (document.getElementById('syncLock')) return;
     var d = document.createElement('div'); d.id = 'syncLock';
     d.style.cssText = 'position:fixed;inset:0;background:rgba(23,42,53,.82);z-index:99;display:flex;align-items:center;justify-content:center;padding:20px;box-sizing:border-box';
     d.innerHTML = '<div style="background:var(--card,#fff);color:var(--d,#172A35);border-radius:20px;padding:26px;width:100%;max-width:420px;box-sizing:border-box;text-align:center">' +
-      '<h2 style="margin:0 0 8px;color:var(--e,#006B4F)">Trial ' + hariTrial() + ' hari selesai</h2>' +
-      '<p>Data kamu aman dan tidak dihapus. Kamu masih bisa melihat detail, mengunduh CSV, mencetak, dan membagikan ke WhatsApp. Untuk lanjut menambah/mengubah data, aktifkan '+(opts&&opts.hargaLabel?opts.hargaLabel:'Rp29.000/bulan')+'.</p>' +
+      '<h2 style="margin:0 0 8px;color:var(--e,#006B4F)">Trial ' + labelTrial() + ' selesai</h2>' +
+      '<p>Jatah trial gratis di HP ini sudah habis dan tidak bisa diulang dengan nomor lain. Data kamu aman dan tidak dihapus. Kamu masih bisa melihat detail, mengunduh CSV, mencetak, dan membagikan ke WhatsApp. Sudah berbayar? Login akun berbayarmu. Untuk lanjut menambah/mengubah data, aktifkan '+(opts&&opts.hargaLabel?opts.hargaLabel:'Rp29.000/bulan')+'.</p>' +
       '<a href="https://wa.me/6289675521808?text=' + encodeURIComponent('Halo Kak, saya mau aktivasi aplikasi SewanApp Store '+(opts&&opts.hargaLabel?opts.hargaLabel:'Rp29.000/bulan')+'. Akun saya: ' + identitasUser()) + '" style="display:block;background:#006B4F;color:#fff;padding:14px;border-radius:12px;font-weight:700;text-decoration:none;margin:14px 0">Aktivasi via WhatsApp</a>' +
       '<button id="syncLockLihat" style="background:var(--card,#fff);color:var(--e,#006B4F);border:1px solid var(--e,#006B4F);padding:12px;border-radius:12px;font-weight:700;width:100%">Lihat data saja</button></div>';
     document.body.appendChild(d);
     d.querySelector('#syncLockLihat').onclick = function () {
       d.remove();
       pasangPenjagaLihatSaja();
-      if (!document.getElementById('syncBannerLihatSaja')) {
+      tampilBannerLihatSaja();
+      if (false) {
         var b = document.createElement('div');
         b.id = 'syncBannerLihatSaja';
         b.style.cssText = 'background:#b42318;color:#fff;padding:12px;text-align:center;font-weight:700;line-height:1.5';
@@ -401,23 +572,33 @@ window.SewanSync = (function () {
     };
   }
 
-  function cekLisensi() {
-    return sb.from('licenses').select('trial_ends_at,paid_until')
-      .eq('user_id', user.id).eq('app_slug', opts.app).single()
+  function cekLisensi(lisSiap) {
+    var janji = lisSiap ? Promise.resolve({ data: lisSiap })
+      : sb.from('licenses').select('trial_ends_at,paid_until')
+        .eq('user_id', user.id).eq('app_slug', opts.app).single();
+    return janji
       .then(function (r) {
-        if (r.error || !r.data) return 'Lisensi belum terbaca.';
+        if (!r || r.error || !r.data) return 'Lisensi belum terbaca.';
         var now = Date.now();
         if (r.data.paid_until && Date.parse(r.data.paid_until) > now) {
+          berbayarAktif = true; bukaKunci();
           if (new Date(r.data.paid_until).getFullYear() > 2100) { setPaket('Selamanya — sekali bayar, akses selamanya untuk aplikasi ini.'); return 'Paket Selamanya aktif.'; }
           var sampai = new Date(r.data.paid_until).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
           setPaket('Bulanan — aktif sampai ' + sampai + '.');
           return 'Paket Bulanan aktif sampai ' + sampai + '.';
         }
+        if (ikatPerangkat()) {
+          if (sisaJatah == null) { setPaket(teksSisaJatah()); return teksSisaJatah(); }
+          setPaket(teksSisaJatah());
+          if (sisaJatah > 0) { bukaKunci(); return teksSisaJatah(); }
+          kunci();
+          return 'Jatah trial di HP ini habis. Aplikasi mode lihat saja, aktivasi '+(opts&&opts.hargaLabel?opts.hargaLabel:'Rp19.000/bulan')+'.';
+        }
         var sisa = Math.ceil((Date.parse(r.data.trial_ends_at) - now) / 86400000);
-        if (sisa > 0) { setPaket('Trial gratis, sisa ' + sisa + ' hari. Sesudahnya ' + (opts && opts.hargaLabel ? opts.hargaLabel : 'Rp29.000/bulan') + '.'); return 'Trial gratis sisa ' + sisa + ' hari.'; }
+        if (sisa > 0) { bukaKunci(); setPaket('Trial gratis, sisa ' + sisa + ' hari. Sesudahnya ' + (opts && opts.hargaLabel ? opts.hargaLabel : 'Rp29.000/bulan') + '.'); return 'Trial gratis sisa ' + sisa + ' hari.'; }
         setPaket('Trial habis. Aktifkan ' + (opts && opts.hargaLabel ? opts.hargaLabel : 'Rp29.000/bulan') + ' untuk lanjut.');
         kunci();
-        return 'Trial habis. Aplikasi terkunci, aktivasi '+(opts&&opts.hargaLabel?opts.hargaLabel:'Rp29.000/bulan')+'.';
+        return 'Trial habis. Aplikasi mode lihat saja, aktivasi '+(opts&&opts.hargaLabel?opts.hargaLabel:'Rp29.000/bulan')+'.';
       });
   }
 
@@ -504,7 +685,27 @@ window.SewanSync = (function () {
             }
           });
         }
+        /* Trial perangkat dimulai saat aplikasi pertama dibuka di HP
+           ini, walau belum login, supaya tanpa login pun tidak bebas
+           selamanya dan ganti nomor tidak memulai trial lagi. */
+        if (ikatPerangkat()) {
+          try {
+            var cacheSisa = localStorage.getItem(kunciCacheTrial());
+            if (cacheSisa != null && cacheSisa !== '') {
+              sisaJatah = Math.max(0, Number(cacheSisa) || 0);
+              if (sisaJatah <= 0) kunci();
+            }
+          } catch (e) {}
+          window.__klaimAnonim = function () {
+          klaimTrialPerangkat().then(function (sisa) {
+            if (sisa == null || user) return;
+            setPaket(teksSisaJatah() + ' Login supaya data tersinkron; jatah HP ini tidak bisa diulang dengan nomor lain.');
+            if (sisa > 0) bukaKunci(); else kunci();
+          });
+          };
+        }
         sb.auth.getSession().then(function (r) {
+          if (!(r.data && r.data.session) && window.__klaimAnonim) window.__klaimAnonim();
           if (r.data && r.data.session) {
             var sec = statusEl && statusEl.closest('section');
             if (!sec) return;
@@ -520,6 +721,8 @@ window.SewanSync = (function () {
     sudahLogin: function () { return !!user; },
     statusSinkron: function () { return user ? statusSinkron : 'lokal'; },
     terkunci: function () { return terkunci; },
+    catatPakai: function (alat) { catatPakai(alat); },
+    sisaJatah: function () { return sisaJatah; },
     modeLihatSaja: function () { return terkunci; }
   };
 })();

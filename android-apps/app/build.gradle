@@ -162,7 +162,7 @@ android{
             dimension 'app'
             applicationId 'id.sewanapp.hitungbep'
             resValue 'string','app_name','Konsultan Seller'
-            buildConfigField 'String','APP_URL','"https://sewanapp-store.pages.dev/aplikasi/hitung-bep.html?v=132"'
+            buildConfigField 'String','APP_URL','"https://sewanapp-store.pages.dev/aplikasi/hitung-bep.html?v=133"'
             buildConfigField 'String','APP_SLUG','"hitung-bep"'
         }
     }

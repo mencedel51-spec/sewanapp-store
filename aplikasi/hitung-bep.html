@@ -14,7 +14,7 @@ main{max-width:760px;margin:auto;padding:14px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0;box-shadow:0 1px 5px #0001}
 h2{margin:0 0 10px;font-size:20px}h3{margin:16px 0 6px;font-size:16px}
 input,select,textarea{width:100%;padding:11px;margin:5px 0;border:1px solid var(--line);border-radius:10px;font-size:16px;background:var(--input);color:var(--d)}
-button{background:var(--biru);color:#fff;border:0;padding:11px 14px;border-radius:10px;font-weight:700;margin:3px;cursor:pointer;font-size:15px}
+button{background:var(--biru);color:#fff;border:0;padding:11px 14px;min-height:44px;border-radius:10px;font-weight:700;margin:3px;cursor:pointer;font-size:15px}
 button.kuning{background:var(--kuning);color:#231600}
 button.alt{background:var(--card);color:var(--biru);border:1px solid var(--biru)}
 button.danger{background:var(--merah);color:#fff}
@@ -53,6 +53,9 @@ tr.impas-baris td{background:var(--softkuning);font-weight:800}
 .bulan-batang{margin:10px 0}.bulan-baris{margin:12px 0}.bulan-baris .bulan-judul{display:flex;justify-content:space-between;gap:8px;font-weight:800;font-size:14px}.bulan-jalur{height:22px;background:var(--soft);border-radius:8px;overflow:hidden;margin:4px 0;position:relative}.bulan-isi{height:100%;background:var(--biru);border-radius:8px;min-width:2px}.bulan-isi.rugi{background:var(--merah)}.bulan-isi.untung{background:var(--hijau)}.bulan-bep-garis{position:absolute;top:0;bottom:0;width:4px;background:var(--kuning)}.bulan-legenda{font-size:13px;color:var(--muted)}
 canvas#grafikBulanan{width:100%;height:auto;background:var(--card);border:1px solid var(--line);border-radius:12px}
 input[type=file]{padding:9px}
+/* Input file asli selalu sembunyi: yang diketuk tombol besar kuning,
+   bukan tombol Pilih File bawaan browser. */
+#impor-file,#impor-file-excel{display:none!important}
 ol.kesalahan{padding-left:22px}ol.kesalahan li{margin:8px 0}
 html,body{max-width:100%;overflow-x:hidden}main,.card,section,div{max-width:100%}
 img,video,canvas{max-width:100%}input,select,textarea,button{max-width:100%;min-width:0}
@@ -161,12 +164,12 @@ details.rincian summary{font-weight:800;cursor:pointer;min-height:32px;color:var
 .nama-file-terpilih.tampil{display:block}
 .pilihan-afiliasi button{display:block;width:100%;margin:8px 0 0;padding:14px;font-size:16px;border-radius:12px;text-align:left}
 @media print{nav.tab-bawah{display:none!important}.tab-panel{display:block!important}.card.lipat>*{display:block!important}main{padding-bottom:0}}
-</style><script src="../dialog.js?v=20261226c"></script><script src="../berkas.js?v=20261226c"></script></head><body>
+</style><script src="../dialog.js?v=20261230"></script><script src="../berkas.js?v=20261230"></script></head><body>
 <header>
 <img src="logo-konsultan-seller.png" alt="Logo Konsultan Seller" width="72" height="72" style="border-radius:18px;display:block;margin-bottom:12px">
 <h1>Orderan Shopee/TikTok ramai, tapi sebenarnya <span class="kuning">sudah untung belum?</span></h1>
-<p>Jangan hanya menghitung omzet. Setelah HPP, kemasan, potongan platform, iklan, dan refund, kenali dulu <b style="color:var(--amber)">BREAK EVEN POINT (BEP)</b> toko kamu!</p>
-<p class="kecil">Konsultan Seller · SewanApp Store · Trial 1 hari · Rp19.000/bulan · Rp99.000 selamanya</p>
+<p>Jangan hanya menghitung omzet. Setelah modal barang, kemasan, potongan Shopee/TikTok, iklan, dan barang kembali, kenali dulu <b style="color:var(--amber)">titik impas (BEP)</b> tokomu: harus jual berapa biar tidak rugi.</p>
+<p class="kecil">Konsultan Seller · SewanApp Store · Trial 3x pakai · Rp19.000/bulan sepuasnya · Rp99.000 selamanya</p>
 <p><button type="button" class="kuning" onclick="bukaPembayaran()">💳 Bayar / perpanjang mulai Rp19.000 via QRIS</button></p>
 </header>
 <main>
@@ -263,8 +266,8 @@ details.rincian summary{font-weight:800;cursor:pointer;min-height:32px;color:var
 <div id="peringatan"></div>
 <div class="hasil-besar" id="hasilBesar">
 <div>Harus jual segini biar impas (tidak rugi, belum untung)</div>
-<div class="angka" id="bepUnitBesar">— unit</div>
-<div id="bepKeterangan">Isi harga jual, biaya variabel, dan biaya tetap untuk melihat hasil.</div>
+<div class="angka" id="bepUnitBesar">— barang</div>
+<div id="bepKeterangan">Isi harga jual, biaya tiap barang, dan biaya tetap untuk melihat hasil.</div>
 </div>
 <details class="rincian" id="rincianHasil"><summary>Lihat rincian (margin, posisi penjualan, skenario)</summary>
 <div class="stats" id="statsHasil"></div>
@@ -292,7 +295,7 @@ details.rincian summary{font-weight:800;cursor:pointer;min-height:32px;color:var
 </div>
 
 <div class="tab-panel" id="tab-produk" role="tabpanel">
-<div class="tab-judul">Produk & harga — banyak produk, HPP, potongan, harga aman</div>
+<div class="tab-judul">Produk & harga — modal barang, potongan, harga aman</div>
 <section class="card"><h2 class="bisa-lipat" onclick="lipatKartu(this)" title="Ketuk untuk buka/tutup">Jual banyak macam barang?</h2>
 <p class="muted"><b>Buat apa:</b> jual banyak macam barang? Isi tiap produk dan porsi jualannya, contoh produk utama 60%, lainnya 40%. Titik impas gabungannya langsung keluar.</p>
 <div id="daftarProduk"></div>
@@ -306,16 +309,16 @@ details.rincian summary{font-weight:800;cursor:pointer;min-height:32px;color:var
 <section class="card lipat"><h2 class="bisa-lipat" onclick="lipatKartu(this)" title="Ketuk untuk buka/tutup">🧮 Hitung modal 1 barang (HPP)</h2>
 <p class="muted"><b>Buat apa:</b> hitung modal 1 barang yang benar, termasuk barang rusak. Isi bahan, kemasan, tenaga, dan susutnya.</p>
 <div class="row">
-<div><label>Bahan baku per unit (Rp)</label><input id="hpp-bahan" type="text" min="0" inputmode="numeric" class="angka-ribuan" placeholder="0" oninput="formatRibuan(this);fiturBerubah()"></div>
-<div><label>Kemasan per unit (Rp)</label><input id="hpp-kemasan" type="text" min="0" inputmode="numeric" class="angka-ribuan" placeholder="0" oninput="formatRibuan(this);fiturBerubah()"></div>
+<div><label>Bahan baku per barang (Rp)</label><input id="hpp-bahan" type="text" min="0" inputmode="numeric" class="angka-ribuan" placeholder="0" oninput="formatRibuan(this);fiturBerubah()"></div>
+<div><label>Kemasan per barang (Rp)</label><input id="hpp-kemasan" type="text" min="0" inputmode="numeric" class="angka-ribuan" placeholder="0" oninput="formatRibuan(this);fiturBerubah()"></div>
 </div>
 <div class="row">
-<div><label>Tenaga kerja per unit (Rp)</label><input id="hpp-tenaga" type="text" min="0" inputmode="numeric" class="angka-ribuan" placeholder="0" oninput="formatRibuan(this);fiturBerubah()"></div>
-<div><label>Biaya lain per unit (Rp)</label><input id="hpp-lain" type="text" min="0" inputmode="numeric" class="angka-ribuan" placeholder="0" oninput="formatRibuan(this);fiturBerubah()"></div>
+<div><label>Tenaga kerja per barang (Rp)</label><input id="hpp-tenaga" type="text" min="0" inputmode="numeric" class="angka-ribuan" placeholder="0" oninput="formatRibuan(this);fiturBerubah()"></div>
+<div><label>Biaya lain per barang (Rp)</label><input id="hpp-lain" type="text" min="0" inputmode="numeric" class="angka-ribuan" placeholder="0" oninput="formatRibuan(this);fiturBerubah()"></div>
 </div>
 <label>Susut / rusak (%)</label>
 <input id="hpp-susut" type="number" min="0" max="99" inputmode="decimal" placeholder="Contoh: 5" oninput="fiturBerubah()">
-<div id="hasilHpp"><p class="muted">Isi rincian HPP untuk melihat modal per unit.</p></div>
+<div id="hasilHpp"><p class="muted">Isi rincian modal untuk melihat modal per barang.</p></div>
 <button type="button" onclick="pakaiHpp()">Pakai modal ini</button>
 </section>
 
@@ -331,7 +334,7 @@ details.rincian summary{font-weight:800;cursor:pointer;min-height:32px;color:var
 </div>
 <label>Potongan lain (%)</label>
 <input id="plat-lain" type="number" min="0" inputmode="decimal" placeholder="0" oninput="fiturBerubah()">
-<div id="hasilPlatform"><p class="muted">Isi persen potongan dan harga jual untuk melihat potongan per unit.</p></div>
+<div id="hasilPlatform"><p class="muted">Isi persen potongan dan harga jual untuk melihat potongan per barang.</p></div>
 <button type="button" onclick="pakaiPlatform()">Pakai potongan ini</button>
 </section>
 
@@ -346,7 +349,7 @@ details.rincian summary{font-weight:800;cursor:pointer;min-height:32px;color:var
 <p class="muted"><b>Buat apa:</b> tahu harga paling murah yang masih aman. Isi mau untung berapa per barang, contoh Rp5.000.</p>
 <div class="row">
 <div><label>Biaya tiap barang terjual (Rp)</label><input id="hm-var" type="text" min="0" inputmode="numeric" class="angka-ribuan" placeholder="Contoh: 75.000" oninput="formatRibuan(this);fiturBerubah()"></div>
-<div><label>Biaya tetap per bulan (Rp)</label><input id="hm-tetap" type="text" min="0" inputmode="numeric" class="angka-ribuan" placeholder="Contoh: 100.00000" oninput="formatRibuan(this);fiturBerubah()"></div>
+<div><label>Biaya tetap per bulan (Rp)</label><input id="hm-tetap" type="text" min="0" inputmode="numeric" class="angka-ribuan" placeholder="Contoh: 10.000.000" oninput="formatRibuan(this);fiturBerubah()"></div>
 </div>
 <div class="row">
 <div><label>Target terjual berapa barang sebulan?</label><input id="hm-target" type="number" min="0" inputmode="numeric" placeholder="Contoh: 500" oninput="fiturBerubah()"></div>
@@ -355,17 +358,17 @@ details.rincian summary{font-weight:800;cursor:pointer;min-height:32px;color:var
 <label>Atau mau untung berapa persen dari harga? (%)</label>
 <input id="hm-margin" type="number" min="0" max="99" inputmode="decimal" placeholder="Contoh: 20" oninput="fiturBerubah()">
 <button type="button" class="alt" onclick="pakaiAngkaUtamaHargaMin()">Pakai angka dari isian utama</button>
-<div id="hasilHargaMin"><p class="muted">Isi biaya variabel, biaya tetap, dan target unit untuk melihat harga minimum.</p></div>
+<div id="hasilHargaMin"><p class="muted">Isi biaya tiap barang, biaya tetap, dan target barang untuk melihat harga minimum.</p></div>
 </section>
 </div>
 
 <div class="tab-panel" id="tab-strategi" role="tabpanel">
-<div class="tab-judul">Strategi — target laba, simulasi, iklan, refund, target harian</div>
+<div class="tab-judul">Strategi — target untung, iklan, barang kembali, target harian</div>
 <section class="card"><h2 class="bisa-lipat" onclick="lipatKartu(this)" title="Ketuk untuk buka/tutup">Mau untung berapa? &amp; jarak aman dari rugi</h2>
 <p class="muted"><b>Buat apa:</b> tahu harus jual berapa untuk untung sesuai target. Contoh target untung Rp5.000.000 sebulan.</p>
 <label>Mau untung berapa sebulan? (Rp)</label>
-<input id="f-target-laba" type="text" min="0" inputmode="numeric" class="angka-ribuan" placeholder="Contoh: 5.000000" oninput="formatRibuan(this);hitung()">
-<div id="hasilTarget"><p class="muted">Isi target laba untuk melihat unit dan omzet yang harus dicapai.</p></div>
+<input id="f-target-laba" type="text" min="0" inputmode="numeric" class="angka-ribuan" placeholder="Contoh: 5.000.000" oninput="formatRibuan(this);hitung()">
+<div id="hasilTarget"><p class="muted">Isi target laba untuk melihat barang dan omzet yang harus dicapai.</p></div>
 <h3>Jarak aman dari rugi</h3>
 <div id="hasilMargin"><p class="muted">Margin keamanan muncul setelah BEP dan penjualan aktual terisi.</p></div>
 </section>
@@ -494,9 +497,9 @@ details.rincian summary{font-weight:800;cursor:pointer;min-height:32px;color:var
 </div>
 
 <div class="tab-panel" id="tab-laporan" role="tabpanel">
-<div class="tab-judul">Laporan — impor, antarbulan, ekspor, tersimpan</div>
+<div class="tab-judul">Laporan — masukkan laporan, bandingkan bulan, unduh hasil</div>
 <section class="card"><h2 class="bisa-lipat" onclick="lipatKartu(this)" title="Ketuk untuk buka/tutup">📥 Masukkan laporan Shopee/TikTok</h2>
-<p class="muted"><b>Buat apa:</b> tidak usah hitung manual. Pilih screenshot laporan penghasilanmu, angkanya terisi sendiri.</p>
+<p class="muted"><b>Buat apa:</b> tidak usah hitung manual. Pilih foto layar laporan penghasilan, grafik insight, atau iklan Shopee/TikTok, atau file Excel/CSV-nya. Angkanya dibaca dan dijawab otomatis: artinya apa, sehat atau tidak, dan saran berikutnya.</p>
 <button type="button" class="tombol-pilih-besar" onclick="document.getElementById('impor-file').click()">📷 Pilih screenshot laporan</button>
 <button type="button" class="tombol-pilih-kecil" onclick="document.getElementById('impor-file-excel').click()">atau file Excel/CSV</button>
 <input id="impor-file" type="file" accept="image/*" style="display:none" onchange="imporSatuTombol(this)">
@@ -534,7 +537,7 @@ details.rincian summary{font-weight:800;cursor:pointer;min-height:32px;color:var
 <div class="tab-panel" id="tab-belajar" role="tabpanel">
 <div class="tab-judul">Belajar — rumus, panduan seller, dan kesalahan yang harus dihindari</div>
 <section class="card"><h2 class="bisa-lipat" onclick="lipatKartu(this)" title="Ketuk untuk buka/tutup">Cara hitung titik impas (BEP)</h2>
-<p><b>Langkah 1 — Untung kotor per barang</b> <span class="muted">(istilah teknis: Contribution Margin/CM)</span></p>
+<p><b>Langkah 1 — Untung kotor per barang</b> <span class="muted">(sisa uang dari 1 barang terjual)</span></p>
 <div class="rumus">Untung kotor per barang = Harga Jual − Biaya Tiap Barang</div>
 <p class="muted">Sisa uang dari 1 barang terjual, sebelum membayar biaya tetap sebulan. Dibagi harga jual jadi persen margin.</p>
 <p><b>Langkah 2 — Titik impas (BEP)</b></p>
@@ -554,7 +557,7 @@ details.rincian summary{font-weight:800;cursor:pointer;min-height:32px;color:var
 <ol class="kesalahan">
 <li>Menganggap omzet marketplace sebagai keuntungan, padahal belum dipotong HPP, biaya platform, iklan, dan refund.</li>
 <li>Tidak memasukkan seluruh biaya tetap, seperti gaji admin, sewa gudang, internet, dan langganan aplikasi.</li>
-<li>Melupakan biaya variabel per pesanan: kemasan, komisi/biaya layanan, iklan, dan ongkir yang ditanggung seller.</li>
+<li>Melupakan biaya tiap barang per pesanan: kemasan, komisi/biaya layanan, iklan, dan ongkir yang ditanggung seller.</li>
 <li>Menentukan target penjualan tanpa menghitung BEP.</li>
 <li>Menganggap penjualan di atas BEP otomatis membuat bisnis aman.</li>
 </ol>
@@ -696,7 +699,7 @@ details.rincian summary{font-weight:800;cursor:pointer;min-height:32px;color:var
 </section>
 
 <section class="card" id="kartu-bayar"><h2>💳 Bayar / perpanjang aplikasi ini</h2>
-<p class="muted"><b>Buat apa:</b> trial gratis 1 hari. Sesudah itu Rp19.000/bulan atau Rp99.000 sekali bayar selamanya, bayar pakai QRIS di bawah.</p>
+<p class="muted"><b>Buat apa:</b> trial gratis 3x pakai. Sesudah itu Rp19.000/bulan pakai sepuasnya atau Rp99.000 sekali bayar selamanya, bayar pakai QRIS di bawah.</p>
 <label>Pilih paket</label>
 <div class="row" role="radiogroup" aria-label="Pilih paket">
 <label style="flex:1;border:1px solid var(--line);border-radius:12px;padding:10px"><input type="radio" name="paket-bayar" value="bulanan" checked onchange="pilihPaketBayar()"> <b>Bulanan</b><br>Rp19.000 / bulan</label>
@@ -723,7 +726,7 @@ details.rincian summary{font-weight:800;cursor:pointer;min-height:32px;color:var
 
 <section class="card">
 <button type="button" class="danger" onclick="resetData()">Hapus semua perhitungan di HP ini</button>
-<p class="muted">Trial 1 hari lewat kartu Akun di atas. Hari ke-2 mode lihat saja sampai bayar Rp19.000/bulan atau Rp99.000 selamanya, data tidak dihapus. Bayar pakai QRIS di kartu Bayar, kirim buktinya via WhatsApp 089675521808, aktivasi dicek manual.</p>
+<p class="muted">Trial gratis 3x pakai tercatat di HP ini, ganti nomor atau hapus data tidak mengulang jatah. Sesudahnya mode lihat saja sampai bayar Rp19.000/bulan pakai sepuasnya atau Rp99.000 selamanya, data tidak dihapus. Bayar pakai QRIS di kartu Bayar, kirim buktinya via WhatsApp 089675521808, aktivasi dicek manual.</p>
 </section>
 </div>
 </main>
@@ -897,9 +900,9 @@ window.hitung=function(){
  var angka=document.getElementById('bepUnitBesar');
  var ket=document.getElementById('bepKeterangan');
  if(d.harga<=0){
-  peringatan.innerHTML='<div class="catatan">Isi 3 langkah di atas: harga jual, biaya tiap barang, biaya tetap sebulan. Jawabannya muncul sendiri. Atau ketuk contoh Seller Marketplace.</div>';
-  angka.textContent='— unit';angka.className='angka kuning';
-  ket.textContent='Isi 3 langkah di atas untuk melihat jawaban.';
+  peringatan.innerHTML='<div class="catatan">Belum ada angka. Ketuk <b>← Semua alat</b>, lalu isi <b>Hitung cepat</b> atau <b>Atau isi rinciannya sendiri</b>. Jawabannya muncul di sini.</div>';
+  angka.textContent='— barang';angka.className='angka kuning';
+  ket.textContent='Isi Hitung cepat dulu untuk melihat jawaban.';
  }else if(h.cm<=0){
   peringatan.innerHTML='<div class="peringatan">⚠ Untung kotor per barang '+rp(h.cm)+' ('+persenFmt(h.marginPersen)+'): harga jual '+rp(d.harga)+' tidak menutup biaya tiap barang '+rp(h.variabel)+'. Jualan sebanyak apa pun tetap rugi. Naikkan harga jual atau turunkan biaya tiap barang.</div>';
   angka.textContent='Belum bisa impas';angka.className='angka kuning';
@@ -927,9 +930,9 @@ window.hitung=function(){
   var selisih=d.aktual-h.bepUnit;
   sa.innerHTML='<div class="status-grid"><div class="status-kartu '+kelas+'"><div class="ikon">'+
    (kelas==='rugi'?'↘':kelas==='untung'?'↗':'=')+'</div><b>'+h.statusAktual+'</b>'+
-   '<div>Penjualan '+d.aktual.toLocaleString('id-ID')+' unit → '+(h.labaAktual>=0?'+':'')+rp(h.labaAktual)+'</div>'+
-   '<div class="muted">'+(h.valid?(selisih>0?selisih.toLocaleString('id-ID')+' unit di atas BEP':
-     selisih<0?Math.abs(selisih).toLocaleString('id-ID')+' unit lagi menuju BEP':'Tepat di titik BEP'):'BEP tidak tercapai, margin per unit negatif')+
+   '<div>Penjualan '+d.aktual.toLocaleString('id-ID')+' barang → '+(h.labaAktual>=0?'+':'')+rp(h.labaAktual)+'</div>'+
+   '<div class="muted">'+(h.valid?(selisih>0?selisih.toLocaleString('id-ID')+' barang di atas BEP':
+     selisih<0?Math.abs(selisih).toLocaleString('id-ID')+' barang lagi menuju impas':'Tepat di titik BEP'):'BEP tidak tercapai, untung per barang negatif')+
    ' · omzet '+rp(d.aktual*d.harga)+' · margin laba bersih '+persenFmt(h.marginBersihPersen)+'</div></div></div>';
  }else if(h.valid){
   sa.innerHTML='<div class="catatan">Isi sudah terjual berapa barang bulan ini untuk melihat kamu rugi, impas, atau untung.</div>';
@@ -948,7 +951,7 @@ function renderJawabanManusia(h){
  var wadah=document.getElementById('jawabanManusia');if(!wadah)return;
  var d=h.data;
  if(d.harga<=0){
-  wadah.innerHTML='<div class="jawaban-manusia impas">Isi 3 langkah di atas. Jawabannya muncul di sini: untung per barang dan harus jual berapa biar impas.</div>';
+  wadah.innerHTML='<div class="jawaban-manusia impas">Belum ada jawaban. Ketuk <b>← Semua alat</b> lalu isi <b>Hitung cepat, jawab 4 pertanyaan saja</b>.</div>';
   return;
  }
  if(h.cm<=0){
@@ -971,24 +974,23 @@ function renderMarginKeuntungan(h){
  var wadah=document.getElementById('marginKeuntungan');if(!wadah)return;
  var d=h.data;
  if(d.harga<=0){
-  wadah.innerHTML='<div class="catatan">Margin dan keuntungan muncul setelah harga jual dan biaya variabel terisi. Atau ketuk contoh Seller Marketplace di atas.</div>';
+  wadah.innerHTML='<div class="catatan">Margin dan keuntungan muncul setelah harga jual dan biaya tiap barang terisi. Atau ketuk contoh Seller Marketplace di alat Atau isi rinciannya sendiri.</div>';
   return;
  }
  var kelasUnit=h.cm>0?'untung':(h.cm<0?'rugi':'impas');
  var kartuUnit='<div class="margin-kartu '+kelasUnit+'"><span class="label-atas">UNTUNG KOTOR PER BARANG (MARGIN)</span>'+
-  '<span class="nilai-besar">'+(h.cm>0?'+':'')+rp(h.cm)+'/unit</span>'+
+  '<span class="nilai-besar">'+(h.cm>0?'+':'')+rp(h.cm)+'/barang</span>'+
   '<span class="persen-besar">'+persenFmt(h.marginPersen)+' dari harga jual</span>'+
-  '<span class="penjelas">Harga '+rp(d.harga)+' − biaya variabel '+rp(h.variabel)+
-  (h.markupPersen!=null?'. Markup-nya '+persenFmt(h.markupPersen)+' dari biaya variabel (margin dihitung dari harga, markup dari biaya).':'')+
-  (h.cm<=0?' ⚠ Margin nol/negatif: tiap unit terjual tidak menutup biaya variabelnya.':'')+'</span></div>';
+  '<span class="penjelas">Harga '+rp(d.harga)+' − biaya tiap barang '+rp(h.variabel)+'.'+
+  (h.cm<=0?' ⚠ Untung per barang nol/negatif: tiap barang terjual tidak menutup biayanya.':'')+'</span></div>';
  var kartuTotal;
  if(h.labaAktual!=null){
   var kelasTotal=h.labaAktual>0?'untung':(h.labaAktual<0?'rugi':'impas');
   kartuTotal='<div class="margin-kartu '+kelasTotal+'"><span class="label-atas">KEUNTUNGAN TOTALMU BULAN INI</span>'+
    '<span class="nilai-besar">'+(h.labaAktual>0?'+':'')+rp(h.labaAktual)+'</span>'+
    '<span class="persen-besar">margin laba bersih '+persenFmt(h.marginBersihPersen)+'</span>'+
-   '<span class="penjelas">'+h.statusAktual+' dari penjualan '+d.aktual.toLocaleString('id-ID')+' unit, omzet '+rp(h.omzetAktual)+
-   ', setelah biaya variabel dan biaya tetap '+rp(h.tetap)+'.</span></div>';
+   '<span class="penjelas">'+h.statusAktual+' dari penjualan '+d.aktual.toLocaleString('id-ID')+' barang, omzet '+rp(h.omzetAktual)+
+   ', setelah biaya tiap barang dan biaya tetap '+rp(h.tetap)+'.</span></div>';
  }else{
   kartuTotal='<div class="margin-kartu impas"><span class="label-atas">KEUNTUNGAN TOTALMU BULAN INI</span>'+
    '<span class="nilai-besar">—</span>'+
@@ -1007,11 +1009,11 @@ function renderPosisi(h){
  var wadah=document.getElementById('posisiPenjualan');if(!wadah)return;
  var d=h.data;
  if(d.harga<=0){
-  wadah.innerHTML='<div class="catatan">Isi harga jual, biaya variabel, dan biaya tetap dulu. Batang posisi rugi–impas–untung muncul otomatis, atau ketuk contoh Seller Marketplace di atas.</div>';
+  wadah.innerHTML='<div class="catatan">Isi harga jual, biaya tiap barang, dan biaya tetap dulu. Batang posisi rugi–impas–untung muncul otomatis, atau ketuk contoh Seller Marketplace di alat Atau isi rinciannya sendiri.</div>';
   return;
  }
  if(!h.valid){
-  wadah.innerHTML='<div class="peringatan">⚠ BEP tidak tercapai: harga jual '+rp(d.harga)+' tidak menutup biaya variabel '+rp(h.variabel)+' per unit, jadi penjualan sebanyak apa pun tetap rugi. Naikkan harga jual atau turunkan biaya variabel dulu, baru batang posisi bisa digambar.</div>';
+  wadah.innerHTML='<div class="peringatan">⚠ BEP tidak tercapai: harga jual '+rp(d.harga)+' tidak menutup biaya tiap barang '+rp(h.variabel)+' per barang, jadi penjualan sebanyak apa pun tetap rugi. Naikkan harga jual atau turunkan biaya tiap barang dulu, baru batang posisi bisa digambar.</div>';
   return;
  }
  var aktual=d.aktual||0;
@@ -1024,36 +1026,36 @@ function renderPosisi(h){
  var kelasAktual=aktual>h.bepUnit?'untung':(aktual<h.bepUnit&&aktual>0?'rugi':'impas');
  var kalimat;
  if(aktual<=0){
-  kalimat='Jual <b>'+h.bepUnit.toLocaleString('id-ID')+' unit</b> sebulan = impas (omzet '+rp(h.bepRupiah)+'). Di bawah itu rugi, di atas itu untung. Isi penjualan aktualmu untuk melihat posisimu di batang ini.';
+  kalimat='Jual <b>'+h.bepUnit.toLocaleString('id-ID')+' barang</b> sebulan = impas (omzet '+rp(h.bepRupiah)+'). Di bawah itu rugi, di atas itu untung. Isi penjualan aktualmu untuk melihat posisimu di batang ini.';
  }else if(aktual<h.bepUnit){
-  kalimat='Jual <b>'+h.bepUnit.toLocaleString('id-ID')+' unit</b> = impas. Kamu baru <b>'+aktual.toLocaleString('id-ID')+' unit</b>, kurang <b>'+(h.bepUnit-aktual).toLocaleString('id-ID')+' unit lagi</b> untuk impas. Sekarang masih rugi '+rp(Math.abs(h.labaAktual))+'.';
+  kalimat='Jual <b>'+h.bepUnit.toLocaleString('id-ID')+' barang</b> = impas. Kamu baru <b>'+aktual.toLocaleString('id-ID')+' barang</b>, kurang <b>'+(h.bepUnit-aktual).toLocaleString('id-ID')+' barang lagi</b> untuk impas. Sekarang masih rugi '+rp(Math.abs(h.labaAktual))+'.';
  }else if(aktual===h.bepUnit){
-  kalimat='Jual <b>'+h.bepUnit.toLocaleString('id-ID')+' unit</b> = impas. Penjualanmu tepat <b>'+aktual.toLocaleString('id-ID')+' unit</b>: tidak rugi, belum untung. Satu unit lagi mulai untung '+rp(h.cm)+'.';
+  kalimat='Jual <b>'+h.bepUnit.toLocaleString('id-ID')+' barang</b> = impas. Penjualanmu tepat <b>'+aktual.toLocaleString('id-ID')+' barang</b>: tidak rugi, belum untung. Satu barang lagi mulai untung '+rp(h.cm)+'.';
  }else{
-  kalimat='Jual <b>'+h.bepUnit.toLocaleString('id-ID')+' unit</b> = impas. Kamu sudah <b>'+aktual.toLocaleString('id-ID')+' unit</b>, '+(aktual-h.bepUnit).toLocaleString('id-ID')+' unit di atas impas, untung <b>'+rp(h.labaAktual)+'</b>.';
+  kalimat='Jual <b>'+h.bepUnit.toLocaleString('id-ID')+' barang</b> = impas. Kamu sudah <b>'+aktual.toLocaleString('id-ID')+' barang</b>, '+(aktual-h.bepUnit).toLocaleString('id-ID')+' barang di atas impas, untung <b>'+rp(h.labaAktual)+'</b>.';
  }
  var unitBawah=Math.max(0,Math.round(h.bepUnit*0.75));
  var unitAtas=aktual>0?aktual:Math.round(h.bepUnit*1.25);
  var labaBawah=labaPada(h,unitBawah),labaAtas=labaPada(h,unitAtas);
  var statusAtas=labaAtas>0?'UNTUNG':(labaAtas<0?'RUGI':'IMPAS');
  wadah.innerHTML=
-  '<div class="zona-angka"><div class="impas"><span>IMPAS (BEP)</span><b>'+h.bepUnit.toLocaleString('id-ID')+' unit</b></div>'+
-  '<div class="kamu '+kelasAktual+'"><span>PENJUALANMU</span><b>'+(aktual>0?aktual.toLocaleString('id-ID')+' unit':'belum diisi')+'</b></div></div>'+
-  '<div class="zona-bungkus"><div class="zona-batang" role="img" aria-label="Batang posisi: rugi di bawah '+h.bepUnit.toLocaleString('id-ID')+' unit, impas tepat '+h.bepUnit.toLocaleString('id-ID')+' unit, untung di atasnya. Penjualanmu '+aktual.toLocaleString('id-ID')+' unit.">'+
+  '<div class="zona-angka"><div class="impas"><span>IMPAS (BEP)</span><b>'+h.bepUnit.toLocaleString('id-ID')+' barang</b></div>'+
+  '<div class="kamu '+kelasAktual+'"><span>PENJUALANMU</span><b>'+(aktual>0?aktual.toLocaleString('id-ID')+' barang':'belum diisi')+'</b></div></div>'+
+  '<div class="zona-bungkus"><div class="zona-batang" role="img" aria-label="Batang posisi: rugi di bawah '+h.bepUnit.toLocaleString('id-ID')+' barang, impas tepat '+h.bepUnit.toLocaleString('id-ID')+' barang, untung di atasnya. Penjualanmu '+aktual.toLocaleString('id-ID')+' barang.">'+
   '<div class="zona-rugi" style="width:'+pBep+'%">'+(pBep>=18?'RUGI':'')+'</div>'+
   '<div class="zona-untung" style="left:'+pBep+'%">'+(100-pBep>=18?'UNTUNG':'')+'</div>'+
   '<div class="zona-garis-impas" style="left:'+pBep+'%"></div>'+
   '<div class="zona-titik-impas" style="left:'+pBep+'%"></div>'+
   (aktual>0?'<div class="zona-penanda" style="left:'+pLabelAktual+'%"><span class="pill">▼ Kamu '+aktual.toLocaleString('id-ID')+'</span></div>':'')+
   '</div>'+
-  '<div class="zona-label"><span class="kiri">0 unit</span>'+
-  '<span class="tengah" style="left:'+pLabelBep+'%">IMPAS '+h.bepUnit.toLocaleString('id-ID')+' unit</span>'+
-  '<span class="kanan">'+Math.round(skala).toLocaleString('id-ID')+' unit</span></div></div>'+
+  '<div class="zona-label"><span class="kiri">0 barang</span>'+
+  '<span class="tengah" style="left:'+pLabelBep+'%">IMPAS '+h.bepUnit.toLocaleString('id-ID')+' barang</span>'+
+  '<span class="kanan">'+Math.round(skala).toLocaleString('id-ID')+' barang</span></div></div>'+
   '<p class="zona-kalimat">'+kalimat+'</p>'+
   '<div class="zona-kartu">'+
-  '<div class="rugi"><b>RUGI</b><span>jual '+unitBawah.toLocaleString('id-ID')+' unit</span><span class="nilai">'+rpRingkas(labaBawah)+'</span></div>'+
-  '<div class="impas"><b>IMPAS</b><span>jual '+h.bepUnit.toLocaleString('id-ID')+' unit</span><span class="nilai">Rp0</span></div>'+
-  '<div class="'+statusAtas.toLowerCase()+'"><b>'+statusAtas+'</b><span>'+(aktual>0?'penjualanmu ':'jual ')+unitAtas.toLocaleString('id-ID')+' unit</span><span class="nilai">'+(labaAtas>0?'+':'')+rpRingkas(labaAtas)+'</span></div>'+
+  '<div class="rugi"><b>RUGI</b><span>jual '+unitBawah.toLocaleString('id-ID')+' barang</span><span class="nilai">'+rpRingkas(labaBawah)+'</span></div>'+
+  '<div class="impas"><b>IMPAS</b><span>jual '+h.bepUnit.toLocaleString('id-ID')+' barang</span><span class="nilai">Rp0</span></div>'+
+  '<div class="'+statusAtas.toLowerCase()+'"><b>'+statusAtas+'</b><span>'+(aktual>0?'penjualanmu ':'jual ')+unitAtas.toLocaleString('id-ID')+' barang</span><span class="nilai">'+(labaAtas>0?'+':'')+rpRingkas(labaAtas)+'</span></div>'+
   '</div>';
 }
 
@@ -1066,11 +1068,11 @@ function renderSkenario(h){
   var laba=labaPada(h,unit);
   var status=laba>0?'UNTUNG':(laba<0?'RUGI':'IMPAS');
   return '<div class="skenario-baris'+(p===100?' impas-baris':'')+'">'+
-   '<div class="skenario-kiri"><b>'+p+'% BEP · '+unit.toLocaleString('id-ID')+' unit</b>'+
+   '<div class="skenario-kiri"><b>'+p+'% BEP · '+unit.toLocaleString('id-ID')+' barang</b>'+
    '<span>Omzet '+rpRingkas(unit*h.data.harga)+'</span></div>'+
    '<div class="skenario-kanan"><span class="laba">'+(laba>0?'+':'')+rpRingkas(laba)+'</span>'+
    '<span class="badge '+status.toLowerCase()+'">'+status+'</span></div></div>';
- }).join('')+'<p class="muted">Angka omzet dan laba dibulatkan ringkas (jt = juta). Dengan asumsi harga jual, biaya variabel per unit, dan biaya tetap tidak berubah.</p>';
+ }).join('')+'<p class="muted">Angka omzet dan laba dibulatkan ringkas (jt = juta). Dengan asumsi harga jual, biaya tiap barang, dan biaya tetap tidak berubah.</p>';
 }
 /* ===== 8 fitur seller (27 Des 2026): impor laporan, HPP detail,
    potongan platform %, BEP iklan, refund, antarbulan, ekspor,
@@ -1135,11 +1137,11 @@ function renderSeller(h){
  var wh=document.getElementById('hasilHpp');
  if(wh){
   var hpp=hitungHpp(d.hpp);
-  wh.innerHTML=hpp?'<div class="stats"><div class="stat"><b>'+rp(hpp.total)+'</b>HPP per unit</div>'+
+  wh.innerHTML=hpp?'<div class="stats"><div class="stat"><b>'+rp(hpp.total)+'</b>Modal per barang</div>'+
    '<div class="stat"><b>'+rp(hpp.dasar)+'</b>Sebelum susut</div>'+
    '<div class="stat kuning"><b>'+persenFmt(hpp.susut)+'</b>Susut/rusak</div></div>'+
-   '<p class="muted">HPP efektif = rincian biaya ÷ (1 − susut), karena unit rusak tetap memakan modal.</p>'
-   :'<p class="muted">Isi rincian HPP untuk melihat modal per unit.</p>';
+   '<p class="muted">Modal per barang sudah termasuk barang rusak: rincian biaya dibagi (1 − susut).</p>'
+   :'<p class="muted">Isi rincian modal untuk melihat modal per barang.</p>';
  }
  /* Platform % */
  var wp=document.getElementById('hasilPlatform');
@@ -1149,11 +1151,11 @@ function renderSeller(h){
    var baris=plat.rincian.filter(function(x){return x[1]>0}).map(function(x){
     return '<tr><td>'+esc(x[0])+'</td><td>'+persenFmt(x[1])+'</td><td>'+rp(d.harga*x[1]/100)+'</td></tr>'}).join('');
    wp.innerHTML='<div class="stats"><div class="stat"><b>'+persenFmt(plat.totalPersen)+'</b>Total potongan</div>'+
-    '<div class="stat kuning"><b>'+rp(plat.totalRp)+'</b>Potongan per unit</div>'+
-    '<div class="stat"><b>'+rp(d.harga-plat.totalRp)+'</b>Diterima kotor/unit*</div></div>'+
-    '<table><tr><th>Potongan</th><th>Persen</th><th>Per unit</th></tr>'+baris+'</table>'+
-    '<p class="muted">*Sebelum HPP, kemasan, dan iklan. Persen isi sesuai laporan tokomu, bukan tarif resmi.</p>';
-  }else wp.innerHTML='<p class="muted">Isi persen potongan dan harga jual untuk melihat potongan per unit.</p>';
+    '<div class="stat kuning"><b>'+rp(plat.totalRp)+'</b>Potongan per barang</div>'+
+    '<div class="stat"><b>'+rp(d.harga-plat.totalRp)+'</b>Diterima kotor per barang*</div></div>'+
+    '<table><tr><th>Potongan</th><th>Persen</th><th>Per barang</th></tr>'+baris+'</table>'+
+    '<p class="muted">*Sebelum modal barang, kemasan, dan iklan. Persen isi sesuai laporan tokomu, bukan tarif resmi.</p>';
+  }else wp.innerHTML='<p class="muted">Isi persen potongan dan harga jual untuk melihat potongan per barang.</p>';
  }
  /* Iklan */
  var wi=document.getElementById('hasilIklan');
@@ -1161,11 +1163,11 @@ function renderSeller(h){
   var ik=hitungIklan(h);
   if(ik){
    wi.innerHTML='<div class="stats"><div class="stat"><b>'+ik.roasMin.toFixed(2).replace('.',',')+'</b>ROAS minimum impas</div>'+
-    '<div class="stat"><b>'+ik.unitTambahan.toLocaleString('id-ID')+' unit</b>Unit tambahan dari iklan</div>'+
+    '<div class="stat"><b>'+ik.unitTambahan.toLocaleString('id-ID')+' barang</b>Unit tambahan dari iklan</div>'+
     '<div class="stat kuning"><b>'+rp(ik.maksPerPesanan)+'</b>Biaya iklan maks/pesanan</div></div>'+
-    '<p class="muted">Budget '+rp(ik.budget)+'/bulan ÷ margin '+rp(h.cm)+'/unit. ROAS di bawah '+ik.roasMin.toFixed(2).replace('.',',')+' berarti iklan belum menutup margin.</p>'+
+    '<p class="muted">Budget '+rp(ik.budget)+'/bulan ÷ margin '+rp(h.cm)+'/barang. ROAS di bawah '+ik.roasMin.toFixed(2).replace('.',',')+' berarti iklan belum menutup margin.</p>'+
     (ik.status?'<p><span class="badge '+(ik.status==='UNTUNG'?'untung':ik.status==='BONCOS'?'rugi':'impas')+'">'+ik.status+'</span> ROAS aktual '+ik.roasAktual.toLocaleString('id-ID')+
-     ' → omzet iklan '+rp(ik.omzetIklan)+', sekitar '+Math.round(ik.unitIklan).toLocaleString('id-ID')+' unit, hasil iklan '+(ik.labaIklan>=0?'+':'')+rp(ik.labaIklan)+'.</p>':'');
+     ' → omzet iklan '+rp(ik.omzetIklan)+', sekitar '+Math.round(ik.unitIklan).toLocaleString('id-ID')+' barang, hasil iklan '+(ik.labaIklan>=0?'+':'')+rp(ik.labaIklan)+'.</p>':'');
   }else wi.innerHTML='<p class="muted">'+(h.valid?'Isi budget iklan untuk melihat ROAS minimum impas.':'BEP iklan terhitung setelah BEP utama valid dan budget iklan terisi.')+'</p>';
  }
  /* Refund + target harian */
@@ -1175,16 +1177,16 @@ function renderSeller(h){
   if(!h.valid)wr.innerHTML='<p class="muted">Refund dan target harian terhitung setelah BEP utama valid.</p>';
   else{
    var isi='';
-   if(rf)isi+='<div class="stats"><div class="stat"><b>'+rf.bepBersih.toLocaleString('id-ID')+' unit</b>BEP bersih</div>'+
-    '<div class="stat kuning"><b>'+rf.bepKotor.toLocaleString('id-ID')+' unit</b>BEP kotor (pesanan masuk)</div>'+
-    '<div class="stat"><b>'+rf.unitRefund.toLocaleString('id-ID')+' unit</b>Perkiraan batal/refund</div></div>'+
-    '<p class="muted">Dengan refund '+persenFmt(rf.persen)+', pesanan masuk harus '+rf.bepKotor.toLocaleString('id-ID')+' unit (omzet kotor '+rp(rf.omzetKotor)+') agar yang bersih mencapai BEP '+rf.bepBersih.toLocaleString('id-ID')+' unit.</p>';
+   if(rf)isi+='<div class="stats"><div class="stat"><b>'+rf.bepBersih.toLocaleString('id-ID')+' barang</b>BEP bersih</div>'+
+    '<div class="stat kuning"><b>'+rf.bepKotor.toLocaleString('id-ID')+' barang</b>BEP kotor (pesanan masuk)</div>'+
+    '<div class="stat"><b>'+rf.unitRefund.toLocaleString('id-ID')+' barang</b>Perkiraan batal/refund</div></div>'+
+    '<p class="muted">Dengan refund '+persenFmt(rf.persen)+', pesanan masuk harus '+rf.bepKotor.toLocaleString('id-ID')+' barang (omzet kotor '+rp(rf.omzetKotor)+') agar yang bersih mencapai BEP '+rf.bepBersih.toLocaleString('id-ID')+' barang.</p>';
    else isi+='<p class="muted">Isi persen pesanan batal/refund untuk melihat BEP kotor yang harus masuk.</p>';
-   if(th)isi+='<div class="stats"><div class="stat"><b>'+th.sisaUnit.toLocaleString('id-ID')+' unit</b>Sisa menuju BEP</div>'+
-    '<div class="stat kuning"><b>'+th.perHari.toLocaleString('id-ID')+' unit/hari</b>Target per hari ('+th.sisaHari+' hari)</div>'+
+   if(th)isi+='<div class="stats"><div class="stat"><b>'+th.sisaUnit.toLocaleString('id-ID')+' barang</b>Sisa menuju BEP</div>'+
+    '<div class="stat kuning"><b>'+th.perHari.toLocaleString('id-ID')+' barang/hari</b>Target per hari ('+th.sisaHari+' hari)</div>'+
     '<div class="stat"><b>'+th.status+'</b>Status bulan ini</div></div>'+
     '<p class="muted">'+(th.status==='TERCAPAI'?'Penjualan aktual sudah melewati BEP bulan ini. Pertahankan, kejar target laba berikutnya.':
-     'Penjualan aktual '+th.aktual.toLocaleString('id-ID')+' dari BEP '+h.bepUnit.toLocaleString('id-ID')+' unit. Jual minimal '+th.perHari.toLocaleString('id-ID')+' unit per hari selama '+th.sisaHari+' hari tersisa agar impas.')+'</p>';
+     'Penjualan aktual '+th.aktual.toLocaleString('id-ID')+' dari BEP '+h.bepUnit.toLocaleString('id-ID')+' barang. Jual minimal '+th.perHari.toLocaleString('id-ID')+' barang per hari selama '+th.sisaHari+' hari tersisa agar impas.')+'</p>';
    wr.innerHTML=isi;
   }
  }
@@ -1192,7 +1194,7 @@ function renderSeller(h){
  if(wPeng){
   var th2=hitungTargetHarian(h);
   wPeng.innerHTML=(d.pengingat&&th2)?'<div class="catatan">🔔 <b>Pengingat target hari ini:</b> '+
-   (th2.sisaUnit>0?'jual minimal <b>'+th2.perHari.toLocaleString('id-ID')+' unit</b> hari ini, sisa '+th2.sisaUnit.toLocaleString('id-ID')+' unit dalam '+th2.sisaHari+' hari menuju BEP.'
+   (th2.sisaUnit>0?'jual minimal <b>'+th2.perHari.toLocaleString('id-ID')+' barang</b> hari ini, sisa '+th2.sisaUnit.toLocaleString('id-ID')+' barang dalam '+th2.sisaHari+' hari menuju BEP.'
     :'BEP bulan ini sudah tercapai. Kejar target laba berikutnya.')+'</div>':'';
  }
 }
@@ -1414,6 +1416,7 @@ window.wizardGeser=function(arah){
  var kartu=document.getElementById('kartu-wizard');
  if(kartu)kartu.scrollIntoView({behavior:'smooth',block:'start'});
 };
+function catatPakaiTrial(alat){if(window.__hitungUlang)return;if(window.SewanSync&&SewanSync.catatPakai)SewanSync.catatPakai(alat)}
 function wizardJawaban(){
  var harga=num('w-harga'),modal=num('w-modal'),tetap=num('w-tetap'),aktual=num('w-aktual');
  function set(id,v){var el=document.getElementById(id);if(el)el.value=v?Number(v).toLocaleString('id-ID'):'';}
@@ -1431,18 +1434,30 @@ function wizardJawaban(){
   teks+='<br>Kamu sudah jual '+aktual.toLocaleString('id-ID')+' barang, jadi bulan ini '+(total>=0?'untung <b>'+rp(total)+'</b>. 🎉':'masih rugi <b>'+rp(Math.abs(total))+'</b>, perlu jual '+(impas-aktual).toLocaleString('id-ID')+' barang lagi biar impas.');
  }
  hasil.innerHTML=teks;
+ if(!window.__contohWizard)catatPakaiTrial('hitung-cepat');
+ window.__contohWizard=false;
 }
 window.wizardRincian=function(){
  var r=document.getElementById('rincianHasil');if(r)r.open=true;
+ /* Mode alat tunggal: rincian ada di alat Jawaban untuk tokomu,
+    jadi buka alat itu, bukan hanya menggulir ke elemen tersembunyi. */
+ var panel=document.getElementById('tab-hitung');
+ if(panel&&window.bukaAlat){
+  var kartu=panel.querySelectorAll(':scope > section.card');
+  for(var i=0;i<kartu.length;i++){
+   var h=kartu[i].querySelector('h2');
+   if(h&&h.textContent.indexOf('Jawaban untuk tokomu')>=0){window.bukaAlat('tab-hitung',i);break;}
+  }
+ }
  var j=document.getElementById('jawabanManusia');
- if(j)j.scrollIntoView({behavior:'smooth',block:'start'});
+ if(j)setTimeout(function(){j.scrollIntoView({behavior:'smooth',block:'start'})},80);
 };
 window.wizardUlang=function(){wizardLangkah=1;wizardTampil();};
 window.wizardContoh=function(){
  function set(id,v){var el=document.getElementById(id);if(el)el.value=Number(v).toLocaleString('id-ID');}
  set('w-harga',100000);set('w-modal',75000);set('w-tetap',10000000);
  var ak=document.getElementById('w-aktual');if(ak)ak.value=500;
- wizardLangkah=5;wizardJawaban();wizardTampil();
+ window.__contohWizard=true;wizardLangkah=5;wizardJawaban();wizardTampil();
 };
 wizardTampil();
 window.bukaPembayaran=function(){
@@ -1496,7 +1511,7 @@ window.pakaiHpp=function(){
  document.getElementById('f-var-bahan').value=Math.round(hpp.total);
  document.getElementById('f-var-kemasan').value='';
  window.hitung();
- sewanAlert('HPP '+rp(hpp.total)+'/unit dipakai sebagai HPP/modal produk di biaya variabel. Kemasan dikosongkan karena sudah termasuk di HPP detail, supaya tidak dobel.');
+ sewanAlert('HPP '+rp(hpp.total)+'/barang dipakai sebagai HPP/modal produk di biaya tiap barang. Kemasan dikosongkan karena sudah termasuk di HPP detail, supaya tidak dobel.');
 };
 window.pakaiPlatform=function(){
  var d=bacaForm();
@@ -1504,7 +1519,7 @@ window.pakaiPlatform=function(){
  if(!plat)return sewanAlert('Isi harga jual dan minimal satu persen potongan platform dulu.');
  document.getElementById('f-var-komisi').value=Math.round(plat.totalRp);
  window.hitung();
- sewanAlert('Potongan platform '+persenFmt(plat.totalPersen)+' = '+rp(plat.totalRp)+'/unit dipakai sebagai komisi & biaya platform di biaya variabel.');
+ sewanAlert('Potongan platform '+persenFmt(plat.totalPersen)+' = '+rp(plat.totalRp)+'/barang dipakai sebagai komisi & biaya platform di biaya tiap barang.');
 };
 /* ---- Ekspor CSV/Excel ---- */
 function csvSel(v){v=String(v==null?'':v);return /[",\n;]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
@@ -1513,10 +1528,10 @@ window.eksporCsv=function(){
  if(h.data.harga<=0)return sewanAlert('Isi harga jual dan biaya dulu, ringkasannya baru bisa diekspor.');
  var d=h.data;
  var baris=[['Konsultan Seller — SewanApp Store'],['Nama usaha/produk',d.nama||''],
-  ['Harga jual per unit',Math.round(d.harga)],['Biaya variabel per unit',Math.round(h.variabel)],
-  ['Biaya tetap per bulan',Math.round(h.tetap)],['Contribution Margin per unit',Math.round(h.cm)],
-  ['Margin per unit (%)',Math.round(h.marginPersen*10)/10],
-  ['Markup dari biaya variabel (%)',h.markupPersen!=null?Math.round(h.markupPersen*10)/10:'']];
+  ['Harga jual per barang',Math.round(d.harga)],['Biaya tiap barang',Math.round(h.variabel)],
+  ['Biaya tetap per bulan',Math.round(h.tetap)],['Contribution Untung kotor per barang',Math.round(h.cm)],
+  ['Untung kotor per barang (%)',Math.round(h.marginPersen*10)/10],
+  ['Tambahan harga dari biaya tiap barang (%)',h.markupPersen!=null?Math.round(h.markupPersen*10)/10:'']];
  if(h.valid){
   baris.push(['BEP unit per bulan',h.bepUnit],['BEP rupiah (omzet impas)',Math.round(h.bepRupiah)],
    ['BEP per hari',Math.round(h.bepHari*10)/10]);
@@ -1528,17 +1543,17 @@ window.eksporCsv=function(){
  if(mk)baris.push(['Margin keamanan (%)',Math.round(mk.persen*10)/10],['Tingkat margin keamanan',mk.tingkat]);
  var multi=hitungMulti(h.tetap,d.produk);
  if(multi&&!multi.galat)baris.push(['BEP multi-produk (unit gabungan)',multi.bepTotal],['BEP multi-produk (rupiah)',Math.round(multi.bepRupiah)]);
- var hpp=hitungHpp(d.hpp);if(hpp)baris.push(['HPP detail per unit',Math.round(hpp.total)]);
- var plat=hitungPlatform(d);if(plat)baris.push(['Potongan platform (%)',plat.totalPersen],['Potongan platform per unit',Math.round(plat.totalRp)]);
+ var hpp=hitungHpp(d.hpp);if(hpp)baris.push(['HPP detail per barang',Math.round(hpp.total)]);
+ var plat=hitungPlatform(d);if(plat)baris.push(['Potongan platform (%)',plat.totalPersen],['Potongan platform per barang',Math.round(plat.totalRp)]);
  var ik=hitungIklan(h);if(ik)baris.push(['Budget iklan per bulan',Math.round(ik.budget)],['ROAS minimum impas',Math.round(ik.roasMin*100)/100],['Unit tambahan dari iklan',ik.unitTambahan]);
  var rf=hitungRefund(h);if(rf)baris.push(['Refund (%)',rf.persen],['BEP kotor (unit)',rf.bepKotor]);
  var th=hitungTargetHarian(h);if(th)baris.push(['Sisa unit menuju BEP',th.sisaUnit],['Target unit per hari',th.perHari],['Sisa hari',th.sisaHari]);
- var flE=hitungFlash(h);if(flE)baris.push(['Harga flash sale',Math.round(flE.hargaFlash)],['Diskon flash sale (%)',Math.round(flE.diskon*10)/10],['Untung kotor flash sale per unit',Math.round(flE.cm)],['BEP flash sale (unit)',flE.valid?flE.bepUnit:'Tidak tercapai']);
+ var flE=hitungFlash(h);if(flE)baris.push(['Harga flash sale',Math.round(flE.hargaFlash)],['Diskon flash sale (%)',Math.round(flE.diskon*10)/10],['Untung kotor flash sale per barang',Math.round(flE.cm)],['BEP flash sale (unit)',flE.valid?flE.bepUnit:'Tidak tercapai']);
  var mdE=hitungModalBalik(h);if(mdE&&mdE.valid)baris.push(['Modal awal',Math.round(mdE.awal)],['Untung per bulan',Math.round(mdE.untung)],['Modal balik (bulan)',Math.round(mdE.bulan*10)/10],['Perkiraan modal balik',mdE.perkiraan]);
  var stE=hitungStok(h);if(stE)baris.push(['Stok minimum (unit)',stE.minimum],['Modal tertanam di stok',Math.round(stE.nilaiModal)],['Stok sekarang (unit)',stE.sekarang],['Kekurangan stok (unit)',stE.kurang]);
- var afE=hitungAfiliasi(h);if(afE)baris.push(['Komisi afiliasi (%)',afE.persen],['Komisi afiliasi per unit',Math.round(afE.perUnit)],['BEP sebelum afiliasi (unit)',afE.bepSebelum],['BEP sesudah afiliasi (unit)',afE.bepSesudah]);
+ var afE=hitungAfiliasi(h);if(afE)baris.push(['Komisi afiliasi (%)',afE.persen],['Komisi afiliasi per barang',Math.round(afE.perUnit)],['BEP sebelum afiliasi (unit)',afE.bepSebelum],['BEP sesudah afiliasi (unit)',afE.bepSesudah]);
  if(db.bulanan&&db.bulanan.length){
-  baris.push([],['Snapshot antarbulan'],['Bulan','Omzet','Unit','BEP unit','Laba','Margin per unit (%)','Margin laba bersih (%)']);
+  baris.push([],['Snapshot antarbulan'],['Bulan','Omzet','Unit','BEP barang','Laba','Untung kotor per barang (%)','Margin laba bersih (%)']);
   db.bulanan.slice().sort(function(a,b){return a.bulan<b.bulan?-1:1}).forEach(function(x){
    baris.push([x.bulan,Math.round(x.omzet),x.unit,x.bepUnit,Math.round(x.laba),x.marginPersen!=null?Math.round(x.marginPersen*10)/10:'',x.marginBersihPersen!=null?Math.round(x.marginBersihPersen*10)/10:''])});
  }
@@ -1561,7 +1576,7 @@ function namaBulan(ym){
 }
 window.simpanSnapshot=function(){
  var h=hitungBep(bacaForm());hasilTerakhir=h;
- if(!h.valid)return sewanAlert('BEP utama belum valid. Isi harga di atas biaya variabel dan biaya tetap dulu.');
+ if(!h.valid)return sewanAlert('BEP utama belum valid. Isi harga di atas biaya tiap barang dan biaya tetap dulu.');
  var el=document.getElementById('snap-bulan');
  var kini=new Date();
  var bulan=(el&&el.value)||(kini.getFullYear()+'-'+String(kini.getMonth()+1).padStart(2,'0'));
@@ -1572,10 +1587,10 @@ window.simpanSnapshot=function(){
  db.bulanan=(db.bulanan||[]).filter(function(x){return x.bulan!==bulan});
  db.bulanan.push(snap);
  db.bulanan.sort(function(a,b){return a.bulan<b.bulan?-1:1});
- if(simpan()){renderBulanan();sewanAlert('Snapshot '+namaBulan(bulan)+' tersimpan: omzet '+rp(snap.omzet)+', '+snap.unit.toLocaleString('id-ID')+' unit, BEP '+snap.bepUnit.toLocaleString('id-ID')+' unit, laba '+(snap.laba>=0?'+':'')+rp(snap.laba)+'.');}
+ if(simpan()){renderBulanan();sewanAlert('Snapshot '+namaBulan(bulan)+' tersimpan: omzet '+rp(snap.omzet)+', '+snap.unit.toLocaleString('id-ID')+' barang, BEP '+snap.bepUnit.toLocaleString('id-ID')+' barang, laba '+(snap.laba>=0?'+':'')+rp(snap.laba)+'.');}
 };
 window.hapusSnapshot=function(bulan){
- sewanConfirm('Hapus snapshot '+namaBulan(bulan)+'?',function(){
+ sewanConfirm('Hapus catatan bulan '+namaBulan(bulan)+'?',function(){
   db.bulanan=(db.bulanan||[]).filter(function(x){return x.bulan!==bulan});
   if(simpan())renderBulanan();});
 };
@@ -1585,7 +1600,7 @@ function renderBulanan(){
  if(el&&!el.value){var k=new Date();el.value=k.getFullYear()+'-'+String(k.getMonth()+1).padStart(2,'0')}
  var daftar=(db.bulanan||[]).slice().sort(function(a,b){return a.bulan<b.bulan?-1:1});
  if(!daftar.length){
-  wadah.innerHTML='<p class="muted">Belum ada snapshot bulanan. Isi perhitungan bulan ini, lalu ketuk Simpan snapshot bulan ini.</p>';
+  wadah.innerHTML='<p class="muted">Belum ada catatan bulan. Isi hitungan bulan ini, lalu ketuk Simpan catatan bulan ini.</p>';
   var wb0=document.getElementById('batangBulanan');if(wb0)wb0.innerHTML='';
   gambarGrafikBulanan([]);return;
  }
@@ -1597,8 +1612,8 @@ function renderBulanan(){
    return (selisih>0?'naik ':'turun ')+format(Math.abs(selisih));
   }
   banding='<div class="catatan"><b>'+esc(namaBulan(ini.bulan))+' vs '+esc(namaBulan(lalu.bulan))+':</b> omzet '+
-   arah(ini.omzet-lalu.omzet,rp)+', unit '+arah(ini.unit-lalu.unit,function(v){return v.toLocaleString('id-ID')+' unit'})+
-   ', BEP '+arah(ini.bepUnit-lalu.bepUnit,function(v){return v.toLocaleString('id-ID')+' unit'})+
+   arah(ini.omzet-lalu.omzet,rp)+', unit '+arah(ini.unit-lalu.unit,function(v){return v.toLocaleString('id-ID')+' barang'})+
+   ', BEP '+arah(ini.bepUnit-lalu.bepUnit,function(v){return v.toLocaleString('id-ID')+' barang'})+
    ', laba '+arah(ini.laba-lalu.laba,rp)+'.</div>';
  }
  wadah.innerHTML=banding+
@@ -1633,7 +1648,7 @@ function gambarGrafikBulanan(daftar){
  x.clearRect(0,0,lebarCss,tinggiCss);
  x.font='12px system-ui,sans-serif';x.textAlign='center';
  if(!daftar.length){
-  x.fillStyle=warnaSumbu;x.fillText('Grafik tren muncul setelah snapshot bulanan tersimpan.',lebarCss/2,tinggiCss/2);
+  x.fillStyle=warnaSumbu;x.fillText('Grafik tren muncul setelah catatan bulanan tersimpan.',lebarCss/2,tinggiCss/2);
   return;
  }
  var kiri=16,kanan=16,atas=30,bawah=34,w=lebarCss-kiri-kanan,hh=tinggiCss-atas-bawah;
@@ -1763,15 +1778,15 @@ function parseXlsx(buffer){
 }
 function ringkasLaporan(rows){
  var kunci=[
-  ['omzet',['subtotal setelah diskon','subtotal penjualan','subtotal produk','total penjualan','harga produk']],
+  ['omzet',['subtotal setelah diskon','subtotal penjualan','subtotal pesanan','subtotal produk','total penjualan','harga produk']],
   ['refund',['total pengembalian dana','pengembalian dana']],
   ['biaya',['total biaya']],
   ['komisiPlatform',['komisi platform']],
   ['komisiDinamis',['komisi dinamis']],
   ['afiliasi',['komisi afiliasi','komisi iklan toko afiliasi']],
-  ['layanan',['biaya layanan logistik','biaya layanan']],
+  ['layanan',['biaya layanan logistik','biaya layanan','biaya administrasi','biaya admin']],
   ['ongkir',['ongkir']],
-  ['penyelesaian',['jumlah penyelesaian','total penyelesaian','penyelesaian pembayaran','diterima penjual','penghasilan bersih']],
+  ['penyelesaian',['jumlah penyelesaian','total penyelesaian','penyelesaian pembayaran','diterima penjual','penghasilan bersih','total penghasilan']],
   ['jenis',['jenis transaksi','tipe transaksi','jenis pesanan']],
   ['idPesanan',['id pesanan','nomor pesanan','order id','no. pesanan']]
  ];
@@ -1811,6 +1826,9 @@ function ringkasLaporan(rows){
   if(peta.penyelesaian!=null)hasil.penyelesaian+=angkaSel(row[peta.penyelesaian]);
  }
  if(!hasil.pesanan)return null;
+ /* Laporan ringkasan 1 baris sering tidak punya kolom Total Biaya:
+    jumlahkan rincian potongannya supaya tidak terbaca Rp0. */
+ if(!hasil.biaya)hasil.biaya=hasil.komisiPlatform+hasil.komisiDinamis+hasil.afiliasi+hasil.layanan+hasil.ongkir;
  hasil.diterima=hasil.adaPenyelesaian?hasil.penyelesaian:hasil.omzet-hasil.refund-hasil.biaya;
  hasil.potonganPerPesanan=hasil.biaya/hasil.pesanan;
  hasil.refundPersenPesanan=hasil.refundPesanan/hasil.pesanan*100;
@@ -1818,6 +1836,204 @@ function ringkasLaporan(rows){
  hasil.rataHarga=hasil.omzet/hasil.pesanan;
  return hasil;
 }
+
+/* ---- Grafik insight/iklan TikTok & Shopee: tayangan, klik, CTR,
+   biaya iklan, omzet, pesanan, konversi -> jawaban otomatis awam.
+   Yang dibaca angka ringkasannya (kartu angka di atas grafik);
+   garis tren per hari tidak dibaca mesin dan dikatakan jujur. */
+var insightTerakhir=null;
+function angkaHitung(t){
+ var teks=normalAngkaOcr(t);
+ var m=teks.match(/(\d+(?:[.,]\d+)?)\s*(jt|juta|rb|ribu|k)\b/i);
+ if(m){var d=Number(m[1].replace(',','.'));
+  return Math.round(d*(/^(jt|juta)$/i.test(m[2])?1000000:1000));}
+ var g=teks.match(/\d{1,3}(?:[.,\s]\d{3})+\b/);
+ if(g)return nilaiKandidat(g[0]);
+ var polos=teks.match(/\d+(?:[.,]\d+)?/);
+ if(polos)return Math.round(Number(polos[0].replace(',','.')));
+ return null;
+}
+function persenDariTeks(t){
+ var m=String(t||'').match(/(\d+(?:[.,]\d+)?)\s*%/);
+ return m?Number(m[1].replace(',','.')):null;
+}
+function labelInsight(baris){
+ var t=String(baris||'').toLowerCase().replace(/0/g,'o').replace(/1/g,'l')
+  .replace(/[^a-z\s]/g,' ').replace(/\s+/g,' ').trim();
+ var padat=t.replace(/ /g,'');
+ function ada(){for(var i=0;i<arguments.length;i++){
+  if(t.indexOf(arguments[i])>=0)return true;
+  if(padat.indexOf(arguments[i].replace(/ /g,''))>=0)return true;
+ }return false}
+ if(ada('ctr','rasio klik','click through','persentase klik','tingkat klik'))return 'ctr';
+ if(ada('tingkat konversi','rasio konversi','conversion rate','persentase konversi'))return 'konversi';
+ if(ada('pesanan dari iklan','jumlah konversi','konversi pesanan','pesanan iklan'))return 'pesanan';
+ if(ada('omzet iklan','omzet dari iklan','penjualan iklan','penjualan dari iklan','pendapatan iklan','nilai konversi','gmv'))return 'omzetIklan';
+ if(ada('biaya iklan','pengeluaran iklan','total biaya iklan','biaya promosi','ad spend','pengeluaran','spend'))return 'biayaIklan';
+ if(ada('roas'))return 'roasIklan';
+ if(ada('tayangan','impresi','impression','penayangan','dilihat','views','view'))return 'tayangan';
+ if(ada('klik','click'))return 'klik';
+ return null;
+}
+function nilaiInsight(kunci,baris){
+ if(kunci==='ctr'||kunci==='konversi'){
+  var pc=persenDariTeks(baris);
+  if(pc!=null)return pc;
+  var n=angkaHitung(String(baris).replace(/[^0-9.,]/g,' '));
+  return (n!=null&&n<=100)?n:null;
+ }
+ if(kunci==='roasIklan'){
+  var m=String(baris).match(/(\d+(?:[.,]\d+)?)/);
+  return m?Number(m[1].replace(',','.')):null;
+ }
+ if(kunci==='biayaIklan'||kunci==='omzetIklan')return angkaDariTeks(baris);
+ return angkaHitung(baris);
+}
+function adaInsight(d){
+ return !!(d&&(d.tayangan||d.klik||d.ctr||d.biayaIklan||d.omzetIklan||d.konversi||d.roasIklan));
+}
+function jawabanInsightHtml(d){
+ if(!adaInsight(d))return '';
+ var tayangan=d.tayangan||0,klik=d.klik||0,biaya=d.biayaIklan||0,
+  omzet=d.omzetIklan||d.omzet||0,pesanan=d.pesanan||0;
+ var ctr=d.ctr||(tayangan&&klik?klik/tayangan*100:0);
+ var konversi=d.konversi||(klik&&pesanan?pesanan/klik*100:0);
+ var roas=d.roasIklan||(biaya&&omzet?omzet/biaya:0);
+ var cpc=biaya&&klik?biaya/klik:0;
+ var biayaPerPesanan=biaya&&pesanan?biaya/pesanan:0;
+ /* Untung per barang dari isian utama, bila sudah diisi */
+ var harga=num('f-harga');
+ var varTotal=num('f-var-bahan')+num('f-var-kemasan')+num('f-var-komisi')+num('f-var-lain');
+ var marginPersen=harga>0&&varTotal>0&&harga>varTotal?(harga-varTotal)/harga*100:0;
+ var roasImpas=marginPersen>0?100/marginPersen:0;
+ var untungPerBarang=harga>0&&varTotal>0?harga-varTotal:0;
+ function nilai(label,isi){return '<div class="stat"><b>'+isi+'</b>'+label+'</div>'}
+ var stats='';
+ if(tayangan)stats+=nilai('Tayangan (orang melihat)',tayangan.toLocaleString('id-ID'));
+ if(klik)stats+=nilai('Klik',klik.toLocaleString('id-ID'));
+ if(ctr)stats+=nilai('CTR: dari 100 tayangan, yang klik',persenFmt(ctr));
+ if(biaya)stats+=nilai('Biaya iklan',rp(biaya));
+ if(omzet)stats+=nilai('Omzet dari iklan',rp(omzet));
+ if(pesanan)stats+=nilai('Pesanan',pesanan.toLocaleString('id-ID'));
+ if(konversi)stats+=nilai('Konversi: dari 100 klik, yang beli',persenFmt(konversi));
+ if(roas)stats+=nilai('ROAS: Rp1 iklan menghasilkan omzet','Rp'+roas.toLocaleString('id-ID',{maximumFractionDigits:2}));
+ if(cpc)stats+=nilai('Biaya per klik',rp(cpc));
+ if(biayaPerPesanan)stats+=nilai('Biaya iklan per pesanan',rp(biayaPerPesanan));
+ var nilaiSehat=[],saran=[];
+ if(ctr){
+  if(ctr<0.5){nilaiSehat.push('CTR '+persenFmt(ctr)+' masih lemah (patokan kasar: di bawah 0,5% lemah, 0,5–1% cukup, di atas 1% bagus). Artinya banyak yang melihat, sedikit yang tertarik klik.');
+   saran.push('Perbaiki foto utama (jelas, latar polos), judul dengan kata yang dicari pembeli, dan harga yang terlihat masuk akal dibanding toko sebelah.');}
+  else if(ctr<1)nilaiSehat.push('CTR '+persenFmt(ctr)+' cukup (patokan kasar 0,5–1%). Foto dan judulmu sudah menarik sebagian orang.');
+  else nilaiSehat.push('CTR '+persenFmt(ctr)+' bagus (patokan kasar di atas 1%). Foto dan judulmu menarik orang untuk klik.');
+ }
+ if(konversi){
+  if(konversi<1){nilaiSehat.push('Konversi '+persenFmt(konversi)+' masih lemah (patokan kasar: di bawah 1% lemah, 1–3% cukup, di atas 3% bagus). Banyak yang klik, sedikit yang jadi beli.');
+   saran.push('Cek halaman produk: harga akhir setelah ongkir, ulasan, stok, variasi, dan deskripsi yang menjawab keraguan pembeli.');}
+  else if(konversi<3)nilaiSehat.push('Konversi '+persenFmt(konversi)+' cukup (patokan kasar 1–3%).');
+  else nilaiSehat.push('Konversi '+persenFmt(konversi)+' bagus (patokan kasar di atas 3%). Halaman produkmu meyakinkan.');
+ }
+ if(roas&&roasImpas){
+  if(roas<roasImpas){nilaiSehat.push('ROAS '+roas.toLocaleString('id-ID',{maximumFractionDigits:2})+' di bawah ROAS impasmu '+roasImpas.toLocaleString('id-ID',{maximumFractionDigits:2})+' (dari untung per barangmu). Iklan ini masih boncos.');
+   saran.push('Turunkan target ROAS jangan; naikkan harga, turunkan modal, atau kecilkan budget sampai ROAS hasil melewati '+roasImpas.toLocaleString('id-ID',{maximumFractionDigits:2})+'.');}
+  else nilaiSehat.push('ROAS '+roas.toLocaleString('id-ID',{maximumFractionDigits:2})+' di atas ROAS impasmu '+roasImpas.toLocaleString('id-ID',{maximumFractionDigits:2})+'. Iklan ini untung, selama angka modalmu benar.');
+ }else if(roas){
+  nilaiSehat.push('ROAS '+roas.toLocaleString('id-ID',{maximumFractionDigits:2})+' artinya Rp1 iklan menghasilkan omzet Rp'+roas.toLocaleString('id-ID',{maximumFractionDigits:2})+'. Itu omzet, belum untung. Sehat atau tidaknya baru ketahuan setelah dibandingkan untung per barangmu.');
+  saran.push('Isi harga dan modal di Hitung cepat, lalu masukkan laporan ini lagi, atau pakai alat Hitung Iklan Otomatis untuk tahu target ROAS sehatmu.');
+ }
+ if(biayaPerPesanan&&untungPerBarang>0){
+  if(biayaPerPesanan>untungPerBarang){nilaiSehat.push('Biaya iklan per pesanan '+rp(biayaPerPesanan)+' lebih besar dari untung per barangmu '+rp(untungPerBarang)+'. Tiap pesanan dari iklan kamu rugi '+rp(biayaPerPesanan-untungPerBarang)+'.');
+   saran.push('Jangan tambah budget dulu. Naikkan harga atau untung per barang, atau perbaiki foto/judul supaya klik lebih murah.');}
+  else nilaiSehat.push('Biaya iklan per pesanan '+rp(biayaPerPesanan)+' masih di bawah untung per barangmu '+rp(untungPerBarang)+'. Sisa untung per pesanan iklan sekitar '+rp(untungPerBarang-biayaPerPesanan)+'.');
+ }
+ if(tayangan&&!klik)saran.push('Tayangan ada tapi klik belum terbaca. Screenshot bagian angka ringkasannya yang ada tulisan Klik dan CTR.');
+ if(klik&&!pesanan&&!konversi)saran.push('Klik ada tapi pesanan belum terbaca. Screenshot bagian yang ada tulisan Pesanan atau Konversi.');
+ if(!saran.length)saran.push('Angkanya terlihat sehat. Naikkan budget pelan-pelan (maksimal sekitar 20% sekali naik), lalu cek lagi 2–3 hari.');
+ return '<div class="jawaban-manusia"><b>Jawaban otomatis dari grafik/laporanmu</b>'+
+  (stats?'<div class="stats" style="margin-top:10px">'+stats+'</div>':'')+
+  nilaiSehat.map(function(t){return '<p>'+esc(t)+'</p>'}).join('')+
+  '<p><b>Saran berikutnya:</b></p><ul>'+saran.map(function(t){return '<li>'+esc(t)+'</li>'}).join('')+'</ul>'+
+  '<p class="muted">Patokan di atas kasar, tiap kategori barang bisa beda. Yang dibaca angka ringkasannya; garis grafik per hari tidak dibaca mesin.</p></div>';
+}
+function ringkasInsight(rows){
+ var alias={
+  tayangan:['tayangan','impresi','impression','impressions','penayangan','dilihat','views'],
+  klik:['klik','click','clicks','klik produk','klik iklan'],
+  ctr:['ctr','rasio klik','click through rate','persentase klik'],
+  biayaIklan:['biaya iklan','pengeluaran iklan','total biaya iklan','biaya promosi','ad spend','pengeluaran','spend','cost'],
+  omzetIklan:['omzet iklan','penjualan iklan','pendapatan iklan','gmv','nilai konversi','penjualan dari iklan','omzet','total penjualan','penjualan'],
+  pesanan:['pesanan dari iklan','jumlah konversi','konversi pesanan','pesanan','jumlah pesanan','orders','order'],
+  konversi:['tingkat konversi','rasio konversi','conversion rate','persentase konversi'],
+  roasIklan:['roas','roi']
+ };
+ var idx=-1,peta={};
+ for(var i=0;i<Math.min(rows.length,15);i++){
+  var calon={},skor=0;
+  (rows[i]||[]).forEach(function(sel,j){
+   var t=String(sel||'').toLowerCase().trim().replace(/\s+/g,' ');
+   if(!t)return;
+   for(var k in alias){
+    if(calon[k]!=null)continue;
+    for(var x=0;x<alias[k].length;x++){
+     if(t===alias[k][x]||t.indexOf(alias[k][x])===0){calon[k]=j;skor++;break}
+    }
+   }
+  });
+  if(skor>=2){idx=i;peta=calon;break}
+ }
+ if(idx<0)return null;
+ var hasil={tayangan:0,klik:0,ctr:0,biayaIklan:0,omzetIklan:0,pesanan:0,konversi:0,roasIklan:0};
+ var barisData=0,ctrJumlah=0,konvJumlah=0,roasJumlah=0;
+ for(var r=idx+1;r<rows.length;r++){
+  var row=rows[r]||[];
+  if(!row.some(function(c){return String(c||'').trim()}))continue;
+  barisData++;
+  ['tayangan','klik','biayaIklan','omzetIklan','pesanan'].forEach(function(k){
+   if(peta[k]!=null)hasil[k]+=Math.abs(angkaSel(row[peta[k]]));
+  });
+  if(peta.ctr!=null){var v=persenDariTeks(row[peta.ctr]);if(v==null)v=Math.abs(angkaSel(row[peta.ctr]));if(v>0&&v<=1)v=v*100;ctrJumlah+=v||0}
+  if(peta.konversi!=null){var v2=persenDariTeks(row[peta.konversi]);if(v2==null)v2=Math.abs(angkaSel(row[peta.konversi]));if(v2>0&&v2<=1)v2=v2*100;konvJumlah+=v2||0}
+  if(peta.roasIklan!=null)roasJumlah+=Math.abs(angkaSel(row[peta.roasIklan]));
+ }
+ if(!barisData||!adaInsight(hasil))return null;
+ hasil.ctr=hasil.tayangan&&hasil.klik?hasil.klik/hasil.tayangan*100:(barisData?ctrJumlah/barisData:0);
+ hasil.konversi=hasil.klik&&hasil.pesanan?hasil.pesanan/hasil.klik*100:(barisData?konvJumlah/barisData:0);
+ hasil.roasIklan=hasil.biayaIklan&&hasil.omzetIklan?hasil.omzetIklan/hasil.biayaIklan:(barisData?roasJumlah/barisData:0);
+ return hasil;
+}
+function isiRoasDariInsight(d){
+ if(!adaInsight(d))return;
+ function set(id,v){var el=document.getElementById(id);if(el&&v>0)el.value=Math.round(v).toLocaleString('id-ID')}
+ set('roas-budget',d.biayaIklan);set('roas-omzet',d.omzetIklan||d.omzet);
+ set('roas-klik',d.klik);
+ var konv=document.getElementById('roas-konversi');
+ var kv=d.konversi||(d.klik&&d.pesanan?d.pesanan/d.klik*100:0);
+ if(konv&&kv>0)konv.value=Math.round(kv*100)/100;
+ if(window.hitungRoasAff)window.hitungRoasAff();
+}
+window.pakaiInsight=function(){
+ if(!insightTerakhir)return;
+ isiRoasDariInsight(insightTerakhir);
+ sewanAlert('Angka iklan/insight sudah masuk Kalkulator ROAS. Periksa harga jual dan untung per penjualanmu di sana.');
+ window.bukaTab('strategi');
+ var panel=document.getElementById('tab-strategi');
+ if(panel&&window.bukaAlat){
+  var kartu=panel.querySelectorAll(':scope > section.card');
+  for(var i=0;i<kartu.length;i++){
+   var h=kartu[i].querySelector('h2');
+   if(h&&h.textContent.indexOf('Kalkulator ROAS')>=0){window.bukaAlat('tab-strategi',i);break}
+  }
+ }
+};
+window.perbaruiJawabanInsight=function(){
+ var wadah=document.getElementById('jawabanInsightOcr');if(!wadah)return;
+ function ambil(id){var el=document.getElementById('ocr-'+id);return el?Math.abs(angkaSel(el.value)):0}
+ function ambilPersen(id){var el=document.getElementById('ocr-'+id);if(!el)return 0;
+  var v=persenDariTeks(el.value);return v!=null?v:Math.abs(angkaSel(el.value))}
+ wadah.innerHTML=jawabanInsightHtml({tayangan:ambil('tayangan'),klik:ambil('klik'),
+  ctr:ambilPersen('ctr'),biayaIklan:ambil('biayaIklan'),omzetIklan:ambil('omzetIklan'),
+  omzet:ambil('omzet'),pesanan:ambil('pesanan'),konversi:ambilPersen('konversi')});
+};
+
 window.imporLaporan=function(input){
  var wadah=document.getElementById('hasilImpor');
  var file=input&&input.files&&input.files[0];
@@ -1831,7 +2047,17 @@ window.imporLaporan=function(input){
  else janji=Promise.reject(new Error('File ini belum bisa dibaca. Pakai file .xlsx atau .csv dari Seller Center.'));
  janji.then(function(rows){
   var r=ringkasLaporan(rows);
-  if(!r)throw new Error('File ini bukan laporan penghasilan. Pakai laporan penghasilan Shopee atau TikTok Shop.');
+  var ins=ringkasInsight(rows);
+  insightTerakhir=ins;
+  if(!r&&ins){
+   imporTerakhir=null;
+   tampilNamaFile(file,'selesai dibaca, jawabannya di bawah');
+   wadah.innerHTML=jawabanInsightHtml(ins)+
+    '<button type="button" class="kuning" onclick="pakaiInsight()">Pakai angka ini di Kalkulator ROAS</button>';
+   catatPakaiTrial('impor-laporan');
+   return;
+  }
+  if(!r)throw new Error('File ini belum dikenali. Pakai laporan penghasilan, laporan iklan, atau laporan penjualan Shopee/TikTok Shop (Excel/CSV).');
   imporTerakhir=r;
   tampilNamaFile(file,'selesai dibaca, ringkasannya di bawah');
   wadah.innerHTML='<div class="stats">'+
@@ -1846,7 +2072,9 @@ window.imporLaporan=function(input){
     ['Biaya layanan',r.layanan],['Ongkir',r.ongkir]].filter(function(x){return x[1]>0})
     .map(function(x){return '<tr><td>'+esc(x[0])+'</td><td>'+rp(x[1])+'</td></tr>'}).join('')+'</table>'+
    '<p class="muted">Modal barang dan kemasan tetap isi sendiri, karena tidak ada di laporan ini.</p>'+
+   (ins?jawabanInsightHtml(ins):'')+
    '<button type="button" class="kuning" onclick="pakaiImpor()">Pakai angka ini untuk hitung</button>';
+  catatPakaiTrial('impor-laporan');
  }).catch(function(e){
   imporTerakhir=null;
   tampilNamaFile(file,'belum bisa dibaca');
@@ -1856,6 +2084,7 @@ window.imporLaporan=function(input){
  }).then(function(){input.value=''});
 };
 window.pakaiImpor=function(){
+ if(insightTerakhir)isiRoasDariInsight(insightTerakhir);
  var r=imporTerakhir;
  if(!r)return sewanAlert('Impor file laporan dulu, ringkasannya baru bisa dipakai ke hitungan BEP.');
  document.getElementById('f-var-komisi').value=Math.round(r.potonganPerPesanan);
@@ -1960,7 +2189,8 @@ function labelOcr(baris){
 }
 function parseTeksOcr(teks){
  var hasil={pesanan:0,omzet:0,refund:0,biaya:0,komisiPlatform:0,komisiDinamis:0,
-  afiliasi:0,layanan:0,ongkir:0,penyelesaian:0};
+  afiliasi:0,layanan:0,ongkir:0,penyelesaian:0,
+  tayangan:0,klik:0,ctr:0,biayaIklan:0,omzetIklan:0,konversi:0,roasIklan:0};
  var baris=String(teks||'').split(/\n+/).map(function(b){return b.trim()}).filter(Boolean);
  var labelTanpaAngka=[],angkaTanpaLabel=[];
  function simpan(kunci,nilai){
@@ -1975,8 +2205,11 @@ function parseTeksOcr(teks){
  }
  /* Rangkaian label tanpa angka berurutan = tata letak dua kolom;
     angka baris berikutnya jangan ditempel ke label terakhirnya. */
- var labelBaris=baris.map(function(b){return labelOcr(b)});
- var angkaBaris=baris.map(function(b){return angkaDariTeks(b)});
+ var labelBaris=baris.map(function(b){return labelInsight(b)||labelOcr(b)});
+ var angkaBaris=baris.map(function(b,i){
+  var li=labelInsight(b);
+  return li?nilaiInsight(li,b):angkaDariTeks(b);
+ });
  var modeKolom=baris.map(function(b,i){
   if(!labelBaris[i]||angkaBaris[i]!=null)return false;
   var sebelum=i>0&&labelBaris[i-1]&&angkaBaris[i-1]==null;
@@ -1999,7 +2232,7 @@ function parseTeksOcr(teks){
   var nilai=angkaBaris[i];
   if(kunci){
    if(nilai==null&&!modeKolom[i]&&baris[i+1]&&!labelBaris[i+1])
-    nilai=angkaBaris[i+1];
+    nilai=labelInsight(baris[i])?nilaiInsight(kunci,baris[i+1]):angkaBaris[i+1];
    if(nilai!=null)simpan(kunci,nilai);
    else labelTanpaAngka.push(kunci);
   }else if(nilai!=null){
@@ -2054,7 +2287,10 @@ function gabungBaca(target,sumber){
 function bacaCukup(baca){
  var n=hitungTerisiOcr(baca);
  if(n>=6)return true;
- return !!(baca.omzet&&baca.penyelesaian&&(baca.biaya||baca.layanan||baca.komisiPlatform));
+ if(baca.omzet&&baca.penyelesaian&&(baca.biaya||baca.layanan||baca.komisiPlatform))return true;
+ /* Grafik insight/iklan cukup bila pasangan kuncinya terbaca */
+ return !!((baca.tayangan&&baca.klik)||(baca.biayaIklan&&baca.omzetIklan)||
+  (baca.klik&&baca.pesanan&&(baca.ctr||baca.konversi)));
 }
 function siapkanGambarOcr(file){
  return new Promise(function(selesai,gagal){
@@ -2228,7 +2464,8 @@ window.imporGambar=function(input){
       mode teks menyebar. Hasil tiap cara digabung, berhenti lebih
       awal bila sudah cukup supaya tidak lama di HP. */
    var gabung={pesanan:0,omzet:0,refund:0,biaya:0,komisiPlatform:0,
-    komisiDinamis:0,afiliasi:0,layanan:0,ongkir:0,penyelesaian:0};
+    komisiDinamis:0,afiliasi:0,layanan:0,ongkir:0,penyelesaian:0,
+    tayangan:0,klik:0,ctr:0,biayaIklan:0,omzetIklan:0,konversi:0,roasIklan:0};
    var semuaTeks=[];
    var cara=[
     {kanvas:siap.kanvas,psm:null,dasar:20,rentang:30,label:'Membaca angka dari gambar…'},
@@ -2265,7 +2502,7 @@ window.imporGambar=function(input){
    ocrTerakhir=null;
    tampilNamaFile(file,'sudah dibaca, angkanya belum ketemu');
    wadah.innerHTML=pratinjau+
-    '<div class="catatan"><b>Gambar ini belum terbaca.</b> Coba screenshot halaman <b>Rincian Penghasilan</b> Shopee atau <b>Penyelesaian</b> TikTok Shop, yang ada tulisan <b>Subtotal Pesanan</b> dan <b>Total Penghasilan</b>.</div>'+
+    '<div class="catatan"><b>Gambar ini belum terbaca.</b> Coba screenshot halaman <b>Rincian Penghasilan</b> Shopee, <b>Penyelesaian</b> TikTok Shop, atau grafik <b>insight/iklan</b> yang angka ringkasannya terlihat (tayangan, klik, CTR, biaya, omzet, pesanan). Garis grafiknya saja tidak cukup, angka ringkasannya yang dibaca.</div>'+
     rincianTeks+
     '<button type="button" class="tombol-pilih-besar" onclick="document.getElementById(\'impor-file\').click()">📷 Pilih screenshot lain</button>'+
     '<button type="button" class="tombol-pilih-kecil" onclick="document.getElementById(\'impor-file-excel\').click()">atau file Excel/CSV</button>';
@@ -2283,17 +2520,27 @@ window.imporGambar=function(input){
    ['afiliasi','Komisi afiliasi (Rp)'],
    ['layanan','Biaya layanan + administrasi (Rp)'],
    ['ongkir','Ongkir ditanggung penjual (Rp)'],
-   ['penyelesaian','Diterima bersih / penyelesaian (Rp)']
+   ['penyelesaian','Diterima bersih / penyelesaian (Rp)'],
+   ['tayangan','Tayangan / impresi grafik'],
+   ['klik','Klik'],
+   ['ctr','CTR (%)'],
+   ['biayaIklan','Biaya iklan (Rp)'],
+   ['omzetIklan','Omzet dari iklan (Rp)'],
+   ['konversi','Konversi klik jadi beli (%)']
   ];
   wadah.innerHTML=pratinjau+
+   '<div id="jawabanInsightOcr">'+jawabanInsightHtml(baca)+'</div>'+
    '<div class="catatan"><b>✅ '+terisi+' angka terisi otomatis.</b> Periksa sebentar, betulkan yang salah, lalu ketuk tombol pakai di bawah.</div>'+
    kolom.map(function(k){
     var v=baca[k[0]];
-    return '<label>'+esc(k[1])+'</label><input id="ocr-'+k[0]+'" inputmode="numeric" value="'+
-     (v?Math.round(v).toLocaleString('id-ID'):'')+'" placeholder="belum terbaca">';
+    var tampil=(k[0]==='ctr'||k[0]==='konversi')?(v?String(Math.round(v*100)/100).replace('.',',')+'%':'')
+     :(v?Math.round(v).toLocaleString('id-ID'):'');
+    return '<label>'+esc(k[1])+'</label><input id="ocr-'+k[0]+'" inputmode="numeric" oninput="perbaruiJawabanInsight()" value="'+
+     tampil+'" placeholder="belum terbaca">';
    }).join('')+
    rincianTeks+
    '<button type="button" class="kuning" onclick="pakaiOcr()">Sudah benar — pakai angka ini untuk hitung</button>';
+  catatPakaiTrial('impor-laporan');
  }).catch(function(e){
   ocrTerakhir=null;
   tampilNamaFile(file,'belum bisa dibaca');
@@ -2310,8 +2557,14 @@ window.pakaiOcr=function(){
   afiliasi:ambil('afiliasi'),layanan:ambil('layanan'),ongkir:ambil('ongkir'),
   penyelesaian:ambil('penyelesaian')};
  if(!r.biaya)r.biaya=r.komisiPlatform+r.komisiDinamis+r.afiliasi+r.layanan+r.ongkir;
+ var ins={tayangan:ambil('tayangan'),klik:ambil('klik'),
+  ctr:(function(){var el=document.getElementById('ocr-ctr');var v=el?persenDariTeks(el.value):null;return v!=null?v:ambil('ctr')})(),
+  biayaIklan:ambil('biayaIklan'),omzetIklan:ambil('omzetIklan'),omzet:r.omzet,pesanan:r.pesanan,
+  konversi:(function(){var el=document.getElementById('ocr-konversi');var v=el?persenDariTeks(el.value):null;return v!=null?v:ambil('konversi')})()};
+ insightTerakhir=adaInsight(ins)?ins:null;
+ if(!r.pesanan&&insightTerakhir){window.pakaiInsight();return;}
  if(!r.pesanan)return sewanAlert('Isi jumlah pesanannya dulu, supaya potongan rata-rata per pesanan bisa dihitung.');
- if(!r.omzet&&!r.biaya&&!r.penyelesaian)return sewanAlert('Angkanya masih kosong. Isi minimal omzet atau total biayanya dari screenshot, lalu coba lagi.');
+ if(!r.omzet&&!r.biaya&&!r.penyelesaian&&!insightTerakhir)return sewanAlert('Angkanya masih kosong. Isi minimal omzet atau total biayanya dari screenshot, lalu coba lagi.');
  r.adaPenyelesaian=r.penyelesaian>0;
  r.diterima=r.adaPenyelesaian?r.penyelesaian:r.omzet-r.refund-r.biaya;
  r.potonganPerPesanan=r.biaya/r.pesanan;
@@ -2339,7 +2592,7 @@ function hitungMulti(tetap,produk){
   return {nama:(p.nama||'').trim()||'Produk',harga:Number(p.harga)||0,variabel:Number(p.variabel)||0,
    porsiMentah:Math.max(0,Number(p.porsi)||0),porsi:porsi,cm:cm};
  });
- if(cmT<=0)return {galat:'CM tertimbang '+rp(cmT)+' — nol atau negatif, BEP gabungan tidak dapat dicapai. Naikkan harga atau turunkan biaya variabel produk yang marginnya tipis.'};
+ if(cmT<=0)return {galat:'Untung kotor rata-rata produkmu '+rp(cmT)+' — nol atau negatif, jadi titik impas gabungan tidak akan tercapai. Naikkan harga atau turunkan biaya tiap barang yang untungnya paling tipis.'};
  var bepTotal=Math.ceil(tetap/cmT);
  baris.forEach(function(b){b.unitBep=bepTotal*b.porsi;b.rupiahBep=b.unitBep*b.harga});
  return {baris:baris,totalPorsi:totalPorsi,cmTertimbang:cmT,hargaTertimbang:hargaT,
@@ -2388,19 +2641,19 @@ function renderMultiHasil(h){
  var tetap=h?h.tetap:0;
  var m=hitungMulti(tetap,daftarProduk);
  if(!m){wadah.innerHTML='<p class="muted">Tambah minimal 2 produk untuk melihat BEP gabungan.</p>';return}
- if(m.galat){var galatRugi=m.galat.indexOf('CM tertimbang')===0;wadah.innerHTML=galatRugi?'<div class="peringatan">⚠ '+esc(m.galat)+'</div>':'<div class="catatan">'+esc(m.galat)+'</div>';return}
+ if(m.galat){var galatRugi=m.galat.indexOf('Untung kotor rata-rata')===0;wadah.innerHTML=galatRugi?'<div class="peringatan">⚠ '+esc(m.galat)+'</div>':'<div class="catatan">'+esc(m.galat)+'</div>';return}
  if(tetap<=0){wadah.innerHTML='<div class="catatan">Isi biaya tetap per bulan di isian utama dulu, BEP gabungan dihitung dari biaya tetap itu.</div>';return}
  var catatanPorsi=Math.abs(m.totalPorsi-100)>0.01?
   '<div class="catatan">Total porsi yang diisi '+persenFmt(m.totalPorsi)+', dinormalisasi menjadi 100% untuk perhitungan.</div>':'';
  var baris=m.baris.map(function(b){
   return '<div class="skenario-baris"><div class="skenario-kiri"><b>'+esc(b.nama)+'</b>'+
-   '<span>Porsi '+persenFmt(b.porsi*100)+' · CM '+rpRingkas(b.cm)+'/unit</span></div>'+
-   '<div class="skenario-kanan"><span class="laba">'+(Math.round(b.unitBep*10)/10).toLocaleString('id-ID')+' unit</span>'+
+   '<span>Porsi '+persenFmt(b.porsi*100)+' · CM '+rpRingkas(b.cm)+'/barang</span></div>'+
+   '<div class="skenario-kanan"><span class="laba">'+(Math.round(b.unitBep*10)/10).toLocaleString('id-ID')+' barang</span>'+
    '<span class="badge impas">BEP '+rpRingkas(b.rupiahBep)+'</span></div></div>';
  }).join('');
  wadah.innerHTML=catatanPorsi+
-  '<div class="stats"><div class="stat"><b>'+rp(m.cmTertimbang)+'</b>CM tertimbang / unit</div>'+
-  '<div class="stat"><b>'+m.bepTotal.toLocaleString('id-ID')+' unit</b>BEP total gabungan</div>'+
+  '<div class="stats"><div class="stat"><b>'+rp(m.cmTertimbang)+'</b>Untung kotor rata-rata / barang</div>'+
+  '<div class="stat"><b>'+m.bepTotal.toLocaleString('id-ID')+' barang</b>BEP total gabungan</div>'+
   '<div class="stat kuning"><b>'+rp(m.bepRupiah)+'</b>BEP rupiah gabungan</div></div>'+
   baris+
   '<p class="muted">BEP per produk mengikuti bauran penjualan. Bila bauran berubah, BEP gabungan ikut berubah.</p>';
@@ -2434,19 +2687,19 @@ function renderTargetMargin(h){
  if(!wt||!wm)return;
  var t=hitungTargetLaba(h);
  if(t){
-  wt.innerHTML='<div class="stats"><div class="stat"><b>'+t.unit.toLocaleString('id-ID')+' unit</b>Harus terjual / bulan</div>'+
+  wt.innerHTML='<div class="stats"><div class="stat"><b>'+t.unit.toLocaleString('id-ID')+' barang</b>Harus terjual / bulan</div>'+
    '<div class="stat kuning"><b>'+rp(t.omzet)+'</b>Omzet untuk laba '+rp(t.target)+'</div>'+
-   (t.selisihUnit!=null?'<div class="stat"><b>'+(t.selisihUnit>0?t.selisihUnit.toLocaleString('id-ID')+' unit lagi':t.selisihUnit<0?'Sudah lewat '+Math.abs(t.selisihUnit).toLocaleString('id-ID')+' unit':'Tepat tercapai')+'</b>Selisih dari penjualan aktual</div>':'')+
-   '</div><p class="muted">Margin per unit '+rp(h.cm)+' ('+persenFmt(h.marginPersen)+' dari harga). Target laba '+rp(t.target)+' = margin laba bersih '+persenFmt(t.omzet>0?t.target/t.omzet*100:0)+' dari omzet target. Rumus: (biaya tetap + target laba) ÷ CM. BEP impasnya '+h.bepUnit.toLocaleString('id-ID')+' unit, target laba menambah '+(t.unit-h.bepUnit).toLocaleString('id-ID')+' unit.</p>';
+   (t.selisihUnit!=null?'<div class="stat"><b>'+(t.selisihUnit>0?t.selisihUnit.toLocaleString('id-ID')+' barang lagi':t.selisihUnit<0?'Sudah lewat '+Math.abs(t.selisihUnit).toLocaleString('id-ID')+' barang':'Tepat tercapai')+'</b>Selisih dari penjualan aktual</div>':'')+
+   '</div><p class="muted">Untung kotor per barang '+rp(h.cm)+' ('+persenFmt(h.marginPersen)+' dari harga). Target laba '+rp(t.target)+' = margin laba bersih '+persenFmt(t.omzet>0?t.target/t.omzet*100:0)+' dari omzet target. Rumus: (biaya tetap + target laba) ÷ CM. BEP impasnya '+h.bepUnit.toLocaleString('id-ID')+' barang, target laba menambah '+(t.unit-h.bepUnit).toLocaleString('id-ID')+' barang.</p>';
  }else if(h&&h.valid){
-  wt.innerHTML='<p class="muted">Isi target laba untuk melihat unit dan omzet yang harus dicapai.</p>';
+  wt.innerHTML='<p class="muted">Isi target laba untuk melihat barang dan omzet yang harus dicapai.</p>';
  }else{
-  wt.innerHTML='<p class="muted">Target laba terhitung setelah BEP utama valid (harga jual di atas biaya variabel).</p>';
+  wt.innerHTML='<p class="muted">Target laba terhitung setelah BEP utama valid (harga jual di atas biaya tiap barang).</p>';
  }
  var mk=hitungMarginKeamanan(h);
  if(mk){
   wm.innerHTML='<div class="stats"><div class="stat"><b>'+persenFmt(mk.persen)+'</b>Margin keamanan</div>'+
-   '<div class="stat"><b>'+(mk.selisihUnit>=0?'+':'')+mk.selisihUnit.toLocaleString('id-ID')+' unit</b>Di atas BEP</div>'+
+   '<div class="stat"><b>'+(mk.selisihUnit>=0?'+':'')+mk.selisihUnit.toLocaleString('id-ID')+' barang</b>Di atas BEP</div>'+
    '<div class="stat kuning"><b>'+(mk.selisihRupiah>=0?'+':'')+rp(mk.selisihRupiah)+'</b>Omzet di atas BEP</div></div>'+
    '<p><span class="badge '+mk.kelas+'">'+mk.tingkat+'</span> '+esc(mk.penjelasan)+'</p>'+
    '<p class="muted">Artinya penjualan boleh turun '+persenFmt(Math.max(0,mk.persen))+' sebelum menyentuh titik impas.</p>';
@@ -2467,26 +2720,26 @@ function renderHargaMin(){
  var wadah=document.getElementById('hasilHargaMin');if(!wadah)return;
  var hm={variabel:num('hm-var'),tetap:num('hm-tetap'),target:num('hm-target'),laba:num('hm-laba'),margin:num('hm-margin')};
  var r=hitungHargaMin(hm);
- if(!r){wadah.innerHTML='<p class="muted">Isi biaya variabel, biaya tetap, dan target unit untuk melihat harga minimum.</p>';return}
+ if(!r){wadah.innerHTML='<p class="muted">Isi biaya tiap barang, biaya tetap, dan target barang untuk melihat harga minimum.</p>';return}
  if(hm.margin>=100){wadah.innerHTML='<div class="catatan">Margin laba harus di bawah 100% dari harga jual. Coba isi angka yang lebih kecil, contoh 20 atau 30.</div>';return}
  var marginMin=r.harga>0?(r.harga-hm.variabel)/r.harga*100:0;
  wadah.innerHTML='<div class="stats"><div class="stat"><b>'+rp(r.harga)+'</b>Harga jual minimum aman</div>'+
   '<div class="stat kuning"><b>'+rp(r.saran)+'</b>Harga disarankan (bulat Rp500)</div>'+
-  '<div class="stat"><b>'+rp(r.harga-hm.variabel)+' ('+persenFmt(marginMin)+')</b>Margin per unit di harga minimum</div>'+
-  '<div class="stat"><b>'+rp(r.tetapPerUnit)+'</b>Biaya tetap per unit</div></div>'+
-  '<p class="muted">Harga minimum = biaya variabel '+rp(hm.variabel)+' + biaya tetap per unit '+rp(r.tetapPerUnit)+
-  (r.dariMargin>r.dariLaba?' lalu dibagi (1 − margin '+persenFmt(hm.margin)+')':' + laba '+rp(hm.laba||0)+' per unit')+
-  '. Di bawah harga ini, target '+hm.target.toLocaleString('id-ID')+' unit tidak menutup biaya dan laba yang diinginkan.</p>';
+  '<div class="stat"><b>'+rp(r.harga-hm.variabel)+' ('+persenFmt(marginMin)+')</b>Untung kotor per barang di harga minimum</div>'+
+  '<div class="stat"><b>'+rp(r.tetapPerUnit)+'</b>Biaya tetap per barang</div></div>'+
+  '<p class="muted">Harga minimum = biaya tiap barang '+rp(hm.variabel)+' + biaya tetap per barang '+rp(r.tetapPerUnit)+
+  (r.dariMargin>r.dariLaba?' lalu dibagi (1 − margin '+persenFmt(hm.margin)+')':' + laba '+rp(hm.laba||0)+' per barang')+
+  '. Di bawah harga ini, target '+hm.target.toLocaleString('id-ID')+' barang tidak menutup biaya dan laba yang diinginkan.</p>';
 }
 window.pakaiAngkaUtamaHargaMin=function(){
  var h=hasilTerakhir||hitungBep(bacaForm());
  if(h.data.harga<=0&&h.variabel<=0&&h.tetap<=0)
-  return sewanAlert('Isian utama masih kosong. Isi harga, biaya variabel, dan biaya tetap di atas dulu, atau isi kotak harga minimum langsung.');
+  return sewanAlert('Isian utama masih kosong. Isi harga, biaya tiap barang, dan biaya tetap di atas dulu, atau isi kotak harga minimum langsung.');
  document.getElementById('hm-var').value=h.variabel||'';
  document.getElementById('hm-tetap').value=h.tetap||'';
  document.getElementById('hm-target').value=(h.data.aktual||h.bepUnit)||'';
  window.fiturBerubah();
- sewanAlert('Angka isian utama dipakai: biaya variabel '+rp(h.variabel)+'/unit, biaya tetap '+rp(h.tetap)+'/bulan, target '+(h.data.aktual||h.bepUnit).toLocaleString('id-ID')+' unit. Tinggal isi laba per unit atau margin yang diinginkan.');
+ sewanAlert('Angka isian utama dipakai: biaya tiap barang '+rp(h.variabel)+', biaya tetap '+rp(h.tetap)+'/bulan, target '+(h.data.aktual||h.bepUnit).toLocaleString('id-ID')+' barang. Tinggal isi untung per barang atau margin yang diinginkan.');
 };
 function hitungSimulasi(h){
  if(!h||!h.valid)return null;
@@ -2507,27 +2760,27 @@ function renderSimulasi(h){
  var r=hitungSimulasi(h);
  if(!r){wadah.innerHTML='<p class="muted">Simulasi muncul setelah BEP utama terhitung.</p>';return}
  if(!r.berubah){
-  wadah.innerHTML='<div class="catatan">Belum ada perubahan disimulasikan. Contoh: harga +10, biaya variabel +10, penjualan -20, lalu lihat BEP dan laba barunya.</div>';
+  wadah.innerHTML='<div class="catatan">Belum ada perubahan disimulasikan. Contoh: harga +10, biaya tiap barang +10, penjualan -20, lalu lihat BEP dan laba barunya.</div>';
   return;
  }
  if(!r.valid){
-  wadah.innerHTML='<div class="peringatan">⚠ Pada simulasi ini CM menjadi '+rp(r.cm)+' — BEP tidak dapat dicapai. Harga simulasi '+rp(r.harga)+' tidak menutup biaya variabel simulasi '+rp(r.variabel)+'.</div>';
+  wadah.innerHTML='<div class="peringatan">⚠ Pada simulasi ini untung per barang menjadi '+rp(r.cm)+' — BEP tidak dapat dicapai. Harga simulasi '+rp(r.harga)+' tidak menutup biaya tiap barang simulasi '+rp(r.variabel)+'.</div>';
   return;
  }
  function baris(label,awal,baru,format){
   return '<tr><td>'+label+'</td><td>'+format(awal)+'</td><td>'+format(baru)+'</td></tr>';
  }
- var fRp=function(v){return rp(v)},fUnit=function(v){return Math.round(v).toLocaleString('id-ID')+' unit'};
+ var fRp=function(v){return rp(v)},fUnit=function(v){return Math.round(v).toLocaleString('id-ID')+' barang'};
  var labaAwal=h.labaAktual!=null?h.labaAktual:0;
  wadah.innerHTML='<table><tr><th>Perbandingan</th><th>Kondisi awal</th><th>Simulasi</th></tr>'+
   baris('Harga jual',h.data.harga,r.harga,fRp)+
   baris('Biaya tiap barang',h.variabel,r.variabel,fRp)+
   baris('Biaya tetap/bulan',h.tetap,r.tetap,fRp)+
   baris('Penjualan',h.data.aktual,r.penjualan,fUnit)+
-  baris('BEP unit',h.bepUnit,r.bepUnit,fUnit)+
+  baris('BEP barang',h.bepUnit,r.bepUnit,fUnit)+
   baris('Laba/rugi',labaAwal,r.laba,function(v){return (v>0?'+':'')+rp(v)})+
   '</table><p class="muted">BEP berubah dari '+h.bepUnit.toLocaleString('id-ID')+' menjadi '+r.bepUnit.toLocaleString('id-ID')+
-  ' unit, laba berubah '+(r.laba-labaAwal>=0?'naik ':'turun ')+rp(Math.abs(r.laba-labaAwal))+
+  ' barang, laba berubah '+(r.laba-labaAwal>=0?'naik ':'turun ')+rp(Math.abs(r.laba-labaAwal))+
   ' dibanding kondisi awal'+(h.data.aktual>0?'':' (isi penjualan aktual agar laba terhitung)')+'.</p>';
 }
 window.resetSimulasi=function(){
@@ -2569,47 +2822,47 @@ window.kosongkanForm=function(){
   stok:{target:0,cadangan:0,sekarang:0,modal:0}});
  var pet2=document.getElementById('petunjukContoh');if(pet2)pet2.style.display='none';
  window.hitung();
- if(window.sewanAlert)sewanAlert('Isian dikosongkan. Isi harga jual, biaya variabel, dan biaya tetap usahamu.');
+ if(window.sewanAlert)sewanAlert('Isian dikosongkan. Isi harga jual, biaya tiap barang, dan biaya tetap usahamu.');
 };
 function teksHasil(h){
  if(!h||h.data.harga<=0)return '';
  var d=h.data,baris=['*Konsultan Seller'+(d.nama?' — '+d.nama:'')+'*',
-  'Harga jual: '+rp(d.harga)+'/unit',
-  'Biaya variabel: '+rp(h.variabel)+'/unit',
+  'Harga jual: '+rp(d.harga)+'/barang',
+  'Biaya tiap barang: '+rp(h.variabel)+'/barang',
   'Biaya tetap: '+rp(h.tetap)+'/bulan',
   'Untung kotor per barang: '+rp(h.cm)+'/barang',
-  'Margin per unit: '+(h.cm>0?'+':'')+rp(h.cm)+' = '+persenFmt(h.marginPersen)+' dari harga jual'+(h.markupPersen!=null?' (markup '+persenFmt(h.markupPersen)+' dari biaya variabel)':'')];
+  'Untung kotor per barang: '+(h.cm>0?'+':'')+rp(h.cm)+' = '+persenFmt(h.marginPersen)+' dari harga jual'+(h.markupPersen!=null?' (harga '+persenFmt(h.markupPersen)+' di atas biaya tiap barang)':'')];
  if(h.valid){
   baris.push('*Harus jual biar impas (BEP): '+h.bepUnit.toLocaleString('id-ID')+' barang/bulan*');
   baris.push('Omzet biar impas: '+rp(h.bepRupiah));
   baris.push('Harus jual per hari: '+(Math.ceil(h.bepHari*10)/10).toLocaleString('id-ID')+' barang/hari');
-  if(h.labaAktual!=null)baris.push('Penjualan '+d.aktual.toLocaleString('id-ID')+' unit: '+h.statusAktual+' '+(h.labaAktual>=0?'+':'')+rp(h.labaAktual),
+  if(h.labaAktual!=null)baris.push('Penjualan '+d.aktual.toLocaleString('id-ID')+' barang: '+h.statusAktual+' '+(h.labaAktual>=0?'+':'')+rp(h.labaAktual),
    'Keuntungan total: '+(h.labaAktual>0?'+':'')+rp(h.labaAktual)+' (margin laba bersih '+persenFmt(h.marginBersihPersen)+' dari omzet '+rp(h.omzetAktual)+')');
  }else{
-  baris.push('BEP tidak tercapai: CM nol/negatif. Naikkan harga atau turunkan biaya variabel.');
-  if(h.labaAktual!=null)baris.push('Penjualan '+d.aktual.toLocaleString('id-ID')+' unit: '+h.statusAktual+' '+(h.labaAktual>=0?'+':'')+rp(h.labaAktual),
+  baris.push('BEP tidak tercapai: CM nol/negatif. Naikkan harga atau turunkan biaya tiap barang.');
+  if(h.labaAktual!=null)baris.push('Penjualan '+d.aktual.toLocaleString('id-ID')+' barang: '+h.statusAktual+' '+(h.labaAktual>=0?'+':'')+rp(h.labaAktual),
    'Keuntungan total: '+(h.labaAktual>0?'+':'')+rp(h.labaAktual)+' (margin laba bersih '+persenFmt(h.marginBersihPersen)+' dari omzet '+rp(h.omzetAktual)+')');
  }
  var tLaba=hitungTargetLaba(h);
- if(tLaba)baris.push('Target laba '+rp(tLaba.target)+': harus terjual '+tLaba.unit.toLocaleString('id-ID')+' unit, omzet '+rp(tLaba.omzet));
+ if(tLaba)baris.push('Target laba '+rp(tLaba.target)+': harus terjual '+tLaba.unit.toLocaleString('id-ID')+' barang, omzet '+rp(tLaba.omzet));
  var mk=hitungMarginKeamanan(h);
- if(mk)baris.push('Margin keamanan: '+persenFmt(mk.persen)+' ('+mk.tingkat+'), '+(mk.selisihUnit>=0?'+':'')+mk.selisihUnit.toLocaleString('id-ID')+' unit dari BEP');
+ if(mk)baris.push('Margin keamanan: '+persenFmt(mk.persen)+' ('+mk.tingkat+'), '+(mk.selisihUnit>=0?'+':'')+mk.selisihUnit.toLocaleString('id-ID')+' barang dari BEP');
  var multi=hitungMulti(h.tetap,d.produk);
- if(multi&&!multi.galat)baris.push('BEP multi-produk: '+multi.bepTotal.toLocaleString('id-ID')+' unit gabungan, '+rp(multi.bepRupiah));
+ if(multi&&!multi.galat)baris.push('BEP multi-produk: '+multi.bepTotal.toLocaleString('id-ID')+' barang gabungan, '+rp(multi.bepRupiah));
  var hmHasil=hitungHargaMin(d.hargaMin);
  if(hmHasil)baris.push('Harga jual minimum aman: '+rp(hmHasil.harga)+' (disarankan '+rp(hmHasil.saran)+')');
  var simHasil=hitungSimulasi(h);
- if(simHasil&&simHasil.berubah&&simHasil.valid)baris.push('Simulasi: BEP menjadi '+simHasil.bepUnit.toLocaleString('id-ID')+' unit, laba '+(simHasil.laba>=0?'+':'')+rp(simHasil.laba));
+ if(simHasil&&simHasil.berubah&&simHasil.valid)baris.push('Simulasi: BEP menjadi '+simHasil.bepUnit.toLocaleString('id-ID')+' barang, laba '+(simHasil.laba>=0?'+':'')+rp(simHasil.laba));
  var hppHasil=hitungHpp(d.hpp);
- if(hppHasil)baris.push('HPP detail: '+rp(hppHasil.total)+'/unit');
+ if(hppHasil)baris.push('HPP detail: '+rp(hppHasil.total)+'/barang');
  var platHasil=hitungPlatform(d);
- if(platHasil)baris.push('Potongan platform '+persenFmt(platHasil.totalPersen)+': '+rp(platHasil.totalRp)+'/unit');
+ if(platHasil)baris.push('Potongan platform '+persenFmt(platHasil.totalPersen)+': '+rp(platHasil.totalRp)+'/barang');
  var iklanHasil=hitungIklan(h);
- if(iklanHasil)baris.push('Iklan '+rp(iklanHasil.budget)+'/bulan: ROAS minimum impas '+iklanHasil.roasMin.toFixed(2).replace('.',',')+', harus menambah '+iklanHasil.unitTambahan.toLocaleString('id-ID')+' unit');
+ if(iklanHasil)baris.push('Iklan '+rp(iklanHasil.budget)+'/bulan: ROAS minimum impas '+iklanHasil.roasMin.toFixed(2).replace('.',',')+', harus menambah '+iklanHasil.unitTambahan.toLocaleString('id-ID')+' barang');
  var refundHasil=hitungRefund(h);
- if(refundHasil)baris.push('Refund '+persenFmt(d.refundPersen)+': BEP kotor '+refundHasil.bepKotor.toLocaleString('id-ID')+' unit (bersih '+h.bepUnit.toLocaleString('id-ID')+' unit)');
+ if(refundHasil)baris.push('Refund '+persenFmt(d.refundPersen)+': BEP kotor '+refundHasil.bepKotor.toLocaleString('id-ID')+' barang (bersih '+h.bepUnit.toLocaleString('id-ID')+' barang)');
  var harianHasil=hitungTargetHarian(h);
- if(harianHasil)baris.push('Target harian: sisa '+harianHasil.sisaUnit.toLocaleString('id-ID')+' unit, '+harianHasil.perHari.toLocaleString('id-ID')+' unit/hari selama '+harianHasil.sisaHari+' hari ('+harianHasil.status+')');
+ if(harianHasil)baris.push('Target harian: sisa '+harianHasil.sisaUnit.toLocaleString('id-ID')+' barang, '+harianHasil.perHari.toLocaleString('id-ID')+' barang/hari selama '+harianHasil.sisaHari+' hari ('+harianHasil.status+')');
  var flT=hitungFlash(h);
  if(flT)baris.push(flT.valid?'Flash sale '+rp(flT.hargaFlash)+' (diskon '+persenFmt(flT.diskon)+'): untung kotor '+rp(flT.cm)+'/barang, BEP '+flT.bepUnit.toLocaleString('id-ID')+' barang':'Flash sale '+rp(flT.hargaFlash)+': RUGI '+rp(Math.abs(flT.cm))+'/barang');
  var mdT=hitungModalBalik(h);
@@ -2624,15 +2877,22 @@ function teksHasil(h){
 window.simpanPerhitungan=function(){
  var h=hitungBep(bacaForm());hasilTerakhir=h;
  if(h.data.harga<=0)return sewanAlert('Isi harga jual dulu sebelum menyimpan perhitungan.');
- if(!h.data.nama)return sewanAlert('Isi nama usaha / produk dulu supaya perhitungan tersimpan mudah dikenali.');
+ if(!h.data.nama)h.data.nama='Hitungan '+new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});
  var item=JSON.parse(JSON.stringify(h.data));item.id=idBaru();item.tanggal=new Date().toISOString();
  db.items.unshift(item);
- if(simpan())sewanAlert('Perhitungan "'+item.nama+'" tersimpan.'+(h.valid?' BEP '+h.bepUnit.toLocaleString('id-ID')+' unit/bulan.':''));
+ if(simpan())sewanAlert('Perhitungan "'+item.nama+'" tersimpan.'+(h.valid?' BEP '+h.bepUnit.toLocaleString('id-ID')+' barang/bulan.':''));
 };
 window.bukaSimpanan=function(id){
  var item=db.items.find(function(x){return x.id===id});if(!item)return;
  isiForm(item);window.bukaTab('hitung');
- window.bukaTab('hitung');
+ var panel=document.getElementById('tab-hitung');
+ if(panel&&window.bukaAlat){
+  var kartu=panel.querySelectorAll(':scope > section.card');
+  for(var i=0;i<kartu.length;i++){
+   var h=kartu[i].querySelector('h2');
+   if(h&&h.textContent.indexOf('Jawaban untuk tokomu')>=0){window.bukaAlat('tab-hitung',i);break;}
+  }
+ }
 };
 window.hapusSimpanan=function(id){
  var item=db.items.find(function(x){return x.id===id});if(!item)return;
@@ -2675,16 +2935,16 @@ window.resetData=function(){
 function renderSimpanan(){
  var wadah=document.getElementById('daftarSimpanan');
  if(!db.items.length){
-  wadah.innerHTML='<p class="muted">Belum ada perhitungan tersimpan. Isi angka usahamu di atas, lalu ketuk Simpan perhitungan ini.</p>';
+  wadah.innerHTML='<p class="muted">Belum ada perhitungan tersimpan. Isi Hitung cepat, lalu ketuk Simpan perhitungan ini di alat Jawaban untuk tokomu.</p>';
   return;
  }
  wadah.innerHTML=db.items.map(function(item){
   var h=hitungBep(item);
-  var badge=h.valid?'<span class="badge impas">BEP '+h.bepUnit.toLocaleString('id-ID')+' unit</span>':
+  var badge=h.valid?'<span class="badge impas">Impas '+h.bepUnit.toLocaleString('id-ID')+' barang</span>':
    '<span class="badge rugi">BEP tidak tercapai</span>';
   var status=h.labaAktual!=null?' <span class="badge '+h.statusAktual.toLowerCase()+'">'+h.statusAktual+' '+(h.labaAktual>=0?'+':'')+rp(h.labaAktual)+'</span>':'';
   return '<div class="item"><b>'+esc(item.nama||'Tanpa nama')+'</b><br>'+badge+status+
-   '<div class="muted">Harga '+rp(item.harga)+' · variabel '+rp(h.variabel)+'/unit · tetap '+rp(h.tetap)+'/bulan'+
+   '<div class="muted">Harga '+rp(item.harga)+' · biaya tiap barang '+rp(h.variabel)+' · biaya tetap '+rp(h.tetap)+'/bulan'+
    (h.valid?' · BEP rupiah '+rp(h.bepRupiah):'')+'</div>'+
    '<div class="row"><button type="button" class="alt" onclick="bukaSimpanan('+item.id+')">Buka</button>'+
    '<button type="button" class="alt" onclick="bagikanSimpananWa('+item.id+')">Bagikan WA</button>'+
@@ -2698,8 +2958,8 @@ window.addEventListener('resize',function(){if(hasilTerakhir)renderPosisi(hasilT
 window.__sewanApp={get db(){return db},set db(v){var n=normalisasi(v);if(n){db=n;simpanLokal();isiForm(db.draf&&db.draf.harga?db.draf:{hari:30});renderSimpanan();renderBulanan();window.hitung()}},render:window.render,KEY:KEY};
 })();
 </script>
-<script src="../server-sinkron/config.js"></script><script src="../server-sinkron/sinkron.js?v=20261227d"></script>
-<script>SewanSync.init({app:'hitung-bep',trialHari:1,loginDuaPilihan:true,hargaLabel:'Rp19.000/bulan atau Rp99.000 selamanya',storageKey:__sewanApp.KEY,get:function(){return __sewanApp.db},set:function(d){__sewanApp.db=d}});</script>
+<script src="../server-sinkron/config.js"></script><script src="../server-sinkron/sinkron.js?v=20261230"></script>
+<script>SewanSync.init({app:'hitung-bep',jatahTrial:3,ikatTrialPerangkat:true,loginDuaPilihan:true,hargaLabel:'Rp19.000/bulan atau Rp99.000 selamanya',storageKey:__sewanApp.KEY,get:function(){return __sewanApp.db},set:function(d){__sewanApp.db=d}});</script>
 <script>
 /* rp() harus didefinisikan di script ini juga: definisi di script utama
    berada di dalam IIFE sehingga tidak terlihat dari sini. Tanpa ini
@@ -2769,6 +3029,7 @@ window.hitungRoasAff=function(){
   }
  }
  w.innerHTML=html;
+ catatPakaiTrial('kalkulator-roas');
 };
 
 window.hitungIklanOtomatis=function(){
@@ -2805,6 +3066,7 @@ window.hitungIklanOtomatis=function(){
  '</div>'+
  '<p class="muted"><b>Cara pasangnya:</b> di Shopee/TikTok pasang target ROAS <b>'+fmtX(roasPasang)+'</b> dan budget <b>'+rp(budgetAman)+' per hari</b>. Budget paling besar yang masih impas untuk target '+target.toLocaleString('id-ID')+' penjualan/hari adalah '+rp(budgetMaks)+'/hari, jangan lewati itu. Bila ROAS iklanmu turun di bawah '+fmtX(roasImpas)+', iklan sedang rugi: kecilkan budget atau matikan.</p>'+
  '<p>'+saran+'</p>';
+ catatPakaiTrial('iklan-otomatis');
 };
 
 window.isiDariOtomatis=function(){
@@ -2851,15 +3113,18 @@ window.hitungKomisiSehat=function(){
   '<p>'+saran+'</p>';
  }
  w.innerHTML=html;
+ catatPakaiTrial('komisi-sehat');
 };
 /* Hitung ulang saat halaman dimuat/dipulihkan (nilai kolom bisa
    terisi kembali oleh browser tanpa memicu oninput), hanya bila
    kolomnya memang sudah ada isinya. */
 function hitungUlangStrategi(){
+ window.__hitungUlang=true;
  var ada=function(ids){return ids.some(function(id){var el=document.getElementById(id);return el&&String(el.value||'').trim()!==''})};
  if(ada(['roas-harga','roas-margin','roas-budget','roas-omzet','roas-klik','roas-konversi','roas-komisi','roas-target']))window.hitungRoasAff();
  if(ada(['auto-harga','auto-modal','auto-potongan','auto-target']))window.hitungIklanOtomatis();
  if(ada(['sehat-harga','sehat-modal','sehat-potongan','sehat-rencana']))window.hitungKomisiSehat();
+ window.__hitungUlang=false;
 }
 hitungUlangStrategi();
 window.addEventListener('load',hitungUlangStrategi);
@@ -2902,38 +3167,38 @@ header p{font-size:14px}
 var SUB={
  'Hitung cepat':'Jawab 4 pertanyaan, langsung tahu untung/rugi',
  'Atau isi rinciannya':'Isi harga, biaya, dan biaya tetap sendiri',
- 'Jawaban untuk tokomu':'Titik impas, margin, dan posisi penjualanmu',
+ 'Jawaban untuk tokomu':'Harus jual berapa biar tidak rugi',
  'Jual banyak macam':'Titik impas gabungan banyak produk',
- 'Hitung modal 1 barang':'HPP: bahan, kemasan, tenaga, susut',
+ 'Hitung modal 1 barang':'Bahan, kemasan, tenaga, barang rusak',
  'Potongan Shopee':'Ubah persen potongan jadi rupiah',
  'Komisi afiliasi':'Pengaruh komisi ke titik impas',
  'Harga jual paling rendah':'Harga aman supaya tidak rugi',
- 'Mau untung berapa':'Target laba dan jarak aman dari rugi',
+ 'Mau untung berapa':'Harus jual berapa untuk untung sekian',
  'Harga flash sale':'Cek diskon masih untung atau rugi',
  'Modal balik kapan':'Berapa bulan modal awal kembali',
  'Stok harus berapa':'Stok minimum aman dan modal stok',
- 'Coba-coba':'Simulasi harga/biaya berubah',
- 'Iklanmu balik modal':'ROAS minimum impas iklanmu',
- 'Kalkulator ROAS':'ROAS, ROI, dan penghasilan affiliate',
- 'Hitung Iklan Otomatis':'Rekomendasi target ROAS dan budget aman',
+ 'Coba-coba':'Kalau harga/biaya berubah, untungnya berapa',
+ 'Iklanmu balik modal':'Iklan harus menghasilkan penjualan berapa',
+ 'Kalkulator ROAS':'Iklan dan komisi affiliate untung atau boncos',
+ 'Hitung Iklan Otomatis':'Angka iklan siap pasang, dihitung otomatis',
  'Komisi Affiliate Sehat':'Persen komisi affiliate yang aman',
  'Hitung Persen':'Persen dari angka, naik/turun harga',
- 'Barang batal':'Refund dan target jualan harian',
- 'Masukkan laporan':'Impor Excel/CSV atau screenshot OCR',
+ 'Barang batal':'Barang kembali dan target jualan harian',
+ 'Masukkan laporan':'Dari foto layar atau file laporan, dijawab otomatis',
  'Bandingkan bulan':'Bulan ini vs bulan lalu',
- 'Unduh laporan':'Ekspor Excel/PDF',
+ 'Unduh laporan':'Simpan hasil hitungan jadi file',
  'Perhitungan tersimpan':'Buka lagi hitungan yang disimpan',
- 'Cara hitung titik impas':'Rumus BEP bahasa awam',
+ 'Cara hitung titik impas':'Cara hitungnya, bahasa sederhana',
  'Kesalahan yang sering':'Yang bikin seller rugi diam-diam',
  'Yang dianjurkan':'Kebiasaan seller yang sehat',
  'Yang dilarang':'Pelanggaran yang harus dihindari',
- 'Tanya jawab':'FAQ jualan TikTok dan Shopee',
+ 'Tanya jawab':'Pertanyaan yang sering ditanyakan seller',
  'Foto produk yang benar':'Foto jelas, latar polos, persegi 1:1',
  'Upload pajak':'PPh 22 0,5% dan surat pernyataan omzet',
  'NPWP untuk seller':'Aktivasi NIK jadi NPWP di Coretax DJP',
  'Bruto itu apa':'Omzet di tagihan, bukan untung',
  'NIB lewat OSS':'Izin usaha gratis di oss.go.id',
- 'Panduan ROAS lengkap':'Target ROAS/ROI sehat dari margin',
+ 'Panduan ROAS lengkap':'Cara pasang target iklan yang sehat',
  'Bayar / perpanjang':'QRIS Rp19.000/bulan atau Rp99.000'
 };
 var PRIORITAS=['Kalkulator ROAS','Hitung Iklan Otomatis','Komisi Affiliate Sehat','Hitung Persen','Harga jual paling rendah','Potongan Shopee','Masukkan laporan','Hitung cepat','Jawaban untuk tokomu'];
@@ -3083,13 +3348,13 @@ window.addEventListener('pageshow',hitungUlangPersen);
     return !!(status&&/Tersinkron|Data terbaru diterima/.test(status.textContent||''));
    }
    function segarkan(){
-    baris.textContent=(status&&status.textContent.trim())||'Ketuk untuk masuk atau daftar trial 1 hari.';
+    baris.textContent=(status&&status.textContent.trim())||'Ketuk untuk masuk atau daftar trial 3x pakai.';
     if(sudahLogin()&&paket&&paket.textContent.indexOf('(belum login)')>-1){
-     paket.innerHTML='<b>Status paket:</b> Trial gratis 1 hari, tercatat di akun ini.';
+     paket.innerHTML='<b>Status paket:</b> Trial gratis 3x pakai di HP ini.';
     }
     tombol.textContent=!isi.hidden
      ?(sudahLogin()?'Tutup akun ▴':'Tutup formulir akun ▴')
-     :(sudahLogin()?'Akun saya & keluar akun ▾':'Masuk / daftar trial 1 hari ▾');
+     :(sudahLogin()?'Akun saya & keluar akun ▾':'Masuk / daftar trial 3x pakai ▾');
     tombol.setAttribute('aria-expanded',isi.hidden?'false':'true');
    }
    tombol.onclick=function(){

@@ -252,12 +252,12 @@
     'toko-sembako-stok':'Stok sembako lengkap: barcode, satuan dus-renteng-sachet, harga modal/ecer/grosir, laba otomatis, opname, kedaluwarsa, kulakan WA agen, dan laporan otomatis.',
     'jasa-cuci-ac':'Order cuci/servis/freon/bongkar pasang AC, jadwal teknisi, foto sebelum/sesudah, garansi, pengingat WhatsApp, laporan otomatis.',
     'pengumuman-rw':'Pengumuman warga berkategori dengan foto, penanda hari ini, bagikan WhatsApp, arsip, dan laporan otomatis.',
-    'hitung-bep':'Untuk seller Shopee/TikTok: hitung titik impas setelah HPP, potongan platform, iklan, dan refund, plus target laba dan harga minimum.'
+    'hitung-bep':'Untuk seller Shopee/TikTok: hitung harus jual berapa biar tidak rugi setelah modal barang, potongan Shopee/TikTok, iklan, dan barang kembali.'
   };
   window.sewanBagikanAplikasi = function (nama, manfaat, slug) {
     var dasar = window.SEWAN_SITUS;
     var teks = nama + ' — SewanApp Store\n' + (manfaat || MANFAAT[slug] || 'Aplikasi siap pakai untuk usaha dan warga.') +
-      (slug === 'hitung-bep' ? '\nTrial gratis 1 hari, lanjut Rp19.000/bulan atau Rp99.000 selamanya bila cocok.' : '\nTrial gratis 7 hari, lanjut Rp29.000/bulan bila cocok.') +
+      (slug === 'hitung-bep' ? '\nTrial gratis 3x pakai, lanjut Rp19.000/bulan sepuasnya atau Rp99.000 selamanya bila cocok.' : '\nTrial gratis 7 hari, lanjut Rp29.000/bulan bila cocok.') +
       '\nCoba trial: ' + dasar + 'aplikasi/' + slug + '.html' +
       '\nUnduh APK Android (versi ' + window.SEWAN_VERSI_APK + '): ' + window.sewanUrlApk(slug) +
       '\nTutorial cara pakai: ' + window.sewanUrlTutorial(slug) +

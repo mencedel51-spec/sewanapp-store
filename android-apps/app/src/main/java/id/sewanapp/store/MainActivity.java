@@ -14,6 +14,7 @@ import android.os.Build;
 import android.os.Environment;
 import android.content.ContentValues;
 import android.provider.MediaStore;
+import android.provider.Settings;
 import android.print.PrintAttributes;
 import android.print.PrintDocumentAdapter;
 import android.print.PrintManager;
@@ -76,6 +77,15 @@ public class MainActivity extends Activity {
                     Toast.makeText(MainActivity.this, "Bagikan tidak tersedia di HP ini", Toast.LENGTH_LONG).show();
                 }
             });
+        }
+        // Tanda pengenal perangkat untuk trial sekali per HP: Android ID
+        // tetap sama walau data aplikasi dihapus/ganti nomor, berubah
+        // hanya bila HP di-reset pabrik. JS hanya mengirim hash-nya.
+        @JavascriptInterface public String deviceId() {
+            try {
+                String id = Settings.Secure.getString(getContentResolver(), Settings.Secure.ANDROID_ID);
+                return id == null ? "" : id;
+            } catch (Exception e) { return ""; }
         }
         @JavascriptInterface public void saveImage(String name, String base64) {
             runOnUiThread(() -> saveImageToGallery(name, base64));
