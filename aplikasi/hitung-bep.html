@@ -2823,8 +2823,17 @@ header p{font-size:14px}
 .menu-alat button:active{border-color:var(--kuning)}
 .menu-alat button .menu-sub{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-top:4px;line-height:1.35}
 .bar-kembali{display:none;align-items:center;gap:10px;margin:12px 0 0}
-.bar-kembali button{margin:0;padding:10px 16px;border-radius:99px}
-.bar-kembali b{font-size:16px}
+.bar-kembali button{margin:0;padding:10px 16px;border-radius:99px;flex:none;white-space:nowrap}
+.bar-kembali b{font-size:16px;min-width:0;line-height:1.3}
+/* Kartu akun suntikan: alur normal, tidak ada tinggi tetap/posisi
+   melayang, status hanya tampil sekali (30 Des 2026). */
+.kartu-akun{position:static;overflow:hidden}
+.akun-status-ringkas{margin:0 0 10px;line-height:1.45}
+.akun-tombol{display:block;width:100%;margin:0;padding:13px 14px;text-align:center}
+.akun-isi{clear:both;margin-top:12px}
+.akun-isi[hidden]{display:none!important}
+.akun-isi>*:first-child{margin-top:0}
+.akun-status-asli{display:none!important}
 .tab-panel.mode-alat .menu-alat{display:none}
 .tab-panel.mode-alat .bar-kembali{display:flex}
 .tab-panel.mode-menu>section.card{display:none!important}
@@ -2969,7 +2978,10 @@ window.hitungPersen=function(){
 
 <script>
 /* Kartu Akun suntikan diringkas: status tetap terlihat, formulir
-   login dibuka hanya bila diketuk, supaya layar pertama langsung alat. */
+   login dibuka hanya bila diketuk, supaya layar pertama langsung alat.
+   Baris status MENGIKUTI status asli sinkron.js secara langsung dan
+   status asli disembunyikan, supaya tidak ada teks basi ("Memuat
+   layanan sinkron…") bertumpuk dengan status sebenarnya. */
 (function(){
  function ringkas(){
   document.querySelectorAll('main section.card').forEach(function(k){
@@ -2977,21 +2989,40 @@ window.hitungPersen=function(){
    var h=k.querySelector('h2');
    if(!h||h.textContent.indexOf('Akun & sinkron')<0)return;
    k.dataset.ringkas='1';
-   var isi=document.createElement('div');isi.style.display='none';
+   k.classList.add('kartu-akun');
+   var isi=document.createElement('div');isi.className='akun-isi';isi.hidden=true;
    Array.prototype.slice.call(k.children).forEach(function(el){
     if(el!==h)isi.appendChild(el);
    });
-   var status=isi.querySelector('p');
-   var baris=document.createElement('p');baris.className='muted';
-   baris.textContent=status?status.textContent:'Ketuk untuk masuk atau daftar trial 1 hari.';
-   var tombol=document.createElement('button');tombol.type='button';tombol.className='alt';
-   tombol.textContent='Masuk / daftar trial 1 hari ▾';
+   var status=isi.querySelector('#syncStatus')||isi.querySelector('p');
+   if(status)status.classList.add('akun-status-asli');
+   var paket=isi.querySelector('#syncPaket');
+   var keluar=isi.querySelector('#syncKeluar');
+   var baris=document.createElement('p');baris.className='muted akun-status-ringkas';
+   var tombol=document.createElement('button');tombol.type='button';tombol.className='alt akun-tombol';
+   function sudahLogin(){
+    if(keluar&&keluar.style.display!=='none')return true;
+    return !!(status&&/Tersinkron|Data terbaru diterima/.test(status.textContent||''));
+   }
+   function segarkan(){
+    baris.textContent=(status&&status.textContent.trim())||'Ketuk untuk masuk atau daftar trial 1 hari.';
+    if(sudahLogin()&&paket&&paket.textContent.indexOf('(belum login)')>-1){
+     paket.innerHTML='<b>Status paket:</b> Trial gratis 1 hari, tercatat di akun ini.';
+    }
+    tombol.textContent=!isi.hidden
+     ?(sudahLogin()?'Tutup akun ▴':'Tutup formulir akun ▴')
+     :(sudahLogin()?'Akun saya & keluar akun ▾':'Masuk / daftar trial 1 hari ▾');
+    tombol.setAttribute('aria-expanded',isi.hidden?'false':'true');
+   }
    tombol.onclick=function(){
-    var buka=isi.style.display==='none';
-    isi.style.display=buka?'':'none';
-    tombol.textContent=buka?'Tutup formulir akun ▴':'Masuk / daftar trial 1 hari ▾';
+    isi.hidden=!isi.hidden;
+    segarkan();
    };
    k.appendChild(baris);k.appendChild(tombol);k.appendChild(isi);
+   segarkan();
+   if(status)new MutationObserver(segarkan).observe(status,{childList:true,characterData:true,subtree:true});
+   if(keluar)new MutationObserver(segarkan).observe(keluar,{attributes:true,attributeFilter:['style']});
+   if(paket)new MutationObserver(segarkan).observe(paket,{childList:true,characterData:true,subtree:true});
   });
  }
  ringkas();
