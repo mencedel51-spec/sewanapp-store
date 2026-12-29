@@ -469,10 +469,13 @@ details.rincian summary{font-weight:800;cursor:pointer;min-height:32px;color:var
 <div class="tab-panel" id="tab-laporan" role="tabpanel">
 <div class="tab-judul">Laporan — impor, antarbulan, ekspor, tersimpan</div>
 <section class="card"><h2 class="bisa-lipat" onclick="lipatKartu(this)" title="Ketuk untuk buka/tutup">📥 Masukkan laporan Shopee/TikTok</h2>
-<p class="muted"><b>Buat apa:</b> tidak usah hitung manual, masukkan laporan dari Seller Center dan angkanya terisi sendiri. Unggah file laporan penghasilan <b>TikTok Shop / Shopee</b> (Excel .xlsx atau CSV) dari HP. File dibaca <b>di HP ini saja, tidak diunggah ke server mana pun</b>. Aplikasi mengenali kolom subtotal penjualan, pengembalian dana, total biaya, komisi, afiliasi, ongkir, dan biaya layanan secara fleksibel.</p>
-<label>Pilih file laporan (.xlsx / .csv)</label>
+<p class="muted"><b>Buat apa:</b> tidak usah hitung manual, masukkan laporan dari Seller Center dan angkanya terisi sendiri. Unggah file laporan penghasilan <b>TikTok Shop / Shopee</b> (Excel .xlsx atau CSV) dari HP, <b>atau cukup screenshot/gambar laporan penghasilannya</b>. File dan gambar dibaca <b>di HP ini saja, tidak diunggah ke server mana pun</b>. Aplikasi mengenali subtotal penjualan, pengembalian dana, total biaya, komisi, afiliasi, ongkir, dan biaya layanan secara fleksibel.</p>
+<label>Cara 1 — Pilih file laporan (.xlsx / .csv)</label>
 <input id="impor-file" type="file" accept=".xlsx,.csv,.xls,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" onchange="imporLaporan(this)">
-<div id="hasilImpor"><p class="muted">Belum ada laporan diimpor. Unduh laporan penghasilan dari Seller Center, lalu pilih filenya di sini.</p></div>
+<label>Cara 2 — Screenshot / gambar laporan (lebih gampang)</label>
+<input id="impor-gambar" type="file" accept="image/*" onchange="imporGambar(this)">
+<p class="muted">Screenshot halaman ringkasan penghasilan/penyelesaian di Seller Center yang angkanya terlihat jelas, lalu pilih gambarnya di sini. Angka dibaca otomatis di HP ini; <b>periksa dan betulkan dulu</b> hasil bacaannya sebelum dipakai, karena bacaan gambar bisa salah. Membaca gambar pertama kali butuh internet untuk mengambil alat bacanya.</p>
+<div id="hasilImpor"><p class="muted">Belum ada laporan diimpor. Unduh laporan penghasilan dari Seller Center atau screenshot halamannya, lalu pilih di sini.</p></div>
 </section>
 
 <section class="card"><h2 class="bisa-lipat" onclick="lipatKartu(this)" title="Ketuk untuk buka/tutup">📅 Bandingkan bulan ini vs bulan lalu</h2>
@@ -1727,6 +1730,160 @@ window.pakaiImpor=function(){
  window.hitung();
  sewanAlert('Laporan dipakai: potongan platform rata-rata '+rp(r.potonganPerPesanan)+'/pesanan masuk biaya variabel, penjualan aktual '+r.pesanan.toLocaleString('id-ID')+' pesanan, refund '+persenFmt(r.refundPersenPesanan)+'. Lengkapi HPP, kemasan, dan biaya tetap agar BEP-nya utuh.');
  window.bukaTab('hitung');
+};
+/* ---- Impor laporan lewat gambar/screenshot (OCR Tesseract.js di HP) ---- */
+var ocrTerakhir=null;
+function angkaDariTeks(t){
+ var cocok=String(t||'').match(/-?\s*(?:rp\.?\s*)?\d{1,3}(?:[.\s]\d{3})+(?:,\d{1,2})?|-?\s*(?:rp\.?\s*)?\d{4,}(?:,\d{1,2})?/gi);
+ if(!cocok)return null;
+ var terbaik=null;
+ cocok.forEach(function(c){
+  var n=Math.abs(angkaSel(c.replace(/\s/g,'')));
+  if(n>0&&(terbaik==null||n>terbaik))terbaik=n;
+ });
+ return terbaik;
+}
+function parseTeksOcr(teks){
+ var aturan=[
+  ['penyelesaian',['jumlah penyelesaian','total penyelesaian','penyelesaian pembayaran','penghasilan bersih','diterima penjual','total penghasilan','penghasilan']],
+  ['omzet',['subtotal setelah diskon','subtotal penjualan','subtotal produk','total penjualan','penjualan kotor','omzet','subtotal']],
+  ['refund',['total pengembalian dana','pengembalian dana','refund','retur']],
+  ['biaya',['total biaya','total potongan','total pengeluaran']],
+  ['komisiPlatform',['komisi platform']],
+  ['komisiDinamis',['komisi dinamis']],
+  ['afiliasi',['komisi afiliasi','komisi iklan toko afiliasi','afiliasi']],
+  ['layanan',['biaya layanan logistik','biaya layanan','biaya administrasi','biaya proses']],
+  ['ongkir',['ongkos kirim','ongkir','biaya pengiriman']],
+  ['komisiUmum',['komisi']]
+ ];
+ var hasil={pesanan:0,omzet:0,refund:0,biaya:0,komisiPlatform:0,komisiDinamis:0,
+  afiliasi:0,layanan:0,ongkir:0,penyelesaian:0};
+ var baris=String(teks||'').split(/\n+/).map(function(b){return b.trim()}).filter(Boolean);
+ baris.forEach(function(b,i){
+  var rendah=b.toLowerCase();
+  var mPesanan=rendah.match(/(\d{1,6})\s*(pesanan|order)/);
+  if(mPesanan&&!hasil.pesanan)hasil.pesanan=Number(mPesanan[1])||0;
+  for(var a=0;a<aturan.length;a++){
+   var kunci=aturan[a][0],label=null;
+   for(var x=0;x<aturan[a][1].length;x++){
+    if(rendah.indexOf(aturan[a][1][x])>=0){label=aturan[a][1][x];break}
+   }
+   if(!label)continue;
+   if(kunci==='komisiUmum'&&(hasil.komisiPlatform||hasil.komisiDinamis))break;
+   var sisa=b.slice(rendah.indexOf(label)+label.length);
+   var nilai=angkaDariTeks(sisa);
+   if(nilai==null&&baris[i+1]&&/^[^a-zA-Z]*$/.test(baris[i+1].replace(/rp/gi,'')))
+    nilai=angkaDariTeks(baris[i+1]);
+   if(nilai!=null&&!hasil[kunci==='komisiUmum'?'komisiPlatform':kunci])
+    hasil[kunci==='komisiUmum'?'komisiPlatform':kunci]=nilai;
+   break;
+  }
+ });
+ return hasil;
+}
+function siapkanGambarOcr(file){
+ return new Promise(function(selesai,gagal){
+  var url=URL.createObjectURL(file),img=new Image();
+  img.onload=function(){
+   try{
+    var skala=Math.min(2,2000/Math.max(img.naturalWidth,1));
+    if(img.naturalWidth*skala<1000)skala=1000/Math.max(img.naturalWidth,1);
+    var kanvas=document.createElement('canvas');
+    kanvas.width=Math.round(img.naturalWidth*skala);
+    kanvas.height=Math.round(img.naturalHeight*skala);
+    var ctx=kanvas.getContext('2d');
+    ctx.drawImage(img,0,0,kanvas.width,kanvas.height);
+    var data=ctx.getImageData(0,0,kanvas.width,kanvas.height),px=data.data,jumlah=0,hitung=0;
+    for(var i=0;i<px.length;i+=16){jumlah+=0.299*px[i]+0.587*px[i+1]+0.114*px[i+2];hitung++}
+    var gelap=hitung&&jumlah/hitung<110;
+    for(var j=0;j<px.length;j+=4){
+     var g=0.299*px[j]+0.587*px[j+1]+0.114*px[j+2];
+     g=gelap?255-g:g;
+     g=Math.max(0,Math.min(255,(g-128)*1.25+128));
+     px[j]=px[j+1]=px[j+2]=g;
+    }
+    ctx.putImageData(data,0,0);
+    selesai({kanvas:kanvas,url:url});
+   }catch(e){selesai({kanvas:file,url:url})}
+  };
+  img.onerror=function(){URL.revokeObjectURL(url);gagal(new Error('gambar tidak bisa dibuka, coba screenshot lain'))};
+  img.src=url;
+ });
+}
+function muatTesseract(){
+ if(window.Tesseract)return Promise.resolve(window.Tesseract);
+ return new Promise(function(selesai,gagal){
+  var s=document.createElement('script');
+  s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+  s.onload=function(){window.Tesseract?selesai(window.Tesseract):gagal(new Error('alat baca gambar gagal dimuat'))};
+  s.onerror=function(){gagal(new Error('alat baca gambar belum bisa diambil, periksa internet lalu coba lagi'))};
+  document.head.appendChild(s);
+ });
+}
+window.imporGambar=function(input){
+ var wadah=document.getElementById('hasilImpor');
+ var file=input&&input.files&&input.files[0];
+ if(!file)return;
+ if(wadah)wadah.innerHTML='<p class="muted">Menyiapkan gambar '+esc(file.name)+' di HP ini…</p>';
+ var urlPratinjau=null;
+ siapkanGambarOcr(file).then(function(siap){
+  urlPratinjau=siap.url;
+  if(wadah)wadah.innerHTML='<img src="'+urlPratinjau+'" alt="Screenshot laporan" style="max-width:100%;border-radius:12px;border:1px solid var(--line)">'+
+   '<p class="muted" id="statusOcr">Mengambil alat baca gambar…</p>';
+  return muatTesseract().then(function(T){
+   return T.recognize(siap.kanvas,'ind+eng',{logger:function(m){
+    var el=document.getElementById('statusOcr');
+    if(el&&m&&m.status==='recognizing text')
+     el.textContent='Membaca angka dari gambar… '+Math.round((m.progress||0)*100)+'%';
+    else if(el&&m&&m.status)el.textContent='Menyiapkan bacaan gambar…';
+   }});
+  });
+ }).then(function(hasil){
+  var teks=hasil&&hasil.data?hasil.data.text:'';
+  var baca=parseTeksOcr(teks);
+  ocrTerakhir=baca;
+  var kolom=[
+   ['pesanan','Jumlah pesanan (isi sendiri bila kosong)'],
+   ['omzet','Omzet / subtotal penjualan (Rp)'],
+   ['refund','Pengembalian dana / refund (Rp)'],
+   ['biaya','Total biaya / potongan (Rp, kosongkan bila rincian di bawah terisi)'],
+   ['komisiPlatform','Komisi platform (Rp)'],
+   ['komisiDinamis','Komisi dinamis (Rp)'],
+   ['afiliasi','Komisi afiliasi (Rp)'],
+   ['layanan','Biaya layanan (Rp)'],
+   ['ongkir','Ongkir (Rp)'],
+   ['penyelesaian','Diterima bersih / penyelesaian (Rp)']
+  ];
+  wadah.innerHTML='<img src="'+urlPratinjau+'" alt="Screenshot laporan" style="max-width:100%;border-radius:12px;border:1px solid var(--line)">'+
+   '<div class="catatan"><b>Periksa dulu hasil bacaannya.</b> Bacaan gambar bisa salah, terutama angka yang mirip. Betulkan yang keliru, isi yang kosong, baru ketuk tombol pakai di bawah. Gambar hanya dibaca di HP ini, tidak diunggah ke server.</div>'+
+   kolom.map(function(k){
+    return '<label>'+esc(k[1])+'</label><input id="ocr-'+k[0]+'" inputmode="numeric" value="'+(baca[k[0]]?Math.round(baca[k[0]]):'')+'" placeholder="0">';
+   }).join('')+
+   '<details><summary class="muted">Lihat teks hasil bacaan gambar</summary><pre style="white-space:pre-wrap;font-size:13px">'+esc(teks||'(tidak ada teks terbaca)')+'</pre></details>'+
+   '<button type="button" class="kuning" onclick="pakaiOcr()">Sudah benar — pakai angka ini untuk hitung</button>';
+ }).catch(function(e){
+  ocrTerakhir=null;
+  if(wadah)wadah.innerHTML='<div class="catatan">Gambar belum bisa dibaca: '+esc(e&&e.message?e.message:e)+'. Coba screenshot yang lebih jelas dan terang, atau pakai Cara 1 file Excel/CSV.</div>';
+ }).then(function(){input.value=''});
+};
+window.pakaiOcr=function(){
+ function ambil(id){var el=document.getElementById('ocr-'+id);return el?Math.abs(angkaSel(el.value)):0}
+ var pesanan=Math.round(ambil('pesanan'));
+ var r={pesanan:pesanan,omzet:ambil('omzet'),refund:ambil('refund'),refundPesanan:0,
+  biaya:ambil('biaya'),komisiPlatform:ambil('komisiPlatform'),komisiDinamis:ambil('komisiDinamis'),
+  afiliasi:ambil('afiliasi'),layanan:ambil('layanan'),ongkir:ambil('ongkir'),
+  penyelesaian:ambil('penyelesaian')};
+ if(!r.biaya)r.biaya=r.komisiPlatform+r.komisiDinamis+r.afiliasi+r.layanan+r.ongkir;
+ if(!r.pesanan)return sewanAlert('Isi jumlah pesanannya dulu, supaya potongan rata-rata per pesanan bisa dihitung.');
+ if(!r.omzet&&!r.biaya&&!r.penyelesaian)return sewanAlert('Angkanya masih kosong. Isi minimal omzet atau total biayanya dari screenshot, lalu coba lagi.');
+ r.adaPenyelesaian=r.penyelesaian>0;
+ r.diterima=r.adaPenyelesaian?r.penyelesaian:r.omzet-r.refund-r.biaya;
+ r.potonganPerPesanan=r.biaya/r.pesanan;
+ r.refundPersenPesanan=0;
+ r.refundPersenOmzet=r.omzet>0?r.refund/r.omzet*100:0;
+ r.rataHarga=r.omzet/r.pesanan;
+ imporTerakhir=r;
+ window.pakaiImpor();
 };
 
 
