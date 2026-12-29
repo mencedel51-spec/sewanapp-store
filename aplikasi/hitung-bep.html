@@ -453,6 +453,19 @@ details.rincian summary{font-weight:800;cursor:pointer;min-height:32px;color:var
 </section>
 
 
+<section class="card"><h2 class="bisa-lipat" onclick="lipatKartu(this)" title="Ketuk untuk buka/tutup">🤝 Komisi Affiliate Sehat Berapa Persen?</h2>
+<p class="muted"><b>Buat apa:</b> tahu berapa persen komisi yang aman kamu berikan ke affiliate (orang yang mempromosikan barangmu) tanpa membuatmu rugi. Aturan sehatnya: sesudah membayar komisi, untungmu masih tersisa minimal 10% dari harga jual.</p>
+<div class="row">
+<div><label>Harga jual 1 barang (Rp)</label><input id="sehat-harga" type="text" inputmode="numeric" class="angka-ribuan" placeholder="Contoh: 69.000" onfocus="isiDariOtomatis()" oninput="formatRibuan(this);hitungKomisiSehat()"></div>
+<div><label>Modal / HPP 1 barang (Rp)</label><input id="sehat-modal" type="text" inputmode="numeric" class="angka-ribuan" placeholder="Contoh: 35.000" onfocus="isiDariOtomatis()" oninput="formatRibuan(this);hitungKomisiSehat()"></div>
+</div>
+<div class="row">
+<div><label>Potongan platform (%)</label><input id="sehat-potongan" type="number" min="0" max="90" inputmode="decimal" placeholder="Contoh: 10" onfocus="isiDariOtomatis()" oninput="hitungKomisiSehat()"></div>
+<div><label>Persen komisi yang kamu rencanakan (%, boleh kosong)</label><input id="sehat-rencana" type="number" min="0" max="99" inputmode="decimal" placeholder="Contoh: 10" oninput="hitungKomisiSehat()"></div>
+</div>
+<div id="hasilKomisiSehat"><p class="muted">Isi harga jual, modal, dan potongan platform. Rekomendasi persen komisi yang sehat langsung muncul di sini.</p></div>
+</section>
+
 <section class="card" id="kartu-persen"><h2 class="bisa-lipat" onclick="lipatKartu(this)" title="Ketuk untuk buka/tutup">🧮 Hitung Persen</h2>
 <p class="muted"><b>Buat apa:</b> hitung persen cepat untuk harga, diskon, dan komisi. Isi angkanya, jawaban langsung keluar.</p>
 <label>Angka awal (Rp)</label><input id="persen-awal" type="text" inputmode="numeric" placeholder="Contoh: 100.000" oninput="hitungPersen()">
@@ -2552,6 +2565,52 @@ window.hitungIklanOtomatis=function(){
  '<p class="muted"><b>Cara pasangnya:</b> di Shopee/TikTok pasang target ROAS <b>'+fmtX(roasPasang)+'</b> dan budget <b>'+rp(budgetAman)+' per hari</b>. Budget paling besar yang masih impas untuk target '+target.toLocaleString('id-ID')+' penjualan/hari adalah '+rp(budgetMaks)+'/hari, jangan lewati itu. Bila ROAS iklanmu turun di bawah '+fmtX(roasImpas)+', iklan sedang rugi: kecilkan budget atau matikan.</p>'+
  '<p>'+saran+'</p>';
 };
+
+window.isiDariOtomatis=function(){
+ [['sehat-harga','auto-harga'],['sehat-modal','auto-modal'],['sehat-potongan','auto-potongan']].forEach(function(p){
+  var tujuan=document.getElementById(p[0]),sumber=document.getElementById(p[1]);
+  if(tujuan&&sumber&&!tujuan.value&&sumber.value)tujuan.value=sumber.value;
+ });
+ if(window.hitungKomisiSehat)window.hitungKomisiSehat();
+};
+window.hitungKomisiSehat=function(){
+ var harga=angkaRoas('sehat-harga'),modal=angkaRoas('sehat-modal'),
+ potongan=angkaPersenRoas('sehat-potongan'),rencana=angkaPersenRoas('sehat-rencana');
+ var w=document.getElementById('hasilKomisiSehat');if(!w)return;
+ if(harga<=0||modal<=0){w.innerHTML='<p class="muted">Isi harga jual dan modal dulu. Potongan platform boleh 0 bila tidak ada.</p>';return}
+ var potonganRp=harga*potongan/100;
+ var untungSebelum=harga-potonganRp-modal;
+ if(untungSebelum<=0){
+  w.innerHTML='<p><span class="badge rugi">TIDAK SEHAT — JANGAN BERI KOMISI DULU</span></p><p>Harga '+rp(harga)+' dikurangi potongan '+rp(potonganRp)+' dan modal '+rp(modal)+' hasilnya <b>'+rp(untungSebelum)+'</b> per penjualan. Barang ini sudah rugi sebelum komisi affiliate, jadi komisi berapa pun membuat rugi makin besar. Naikkan harga jual atau turunkan modal dulu.</p>';
+  return;
+ }
+ var marginPersen=untungSebelum/harga*100;
+ /* Sehat = sesudah komisi untung masih tersisa minimal 10% harga */
+ var rekomendasi=Math.max(0,Math.floor((marginPersen-10)*2)/2);
+ var batasImpas=marginPersen;
+ var html='<p>Untungmu sebelum komisi affiliate <b>'+rp(untungSebelum)+'</b> per penjualan ('+fmtX(marginPersen)+'% dari harga) sesudah potongan platform '+rp(potonganRp)+'.</p>'+
+ '<div class="stats">'+
+ '<div class="stat kuning"><b>'+fmtX(rekomendasi)+'%</b>Rekomendasi komisi aman</div>'+
+ '<div class="stat"><b>'+rp(harga*rekomendasi/100)+'</b>Komisi aman per penjualan</div>'+
+ '<div class="stat"><b>'+fmtX(batasImpas)+'%</b>Batas maksimum sebelum rugi</div>'+
+ '</div>'+
+ '<p class="muted">Pasang komisi affiliate <b>'+fmtX(rekomendasi)+'%</b> supaya untungmu masih tersisa minimal 10% dari harga. Komisi di atas '+fmtX(rekomendasi)+'% sampai '+fmtX(batasImpas)+'% masih untung tapi tipis. Komisi di atas '+fmtX(batasImpas)+'% membuatmu rugi di tiap penjualan dari affiliate. Rekomendasi aman itu batas atas yang sehat, bukan kewajiban: mulai saja dari persen kecil, naikkan hanya bila affiliate terbukti mendatangkan penjualan.</p>';
+ if(rekomendasi<=0)
+  html+='<p><span class="badge impas">HATI-HATI</span> Marginmu terlalu tipis untuk komisi yang sehat. Komisi kecil pun membuat sisa untung di bawah 10% harga. Lebih aman naikkan harga atau turunkan modal dulu, baru beri komisi.</p>';
+ if(rencana>0){
+  var komisiRp=harga*rencana/100;
+  var sisa=untungSebelum-komisiRp;
+  var sisaPersen=sisa/harga*100;
+  var status,kelas,saran;
+  if(sisaPersen>=10){status='SEHAT';kelas='untung';saran='Komisi ini aman diteruskan. Affiliate senang, untungmu masih cukup tebal.'}
+  else if(sisa>0){status='HATI-HATI';kelas='impas';saran='Masih untung, tapi sisa untungmu tipis. Satu retur atau ongkir tak terduga bisa menghapusnya. Pertimbangkan turunkan persennya mendekati rekomendasi aman.'}
+  else{status='TIDAK SEHAT';kelas='rugi';saran='Komisi ini membuatmu rugi di tiap penjualan dari affiliate. Turunkan persennya ke rekomendasi aman atau naikkan harga jual dulu.'}
+  html+='<h3>Rencanamu: komisi '+fmtX(rencana)+'%</h3>'+
+  '<p><span class="badge '+kelas+'">'+status+'</span> Komisi '+rp(komisiRp)+' per penjualan, sisa untungmu <b>'+rp(sisa)+'</b> per penjualan ('+fmtX(sisaPersen)+'% dari harga).</p>'+
+  '<p>'+saran+'</p>';
+ }
+ w.innerHTML=html;
+};
 </script>
 
 <style>
@@ -2595,6 +2654,7 @@ var SUB={
  'Iklanmu balik modal':'ROAS minimum impas iklanmu',
  'Kalkulator ROAS':'ROAS, ROI, dan penghasilan affiliate',
  'Hitung Iklan Otomatis':'Rekomendasi target ROAS dan budget aman',
+ 'Komisi Affiliate Sehat':'Persen komisi affiliate yang aman',
  'Hitung Persen':'Persen dari angka, naik/turun harga',
  'Barang batal':'Refund dan target jualan harian',
  'Masukkan laporan':'Impor Excel/CSV atau screenshot OCR',
@@ -2608,7 +2668,7 @@ var SUB={
  'Tanya jawab':'FAQ jualan TikTok dan Shopee',
  'Bayar / perpanjang':'QRIS Rp19.000/bulan atau Rp99.000'
 };
-var PRIORITAS=['Kalkulator ROAS','Hitung Iklan Otomatis','Hitung Persen','Harga jual paling rendah','Potongan Shopee','Masukkan laporan','Hitung cepat','Jawaban untuk tokomu'];
+var PRIORITAS=['Kalkulator ROAS','Hitung Iklan Otomatis','Komisi Affiliate Sehat','Hitung Persen','Harga jual paling rendah','Potongan Shopee','Masukkan laporan','Hitung cepat','Jawaban untuk tokomu'];
 function judulKartu(k){
  var h=k.querySelector('h2');
  if(h)return h.textContent.replace(/[▾▸]/g,'').trim();
