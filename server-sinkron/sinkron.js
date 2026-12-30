@@ -491,7 +491,8 @@ window.SewanSync = (function () {
         var panelAlat = e.target.closest('.tab-panel');
         if (panelAlat && !e.target.closest('#kartu-bayar') &&
             !e.target.closest('.menu-alat') && !e.target.closest('.bar-kembali') &&
-            !e.target.closest('#daftarFaq') && !e.target.closest('.saring-platform')) {
+            !e.target.closest('#daftarFaq') && !e.target.closest('.saring-platform') &&
+            !e.target.closest('.checklist-simpan')) {
           var tombolAlat = e.target.closest('button,a,input,select,textarea,summary');
           var teksBoleh = tombolAlat ? (tombolAlat.textContent || '') : '';
           if (tombolAlat && !/csv|cetak|whatsapp|bagikan|salin|simpan gambar|simpan foto|unduh|konsultasi/i.test(teksBoleh)) {
@@ -505,7 +506,7 @@ window.SewanSync = (function () {
          "bayar" di daftar BLOKIR: justru pengguna trial habis yang harus
          bisa membuka kartu QRIS dan membayar. Pengecualian sempit hanya
          untuk tombol bayar aplikasi, bukan tombol bayar transaksi kasir. */
-      if (el.id === 'tombol-bayar-header' || el.closest('#kartu-bayar')) return;
+      if (el.id === 'tombol-bayar-header' || el.closest('#kartu-bayar') || el.closest('.checklist-simpan')) return;
       if (((el.getAttribute && el.getAttribute('onclick')) || '').indexOf('bukaPembayaran') > -1) return;
       if (el.closest('.menu-alat') && /bayar \/ perpanjang/i.test(el.textContent || '')) return;
       if (el.id === 'syncKeluar' || el.id === 'sewan-tutorial-aplikasi' || el.id === 'sewan-bagikan-aplikasi') return;
@@ -524,6 +525,7 @@ window.SewanSync = (function () {
       if (e.target && 'value' in e.target) nilaiLama.set(e.target, e.target.value);
       if (terkunci && ikatPerangkat() && e.target && e.target.closest &&
           e.target.closest('.tab-panel') && !e.target.closest('#kartu-bayar') &&
+          !e.target.closest('.checklist-simpan') &&
           e.target.id !== 'faq-cari' && e.target.id !== 'konsultasi-topik' &&
           /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName || '')) {
         e.target.blur(); pesanLihatSaja();
