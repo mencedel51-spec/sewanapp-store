@@ -248,7 +248,7 @@ html[data-tema="gelap"] .sewan-dialog-tombol button.sewan-dialog-batal{border-co
 <img src="logo-konsultan-seller.png" alt="Logo Konsultan Seller" width="72" height="72" style="border-radius:18px;display:block;margin-bottom:12px">
 <h1>Orderan Shopee/TikTok ramai, tapi sebenarnya <span class="kuning">sudah untung belum?</span></h1>
 <p>Jangan hanya menghitung omzet. Setelah modal barang, kemasan, potongan Shopee/TikTok, iklan, dan barang kembali, kenali dulu <b style="color:var(--amber)">titik impas (BEP)</b> tokomu: harus jual berapa biar tidak rugi.</p>
-<p class="kecil">Konsultan Seller · SewanApp Store · Trial 3x pakai · Rp19.000/bulan sepuasnya · Rp99.000 selamanya</p>
+<p class="kecil">Konsultan Seller · SewanApp Store · Trial 3x pakai · Rp19.000/bulan sepuasnya · Rp99.000 selamanya<br>Semua alat hitung dihitung 1x pakai per alat dalam satu kunjungan, saat hasilnya selesai.</p>
 <p><button type="button" class="kuning" id="tombol-bayar-header" onclick="bukaPembayaran()">💳 Bayar / perpanjang mulai Rp19.000 via QRIS</button></p>
 <div class="baris-bagikan">
 <button type="button" class="bagikan-header" id="sewan-bagikan-aplikasi" onclick="bagikanAplikasiKS()">↗ Bagikan aplikasi ini</button>
@@ -1878,7 +1878,7 @@ window.pilihAfiliasi=function(sumber){
   var kartu=document.getElementById('afiliasi-persen');
   if(kartu)kartu.value='';
  }
- window.hitung();
+ window.hitung();window.sentuhAlatTrial('komisi-afiliasi');
 };
 var FAQ=[
  ['Orderan ramai, kok uangnya tidak terasa?','Ramai belum tentu untung. Omzet masih dipotong modal barang (HPP), kemasan, potongan Shopee/TikTok, iklan, ongkir yang kamu tanggung, dan barang batal. Kalau penjualanmu di bawah titik impas (BEP), orderan ramai pun tetap rugi. Cek di tab Hitung: harus jual berapa barang biar impas.'],
@@ -2052,7 +2052,106 @@ window.wizardGeser=function(arah){
  var kartu=document.getElementById('kartu-wizard');
  if(kartu)kartu.scrollIntoView({behavior:'smooth',block:'start'});
 };
-function catatPakaiTrial(alat){if(window.__hitungUlang)return;if(window.SewanSync&&SewanSync.catatPakai)SewanSync.catatPakai(alat)}
+var alatSudahDicatatTrial={};
+function catatPakaiTrial(alat){
+ if(window.__hitungUlang||!alat||alatSudahDicatatTrial[alat])return;
+ alatSudahDicatatTrial[alat]=true;
+ if(window.SewanSync&&SewanSync.catatPakai)SewanSync.catatPakai(alat);
+}
+/* Script Kalkulator ROAS/Iklan Otomatis/Komisi Sehat terpisah dari
+   script utama ini, jadi pencatat trial harus diekspos ke window.
+   Tanpa ini ketiganya melempar ReferenceError dan tidak pernah kena
+   kredit trial (ketahuan audit 30 Des 2026). */
+window.catatPakaiTrial=catatPakaiTrial;
+/* Kredit trial SEMUA alat hitung (perintah Riki 30 Des 2026 malam):
+   tiap alat hitung di semua tab kena 1x pakai saat hasilnya benar-benar
+   selesai dari isian pengguna. Alat yang sama dalam satu kunjungan
+   dihitung sekali (dijaga di sini dan di sinkron.js), pengguna berbayar
+   tidak dihitung (sinkron.js), dan halaman dimuat/dipulihkan atau hasil
+   lama tampil lagi TIDAK menghitung karena hanya isian/tindakan pengguna
+   yang menandai alat sebagai disentuh. Panduan Belajar, unduh/bagikan/
+   simpan hasil, dan tanya jawab bukan alat hitung, tidak kena kredit. */
+var alatDisentuhTrial={},alatKenaTrial={};
+function hasilAlatTrialSiap(alat){
+ var h=hitungBep(bacaForm()),d=h.data;
+ switch(alat){
+  case 'hitung-rincian':return d.harga>0&&(h.variabel>0||h.tetap>0);
+  case 'multi-produk':{
+   var tetapMulti=angkaEfektif(d.multiTetap,h.tetap);
+   var m=hitungMulti(tetapMulti,daftarProduk);
+   return tetapMulti>0&&!!m&&!m.galat;}
+  case 'hitung-modal-hpp':return !!hitungHpp(d.hpp);
+  case 'potongan-platform':return !!hitungPlatform(d);
+  case 'komisi-afiliasi':return !!hitungAfiliasi(h);
+  case 'harga-aman':{
+   var hm=d.hargaMin||{};
+   if(!(hm.variabel>0)||!(hm.target>0))return false;
+   if(teks('hm-laba')===''&&teks('hm-margin')==='')return false;
+   if(hm.margin>90)return false;
+   var dasarHm=hm.variabel+hm.tetap/hm.target;
+   if(hm.laba>=100000&&hm.laba>dasarHm*10)return false;
+   return !!hitungHargaMin(hm);}
+  case 'target-untung':{
+   var ti=d.targetInput||{};
+   var hargaT=angkaEfektif(ti.harga,d.harga);
+   var biayaT=ti.biaya>0?ti.biaya:h.variabel;
+   var aktualT=ti.aktual>0?ti.aktual:(d.aktual||0);
+   return hargaT>0&&biayaT>0&&(d.targetLaba>0||aktualT>0);}
+  case 'flash-sale':return !!hitungFlash(h);
+  case 'modal-balik':{var md=hitungModalBalik(h);return !!(md&&md.valid);}
+  case 'stok':return !!hitungStok(h);
+  case 'simulasi':{var sm=hitungSimulasi(h);return !!(sm&&sm.berubah);}
+  case 'iklan-balik-modal':return !!hitungIklan(h);
+  case 'hitung-persen':return num('persen-awal')>0&&(numTanda('persen-nilai')!==0||num('persen-akhir')>0);
+  case 'barang-batal-target-harian':return !!hitungTargetHarian(h);
+ }
+ return false;
+}
+function cekKreditTrialAlat(){
+ if(window.__hitungUlang)return;
+ for(var alat in alatDisentuhTrial){
+  if(alatKenaTrial[alat])continue;
+  var siap=false;
+  try{siap=hasilAlatTrialSiap(alat)}catch(e){siap=false}
+  if(siap){alatKenaTrial[alat]=true;catatPakaiTrial(alat);}
+ }
+}
+window.sentuhAlatTrial=function(alat){
+ if(!alat||window.__hitungUlang)return;
+ alatDisentuhTrial[alat]=true;
+ cekKreditTrialAlat();
+};
+function alatTrialDariIsian(el){
+ if(!el||!el.id&&!(el.closest&&el.closest('#daftarProduk')))return '';
+ if(el.closest&&el.closest('#daftarProduk'))return 'multi-produk';
+ var id=el.id||'';
+ if(/^(f-harga|f-var-|f-tetap-|f-aktual$|f-hari$)/.test(id))return 'hitung-rincian';
+ if(id==='multi-tetap')return 'multi-produk';
+ if(id.indexOf('hpp-')===0)return 'hitung-modal-hpp';
+ if(id.indexOf('plat-')===0)return 'potongan-platform';
+ if(id.indexOf('afiliasi-')===0)return 'komisi-afiliasi';
+ if(id.indexOf('hm-')===0)return 'harga-aman';
+ if(id==='f-target-laba'||id.indexOf('tl-')===0)return 'target-untung';
+ if(id.indexOf('flash-')===0)return 'flash-sale';
+ if(id.indexOf('modal-')===0)return 'modal-balik';
+ if(id.indexOf('stok-')===0)return 'stok';
+ if(id.indexOf('sim-')===0)return 'simulasi';
+ if(id.indexOf('iklan-')===0)return 'iklan-balik-modal';
+ if(id.indexOf('persen-')===0)return 'hitung-persen';
+ if(id==='f-refund'||id==='f-sisa-hari'||id==='f-pengingat'||id.indexOf('refund-')===0)return 'barang-batal-target-harian';
+ return '';
+}
+/* Listener di document berjalan sesudah oninput bawaan kotak isian,
+   jadi hasil alat sudah ter-render saat kredit dicek. Isian yang
+   dipulihkan saat halaman dimuat tidak memicu event ini. */
+document.addEventListener('input',function(e){
+ var alat=alatTrialDariIsian(e.target);
+ if(alat)window.sentuhAlatTrial(alat);
+});
+document.addEventListener('change',function(e){
+ var alat=alatTrialDariIsian(e.target);
+ if(alat)window.sentuhAlatTrial(alat);
+});
 /* Pengingat saat trial tersisa 1 kali pakai (keputusan Riki 30 Des 2026):
    tampil di kartu Hitung cepat, hilang untuk pengguna berbayar. */
 window.aktivasiWaKS=function(){
@@ -2207,6 +2306,7 @@ window.salinTeksBayar=function(teks,pesan){
 window.pakaiHpp=function(){
  var hpp=hitungHpp(bacaForm().hpp);
  if(!hpp){catatanDi('catatanHpp','<div class="catatan">Belum bisa dipakai. Isi dulu rincian modal 1 barang di atas, minimal satu kotak: bahan, kemasan, tenaga, atau biaya lain.</div>');return;}
+ window.sentuhAlatTrial('hitung-modal-hpp');
  document.getElementById('f-var-bahan').value=ribuan(hpp.total);
  document.getElementById('f-var-kemasan').value='';
  window.hitung();
@@ -2216,6 +2316,7 @@ window.pakaiPlatform=function(){
  var d=bacaForm();
  var plat=hitungPlatform(d);
  if(!plat){catatanDi('catatanPlatform','<div class="catatan">Belum bisa dipakai. Isi dulu harga jual 1 barang dan minimal satu persen potongan di kartu ini, contoh harga 70.000 dan komisi 10.</div>');return;}
+ window.sentuhAlatTrial('potongan-platform');
  document.getElementById('f-var-komisi').value=ribuan(plat.totalRp);
  window.hitung();
  catatanDi('catatanPlatform','<div class="catatan">✅ Beres. Potongan '+persenFmt(plat.totalPersen)+' = '+rp(plat.totalRp)+' per barang sudah dipakai. Kamu tetap di kartu ini.</div>');
@@ -2286,7 +2387,7 @@ window.simpanSnapshot=function(){
  db.bulanan=(db.bulanan||[]).filter(function(x){return x.bulan!==bulan});
  db.bulanan.push(snap);
  db.bulanan.sort(function(a,b){return a.bulan<b.bulan?-1:1});
- if(simpan()){renderBulanan();sewanAlert('Catatan bulan '+namaBulan(bulan)+' tersimpan: omzet '+rp(snap.omzet)+', '+snap.unit.toLocaleString('id-ID')+' barang, BEP '+snap.bepUnit.toLocaleString('id-ID')+' barang, laba '+(snap.laba>=0?'+':'')+rp(snap.laba)+'.');}
+ if(simpan()){catatPakaiTrial('bandingkan-bulan');renderBulanan();sewanAlert('Catatan bulan '+namaBulan(bulan)+' tersimpan: omzet '+rp(snap.omzet)+', '+snap.unit.toLocaleString('id-ID')+' barang, BEP '+snap.bepUnit.toLocaleString('id-ID')+' barang, laba '+(snap.laba>=0?'+':'')+rp(snap.laba)+'.');}
 };
 window.hapusSnapshot=function(bulan){
  sewanConfirm('Hapus catatan bulan '+namaBulan(bulan)+'?',function(){
@@ -3332,7 +3433,7 @@ window.contohMulti=function(){
  daftarProduk=[
   {nama:'Tumbler 900ml',harga:100000,variabel:75000,porsi:60},
   {nama:'Botol anak 600ml',harga:50000,variabel:30000,porsi:40}];
- renderProdukInputs();db.draf=bacaForm();simpanLokal();renderMultiHasil(hasilTerakhir);
+ renderProdukInputs();db.draf=bacaForm();simpanLokal();renderMultiHasil(hasilTerakhir);window.sentuhAlatTrial('multi-produk');
  if(window.sewanAlert)sewanAlert('Contoh 2 produk terisi: Tumbler 60%, Botol anak 40%.');
 };
 function renderMultiHasil(h){
@@ -3367,7 +3468,7 @@ window.pakaiAngkaUtamaTarget=function(){
  document.getElementById('tl-biaya').value=ribuan(h.variabel);
  document.getElementById('tl-tetap').value=h.tetap?ribuan(h.tetap):'';
  document.getElementById('tl-aktual').value=h.data.aktual?Math.round(h.data.aktual).toLocaleString('id-ID'):'';
- window.hitung();
+ window.hitung();window.sentuhAlatTrial('target-untung');
  catatanDi('catatanTarget','<div class="catatan">✅ Sudah diambil dari isian utama: harga '+rp(h.data.harga)+', modal+biaya '+rp(h.variabel)+' per barang, biaya tetap '+rp(h.tetap)+' sebulan. Hasil target untungnya ada di bawah.</div>');
 };
 function hitungTargetLaba(h){
@@ -3500,7 +3601,7 @@ window.pakaiAngkaUtamaHargaMin=function(){
  document.getElementById('hm-var').value=h.variabel?ribuan(h.variabel):'';
  document.getElementById('hm-tetap').value=h.tetap?ribuan(h.tetap):'';
  document.getElementById('hm-target').value=target?Math.round(target).toLocaleString('id-ID'):'';
- window.fiturBerubah();
+ window.fiturBerubah();window.sentuhAlatTrial('harga-aman');
  var sudahUntung=teks('hm-laba')!==''||teks('hm-margin')!=='';
  catatanDi('catatanHargaMin','<div class="catatan">✅ Sudah diambil dari isian utama: biaya tiap barang '+rp(h.variabel)+', biaya tetap '+rp(h.tetap)+' sebulan, target '+(target?Math.round(target).toLocaleString('id-ID'):'—')+' barang sebulan.'+
   (sudahUntung?' Harga paling rendahnya ada di bawah.':' Sekarang isi <b>Mau untung berapa per barang?</b> di bawah ini, contoh 5.000.')+'</div>');
@@ -3579,7 +3680,7 @@ window.isiContohSeller=function(){
   stok:{target:500,cadangan:7,sekarang:80,modal:0}});
  var pet=document.getElementById('petunjukContoh');if(pet)pet.style.display='block';
  ['rincianVariabel','rincianTetap'].forEach(function(id){var el=document.getElementById(id);if(el)el.open=true});
- window.hitung();
+ window.hitung();window.sentuhAlatTrial('hitung-rincian');
  if(window.sewanAlert)sewanAlert('Contoh terisi: harga Rp100.000, biaya tiap barang Rp75.000, harus jual 400 barang biar impas. Ganti dengan angka tokomu.');
  window.bukaTab('hitung');
 };
