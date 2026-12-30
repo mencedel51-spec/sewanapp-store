@@ -165,6 +165,13 @@ details.rincian summary{font-weight:800;cursor:pointer;min-height:32px;color:var
 .hasil-utama-kartu .label-atas{display:block;font-size:12px;font-weight:800;color:var(--muted)}
 .hasil-utama-kartu .nilai-besar{display:block;font-size:26px;font-weight:900;line-height:1.2;margin:3px 0;overflow-wrap:anywhere}
 .hasil-utama-kartu .penjelas{display:block;font-size:13px;font-weight:600;color:var(--muted);line-height:1.45}
+/* Tombol Bagikan jelas terlihat di header (30 Des 2026): keluhan Riki
+   fitur bagikan tidak terlihat di tampilan APK, jadi jangan hanya
+   mengandalkan tombol suntikan berkas.js / tombol WA di kartu bawah. */
+.baris-bagikan{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;max-width:760px}
+.baris-bagikan button{flex:1 1 180px;margin:0;padding:14px 12px;font-size:16px;border-radius:12px}
+button.bagikan-header{background:transparent;color:#fff;border:2px solid #fff}
+button.bagikan-header:active{background:#ffffff33}
 .pengingat-trial{display:none;background:var(--softkuning);border:1px solid var(--kuning);border-radius:12px;padding:12px;margin:10px 0;font-weight:800;line-height:1.5}
 .pengingat-trial.tampil{display:block}
 .pengingat-trial button{margin-top:8px;width:100%;padding:13px;font-size:16px}
@@ -194,6 +201,10 @@ details.rincian summary{font-weight:800;cursor:pointer;min-height:32px;color:var
 <p>Jangan hanya menghitung omzet. Setelah modal barang, kemasan, potongan Shopee/TikTok, iklan, dan barang kembali, kenali dulu <b style="color:var(--amber)">titik impas (BEP)</b> tokomu: harus jual berapa biar tidak rugi.</p>
 <p class="kecil">Konsultan Seller · SewanApp Store · Trial 3x pakai · Rp19.000/bulan sepuasnya · Rp99.000 selamanya</p>
 <p><button type="button" class="kuning" id="tombol-bayar-header" onclick="bukaPembayaran()">💳 Bayar / perpanjang mulai Rp19.000 via QRIS</button></p>
+<div class="baris-bagikan">
+<button type="button" class="bagikan-header" id="sewan-bagikan-aplikasi" onclick="bagikanAplikasiKS()">↗ Bagikan aplikasi ini</button>
+<button type="button" class="bagikan-header" id="tombol-bagikan-hasil-header" onclick="bagikanHasilUmum()">↗ Bagikan hasil hitungan</button>
+</div>
 </header>
 <main>
 <div class="tab-panel aktif" id="tab-hitung" role="tabpanel">
@@ -227,7 +238,7 @@ details.rincian summary{font-weight:800;cursor:pointer;min-height:32px;color:var
 </div>
 <div class="wizard-langkah" id="wizard-5">
 <div class="wizard-hasil" id="wizardHasil"></div>
-<div class="row"><button type="button" class="alt" onclick="wizardRincian()">Lihat rincian</button><button type="button" class="alt" onclick="wizardUlang()">Hitung lagi</button></div>
+<div class="row"><button type="button" onclick="bagikanHasilUmum()">↗ Bagikan hasil ini</button><button type="button" class="alt" onclick="wizardRincian()">Lihat rincian</button><button type="button" class="alt" onclick="wizardUlang()">Hitung lagi</button></div>
 </div>
 <div class="wizard-nav">
 <button type="button" class="alt" id="wizardKembali" onclick="wizardGeser(-1)" style="display:none">← Kembali</button>
@@ -305,7 +316,11 @@ details.rincian summary{font-weight:800;cursor:pointer;min-height:32px;color:var
 </details>
 <div class="row">
 <button type="button" onclick="simpanPerhitungan()">Simpan perhitungan ini</button>
+<button type="button" onclick="bagikanHasilUmum()">↗ Bagikan hasil</button>
+</div>
+<div class="row">
 <button type="button" class="alt" onclick="bagikanHasilWa()">Bagikan hasil ke WhatsApp</button>
+<button type="button" class="alt" onclick="bagikanAplikasiKS()">↗ Bagikan aplikasi ini</button>
 </div>
 <div class="row">
 <button type="button" class="alt" onclick="salinHasil()">Salin hasil</button>
@@ -3196,6 +3211,51 @@ window.hapusSimpanan=function(id){
  sewanConfirm('Hapus perhitungan "'+item.nama+'"?',function(){
   db.items=db.items.filter(function(x){return x.id!==id});simpan();});
 };
+/* Bagikan umum (30 Des 2026): di APK memakai lembar bagikan Android
+   lewat jembatan SewanAndroid.shareText (navigator.share bisa gagal
+   diam-diam di WebView), di browser memakai navigator.share, terakhir
+   salin teks. Tautan unduh ditulis utuh, bukan relatif, supaya penerima
+   bisa langsung mengetuknya. */
+var URL_UNDUH_KS='https://sewanapp-store.pages.dev/unduh/konsultan-seller';
+function bagikanTeksUmum(judul,teks){
+ if(window.SewanAndroid&&SewanAndroid.shareText){
+  try{SewanAndroid.shareText(judul,teks);return}catch(e){}
+ }
+ function salin(){
+  function manual(){sewanAlert('Salin teks ini untuk dibagikan:\n\n'+teks)}
+  if(navigator.clipboard&&navigator.clipboard.writeText)
+   navigator.clipboard.writeText(teks).then(function(){sewanAlert('Teks bagikan sudah disalin. Tempel di WhatsApp atau aplikasi lain.')},manual);
+  else manual();
+ }
+ if(navigator.share){
+  navigator.share({title:judul,text:teks}).catch(function(err){
+   if(!err||err.name!=='AbortError')salin();
+  });
+  return;
+ }
+ salin();
+}
+window.bagikanAplikasiKS=function(){
+ bagikanTeksUmum('Konsultan Seller — SewanApp Store',
+  'Konsultan Seller — SewanApp Store\n'+
+  'Untuk seller Shopee/TikTok: hitung modal, harga jual aman, target ROAS iklan biar tidak boncos, dan screenshot laporan dijawab otomatis.\n'+
+  'Trial gratis 3x pakai, lanjut Rp19.000/bulan sepuasnya atau Rp99.000 selamanya bila cocok.\n'+
+  'Unduh APK Android: '+URL_UNDUH_KS+'\n'+
+  'Coba di browser: https://sewanapp-store.pages.dev/aplikasi/hitung-bep');
+};
+window.bagikanHasilUmum=function(){
+ var teks=teksHasil(hitungBep(bacaForm()));
+ if(!teks)return sewanAlert('Isi harga jual dan biaya dulu, hasil hitungannya baru bisa dibagikan. Atau ketuk Bagikan aplikasi ini untuk membagikan tautan unduhnya.');
+ bagikanTeksUmum('Hasil hitungan Konsultan Seller',
+  teks+'\n\nDihitung dengan Konsultan Seller (trial gratis 3x pakai). Unduh: '+URL_UNDUH_KS);
+};
+window.bagikanSimpananUmum=function(id){
+ var item=db.items.find(function(x){return x.id===id});if(!item)return;
+ var teks=teksHasil(hitungBep(item));
+ if(!teks)return sewanAlert('Hasil simpanan ini belum bisa dibagikan, isi harga jual dan biayanya dulu.');
+ bagikanTeksUmum('Hasil hitungan Konsultan Seller',
+  teks+'\n\nDihitung dengan Konsultan Seller (trial gratis 3x pakai). Unduh: '+URL_UNDUH_KS);
+};
 window.bagikanSimpananWa=function(id){
  var item=db.items.find(function(x){return x.id===id});if(!item)return;
  var teks=teksHasil(hitungBep(item));
@@ -3244,6 +3304,7 @@ function renderSimpanan(){
    '<div class="muted">Harga '+rp(item.harga)+' · biaya tiap barang '+rp(h.variabel)+' · biaya tetap '+rp(h.tetap)+'/bulan'+
    (h.valid?' · BEP rupiah '+rp(h.bepRupiah):'')+'</div>'+
    '<div class="row"><button type="button" class="alt" onclick="bukaSimpanan('+item.id+')">Buka</button>'+
+   '<button type="button" class="alt" onclick="bagikanSimpananUmum('+item.id+')">↗ Bagikan hasil</button>'+
    '<button type="button" class="alt" onclick="bagikanSimpananWa('+item.id+')">Bagikan WA</button>'+
    '<button type="button" class="alt" onclick="hapusSimpanan('+item.id+')">Hapus</button></div></div>';
  }).join('');
