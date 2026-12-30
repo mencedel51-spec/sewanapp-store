@@ -249,7 +249,7 @@ html[data-tema="gelap"] .sewan-dialog-tombol button.sewan-dialog-batal{border-co
 <h1>Orderan Shopee/TikTok ramai, tapi sebenarnya <span class="kuning">sudah untung belum?</span></h1>
 <p>Jangan hanya menghitung omzet. Setelah modal barang, kemasan, potongan Shopee/TikTok, iklan, dan barang kembali, kenali dulu <b style="color:var(--amber)">titik impas (BEP)</b> tokomu: harus jual berapa biar tidak rugi.</p>
 <p class="kecil">Konsultan Seller · SewanApp Store · Trial 3x pakai · Rp19.000/bulan sepuasnya · Rp99.000 selamanya<br>Semua alat hitung dihitung 1x pakai per alat dalam satu kunjungan, saat hasilnya selesai.</p>
-<p><button type="button" class="kuning" id="tombol-bayar-header" onclick="bukaPembayaran()">💳 Bayar / perpanjang mulai Rp19.000 via QRIS</button></p>
+<p><button type="button" class="kuning" id="tombol-bayar-header" onclick="bukaPembayaran()">💳 Bayar / perpanjang mulai Rp19.000 via QRIS / SeaBank</button></p>
 <div class="baris-bagikan">
 <button type="button" class="bagikan-header" id="sewan-bagikan-aplikasi" onclick="bagikanAplikasiKS()">↗ Bagikan aplikasi ini</button>
 <button type="button" class="bagikan-header" id="tombol-bagikan-hasil-header" onclick="bagikanHasilUmum()">↗ Bagikan hasil hitungan</button>
@@ -1350,7 +1350,7 @@ html[data-tema="gelap"] .sewan-dialog-tombol button.sewan-dialog-batal{border-co
 </section>
 
 <section class="card" id="kartu-bayar"><h2>💳 Bayar / perpanjang aplikasi ini</h2>
-<p class="muted"><b>Buat apa:</b> trial gratis 3x pakai. Sesudah itu Rp19.000/bulan pakai sepuasnya atau Rp99.000 sekali bayar selamanya, bayar pakai QRIS di bawah. Pengguna berbayar juga dapat <b>bonus tanya jawab singkat via WhatsApp</b>.</p>
+<p class="muted"><b>Buat apa:</b> trial gratis 3x pakai. Sesudah itu Rp19.000/bulan pakai sepuasnya atau Rp99.000 sekali bayar selamanya, bayar pakai QRIS atau transfer SeaBank di bawah. Pengguna berbayar juga dapat <b>bonus tanya jawab singkat via WhatsApp</b>.</p>
 <label>Pilih paket</label>
 <div class="row" role="radiogroup" aria-label="Pilih paket">
 <label style="flex:1;border:1px solid var(--line);border-radius:12px;padding:10px"><input type="radio" name="paket-bayar" value="bulanan" checked onchange="pilihPaketBayar()"> <b>Bulanan</b><br>Rp19.000 / bulan</label>
@@ -1361,10 +1361,17 @@ html[data-tema="gelap"] .sewan-dialog-tombol button.sewan-dialog-batal{border-co
 <p class="qr-nominal" id="nominal-bayar">Rp19.000<span class="muted" style="font-size:15px;font-weight:700"> / bulan</span></p>
 <ol>
 <li><b>Pindai QR</b> di atas pakai e-wallet atau m-banking apa saja, lalu bayar <b id="nominal-langkah">Rp19.000</b> sesuai paket yang dipilih. Pastikan nama penerimanya <b>SEWAAN - HOME SERVICE</b>. Jangan bayar ke QR lain.</li>
-<li>Ketuk tombol <b>Kirim bukti bayar via WhatsApp</b> di bawah. Pesannya sudah terisi otomatis, tinggal isi namamu dan <b>lampirkan tangkapan layar bukti bayarnya</b>.</li>
+<li>Ketuk tombol <b>Kirim bukti bayar via WhatsApp</b> di bawah. Pesannya sudah terisi otomatis, tinggal isi namamu, <b>nomor HP akunmu</b>, dan <b>lampirkan tangkapan layar bukti bayarnya</b>.</li>
 <li><b>Kode aktivasi dikirim setelah bukti bayar dicek manual.</b> Jangan lupa kirim buktinya ya.</li>
 </ol>
 <p class="muted">Tidak bisa memindai layar HP sendiri? Ketuk <b>Simpan gambar QR ke HP</b>, lalu di aplikasi e-wallet/m-banking pilih pindai dari galeri.</p>
+<div class="catatan">
+<h3 style="margin:0 0 6px">🏦 Alternatif: transfer SeaBank</h3>
+<p style="margin:0 0 4px">SeaBank <b style="font-size:20px;letter-spacing:.5px">901325874754</b></p>
+<p style="margin:0 0 8px">Atas nama: <b>RIKI</b></p>
+<p style="margin:0 0 10px">Transfer sesuai paket yang dipilih di atas (<b class="nominal-seabank">Rp19.000</b>). Pastikan nama penerimanya <b>RIKI</b> sebelum mengirim. Sesudah transfer, ketuk <b>Kirim bukti bayar via WhatsApp</b> di bawah, lampirkan bukti transfernya dan tulis <b>nomor HP akunmu</b> supaya aktivasinya tidak salah akun.</p>
+<button type="button" class="alt" onclick="salinTeksBayar('901325874754','Nomor SeaBank 901325874754 atas nama RIKI tersalin. Tempel saat transfer.')">📋 Salin nomor SeaBank</button>
+</div>
 <div class="row">
 <button type="button" class="kuning" onclick="kirimBuktiWa()">💬 Kirim bukti bayar via WhatsApp</button>
 <button type="button" class="alt" onclick="simpanQr()">⬇️ Simpan gambar QR ke HP</button>
@@ -1377,7 +1384,7 @@ html[data-tema="gelap"] .sewan-dialog-tombol button.sewan-dialog-batal{border-co
 
 <section class="card">
 <button type="button" class="danger" onclick="resetData()">Hapus semua perhitungan di HP ini</button>
-<p class="muted">Trial gratis 3x pakai tercatat di HP ini, ganti nomor atau hapus data tidak mengulang jatah. Sesudahnya mode lihat saja sampai bayar Rp19.000/bulan pakai sepuasnya atau Rp99.000 selamanya, data tidak dihapus. Bayar pakai QRIS di kartu Bayar, kirim buktinya via WhatsApp 089675521808, aktivasi dicek manual.</p>
+<p class="muted">Trial gratis 3x pakai tercatat di HP ini, ganti nomor atau hapus data tidak mengulang jatah. Sesudahnya mode lihat saja sampai bayar Rp19.000/bulan pakai sepuasnya atau Rp99.000 selamanya, data tidak dihapus. Bayar pakai QRIS atau transfer SeaBank 901325874754 atas nama RIKI di kartu Bayar, kirim bukti dan nomor HP akunmu via WhatsApp 089675521808, aktivasi dicek manual.</p>
 </section>
 </div>
 </main>
@@ -2235,6 +2242,7 @@ window.pilihPaketBayar=function(){
  if(n)n.innerHTML=rp(pk.nominal)+'<span class="muted" style="font-size:15px;font-weight:700">'+pk.satuan+'</span>';
  var l=document.getElementById('nominal-langkah');if(l)l.textContent=rp(pk.nominal);
  var t=document.getElementById('tombol-salin-nominal');if(t)t.textContent='Salin nominal '+rp(pk.nominal);
+ document.querySelectorAll('.nominal-seabank').forEach(function(el){el.textContent=rp(pk.nominal);});
 };
 window.salinNominalBayar=function(){
  var pk=window.paketBayar();
@@ -2522,6 +2530,7 @@ window.kirimBuktiWa=function(){
  var baris=['Halo, saya sudah membayar aplikasi Konsultan Seller (SewanApp Store).',
  'Paket: '+pk.label,
  'Nominal: '+rp(pk.nominal),
+ 'Metode bayar: QRIS / transfer SeaBank (coret yang tidak dipakai)',
  'Tanggal/jam bayar: '+tanggal+', pukul '+jam+' WIB',
  'Nama pembeli: ',
  'Email/nomor HP akun saya: ',
@@ -2530,7 +2539,7 @@ window.kirimBuktiWa=function(){
  var teks=baris.join('\n');
  if(window.sewanBukaWa)sewanBukaWa('089675521808',teks);
  else window.open('https://api.whatsapp.com/send?phone=6289675521808&text='+encodeURIComponent(teks),'_blank');
- if(window.sewanAlert)sewanAlert('Pesan bukti bayar disiapkan di WhatsApp. Isi nama dan email akunmu, lalu lampirkan tangkapan layar bukti bayarnya sebelum mengirim. Kode aktivasi dikirim setelah bukti dicek manual.');
+ if(window.sewanAlert)sewanAlert('Pesan bukti bayar disiapkan di WhatsApp. Isi nama dan nomor HP akunmu, lalu lampirkan tangkapan layar bukti bayarnya sebelum mengirim. Kode aktivasi dikirim setelah bukti dicek manual.');
 };
 window.simpanQr=function(){
  var img=document.getElementById('gambar-qr-bayar');
@@ -4469,7 +4478,7 @@ var SUB={
  'Estimasi biaya ekspedisi':'Cek ongkir semua ekspedisi, perkiraan dari tarifmu',
  'Panduan affiliate':'Komisi affiliate sehat, tanpa klaim palsu',
  'Panduan live selling':'Live rapi dari persiapan sampai evaluasi',
- 'Bayar / perpanjang':'QRIS Rp19.000/bulan atau Rp99.000'
+ 'Bayar / perpanjang':'QRIS / SeaBank Rp19.000/bulan atau Rp99.000'
 };
 var PRIORITAS=['Kalkulator ROAS','Hitung Iklan Otomatis','Komisi Affiliate Sehat','Hitung Persen','Harga jual paling rendah','Potongan Shopee','Masukkan laporan','Hitung cepat','Jawaban untuk tokomu'];
 function judulKartu(k){
