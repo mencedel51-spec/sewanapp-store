@@ -209,7 +209,7 @@ details.rincian summary{font-weight:800;cursor:pointer;min-height:32px;color:var
 </div>
 <div class="wizard-langkah" id="wizard-2">
 <div class="wizard-tanya">2. Modal + biaya 1 barang berapa?</div>
-<p class="muted">Semua biaya tiap 1 barang laku: modal barang, kemasan, potongan Shopee/TikTok, iklan, ongkir yang kamu tanggung. Contoh: Rp75.000.</p>
+<p class="muted">Semua biaya tiap 1 barang laku: modal barang, kemasan, potongan Shopee/TikTok, iklan, ongkir yang kamu tanggung. Kemasan dihitung terpisah lalu dijumlah di sini, jangan dobel. Contoh: Rp75.000.</p>
 <input id="w-modal" type="text" inputmode="numeric" class="angka-ribuan wizard-input" placeholder="75.000" oninput="formatRibuan(this)">
 <div class="wizard-chip"><button type="button" class="alt" onclick="wizardIsi('w-modal',20000)">Rp20.000</button><button type="button" class="alt" onclick="wizardIsi('w-modal',40000)">Rp40.000</button><button type="button" class="alt" onclick="wizardIsi('w-modal',75000)">Rp75.000</button></div>
 </div>
@@ -254,7 +254,7 @@ details.rincian summary{font-weight:800;cursor:pointer;min-height:32px;color:var
 <details class="rincian" id="rincianVariabel"><summary>Rincian biaya tiap barang (ketuk untuk buka/tutup)</summary>
 <div class="row">
 <div><label>Modal barangnya (HPP) (Rp)</label><input id="f-var-bahan" type="text" min="0" inputmode="numeric" class="angka-ribuan" placeholder="0" oninput="formatRibuan(this);hitung()"></div>
-<div><label>Kemasan / packing (Rp)</label><input id="f-var-kemasan" type="text" min="0" inputmode="numeric" class="angka-ribuan" placeholder="0" oninput="formatRibuan(this);hitung()"></div>
+<div><label>Kemasan / packing (Rp)</label><input id="f-var-kemasan" type="text" min="0" inputmode="numeric" class="angka-ribuan" placeholder="0" oninput="formatRibuan(this);hitung()"><p class="muted">Kemasan dihitung terpisah, jangan dobel: kalau modal barang sudah termasuk kemasan, kotak ini kosongkan saja.</p></div>
 </div>
 <div class="row">
 <div><label>Potongan Shopee/TikTok per pesanan (Rp)</label><input id="f-var-komisi" type="text" min="0" inputmode="numeric" class="angka-ribuan" placeholder="0" oninput="formatRibuan(this);hitung()"></div>
@@ -335,14 +335,14 @@ details.rincian summary{font-weight:800;cursor:pointer;min-height:32px;color:var
 <section class="card lipat"><h2 class="bisa-lipat" onclick="lipatKartu(this)" title="Ketuk untuk buka/tutup">🧮 Hitung modal 1 barang (HPP)</h2>
 <p class="muted"><b>Buat apa:</b> hitung modal 1 barang yang benar, termasuk barang rusak. Isi bahan, kemasan, tenaga, dan susutnya.</p>
 <div class="petunjuk-langkah"><b class="judul-langkah">Caranya:</b><ol>
-<li>Isi biaya untuk <b>1 barang saja</b>: bahan, kemasan, tenaga, biaya lain. Yang tidak ada, kosongkan saja.</li>
+<li>Isi biaya untuk <b>1 barang saja</b>: bahan, kemasan, tenaga, biaya lain. Yang tidak ada, kosongkan saja. Kemasan dihitung terpisah, jangan dobel.</li>
 <li>Isi <b>Susut / rusak (%)</b> kalau ada barang rusak, contoh 5. Tidak ada? Kosongkan.</li>
 <li>Modal 1 barang langsung muncul di bawah, tidak perlu ketuk tombol hitung.</li>
 <li>Kalau angkanya sudah benar, ketuk tombol <b>Pakai modal ini</b>. Kamu tetap di kartu ini, modalnya langsung dipakai untuk hitungan lain.</li>
 </ol></div>
 <div class="row">
 <div><label>Bahan baku per barang (Rp)</label><input id="hpp-bahan" type="text" min="0" inputmode="numeric" class="angka-ribuan" placeholder="0" oninput="formatRibuan(this);fiturBerubah()"></div>
-<div><label>Kemasan per barang (Rp)</label><input id="hpp-kemasan" type="text" min="0" inputmode="numeric" class="angka-ribuan" placeholder="0" oninput="formatRibuan(this);fiturBerubah()"></div>
+<div><label>Kemasan per barang (Rp)</label><input id="hpp-kemasan" type="text" min="0" inputmode="numeric" class="angka-ribuan" placeholder="0" oninput="formatRibuan(this);fiturBerubah()"><p class="muted">Kemasan dihitung terpisah dari bahan, jangan dobel: isi di sini saja, jangan dimasukkan lagi ke bahan baku.</p></div>
 </div>
 <div class="row">
 <div><label>Tenaga kerja per barang (Rp)</label><input id="hpp-tenaga" type="text" min="0" inputmode="numeric" class="angka-ribuan" placeholder="0" oninput="formatRibuan(this);fiturBerubah()"></div>
@@ -1732,7 +1732,7 @@ window.pakaiHpp=function(){
  document.getElementById('f-var-bahan').value=ribuan(hpp.total);
  document.getElementById('f-var-kemasan').value='';
  window.hitung();
- catatanDi('catatanHpp','<div class="catatan">✅ Beres. Modal '+rp(hpp.total)+' per barang sudah dipakai. Kamu tetap di kartu ini, ubah angkanya kapan saja lalu ketuk lagi tombol <b>Pakai modal ini</b>.</div>');
+ catatanDi('catatanHpp','<div class="catatan">✅ Beres. Modal '+rp(hpp.total)+' per barang sudah dipakai, kemasannya sudah termasuk di angka itu dan kotak kemasan isian utama dikosongkan supaya tidak dobel. Kamu tetap di kartu ini, ubah angkanya kapan saja lalu ketuk lagi tombol <b>Pakai modal ini</b>.</div>');
 };
 window.pakaiPlatform=function(){
  var d=bacaForm();
