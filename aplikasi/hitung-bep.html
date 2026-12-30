@@ -258,6 +258,7 @@ html[data-tema="gelap"] .sewan-dialog-tombol button.sewan-dialog-batal{border-co
 </header>
 <main>
 <div class="pengingat-trial" id="pengingatTrialGlobal" role="alert"></div>
+<div class="pengingat-trial" id="pengingatRutinGlobal" role="alert"></div>
 <div class="tab-panel aktif" id="tab-hitung" role="tabpanel">
 <div class="tab-judul">Hitung untung tokomu — cukup jawab 3 langkah, jawaban langsung keluar</div>
 <section class="card" id="kartu-wizard"><h2>Hitung cepat, jawab 4 pertanyaan saja</h2>
@@ -651,6 +652,26 @@ html[data-tema="gelap"] .sewan-dialog-tombol button.sewan-dialog-batal{border-co
 <div id="hasilStok"><p class="muted">Isi target terjual per bulan untuk melihat stok minimum dan modal stoknya.</p></div>
 </section>
 
+<section class="card"><h2 class="bisa-lipat" onclick="lipatKartu(this)" title="Ketuk untuk buka/tutup">🔁 Pengingat stok &amp; modal putar</h2>
+<p class="muted"><b>Buat apa:</b> alat pakai berulang tiap minggu. Isi stok sekarang dan penjualan per hari, langsung ketahuan stok habis kira-kira tanggal berapa, kapan harus pesan ulang ke supplier, berapa modal yang dibutuhkan, dan modalmu berputar berapa kali sebulan. Alat hitung ini dihitung <b>1x pakai</b> dari trial gratis 5x pakai, sama seperti kalkulator lain. Pengingatnya tampil <b>di dalam aplikasi ini saat dibuka</b>, bukan notifikasi sistem ke HP.</p>
+<div class="row">
+<div><label>Stok sekarang (barang)</label><input id="rutin-stok-sekarang" type="number" min="0" inputmode="numeric" placeholder="Contoh: 80" oninput="fiturBerubah()"></div>
+<div><label>Terjual per hari (barang, kosong = dari target stok)</label><input id="rutin-stok-perhari" type="number" min="0" inputmode="decimal" placeholder="Contoh: 10" oninput="fiturBerubah()"></div>
+</div>
+<div class="row">
+<div><label>Modal per barang (Rp, boleh kosong)</label><input id="rutin-stok-modal" type="text" min="0" inputmode="numeric" class="angka-ribuan" placeholder="Kosong = modal isian utama" oninput="formatRibuan(this);fiturBerubah()"></div>
+<div><label>Uang modal putar tersedia sekarang (Rp, boleh kosong)</label><input id="rutin-modal-saldo" type="text" min="0" inputmode="numeric" class="angka-ribuan" placeholder="Contoh: 2.000.000" oninput="formatRibuan(this);fiturBerubah()"></div>
+</div>
+<div class="row">
+<div><label>Supplier kirim berapa hari? (kosong = 3 hari)</label><input id="rutin-stok-kirim" type="number" min="0" max="60" inputmode="numeric" placeholder="Contoh: 3" oninput="fiturBerubah()"></div>
+<div><label>Cadangan aman berapa hari? (kosong = 3 hari)</label><input id="rutin-stok-cadangan" type="number" min="0" max="60" inputmode="numeric" placeholder="Contoh: 3" oninput="fiturBerubah()"></div>
+</div>
+<label><input id="rutin-stok-aktif" type="checkbox" style="width:auto" onchange="fiturBerubah()"> Tampilkan pengingat pesan ulang stok di aplikasi ini</label>
+<div id="hasilRutinStok"><p class="muted">Isi stok sekarang dan terjual per hari. Tanggal perkiraan stok habis dan kapan harus pesan ulang langsung muncul di sini.</p></div>
+<button type="button" class="alt" onclick="tandaiStokDicek()">✅ Sudah cek stok hari ini</button>
+<div id="catatanRutinStok" aria-live="polite"></div>
+</section>
+
 <section class="card lipat"><h2 class="bisa-lipat" onclick="lipatKartu(this)" title="Ketuk untuk buka/tutup">Coba-coba: kalau harga/biaya berubah?</h2>
 <p class="muted"><b>Buat apa:</b> coba-coba dulu sebelum ubah harga beneran. Contoh harga naik 10%, untungnya jadi berapa?</p>
 <div class="row">
@@ -689,6 +710,36 @@ html[data-tema="gelap"] .sewan-dialog-tombol button.sewan-dialog-batal{border-co
 <div id="hasilIklan"><p class="muted">Isi budget iklan untuk melihat ROAS minimum impas.</p></div>
 </section>
 
+<section class="card"><h2 class="bisa-lipat" onclick="lipatKartu(this)" title="Ketuk untuk buka/tutup">📈 Evaluasi iklan mingguan</h2>
+<p class="muted"><b>Buat apa:</b> alat pakai berulang tiap minggu, bukan sekali hitung lalu selesai. Masukkan hasil iklan 7 hari terakhir dari dashboard Shopee/TikTok, langsung keluar putusannya: budget <b>naikkan, tahan, kecilkan, atau matikan</b>, lengkap dengan angka budget berikutnya. Simpan evaluasinya, minggu depan aplikasi mengingatkanmu di dalam aplikasi saat dibuka. Alat hitung ini dihitung <b>1x pakai</b> dari trial gratis 5x pakai, sama seperti kalkulator lain.</p>
+<div class="row">
+<div><label>Biaya iklan 7 hari ini (Rp)</label><input id="eval-biaya" type="text" min="0" inputmode="numeric" class="angka-ribuan" placeholder="Contoh: 350.000" oninput="formatRibuan(this);fiturBerubah()"></div>
+<div><label>Omzet dari iklan 7 hari ini (Rp)</label><input id="eval-omzet" type="text" min="0" inputmode="numeric" class="angka-ribuan" placeholder="Contoh: 1.400.000" oninput="formatRibuan(this);fiturBerubah()"></div>
+</div>
+<div class="row">
+<div><label>Pesanan dari iklan (boleh kosong)</label><input id="eval-pesanan" type="number" min="0" inputmode="numeric" placeholder="Contoh: 20" oninput="fiturBerubah()"></div>
+<div><label>Klik iklan (boleh kosong)</label><input id="eval-klik" type="text" min="0" inputmode="numeric" class="angka-ribuan" placeholder="Contoh: 1.000" oninput="formatRibuan(this);fiturBerubah()"></div>
+</div>
+<div class="row">
+<div><label>Harga jual 1 barang (Rp, kosong = isian utama)</label><input id="eval-harga" type="text" min="0" inputmode="numeric" class="angka-ribuan" placeholder="Contoh: 70.000" oninput="formatRibuan(this);fiturBerubah()"></div>
+<div><label>Untung 1 barang sebelum iklan (Rp, kosong = isian utama)</label><input id="eval-untung" type="text" min="0" inputmode="numeric" class="angka-ribuan" placeholder="Contoh: 41.500" oninput="formatRibuan(this);fiturBerubah()"></div>
+</div>
+<div class="row">
+<div><label>Minggu lalu: biaya iklan (Rp, boleh kosong)</label><input id="eval-biaya-lalu" type="text" min="0" inputmode="numeric" class="angka-ribuan" placeholder="Contoh: 300.000" oninput="formatRibuan(this);fiturBerubah()"></div>
+<div><label>Minggu lalu: omzet iklan (Rp, boleh kosong)</label><input id="eval-omzet-lalu" type="text" min="0" inputmode="numeric" class="angka-ribuan" placeholder="Contoh: 900.000" oninput="formatRibuan(this);fiturBerubah()"></div>
+</div>
+<div id="hasilEvalIklan"><p class="muted">Isi biaya iklan dan omzet dari iklan 7 hari ini. Putusan naikkan/tahan/kecilkan budget langsung muncul di sini.</p></div>
+<button type="button" onclick="simpanEvaluasiIklan()">💾 Simpan evaluasi minggu ini</button>
+<div id="catatanEvalIklan" aria-live="polite"></div>
+<div id="riwayatEvalIklan"></div>
+<h3>Checklist evaluasi mingguan</h3>
+<p class="muted" id="progresCekEval">Centang yang sudah kamu kerjakan minggu ini. Centangnya tersimpan dan mulai baru tiap minggu.</p>
+<label><input type="checkbox" style="width:auto" data-cek="eval-1" onchange="simpanCekRutin(this)"> Lihat ROAS dan biaya per pesanan minggu ini</label>
+<label><input type="checkbox" style="width:auto" data-cek="eval-2" onchange="simpanCekRutin(this)"> Matikan/kecilkan iklan produk yang di bawah ROAS impas</label>
+<label><input type="checkbox" style="width:auto" data-cek="eval-3" onchange="simpanCekRutin(this)"> Naikkan budget hanya produk yang di atas ROAS aman, maks +20%</label>
+<label><input type="checkbox" style="width:auto" data-cek="eval-4" onchange="simpanCekRutin(this)"> Cek stok produk yang diiklankan, jangan iklan barang mau habis</label>
+<label><input type="checkbox" style="width:auto" data-cek="eval-5" onchange="simpanCekRutin(this)"> Simpan evaluasi minggu ini di atas</label>
+</section>
 <section class="card"><h2 class="bisa-lipat" onclick="lipatKartu(this)" title="Ketuk untuk buka/tutup">🎯 Kalkulator ROAS, ROI &amp; Affiliate</h2>
 <p class="muted"><b>Buat apa:</b> hitung ROAS, ROI, dan komisi affiliate cepat. Isi yang kamu tahu, hasil langsung muncul.</p>
 <div class="row">
@@ -779,6 +830,26 @@ html[data-tema="gelap"] .sewan-dialog-tombol button.sewan-dialog-batal{border-co
 <p class="muted">Angka terbaca otomatis, <b>periksa dulu sebelum dipakai</b> karena bacaan bisa salah. Pertama kali butuh internet.</p>
 <div id="catatanImpor" aria-live="polite"></div>
 <div id="hasilImpor"><p class="muted">Belum ada laporan. Screenshot halaman penghasilanmu, lalu pilih di sini.</p></div>
+</section>
+
+<section class="card"><h2 class="bisa-lipat" onclick="lipatKartu(this)" title="Ketuk untuk buka/tutup">🗓 Laporan bulanan rutin — jangan sampai bolong</h2>
+<p class="muted"><b>Buat apa:</b> toko yang sehat dicatat tiap bulan, bukan dihitung sekali lalu dilupakan. Di akhir bulan: impor laporan Shopee/TikTok, simpan catatan bulan ini, lalu bandingkan dengan bulan lalu. Aplikasi mengingatkanmu di dalam aplikasi saat dibuka bila catatan bulan ini belum tersimpan. Menyimpan catatan bulan dihitung <b>1x pakai</b> dari trial gratis 5x pakai, sama seperti alat Bandingkan bulan; checklist di bawah tidak mengurangi trial.</p>
+<div id="statusLaporanRutin"><p class="muted">Status catatan bulananmu muncul di sini.</p></div>
+<div class="row">
+<button type="button" onclick="simpanSnapshot()">💾 Simpan catatan bulan ini</button>
+<button type="button" class="alt" onclick="bukaAlatJudul('tab-laporan','Bandingkan bulan')">Lihat perbandingan bulan</button>
+</div>
+<div class="row">
+<button type="button" class="alt" onclick="bukaTab('strategi');bukaAlatJudul('tab-strategi','Evaluasi iklan mingguan')">📈 Evaluasi iklan mingguan</button>
+<button type="button" class="alt" onclick="bukaTab('strategi');bukaAlatJudul('tab-strategi','Pengingat stok')">🔁 Cek stok &amp; modal putar</button>
+</div>
+<h3>Checklist akhir bulan</h3>
+<p class="muted" id="progresCekBulan">Centang yang sudah kamu kerjakan bulan ini. Centangnya tersimpan dan mulai baru tiap bulan.</p>
+<label><input type="checkbox" style="width:auto" data-cek="bulan-1" onchange="simpanCekRutin(this)"> Impor laporan penghasilan Shopee/TikTok bulan ini</label>
+<label><input type="checkbox" style="width:auto" data-cek="bulan-2" onchange="simpanCekRutin(this)"> Simpan catatan bulan ini</label>
+<label><input type="checkbox" style="width:auto" data-cek="bulan-3" onchange="simpanCekRutin(this)"> Bandingkan omzet dan laba dengan bulan lalu</label>
+<label><input type="checkbox" style="width:auto" data-cek="bulan-4" onchange="simpanCekRutin(this)"> Evaluasi iklan: produk mana yang diteruskan bulan depan</label>
+<label><input type="checkbox" style="width:auto" data-cek="bulan-5" onchange="simpanCekRutin(this)"> Cek stok dan modal putar untuk bulan depan</label>
 </section>
 
 <section class="card"><h2 class="bisa-lipat" onclick="lipatKartu(this)" title="Ketuk untuk buka/tutup">📅 Bandingkan bulan ini vs bulan lalu</h2>
@@ -1426,7 +1497,7 @@ var persenFmt=function(n){return (Math.round(n*10)/10).toLocaleString('id-ID')+'
    bukan popup yang menutupi hasil dan membingungkan awam. */
 var catatanDi=function(id,html){var el=document.getElementById(id);if(el)el.innerHTML=html};
 var ribuan=function(n){return Math.round(Number(n||0)).toLocaleString('id-ID')};
-var ID_RUPIAH=['f-harga','f-var-bahan','f-var-kemasan','f-var-komisi','f-var-lain','f-tetap-sewa','f-tetap-gaji','f-tetap-internet','f-tetap-lain','hpp-bahan','hpp-kemasan','hpp-tenaga','hpp-lain','hm-var','hm-tetap','hm-target','hm-laba','f-target-laba','flash-harga','modal-awal','modal-untung','stok-modal','iklan-harian','iklan-bulanan','tl-harga','tl-biaya','tl-tetap','tl-aktual','multi-tetap','plat-harga','afiliasi-harga','afiliasi-biaya','afiliasi-tetap','flash-harga-jual','flash-biaya','flash-tetap','sim-dasar-harga','sim-dasar-biaya','sim-dasar-tetap','sim-dasar-jual','iklan-harga','iklan-untung','refund-bep','refund-aktual','refund-harga','ov-harga','ov-biaya','ov-ongkir','ov-program','ov-voucher-maks','ov-tetap','eks-tambahan','eks-tarif-spx','eks-tarif-jne','eks-tarif-jnt','eks-tarif-sicepat','eks-tarif-anteraja','eks-tarif-lex','eks-tarif-pos','eks-tarif-tiki','eks-tarif-wahana','eks-tarif-idexpress','eks-tarif-ninja','eks-tarif-lion','eks-tarif-paxel','eks-tarif-sap','eks-tarif-jntcargo','eks-tarif-sentral'];
+var ID_RUPIAH=['f-harga','f-var-bahan','f-var-kemasan','f-var-komisi','f-var-lain','f-tetap-sewa','f-tetap-gaji','f-tetap-internet','f-tetap-lain','hpp-bahan','hpp-kemasan','hpp-tenaga','hpp-lain','hm-var','hm-tetap','hm-target','hm-laba','f-target-laba','flash-harga','modal-awal','modal-untung','stok-modal','iklan-harian','iklan-bulanan','tl-harga','tl-biaya','tl-tetap','tl-aktual','multi-tetap','plat-harga','afiliasi-harga','afiliasi-biaya','afiliasi-tetap','flash-harga-jual','flash-biaya','flash-tetap','sim-dasar-harga','sim-dasar-biaya','sim-dasar-tetap','sim-dasar-jual','iklan-harga','iklan-untung','refund-bep','refund-aktual','refund-harga','ov-harga','ov-biaya','ov-ongkir','ov-program','ov-voucher-maks','ov-tetap','eks-tambahan','eks-tarif-spx','eks-tarif-jne','eks-tarif-jnt','eks-tarif-sicepat','eks-tarif-anteraja','eks-tarif-lex','eks-tarif-pos','eks-tarif-tiki','eks-tarif-wahana','eks-tarif-idexpress','eks-tarif-ninja','eks-tarif-lion','eks-tarif-paxel','eks-tarif-sap','eks-tarif-jntcargo','eks-tarif-sentral','rutin-stok-modal','rutin-modal-saldo','eval-biaya','eval-omzet','eval-klik','eval-harga','eval-untung','eval-biaya-lalu','eval-omzet-lalu'];
 window.formatRibuan=function(el){
  if(!el)return;
  var digit=String(el.value||'').replace(/\D/g,'').replace(/^0+(?=\d)/,'');
@@ -1442,10 +1513,13 @@ function normalisasi(d){
  if(!Array.isArray(d.items))d.items=[];
  if(!d.draf||typeof d.draf!=='object')d.draf={};
  if(!Array.isArray(d.bulanan))d.bulanan=[];
+ if(!d.rutin||typeof d.rutin!=='object')d.rutin={};
+ if(!Array.isArray(d.rutin.evaluasi))d.rutin.evaluasi=[];
+ if(!d.rutin.cek||typeof d.rutin.cek!=='object')d.rutin.cek={};
  return d;
 }
 try{db=normalisasi(JSON.parse(localStorage.getItem(KEY)||'null'))}catch(e){db=null}
-if(!db)db={items:[],draf:{},bulanan:[]};
+if(!db)db={items:[],draf:{},bulanan:[],rutin:{evaluasi:[],cek:{}}};
 function simpanLokal(){
  try{localStorage.setItem(KEY,JSON.stringify(db));return true}catch(e){
   if(window.sewanAlert)sewanAlert('Data belum tersimpan di HP ini. Penyimpanan mungkin penuh. Hapus data lama, kosongkan ruang, lalu coba lagi.');
@@ -1479,7 +1553,9 @@ function bacaForm(){
   flash:{diskon:Math.min(99,num('flash-diskon')),harga:num('flash-harga'),hargaJual:num('flash-harga-jual'),biaya:num('flash-biaya'),tetap:num('flash-tetap')},
   modal:{awal:num('modal-awal'),untung:num('modal-untung')},
   stok:{target:num('stok-target'),cadangan:num('stok-cadangan'),sekarang:num('stok-sekarang'),modal:num('stok-modal')},sisaHari:Math.min(31,Math.max(1,num('f-sisa-hari')||sisaHariBulanIni())),
-  pengingat:!!(document.getElementById('f-pengingat')&&document.getElementById('f-pengingat').checked)};
+  pengingat:!!(document.getElementById('f-pengingat')&&document.getElementById('f-pengingat').checked),
+  rutinStok:{sekarang:num('rutin-stok-sekarang'),sekarangDiisi:teks('rutin-stok-sekarang')!=='',perHari:num('rutin-stok-perhari'),modal:num('rutin-stok-modal'),saldo:num('rutin-modal-saldo'),kirim:num('rutin-stok-kirim'),cadangan:num('rutin-stok-cadangan'),aktif:!!(document.getElementById('rutin-stok-aktif')&&document.getElementById('rutin-stok-aktif').checked)},
+  evalIklan:{biaya:num('eval-biaya'),omzet:num('eval-omzet'),pesanan:num('eval-pesanan'),klik:num('eval-klik'),harga:num('eval-harga'),untung:num('eval-untung'),biayaLalu:num('eval-biaya-lalu'),omzetLalu:num('eval-omzet-lalu')}};
 }
 function isiForm(d){
  if(!d)return;
@@ -1530,6 +1606,13 @@ function isiForm(d){
  if(elSisa)elSisa.value=d.sisaHari||sisaHariBulanIni();
  var elPeng=document.getElementById('f-pengingat');
  if(elPeng)elPeng.checked=!!d.pengingat;
+ var rs=d.rutinStok||{};setNilai('rutin-stok-sekarang',rs.sekarangDiisi?rs.sekarang:0);setNilai('rutin-stok-perhari',rs.perHari);
+ setNilai('rutin-stok-modal',rs.modal);setNilai('rutin-modal-saldo',rs.saldo);
+ setNilai('rutin-stok-kirim',rs.kirim);setNilai('rutin-stok-cadangan',rs.cadangan);
+ var elRsAktif=document.getElementById('rutin-stok-aktif');if(elRsAktif)elRsAktif.checked=!!rs.aktif;
+ var ev=d.evalIklan||{};setNilai('eval-biaya',ev.biaya);setNilai('eval-omzet',ev.omzet);
+ setNilai('eval-pesanan',ev.pesanan);setNilai('eval-klik',ev.klik);setNilai('eval-harga',ev.harga);
+ setNilai('eval-untung',ev.untung);setNilai('eval-biaya-lalu',ev.biayaLalu);setNilai('eval-omzet-lalu',ev.omzetLalu);
  renderProdukInputs();
  formatSemuaRibuan();
  if(window.pulihkanWizard)window.pulihkanWizard(d);
@@ -2046,6 +2129,227 @@ window.pakaiEstimasiTermurah=function(){
  catatanDi('catatanEkspedisi','<div class="catatan">Estimasi termurah '+esc(r.termurah.nama)+' '+rp(r.termurah.total)+' sudah dimasukkan ke ongkir yang kamu tanggung di Kalkulator ongkir &amp; voucher. Ini perkiraan, cocokkan tarif resminya sebelum kirim.</div>');
  fiturBerubah();
 };
+/* ---- Fitur pakai berulang (perintah Riki 31 Des 2026): pengingat
+   stok & modal putar, evaluasi iklan mingguan, laporan bulanan rutin.
+   Tujuannya manfaat tidak selesai dalam sekali hitung: seller kembali
+   tiap minggu/bulan. Pengingat tampil di dalam aplikasi saat dibuka,
+   bukan notifikasi sistem. Alat hitungnya kena kredit trial 1x per
+   kunjungan seperti alat lain; checklist tidak mengurangi trial. */
+function fmtTanggalId(t){
+ var nama=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+ return t.getDate()+' '+nama[t.getMonth()]+' '+t.getFullYear();
+}
+function kunciMingguIni(){
+ var t=new Date();var hari=(t.getDay()+6)%7;
+ var senin=new Date(t.getFullYear(),t.getMonth(),t.getDate()-hari);
+ return 'eval-'+senin.getFullYear()+'-'+String(senin.getMonth()+1).padStart(2,'0')+'-'+String(senin.getDate()).padStart(2,'0');
+}
+function kunciBulanIni(){
+ var t=new Date();
+ return 'bulan-'+t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0');
+}
+window.simpanCekRutin=function(el){
+ if(!el||!el.getAttribute)return;
+ var kode=el.getAttribute('data-cek')||'';
+ var periode=kode.indexOf('eval-')===0?kunciMingguIni():kunciBulanIni();
+ if(!db.rutin)db.rutin={evaluasi:[],cek:{}};
+ if(!db.rutin.cek[periode])db.rutin.cek[periode]={};
+ db.rutin.cek[periode][kode]=!!el.checked;
+ simpanLokal();renderCekRutin();
+};
+function renderCekRutin(){
+ var periodeEval=kunciMingguIni(),periodeBulan=kunciBulanIni();
+ var cek=(db.rutin&&db.rutin.cek)||{};
+ var hitung={eval:0,bulan:0},total={eval:0,bulan:0};
+ document.querySelectorAll('input[data-cek]').forEach(function(el){
+  var kode=el.getAttribute('data-cek')||'';
+  var jenis=kode.indexOf('eval-')===0?'eval':'bulan';
+  var periode=jenis==='eval'?periodeEval:periodeBulan;
+  el.checked=!!(cek[periode]&&cek[periode][kode]);
+  total[jenis]++;if(el.checked)hitung[jenis]++;
+ });
+ var pe=document.getElementById('progresCekEval');
+ if(pe)pe.innerHTML='Minggu ini sudah <b>'+hitung.eval+' dari '+total.eval+'</b> dikerjakan. Centangnya tersimpan dan mulai baru tiap minggu.';
+ var pb=document.getElementById('progresCekBulan');
+ if(pb)pb.innerHTML='Bulan ini sudah <b>'+hitung.bulan+' dari '+total.bulan+'</b> dikerjakan. Centangnya tersimpan dan mulai baru tiap bulan.';
+}
+function hitungRutinStok(h){
+ if(!h||!h.data.rutinStok)return null;
+ var r=h.data.rutinStok;
+ if(!r.sekarangDiisi)return null;
+ var perHari=r.perHari>0?r.perHari:((h.data.stok&&h.data.stok.target>0)?h.data.stok.target/(h.data.hari||30):0);
+ if(!(perHari>0))return null;
+ var kirim=r.kirim>0?r.kirim:3;
+ var cadangan=r.cadangan>0?r.cadangan:3;
+ var sekarang=r.sekarang||0;
+ var hariTersisa=sekarang/perHari;
+ var tglHabis=new Date();tglHabis.setDate(tglHabis.getDate()+Math.ceil(hariTersisa));
+ var titikPesan=Math.ceil(perHari*(kirim+cadangan));
+ var targetSebulan=Math.ceil(perHari*30);
+ var jumlahPesan=Math.max(0,targetSebulan+titikPesan-sekarang);
+ var modalPer=r.modal>0?r.modal:(h.data.varBahan||0);
+ var modalPesan=jumlahPesan*modalPer;
+ var status=hariTersisa<=kirim?'MERAH':(hariTersisa<=kirim+cadangan?'KUNING':'HIJAU');
+ return {sekarang:sekarang,perHari:perHari,kirim:kirim,cadangan:cadangan,
+  hariTersisa:hariTersisa,tanggalHabis:tglHabis,titikPesan:titikPesan,
+  targetSebulan:targetSebulan,jumlahPesan:jumlahPesan,modalPer:modalPer,
+  modalPesan:modalPesan,modalTertanam:sekarang*modalPer,saldo:r.saldo||0,
+  kurangModal:(r.saldo>0)?Math.max(0,modalPesan-r.saldo):0,
+  putaranSebulan:hariTersisa>0?30/hariTersisa:0,status:status,aktif:!!r.aktif};
+}
+function renderRutinStok(h){
+ var w=document.getElementById('hasilRutinStok');if(!w)return;
+ var r=hitungRutinStok(h);
+ if(!r){w.innerHTML='<p class="muted">Isi stok sekarang dan terjual per hari (atau isi target terjual di kartu Stok harus berapa). Tanggal perkiraan stok habis dan kapan harus pesan ulang langsung muncul di sini.</p>';return;}
+ var hariFmt=(Math.round(r.hariTersisa*10)/10).toLocaleString('id-ID');
+ var kepala=r.status==='MERAH'
+  ?'<div class="peringatan">⛔ <b>Pesan ulang sekarang.</b> Stok '+r.sekarang.toLocaleString('id-ID')+' barang diperkirakan habis dalam <b>'+hariFmt+' hari</b> (±'+fmtTanggalId(r.tanggalHabis)+'), padahal supplier butuh '+r.kirim.toLocaleString('id-ID')+' hari kirim. Kalau pesan hari ini pun bisa sempat kosong.</div>'
+  :(r.status==='KUNING'
+   ?'<div class="catatan">⚠️ <b>Sudah waktunya pesan ulang.</b> Stok '+r.sekarang.toLocaleString('id-ID')+' barang diperkirakan habis dalam <b>'+hariFmt+' hari</b> (±'+fmtTanggalId(r.tanggalHabis)+'). Titik pesan ulangmu '+r.titikPesan.toLocaleString('id-ID')+' barang, stokmu sudah di bawah itu.</div>'
+   :'<div class="catatan">✅ <b>Stok masih aman.</b> Stok '+r.sekarang.toLocaleString('id-ID')+' barang diperkirakan habis dalam <b>'+hariFmt+' hari</b> (±'+fmtTanggalId(r.tanggalHabis)+'). Pesan ulang nanti kalau stok menyentuh '+r.titikPesan.toLocaleString('id-ID')+' barang.</div>');
+ w.innerHTML=kepala+
+  '<div class="stats"><div class="stat kuning"><b>'+r.jumlahPesan.toLocaleString('id-ID')+' barang</b>Jumlah pesan berikutnya (sebulan + cadangan)</div>'+
+  '<div class="stat"><b>'+(r.modalPer>0?rp(r.modalPesan):'Isi modal/barang')+'</b>Modal yang dibutuhkan untuk pesan itu</div>'+
+  '<div class="stat"><b>'+(r.modalPer>0?rp(r.modalTertanam):'—')+'</b>Modal tertanam di stok sekarang</div>'+
+  '<div class="stat"><b>'+(Math.round(r.putaranSebulan*10)/10).toLocaleString('id-ID')+'x/bulan</b>Modal stok berputar kira-kira</div></div>'+
+  '<p class="muted">Hitungannya: terjual '+(Math.round(r.perHari*10)/10).toLocaleString('id-ID')+' barang/hari, kebutuhan sebulan '+r.targetSebulan.toLocaleString('id-ID')+' barang, titik pesan ulang = penjualan selama supplier kirim '+r.kirim.toLocaleString('id-ID')+' hari + cadangan '+r.cadangan.toLocaleString('id-ID')+' hari = '+r.titikPesan.toLocaleString('id-ID')+' barang. Ini perkiraan dari penjualan rata-rata, bukan janji tanggal pasti.</p>'+
+  (r.saldo>0?(r.kurangModal>0
+   ?'<div class="peringatan">💸 Uang modal putarmu '+rp(r.saldo)+' <b>kurang '+rp(r.kurangModal)+'</b> untuk pesan '+r.jumlahPesan.toLocaleString('id-ID')+' barang. Pesan lebih sedikit dulu, tunggu penjualan masuk, atau siapkan tambahan modal sebelum stok habis.</div>'
+   :'<div class="catatan">💰 Uang modal putarmu '+rp(r.saldo)+' cukup untuk pesan berikutnya '+rp(r.modalPesan)+', masih sisa '+rp(r.saldo-r.modalPesan)+'.</div>'):'')+
+  '<p class="muted">Kebiasaan sehatnya: cek stok seminggu sekali, perbarui angka stok sekarang di sini, lalu ketuk <b>Sudah cek stok hari ini</b>.</p>';
+}
+window.tandaiStokDicek=function(){
+ if(!db.rutin)db.rutin={evaluasi:[],cek:{}};
+ db.rutin.stokDicekPada=new Date().toISOString().slice(0,10);
+ simpanLokal();
+ catatanDi('catatanRutinStok','<div class="catatan">✅ Tercatat: stok dicek '+fmtTanggalId(new Date())+'. Cek lagi minggu depan, atau lebih cepat kalau penjualan lagi ramai.</div>');
+ perbaruiPengingatRutin();
+};
+function hitungEvalIklan(h){
+ if(!h||!h.data.evalIklan)return null;
+ var e=h.data.evalIklan;
+ if(!(e.biaya>0)||!(e.omzet>0))return null;
+ var harga=e.harga>0?e.harga:h.data.harga;
+ var untung=e.untung>0?e.untung:(h.cm>0?h.cm:0);
+ var roas=e.omzet/e.biaya;
+ var roasImpas=(harga>0&&untung>0)?harga/untung:null;
+ var roasAman=roasImpas?Math.ceil(roasImpas*1.25*10)/10:null;
+ var pesanan=e.pesanan>0?e.pesanan:(harga>0?e.omzet/harga:0);
+ var pesananPerkiraan=!(e.pesanan>0);
+ var untungBersih=(untung>0&&pesanan>0)?pesanan*untung-e.biaya:null;
+ var biayaPerPesanan=pesanan>0?e.biaya/pesanan:0;
+ var konversi=(e.klik>0&&pesanan>0)?pesanan/e.klik*100:null;
+ var roasLalu=(e.biayaLalu>0&&e.omzetLalu>0)?e.omzetLalu/e.biayaLalu:null;
+ var putusan='BELUM-DINILAI',budgetBerikut=e.biaya;
+ if(roasImpas){
+  if(roas>=roasAman){putusan='NAIKKAN';budgetBerikut=e.biaya*1.2;}
+  else if(roas>=roasImpas){putusan='TAHAN';budgetBerikut=e.biaya;}
+  else{putusan='KECILKAN';budgetBerikut=e.biaya*0.6;}
+ }
+ return {biaya:e.biaya,omzet:e.omzet,roas:roas,harga:harga,untung:untung,
+  roasImpas:roasImpas,roasAman:roasAman,pesanan:pesanan,pesananPerkiraan:pesananPerkiraan,
+  untungBersih:untungBersih,biayaPerPesanan:biayaPerPesanan,klik:e.klik||0,
+  konversi:konversi,roasLalu:roasLalu,putusan:putusan,budgetBerikut:budgetBerikut};
+}
+function fmtRoasId(n){return n==null?'—':(Math.round(n*100)/100).toLocaleString('id-ID');}
+function renderEvalIklan(h){
+ var w=document.getElementById('hasilEvalIklan');if(!w)return;
+ var r=hitungEvalIklan(h);
+ if(!r){w.innerHTML='<p class="muted">Isi biaya iklan dan omzet dari iklan 7 hari ini. Putusan naikkan/tahan/kecilkan budget langsung muncul di sini.</p>';renderRiwayatEval();return;}
+ var kepala='';
+ if(r.putusan==='NAIKKAN')kepala='<div class="catatan">✅ <b>Putusan minggu ini: NAIKKAN bertahap.</b> ROAS '+fmtRoasId(r.roas)+' sudah di atas ROAS aman '+fmtRoasId(r.roasAman)+'. Naikkan budget maks +20% saja: dari '+rp(r.biaya)+' jadi sekitar <b>'+rp(r.budgetBerikut)+' per minggu</b> (±'+rp(r.budgetBerikut/7)+'/hari), lalu evaluasi lagi minggu depan. Jangan langsung digandakan.</div>';
+ else if(r.putusan==='TAHAN')kepala='<div class="catatan">⚠️ <b>Putusan minggu ini: TAHAN budget.</b> ROAS '+fmtRoasId(r.roas)+' di atas impas '+fmtRoasId(r.roasImpas)+' tapi belum aman (target '+fmtRoasId(r.roasAman)+'). Budget tetap sekitar '+rp(r.biaya)+' per minggu, perbaiki dulu foto, harga, atau ulasan produknya.</div>';
+ else if(r.putusan==='KECILKAN')kepala='<div class="peringatan">⛔ <b>Putusan minggu ini: KECILKAN atau matikan.</b> ROAS '+fmtRoasId(r.roas)+' di bawah ROAS impas '+fmtRoasId(r.roasImpas)+', iklan ini memakan untungmu. Kecilkan budget jadi sekitar <b>'+rp(r.budgetBerikut)+' per minggu</b> atau matikan produk ini, pindahkan budget ke produk yang ROAS-nya sehat.</div>';
+ else kepala='<div class="catatan">ROAS minggu ini <b>'+fmtRoasId(r.roas)+'</b>. Isi harga jual dan untung 1 barang sebelum iklan (atau isi tab Hitung) supaya ketahuan ROAS impasnya dan putusannya bisa dinilai untung atau boncos.</div>';
+ w.innerHTML=kepala+
+  '<div class="stats"><div class="stat kuning"><b>'+fmtRoasId(r.roas)+'</b>ROAS minggu ini'+(r.roasLalu?' (minggu lalu '+fmtRoasId(r.roasLalu)+')':'')+'</div>'+
+  '<div class="stat"><b>'+(r.roasImpas?fmtRoasId(r.roasImpas):'—')+'</b>ROAS minimum impas'+(r.roasAman?', aman '+fmtRoasId(r.roasAman):'')+'</div>'+
+  '<div class="stat"><b>'+(r.untungBersih!=null?(r.untungBersih>=0?'+':'')+rp(r.untungBersih):'—')+'</b>Untung bersih dari iklan minggu ini</div>'+
+  '<div class="stat"><b>'+(r.biayaPerPesanan>0?rp(r.biayaPerPesanan):'—')+'</b>Biaya iklan per pesanan'+(r.untung>0?' (untung/barang '+rp(r.untung)+')':'')+'</div></div>'+
+  '<p class="muted">Pesanan dari iklan '+(Math.round(r.pesanan*10)/10).toLocaleString('id-ID')+(r.pesananPerkiraan?' (perkiraan dari omzet ÷ harga, isi jumlah pesanan aslinya biar persis)':'')+
+  (r.konversi!=null?', konversi klik jadi beli '+persenFmt(r.konversi)+' dari '+r.klik.toLocaleString('id-ID')+' klik':'')+
+  (r.roasLalu?', ROAS '+(r.roas>r.roasLalu?'naik':(r.roas<r.roasLalu?'turun':'tetap'))+' dari minggu lalu':'')+
+  '. Angka ini dari isian dashboard-mu sendiri, cocokkan dengan laporan iklan Shopee/TikTok.</p>';
+ renderRiwayatEval();
+}
+function renderRiwayatEval(){
+ var w=document.getElementById('riwayatEvalIklan');if(!w)return;
+ var daftar=((db.rutin&&db.rutin.evaluasi)||[]).slice().sort(function(a,b){return a.tanggal<b.tanggal?1:-1});
+ if(!daftar.length){w.innerHTML='<p class="muted">Belum ada evaluasi tersimpan. Sesudah putusannya keluar, ketuk <b>Simpan evaluasi minggu ini</b> supaya minggu depan bisa dibandingkan dan kamu diingatkan.</p>';return;}
+ var terakhir=daftar[0];
+ var tglBerikut=new Date(terakhir.tanggal+'T00:00:00');tglBerikut.setDate(tglBerikut.getDate()+7);
+ w.innerHTML='<h3>Riwayat evaluasi iklan</h3>'+
+  '<p class="muted">Evaluasi berikutnya kira-kira <b>'+fmtTanggalId(tglBerikut)+'</b>. Aplikasi mengingatkanmu di dalam aplikasi saat dibuka bila sudah lewat tanggal itu.</p>'+
+  daftar.slice(0,4).map(function(x){
+   return '<div class="skenario-baris"><div class="skenario-kiri"><b>'+fmtTanggalId(new Date(x.tanggal+'T00:00:00'))+'</b>'+
+    '<span>Biaya '+rp(x.biaya)+' · omzet '+rp(x.omzet)+' · ROAS '+fmtRoasId(x.roas)+'</span></div>'+
+    '<div class="skenario-kanan"><span class="laba">'+esc(x.putusan)+'</span>'+
+    '<span class="muted">'+(x.untungBersih!=null?(x.untungBersih>=0?'+':'')+rp(x.untungBersih):'')+'</span></div></div>'}).join('');
+}
+window.simpanEvaluasiIklan=function(){
+ var r=hitungEvalIklan(hitungBep(bacaForm()));
+ if(!r){catatanDi('catatanEvalIklan','<div class="catatan">Isi biaya iklan dan omzet dari iklan 7 hari ini dulu, evaluasinya baru bisa disimpan.</div>');return;}
+ if(!db.rutin)db.rutin={evaluasi:[],cek:{}};
+ var hariIni=new Date().toISOString().slice(0,10);
+ db.rutin.evaluasi=(db.rutin.evaluasi||[]).filter(function(x){return x.tanggal!==hariIni});
+ db.rutin.evaluasi.push({tanggal:hariIni,biaya:r.biaya,omzet:r.omzet,pesanan:Math.round(r.pesanan),
+  roas:Math.round(r.roas*100)/100,untungBersih:r.untungBersih!=null?Math.round(r.untungBersih):null,putusan:r.putusan});
+ db.rutin.evaluasi.sort(function(a,b){return a.tanggal<b.tanggal?-1:1});
+ if(db.rutin.evaluasi.length>26)db.rutin.evaluasi=db.rutin.evaluasi.slice(-26);
+ db.rutin.evalTerakhir=hariIni;
+ if(simpan()){
+  catatPakaiTrial('evaluasi-iklan-mingguan');
+  catatanDi('catatanEvalIklan','<div class="catatan">✅ Evaluasi minggu ini tersimpan: ROAS '+fmtRoasId(r.roas)+', putusan <b>'+esc(r.putusan)+'</b>. Minggu depan isi angka 7 hari berikutnya dan bandingkan.</div>');
+  renderRiwayatEval();perbaruiPengingatRutin();
+ }
+};
+function renderLaporanRutin(){
+ var w=document.getElementById('statusLaporanRutin');if(!w)return;
+ var kini=new Date();
+ var bulanIni=kini.getFullYear()+'-'+String(kini.getMonth()+1).padStart(2,'0');
+ var daftar=(db.bulanan||[]).slice().sort(function(a,b){return a.bulan<b.bulan?-1:1});
+ var adaBulanIni=daftar.some(function(x){return x.bulan===bulanIni});
+ var rentet=0;var cek=new Date(kini.getFullYear(),kini.getMonth(),1);
+ if(!adaBulanIni)cek.setMonth(cek.getMonth()-1);
+ while(true){
+  var kunci=cek.getFullYear()+'-'+String(cek.getMonth()+1).padStart(2,'0');
+  if(!daftar.some(function(x){return x.bulan===kunci}))break;
+  rentet++;cek.setMonth(cek.getMonth()-1);
+ }
+ var akhirBulan=new Date(kini.getFullYear(),kini.getMonth()+1,0);
+ if(adaBulanIni)w.innerHTML='<div class="catatan">✅ Catatan <b>'+esc(namaBulan(bulanIni))+'</b> sudah tersimpan'+(rentet>1?', beruntun <b>'+rentet+' bulan</b> tanpa bolong. Pertahankan!':'')+' Boleh diperbarui lagi di akhir bulan kalau angkanya berubah, ketuk Simpan catatan bulan ini lagi.</div>';
+ else if(!daftar.length)w.innerHTML='<div class="catatan">Belum ada catatan bulan sama sekali. Mulai bulan ini: isi hitungan tokomu, lalu ketuk <b>Simpan catatan bulan ini</b>. Bulan depan kamu bisa melihat tokomu membaik atau memburuk, bukan menebak.</div>';
+ else w.innerHTML='<div class="catatan">⚠️ Catatan <b>'+esc(namaBulan(bulanIni))+'</b> belum tersimpan'+(rentet>0?' (sudah beruntun '+rentet+' bulan, jangan putus)':'')+'. Simpan sebelum <b>'+fmtTanggalId(akhirBulan)+'</b> supaya perbandingan antarbulan tidak bolong.</div>';
+ renderCekRutin();
+}
+function perbaruiPengingatRutin(){
+ var el=document.getElementById('pengingatRutinGlobal');if(!el)return;
+ var pesan=[];
+ try{
+  var h=hitungBep(bacaForm());
+  var rs=hitungRutinStok(h);
+  if(rs&&rs.aktif&&rs.status!=='HIJAU'){
+   pesan.push('🔁 <b>Stok perlu dipesan ulang.</b> Diperkirakan habis dalam '+(Math.round(rs.hariTersisa*10)/10).toLocaleString('id-ID')+' hari (±'+fmtTanggalId(rs.tanggalHabis)+').'+
+    '<div class="row"><button type="button" class="alt" onclick="bukaTab(\'strategi\');bukaAlatJudul(\'tab-strategi\',\'Pengingat stok\')">Cek stok &amp; modal putar</button></div>');
+  }
+ }catch(e){}
+ var daftarEval=((db.rutin&&db.rutin.evaluasi)||[]).slice().sort(function(a,b){return a.tanggal<b.tanggal?1:-1});
+ if(daftarEval.length){
+  var jatuh=new Date(daftarEval[0].tanggal+'T00:00:00');jatuh.setDate(jatuh.getDate()+7);
+  var hariIni=new Date();hariIni.setHours(0,0,0,0);
+  if(hariIni>=jatuh)pesan.push('📈 <b>Waktunya evaluasi iklan mingguan.</b> Terakhir '+fmtTanggalId(new Date(daftarEval[0].tanggal+'T00:00:00'))+', sudah lewat seminggu.'+
+   '<div class="row"><button type="button" class="alt" onclick="bukaTab(\'strategi\');bukaAlatJudul(\'tab-strategi\',\'Evaluasi iklan mingguan\')">Evaluasi iklan sekarang</button></div>');
+ }
+ var kini=new Date();
+ var bulanIni=kini.getFullYear()+'-'+String(kini.getMonth()+1).padStart(2,'0');
+ var daftarBulan=db.bulanan||[];
+ if(daftarBulan.length&&kini.getDate()>=20&&!daftarBulan.some(function(x){return x.bulan===bulanIni})){
+  pesan.push('🗓 <b>Catatan bulan ini belum tersimpan.</b> Simpan sebelum akhir bulan supaya laporan bulananmu tidak bolong.'+
+   '<div class="row"><button type="button" class="alt" onclick="bukaTab(\'laporan\');bukaAlatJudul(\'tab-laporan\',\'Laporan bulanan rutin\')">Buka laporan bulanan</button></div>');
+ }
+ el.className='pengingat-trial'+(pesan.length?' tampil':'');
+ el.innerHTML=pesan.join('');
+}
 function renderFiturBaru(h){
  var d=h.data;
  var wf=document.getElementById('hasilFlash');
@@ -2128,6 +2432,7 @@ function renderFiturBaru(h){
    '<button type="button" onclick="pilihAfiliasi(\'kartu\')">Pakai '+persenFmt(d.afiliasiPersen)+' dari kartu ini saja</button>'+
    '<button type="button" class="alt" onclick="pilihAfiliasi(\'potongan\')">Pakai '+persenFmt(d.platform.afiliasi)+' dari Potongan Shopee/TikTok saja</button></div>':'');
  }
+ renderRutinStok(h);renderEvalIklan(h);renderCekRutin();perbaruiPengingatRutin();
 }
 /* Afiliasi dobel: ketuk satu pilihan, kolom yang lain otomatis kosong. */
 window.pilihAfiliasi=function(sumber){
@@ -2152,6 +2457,8 @@ var FAQ=[
  ['Stok harus berapa biar tidak kehabisan?','Stok minimum = target terjual sebulan ditambah cadangan beberapa hari. Contoh target 500 barang/bulan + cadangan 7 hari = 617 barang. Tapi stok besar berarti modal tertanam besar juga, contohnya Rp33.935.000 untuk modal Rp55.000/barang. Cek di kartu Stok harus berapa di tab Strategi.'],
  ['Modal saya balik kapan?','Modal awal dibagi untung per bulan. Contoh modal Rp25.000.000 dan untung Rp2.500.000/bulan, modal kembali sekitar 10 bulan. Kalau belum untung, modal belum bisa kembali. Cek di kartu Modal balik kapan di tab Strategi.'],
  ['Potongan Shopee/TikTok saya berapa?','Lihat laporan penghasilan di Seller Center tokomu, tiap toko, kategori, dan program bisa beda. Aplikasi ini tidak memakai tarif resmi; isi persen sesuai laporanmu di kartu Potongan Shopee/TikTok, atau impor laporan Excel/CSV-nya di tab Laporan supaya terisi sendiri.'],
+ ['Kapan harus pesan ulang stok ke supplier?','Pesan ulang saat stok menyentuh titik pesan ulang: penjualan per hari dikali lama supplier kirim ditambah cadangan aman. Contoh terjual 10/hari, supplier kirim 3 hari, cadangan 3 hari, titik pesan ulangnya 60 barang. Cek tanggal perkiraan stok habis dan modal yang dibutuhkan di kartu Pengingat stok & modal putar tab Strategi, seminggu sekali.'],
+ ['Iklan dievaluasi berapa lama sekali?','Seminggu sekali cukup untuk seller kecil. Bandingkan ROAS minggu ini dengan ROAS impas: di atas ROAS aman boleh naikkan budget maks 20%, di antara impas dan aman tahan dulu, di bawah impas kecilkan atau matikan. Simpan tiap evaluasi di kartu Evaluasi iklan mingguan tab Strategi supaya kelihatan naik-turunnya dan kamu diingatkan minggu berikutnya.'],
  ['Sudah di atas BEP, berarti toko saya aman?','Belum tentu aman sepenuhnya. Di atas BEP berarti bulan itu untung, tapi perhatikan jarak aman dari rugi, refund, stok, dan modal yang tertanam. BEP adalah titik awal memahami kesehatan toko, bukan satu-satunya ukuran.']
 ];
 var FAQ_JUALAN=[["Keduanya", "Baru mau mulai jualan, langkah pertamanya apa?", "Mulai dari satu platform dan sedikit produk dulu. Siapkan KTP dan rekening untuk verifikasi toko, foto produk yang jelas, lalu isi nama produk, harga, stok, dan berat paket dengan benar. Hitung dulu harga amanmu di aplikasi ini supaya tidak jual rugi. Jangan langsung stok banyak; uji dulu produk mana yang ada pembelinya."], ["Keduanya", "Produk apa yang laku dijual?", "Tidak ada produk yang pasti laku untuk semua orang. Cari produk yang masalahnya jelas, harganya masuk akal, gampang dikirim dan tidak gampang rusak, dan marginnya masih cukup setelah potongan platform. Lihat produk yang sedang ramai di platform sebagai bahan riset, lalu bedakan dengan foto, bundel, atau pelayanan yang lebih baik. Uji kecil dulu sebelum stok besar."], ["Keduanya", "Foto dan video produk pakai HP saja bisa?", "Bisa. Pakai cahaya terang dekat jendela, latar bersih, foto dari beberapa sisi, dan tunjukkan ukuran aslinya (misalnya dipegang tangan atau di samping benda pembanding). Video pendek: tunjukkan cara pakai dan hasil nyatanya dalam beberapa detik pertama. Foto harus sesuai barang asli supaya pembeli tidak kecewa dan retur."], ["Keduanya", "Judul produk dan kata kunci pencarian bagaimana?", "Tulis judul seperti pembeli mencari: nama barang + bahan/ukuran/warna + kegunaan. Contoh: Tumbler Stainless 900ml Anti Tumpah untuk Kopi dan Es. Hindari kata berlebihan yang tidak sesuai barang, huruf kapital semua, dan merek orang lain. Isi juga deskripsi, variasi, dan atribut produk selengkapnya supaya gampang ditemukan."], ["Keduanya", "Harga dan promo/flash sale, kapan ikut?", "Ikut promo hanya kalau harga setelah diskon masih di atas biaya tiap barang. Cek dulu di kartu Harga flash sale aman tidak di tab Strategi: diskon membuat untung per barang turun dan titik impas naik. Naikkan harga coret secara tidak wajar bisa kena aturan platform, jadi harga awal harus harga jual aslimu."], ["Keduanya", "Voucher dan gratis ongkir, siapa yang menanggung?", "Tergantung programnya: ada yang ditanggung platform, ada yang ditanggung seller sebagian atau penuh. Sebelum ikut program gratis ongkir atau membuat voucher toko, baca syaratnya di Seller Center dan hitung biayanya per pesanan. Biaya yang kamu tanggung masukkan ke biaya tiap barang di tab Hitung supaya tidak terasa boncos belakangan."], ["Keduanya", "Komisi platform dan biaya layanan berapa?", "Besarnya beda-beda tergantung platform, kategori produk, dan program yang kamu ikuti, dan bisa berubah. Aplikasi ini tidak memakai tarif resmi. Lihat potongan aslimu di laporan penghasilan Seller Center, lalu isi persennya di kartu Potongan Shopee/TikTok tab Produk. Contoh di aplikasi hanya contoh hitungan."], ["TikTok", "Komisi afiliasi TikTok berapa yang wajar?", "Tergantung margin barangmu. Komisi afiliasi mengurangi untung kotor per barang, jadi titik impas naik. Contoh komisi 5% dari harga Rp100.000 = Rp5.000/barang, BEP naik dari 400 ke 500 barang. Mulai dari persen kecil yang masih menyisakan untung, lalu naikkan hanya untuk produk yang terbukti laku. Cek di kartu Komisi afiliasi tab Produk."], ["Shopee", "Komisi afiliasi Shopee bagaimana cara kerjanya?", "Di Shopee, afiliasi mempromosikan produkmu dan mendapat komisi dari penjualan yang berhasil, besarnya kamu atur sesuai program yang berlaku di tokomu. Komisi itu potongan dari hasil penjualanmu, jadi harus masuk hitungan biaya tiap barang. Cek syarat dan persennya di Seller Center, lalu isi di kartu Komisi afiliasi tab Produk untuk melihat BEP sesudahnya."], ["TikTok", "Live jualan jam berapa dan cara bicaranya bagaimana?", "Pilih jam saat pembelimu santai, umumnya malam hari, lalu konsisten di jam yang sama supaya penonton hafal. Mulai dengan hook jelas: sebut masalah dan manfaat produk dalam kalimat pertama, tunjukkan barangnya langsung, sebut harga dan promo, lalu ajak klik keranjang kuning. Ulangi penjelasan tiap ada penonton baru masuk, dan jawab pertanyaan dengan ramah. Tidak ada jam yang menjamin ramai; uji beberapa jam dan catat hasilnya."], ["TikTok", "Video pendek yang menjual itu seperti apa?", "Tiga detik pertama harus jelas: tunjukkan masalah atau hasil akhirnya dulu, baru cara pakainya. Satu video satu produk dan satu manfaat utama. Tampilkan barang asli, harga atau promo bila ada, dan ajakan klik keranjang. Posting rutin dan ulangi gaya video yang paling banyak menghasilkan klik dan penjualan, bukan hanya yang paling banyak ditonton."], ["Shopee", "Video di Shopee perlu juga?", "Perlu sebagai pendukung. Video produk yang jelas membantu pembeli yakin, apalagi untuk barang yang perlu ditunjukkan cara pakainya. Pakai video yang sama dengan yang kamu buat untuk TikTok selama tidak ada tanda air platform lain dan sesuai aturan Shopee. Fokus utamanya tetap foto, judul, harga, dan ulasan yang baik."], ["TikTok", "Iklan GMV Max TikTok kapan mulai dan budget amannya berapa?", "Mulai iklan setelah produkmu terbukti ada yang beli tanpa iklan dan marginnya cukup. Mulai dari budget harian kecil yang siap kamu relakan untuk uji beberapa hari, satu produk yang paling laku dulu. Pantau ROAS-nya: ROAS di bawah ROAS minimum impas berarti iklan belum balik modal. Hitung ROAS amanmu di kartu Iklanmu balik modal tidak di tab Strategi. Jangan menaikkan budget hanya karena penjualan naik, cek untung bersihnya."], ["Shopee", "Iklan Shopee kapan mulai dan budget amannya berapa?", "Sama seperti iklan lain: mulai setelah produk ada penjualan dan ulasan awal. Mulai budget harian kecil untuk satu-dua produk terlaris, kata kunci yang sesuai barangmu, lalu evaluasi beberapa hari: klik banyak tapi tidak beli berarti foto, harga, atau ulasan perlu diperbaiki dulu. Bandingkan biaya iklan per pesanan dengan untung kotor per barang di tab Strategi supaya tidak boncos."], ["Keduanya", "Rating jelek dan ulasan buruk bagaimana menanganinya?", "Balas dengan sopan, minta maaf atas pengalaman pembeli, dan tawarkan penyelesaian sesuai aturan platform, misalnya retur bila barang memang bermasalah. Jangan membeli ulasan, jangan meminta pembeli mengubah ulasan dengan imbalan, dan jangan berdebat di kolom ulasan. Perbaiki penyebabnya: foto yang tidak sesuai, packing kurang aman, atau pengiriman lambat."], ["Keduanya", "Chat pembeli harus dibalas secepat apa?", "Sebisa mungkin cepat, terutama jam ramai, karena pembeli yang menunggu lama biasanya pindah ke toko lain. Siapkan jawaban siap pakai untuk pertanyaan yang sering muncul: stok, ukuran, pengiriman, dan garansi. Tetap jawab dengan ramah dan jujur; jangan mengarahkan transaksi ke luar platform, itu melanggar aturan dan akunmu bisa kena sanksi."], ["Keduanya", "Packing dan pengiriman yang aman bagaimana?", "Bungkus sesuai sifat barang: barang pecah belah pakai pelindung dan kardus, barang cair pastikan tutup rapat dan ada lapisan penyerap. Tempel label pengiriman dengan jelas, foto paket sebelum diserahkan ke kurir sebagai bukti. Atur jadwal pickup atau antar ke drop point supaya pesanan tidak terlambat dikirim, karena keterlambatan memengaruhi penilaian toko."], ["Keduanya", "Retur/refund dan banding bagaimana?", "Kalau barang yang diterima pembeli rusak, salah kirim, atau tidak sesuai deskripsi, pembeli berhak mengajukan retur/refund lewat platform. Tanggapi dalam batas waktu yang ditentukan, siapkan bukti foto/video packing dan resi bila kamu merasa barang sudah benar, lalu ajukan banding lewat menu resmi platform. Jangan menyelesaikan retur di luar platform. Persen refund masukkan ke kartu Barang batal/kembali supaya BEP-mu realistis."], ["Keduanya", "Pelanggaran dan poin penalti itu apa?", "Platform memberi poin penalti bila seller melanggar aturan, misalnya terlambat kirim, membatalkan pesanan, produk terlarang, atau mengarahkan transaksi keluar platform. Poin yang menumpuk bisa membuat toko dibatasi ikut promo, diturunkan tampilannya, sampai diblokir. Baca pemberitahuan pelanggarannya di Seller Center, perbaiki penyebabnya, dan ajukan banding bila kamu punya bukti tidak melanggar."], ["Keduanya", "Akun toko dibatasi atau diblokir, harus bagaimana?", "Baca dulu alasan resminya di pemberitahuan Seller Center, jangan panik dan jangan membuat akun baru untuk menghindari sanksi karena itu bisa memperberat masalah. Siapkan dokumen dan bukti yang diminta, ajukan banding lewat jalur resmi dengan penjelasan jujur dan perbaikan yang sudah kamu lakukan. Sambil menunggu, jangan mengulangi pelanggaran yang sama."], ["Keduanya", "Stok habis dan pre-order aman tidak?", "Jangan menjual stok yang tidak ada. Atur jumlah stok sesuai barang siap kirim, dan perbarui bila ada penjualan di luar platform. Pre-order hanya untuk barang yang memang butuh waktu produksi, tulis lama waktunya dengan jelas, dan pastikan sanggup menepatinya. Cek stok minimum amanmu di kartu Stok harus berapa di tab Strategi."], ["Keduanya", "Seller baru sepi orderan, wajar tidak?", "Wajar di awal karena toko belum punya ulasan dan riwayat penjualan. Perbaiki foto dan judul, harga yang masuk akal, balas chat cepat, posting video rutin, dan live di jam yang konsisten. Minta pembeli yang puas memberi ulasan lewat cara resmi platform, bukan dibeli. Evaluasi tiap minggu: yang diperbaiki satu-satu, jangan ganti semua sekaligus. Tidak ada cara yang menjamin langsung ramai."], ["Keduanya", "Kapan boleh naik harga?", "Naikkan harga bila biaya naik, stok terbatas, atau produkmu terbukti dicari pembeli. Naikkan bertahap dan pantau penjualan beberapa hari sesudahnya. Pastikan harga baru tetap masuk akal dibanding toko lain dan manfaat barangmu. Harga paling rendah yang aman bisa dicek di kartu Harga jual paling rendah yang aman tab Produk."], ["Keduanya", "Laporan penghasilan dan pencairan dana bagaimana membacanya?", "Di Seller Center ada laporan penghasilan per pesanan: harga jual dikurangi komisi, biaya layanan, ongkir yang kamu tanggung, voucher, dan refund, sisanya yang diterima dan dicairkan ke saldo/rekening sesuai jadwal platform. Unduh laporan Excel/CSV-nya dan impor di tab Laporan aplikasi ini supaya potongan per pesanan terisi sendiri. Selisih kecil biasanya dari pembulatan atau biaya program; cocokkan per pesanan bila ragu."]];
@@ -2365,6 +2672,8 @@ function hasilAlatTrialSiap(alat){
   case 'iklan-balik-modal':return !!hitungIklan(h);
   case 'hitung-persen':return num('persen-awal')>0&&(numTanda('persen-nilai')!==0||num('persen-akhir')>0);
   case 'barang-batal-target-harian':return !!hitungTargetHarian(h);
+  case 'pengingat-stok-modal':return !!hitungRutinStok(h);
+  case 'evaluasi-iklan-mingguan':return !!hitungEvalIklan(h);
  }
  return false;
 }
@@ -2400,6 +2709,8 @@ function alatTrialDariIsian(el){
  if(id.indexOf('iklan-')===0)return 'iklan-balik-modal';
  if(id.indexOf('persen-')===0)return 'hitung-persen';
  if(id==='f-refund'||id==='f-sisa-hari'||id==='f-pengingat'||id.indexOf('refund-')===0)return 'barang-batal-target-harian';
+ if(id.indexOf('rutin-stok-')===0||id.indexOf('rutin-modal-')===0)return 'pengingat-stok-modal';
+ if(id.indexOf('eval-')===0)return 'evaluasi-iklan-mingguan';
  return '';
 }
 /* Listener di document berjalan sesudah oninput bawaan kotak isian,
@@ -2659,6 +2970,7 @@ window.hapusSnapshot=function(bulan){
 };
 function renderBulanan(){
  var wadah=document.getElementById('daftarBulanan');if(!wadah)return;
+ renderLaporanRutin();perbaruiPengingatRutin();
  var el=document.getElementById('snap-bulan');
  if(el&&!el.value){var k=new Date();el.value=k.getFullYear()+'-'+String(k.getMonth()+1).padStart(2,'0')}
  var daftar=(db.bulanan||[]).slice().sort(function(a,b){return a.bulan<b.bulan?-1:1});
@@ -4458,6 +4770,9 @@ var SUB={
  'Komisi Affiliate Sehat':'Persen komisi affiliate yang aman',
  'Hitung Persen':'Persen dari angka, naik/turun harga',
  'Barang batal':'Barang kembali dan target jualan harian',
+ 'Pengingat stok':'Stok habis kapan, pesan ulang, modal putar',
+ 'Evaluasi iklan mingguan':'Putusan budget iklan tiap minggu',
+ 'Laporan bulanan rutin':'Catatan tiap bulan, jangan sampai bolong',
  'Masukkan laporan':'Dari foto layar atau file laporan, dijawab otomatis',
  'Bandingkan bulan':'Bulan ini vs bulan lalu',
  'Unduh laporan':'Simpan hasil hitungan jadi file',
