@@ -266,25 +266,25 @@ html[data-tema="gelap"] .sewan-dialog-tombol button.sewan-dialog-batal{border-co
 <div class="wizard-langkah aktif" id="wizard-1">
 <div class="wizard-tanya">1. Harga jual 1 barangmu berapa?</div>
 <p class="muted">Harga yang dibayar pembeli. Contoh: Rp100.000.</p>
-<input id="w-harga" type="text" inputmode="numeric" class="angka-ribuan wizard-input" placeholder="100.000" oninput="formatRibuan(this)">
+<input id="w-harga" type="text" inputmode="numeric" class="angka-ribuan wizard-input" placeholder="Contoh: 100.000" oninput="formatRibuan(this);simpanWizard()">
 <div class="wizard-chip"><button type="button" class="alt" onclick="wizardIsi('w-harga',25000)">Rp25.000</button><button type="button" class="alt" onclick="wizardIsi('w-harga',50000)">Rp50.000</button><button type="button" class="alt" onclick="wizardIsi('w-harga',100000)">Rp100.000</button></div>
 </div>
 <div class="wizard-langkah" id="wizard-2">
 <div class="wizard-tanya">2. Modal + biaya 1 barang berapa?</div>
 <p class="muted">Semua biaya tiap 1 barang laku: modal barang, kemasan, potongan Shopee/TikTok, iklan, ongkir yang kamu tanggung. Kemasan dihitung terpisah lalu dijumlah di sini, jangan dobel. Contoh: Rp75.000.</p>
-<input id="w-modal" type="text" inputmode="numeric" class="angka-ribuan wizard-input" placeholder="75.000" oninput="formatRibuan(this)">
+<input id="w-modal" type="text" inputmode="numeric" class="angka-ribuan wizard-input" placeholder="Contoh: 75.000" oninput="formatRibuan(this);simpanWizard()">
 <div class="wizard-chip"><button type="button" class="alt" onclick="wizardIsi('w-modal',20000)">Rp20.000</button><button type="button" class="alt" onclick="wizardIsi('w-modal',40000)">Rp40.000</button><button type="button" class="alt" onclick="wizardIsi('w-modal',75000)">Rp75.000</button></div>
 </div>
 <div class="wizard-langkah" id="wizard-3">
 <div class="wizard-tanya">3. Biaya tetap sebulan berapa?</div>
 <p class="muted">Yang tetap keluar tiap bulan walau sepi: sewa, gaji, internet, listrik. Contoh: Rp10.000.000. Kalau tidak ada, isi 0.</p>
-<input id="w-tetap" type="text" inputmode="numeric" class="angka-ribuan wizard-input" placeholder="10.000.000" oninput="formatRibuan(this)">
+<input id="w-tetap" type="text" inputmode="numeric" class="angka-ribuan wizard-input" placeholder="Contoh: 10.000.000" oninput="formatRibuan(this);simpanWizard()">
 <div class="wizard-chip"><button type="button" class="alt" onclick="wizardIsi('w-tetap',0)">Rp0</button><button type="button" class="alt" onclick="wizardIsi('w-tetap',1000000)">Rp1.000.000</button><button type="button" class="alt" onclick="wizardIsi('w-tetap',5000000)">Rp5.000.000</button></div>
 </div>
 <div class="wizard-langkah" id="wizard-4">
 <div class="wizard-tanya">4. Sudah terjual berapa barang bulan ini?</div>
 <p class="muted">Boleh dikosongkan kalau belum tahu. Contoh: 500.</p>
-<input id="w-aktual" type="number" min="0" inputmode="numeric" class="wizard-input" placeholder="500">
+<input id="w-aktual" type="number" min="0" inputmode="numeric" class="wizard-input" placeholder="Contoh: 500" oninput="simpanWizard()">
 <div class="wizard-chip"><button type="button" class="alt" onclick="wizardIsi('w-aktual',100)">100</button><button type="button" class="alt" onclick="wizardIsi('w-aktual',300)">300</button><button type="button" class="alt" onclick="wizardIsi('w-aktual',500)">500</button></div>
 </div>
 <div class="wizard-langkah" id="wizard-5">
@@ -1260,6 +1260,7 @@ function bacaForm(){
   iklan:{harian:num('iklan-harian'),bulanan:num('iklan-bulanan'),roas:num('iklan-roas'),harga:num('iklan-harga'),untung:num('iklan-untung')},
   refundPersen:num('f-refund'),afiliasiPersen:Math.min(99,num('afiliasi-persen')),
   ongkirVoucher:{harga:num('ov-harga'),biaya:num('ov-biaya'),ongkir:num('ov-ongkir'),program:num('ov-program'),voucherPersen:Math.min(99,num('ov-voucher-persen')),voucherMaks:num('ov-voucher-maks'),tetap:num('ov-tetap')},
+  wizard:{harga:num('w-harga'),modal:num('w-modal'),tetap:num('w-tetap'),aktual:num('w-aktual'),langkah:(typeof wizardLangkah!=='undefined'?wizardLangkah:1)},
   ekspedisi:{asal:teks('eks-asal'),tujuan:teks('eks-tujuan'),jarak:num('eks-jarak'),berat:num('eks-berat'),panjang:num('eks-panjang'),lebar:num('eks-lebar'),tinggi:num('eks-tinggi'),tambahan:num('eks-tambahan'),tarif:{jne:num('eks-tarif-jne'),jnt:num('eks-tarif-jnt'),sicepat:num('eks-tarif-sicepat'),anteraja:num('eks-tarif-anteraja'),pos:num('eks-tarif-pos'),tiki:num('eks-tarif-tiki'),wahana:num('eks-tarif-wahana'),idexpress:num('eks-tarif-idexpress'),ninja:num('eks-tarif-ninja'),lion:num('eks-tarif-lion')}},
   flash:{diskon:Math.min(99,num('flash-diskon')),harga:num('flash-harga'),hargaJual:num('flash-harga-jual'),biaya:num('flash-biaya'),tetap:num('flash-tetap')},
   modal:{awal:num('modal-awal'),untung:num('modal-untung')},
@@ -1316,6 +1317,7 @@ function isiForm(d){
  if(elPeng)elPeng.checked=!!d.pengingat;
  renderProdukInputs();
  formatSemuaRibuan();
+ if(window.pulihkanWizard)window.pulihkanWizard(d);
 }
 function hitungBep(d){
  var afiliasiRp=(d.harga>0&&d.afiliasiPersen>0)?d.harga*Math.min(99,d.afiliasiPersen)/100:0;
@@ -1985,9 +1987,44 @@ window.salinNominalBayar=function(){
  window.salinTeksBayar(String(pk.nominal),'Nominal '+rp(pk.nominal)+' tersalin. Tempel saat membayar di e-wallet/m-banking.');
 };
 var wizardLangkah=1;
+window.simpanWizard=function(){
+ /* Isian Hitung cepat disimpan tiap ketikan/ketukan pilihan, supaya
+    membuka aplikasi lagi menampilkan angka terakhir pengguna, bukan
+    placeholder contoh. Tidak menghitung dan tidak mengurangi trial. */
+ db.draf=bacaForm();simpanLokal();
+};
+window.pulihkanWizard=function(d){
+ if(!d)return;
+ var w=d.wizard||null;
+ function set(id,v){var el=document.getElementById(id);if(el)el.value=v?Number(v).toLocaleString('id-ID'):'';}
+ if(w&&(w.harga>0||w.modal>0||w.tetap>0||w.aktual>0)){
+  set('w-harga',w.harga);set('w-modal',w.modal);set('w-tetap',w.tetap);
+  var ak=document.getElementById('w-aktual');if(ak)ak.value=w.aktual||'';
+  if(w.harga>0&&w.modal>0){
+   /* Jawaban terakhir tampil lagi tanpa mengurangi trial. */
+   wizardLangkah=5;
+   window.__hitungUlang=true;
+   try{wizardJawaban();}finally{window.__hitungUlang=false;}
+  }else{
+   wizardLangkah=Math.min(4,Math.max(1,w.langkah||1));
+  }
+  wizardTampil();
+  return;
+ }
+ /* Pengguna lama yang isian wizardnya belum pernah tersimpan:
+    turunkan dari isian utama terakhir, jangan tampilkan contoh. */
+ if(d.harga>0){
+  set('w-harga',d.harga);
+  set('w-modal',(d.varBahan||0)+(d.varKemasan||0)+(d.varKomisi||0)+(d.varLain||0));
+  set('w-tetap',(d.tetapSewa||0)+(d.tetapGaji||0)+(d.tetapInternet||0)+(d.tetapLain||0));
+  var ak2=document.getElementById('w-aktual');if(ak2)ak2.value=d.aktual||'';
+  wizardLangkah=1;wizardTampil();
+ }
+};
 window.wizardIsi=function(id,nilai){
  var el=document.getElementById(id);if(!el)return;
  el.value=nilai?Number(nilai).toLocaleString('id-ID'):'0';
+ simpanWizard();
  el.focus();
 };
 function wizardTampil(){
@@ -2006,6 +2043,7 @@ window.wizardGeser=function(arah){
   if(wizardLangkah===2&&nilai<=0){if(window.sewanAlert)sewanAlert('Isi modal + biaya 1 barang dulu, atau ketuk pilihan cepat di bawahnya.');return;}
  }
  wizardLangkah=Math.min(5,Math.max(1,wizardLangkah+arah));
+ simpanWizard();
  if(wizardLangkah===5)wizardJawaban();
  wizardTampil();
  var kartu=document.getElementById('kartu-wizard');
@@ -3820,10 +3858,10 @@ function renderSimpanan(){
  }).join('');
 }
 window.render=function(){renderSimpanan();renderBulanan();window.hitung()};
-isiForm(db.draf&&db.draf.harga?db.draf:{hari:30});
+isiForm(db.draf&&(db.draf.harga||(db.draf.wizard&&db.draf.wizard.harga))?db.draf:{hari:30});
 renderSimpanan();renderBulanan();renderFaq();window.hitung();
 window.addEventListener('resize',function(){if(hasilTerakhir)renderPosisi(hasilTerakhir)});
-window.__sewanApp={get db(){return db},set db(v){var n=normalisasi(v);if(n){db=n;simpanLokal();isiForm(db.draf&&db.draf.harga?db.draf:{hari:30});renderSimpanan();renderBulanan();window.hitung()}},render:window.render,KEY:KEY};
+window.__sewanApp={get db(){return db},set db(v){var n=normalisasi(v);if(n){db=n;simpanLokal();isiForm(db.draf&&(db.draf.harga||(db.draf.wizard&&db.draf.wizard.harga))?db.draf:{hari:30});renderSimpanan();renderBulanan();window.hitung()}},render:window.render,KEY:KEY};
 })();
 </script>
 <script src="../server-sinkron/config.js"></script><script src="../server-sinkron/sinkron.js?v=20261230d"></script>
