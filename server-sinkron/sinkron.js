@@ -6,6 +6,19 @@ window.SewanSync = (function () {
   var sb = null, opts = null, user = null, timer = null, statusEl = null, terkunci = false, saluran = null, pollTimer = null, statusSinkron = 'lokal';
   var akhirTrialPerangkat = null, sidikJanji = null, sisaJatah = null, berbayarAktif = false, alatTerhitung = {};
   function ikatPerangkat() { return !!(opts && opts.ikatTrialPerangkat); }
+  /* Konsultan Seller (31 Des 2026): langsung coba tanpa daftar.
+     Akun hanya diminta saat trial habis atau mau aktivasi; pengguna
+     berbayar tetap masuk akun. Aplikasi lain tidak memakai opsi ini
+     dan perilakunya tidak berubah. */
+  function daftarNanti() { return !!(opts && opts.daftarNanti); }
+  function frasaDaftar() { return daftarNanti() ? 'Daftar untuk aktivasi' : 'Daftar baru (trial ' + labelTrial() + ')'; }
+  function bukaAkunAktivasi() {
+    var d = document.getElementById('syncLock'); if (d) d.remove();
+    if (terkunci) { pasangPenjagaLihatSaja(); tampilBannerLihatSaja(); }
+    if (typeof window.bukaAkunKS === 'function') { window.bukaAkunKS(); return; }
+    var sec = statusEl && statusEl.closest('section');
+    if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
   function kunciCacheTrial() { return (opts && opts.app ? opts.app : 'app') + '-trial-perangkat-sisa'; }
   function jatahTrial() { return (opts && opts.jatahTrial) || 3; }
   /* Beri tahu halaman aplikasi setiap sisa trial/status berbayar berubah,
@@ -16,9 +29,9 @@ window.SewanSync = (function () {
   }
   function labelTrial() { return ikatPerangkat() ? jatahTrial() + 'x pakai' : hariTrial() + ' hari'; }
   function teksSisaJatah() {
-    if (sisaJatah == null) return 'Trial gratis ' + jatahTrial() + 'x pakai di HP ini.';
-    if (sisaJatah > 0) return 'Trial gratis ' + jatahTrial() + 'x pakai di HP ini, sisa ' + sisaJatah + ' kali lagi. Satu kali pakai dihitung saat hasil hitungan/impor selesai, alat yang sama dalam satu kunjungan dihitung sekali.';
-    return 'Jatah trial gratis ' + jatahTrial() + 'x pakai di HP ini sudah habis. Aktifkan ' + (opts && opts.hargaLabel ? opts.hargaLabel : 'Rp19.000/bulan') + ' untuk pakai sepuasnya, atau login akun yang sudah berbayar.';
+    if (sisaJatah == null) return 'Trial gratis ' + jatahTrial() + 'x pakai di HP ini' + (daftarNanti() ? ', tanpa daftar.' : '.');
+    if (sisaJatah > 0) return 'Trial gratis ' + jatahTrial() + 'x pakai di HP ini' + (daftarNanti() ? ' tanpa daftar' : '') + ', sisa ' + sisaJatah + ' kali lagi. Satu kali pakai dihitung saat hasil hitungan/impor selesai, alat yang sama dalam satu kunjungan dihitung sekali.';
+    return 'Jatah trial gratis ' + jatahTrial() + 'x pakai di HP ini sudah habis. ' + (daftarNanti() ? 'Daftar/masuk untuk aktivasi ' : 'Aktifkan ') + (opts && opts.hargaLabel ? opts.hargaLabel : 'Rp19.000/bulan') + ' untuk pakai sepuasnya, atau masuk akun yang sudah berbayar.';
   }
   /* Tanda pengenal perangkat: di APK memakai Android ID (tetap walau
      data aplikasi dihapus/ganti nomor, berubah bila HP di-reset pabrik).
@@ -123,7 +136,7 @@ window.SewanSync = (function () {
         terkunci = true;
         pasangPenjagaLihatSaja();
         tampilBannerLihatSaja();
-        beriTahu('Jatah trial gratis ' + jatahTrial() + 'x pakai di HP ini sudah habis. Hasil terakhir tetap bisa kamu lihat, unduh, dan bagikan. Untuk pakai lagi sepuasnya, aktifkan ' + (opts && opts.hargaLabel ? opts.hargaLabel : 'Rp19.000/bulan') + ' lewat kartu Bayar.');
+        beriTahu('Jatah trial gratis ' + jatahTrial() + 'x pakai di HP ini sudah habis. Hasil terakhir tetap bisa kamu lihat, unduh, dan bagikan. Untuk pakai lagi sepuasnya, ' + (daftarNanti() ? 'daftar/masuk untuk aktivasi ' : 'aktifkan ') + (opts && opts.hargaLabel ? opts.hargaLabel : 'Rp19.000/bulan') + ' lewat kartu Bayar.');
       }
     }).catch(function () {});
   }
@@ -172,7 +185,7 @@ window.SewanSync = (function () {
     var saran = saranEmail(email || '');
     var akhiranSaran = saran ? ' Emailmu sepertinya salah ketik, maksudmu ' + saran + '?' : '';
     if (m.indexOf('invalid login credentials') >= 0 || m.indexOf('invalid credentials') >= 0)
-      return 'Email atau kata sandi salah. Periksa lagi ejaan email dan kata sandimu. Ketuk Lupa kata sandi bila lupa, atau Daftar baru (trial ' + labelTrial() + ') bila belum punya akun.' + akhiranSaran;
+      return 'Email atau kata sandi salah. Periksa lagi ejaan email dan kata sandimu. Ketuk Lupa kata sandi bila lupa, atau ' + frasaDaftar() + ' bila belum punya akun.' + akhiranSaran;
     if (m.indexOf('email not confirmed') >= 0 || m.indexOf('not confirmed') >= 0)
       return 'Email belum terverifikasi. Cek kotak masuk emailmu, ketuk tautan konfirmasi dari SewanApp Store, lalu login lagi. Cek juga folder spam atau promosi.';
     if (m.indexOf('already registered') >= 0 || m.indexOf('already been registered') >= 0 || m.indexOf('user already exists') >= 0)
@@ -189,7 +202,7 @@ window.SewanSync = (function () {
       return 'Pendaftaran akun baru sedang ditutup sementara. Coba lagi nanti, atau hubungi pemilik lewat WhatsApp.';
     return daftar
       ? 'Pendaftaran belum berhasil. Periksa lagi email dan kata sandimu, lalu coba lagi.' + akhiranSaran
-      : 'Login belum berhasil. Periksa lagi email dan kata sandimu, atau ketuk Daftar baru (trial ' + labelTrial() + ') bila belum punya akun.' + akhiranSaran;
+      : 'Login belum berhasil. Periksa lagi email dan kata sandimu, atau ketuk ' + frasaDaftar() + ' bila belum punya akun.' + akhiranSaran;
   }
   function tsKey() { return opts.storageKey + '-sync-ts'; }
   function localTs() { return localStorage.getItem(tsKey()) || ''; }
@@ -205,7 +218,7 @@ window.SewanSync = (function () {
 
   function card() {
     var main = document.querySelector('main'); if (!main) return;
-    var sec = document.createElement('section'); sec.className = 'card';
+    var sec = document.createElement('section'); sec.className = 'card'; sec.id = 'syncCard';
     if (!CONFIG.url || !CONFIG.anonKey) {
       sec.innerHTML = '<h2>Akun &amp; sinkron antar HP</h2>' +
         '<p class="muted">Server belum tersambung, data masih di HP ini saja.</p>';
@@ -213,8 +226,8 @@ window.SewanSync = (function () {
     }
     var dua = !!(opts && opts.loginDuaPilihan);
     sec.innerHTML = '<h2>Akun &amp; sinkron antar HP</h2>' +
-      '<p class="muted" id="syncStatus">Memuat layanan sinkron… Bila sudah termuat, login dengan akun yang sama di HP lain agar data sama.</p>' +
-      (dua ? '<p class="muted" id="syncPaket"><b>Status paket:</b> Trial gratis ' + labelTrial() + ' (belum login). Login supaya trial dan paketmu tercatat dan data tersinkron.</p>' : '') +
+      '<p class="muted" id="syncStatus">' + (daftarNanti() ? 'Kamu bisa langsung mencoba tanpa daftar. Akun hanya perlu saat trial habis atau mau aktivasi; sudah berbayar tinggal masuk.' : 'Memuat layanan sinkron… Bila sudah termuat, login dengan akun yang sama di HP lain agar data sama.') + '</p>' +
+      (dua ? '<p class="muted" id="syncPaket"><b>Status paket:</b> ' + (daftarNanti() ? 'Trial gratis ' + labelTrial() + ' di HP ini, tanpa daftar. Daftar hanya saat trial habis atau mau aktivasi.' : 'Trial gratis ' + labelTrial() + ' (belum login). Login supaya trial dan paketmu tercatat dan data tersinkron.') + '</p>' : '') +
       '<div id="syncForm">' +
       (dua ?
         '<h3 style="margin:10px 0 6px">Pilihan 1: Email Google</h3>' +
@@ -224,13 +237,13 @@ window.SewanSync = (function () {
         '<input id="syncHp" type="tel" placeholder="Nomor HP, contoh: 081234567890" autocomplete="tel" inputmode="tel">' +
         '<input id="syncPassHp" type="password" placeholder="Kata sandi (min. 6 huruf)" autocomplete="current-password">' +
         '<div class="row"><button id="syncLoginHp">Login nomor HP</button>' +
-        '<button class="alt" id="syncDaftarHp">Daftar baru (trial ' + labelTrial() + ')</button></div>' +
-        '<p class="muted">Login nomor HP memakai kata sandi buatanmu sendiri, tanpa kode SMS. Ingat kata sandinya ya, karena tidak ada kiriman SMS untuk reset; bila lupa, hubungi pemilik lewat WhatsApp.</p>' +
+        '<button class="alt" id="syncDaftarHp">' + frasaDaftar() + '</button></div>' +
+        '<p class="muted">' + (daftarNanti() ? 'Daftar nomor HP ini hanya untuk aktivasi/sinkron, bukan syarat mencoba. ' : '') + 'Login nomor HP memakai kata sandi buatanmu sendiri, tanpa kode SMS. Ingat kata sandinya ya, karena tidak ada kiriman SMS untuk reset; bila lupa, hubungi pemilik lewat WhatsApp.</p>' +
         '<details><summary style="font-weight:700;cursor:pointer">Sudah punya akun email lama?</summary>' : '') +
       '<input id="syncEmail" type="email" placeholder="Email, contoh: nama@gmail.com" autocomplete="email" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false">' +
       '<input id="syncPass" type="password" placeholder="Kata sandi (min. 6 huruf)" autocomplete="current-password">' +
       '<div class="row"><button id="syncLogin">Login</button>' +
-      '<button class="alt" id="syncDaftar">Daftar baru (trial ' + labelTrial() + ')</button></div>' +
+      '<button class="alt" id="syncDaftar">' + frasaDaftar() + '</button></div>' +
       '<button class="alt" id="syncLupa" style="width:100%;margin-top:8px">Lupa kata sandi?</button>' +
       (dua ? '</details>' : '') + '</div>' +
       '<button class="alt" id="syncKeluar" style="display:none">Keluar akun</button>';
@@ -304,7 +317,7 @@ window.SewanSync = (function () {
         if (m.indexOf('already registered') >= 0 || m.indexOf('already been registered') >= 0 || m.indexOf('user already exists') >= 0)
           beriTahu('Nomor HP ini sudah terdaftar. Ketuk Login nomor HP.');
         else if (m.indexOf('invalid login credentials') >= 0 || m.indexOf('invalid credentials') >= 0)
-          beriTahu('Nomor HP atau kata sandi salah. Periksa lagi, atau ketuk Daftar baru bila belum punya akun.');
+          beriTahu('Nomor HP atau kata sandi salah. Periksa lagi, atau ketuk ' + frasaDaftar() + ' bila belum punya akun.');
         else beriTahu(pesanErrorAuth(r.error, daftar, '').replace(/email/gi, 'nomor HP'));
         return;
       }
@@ -472,7 +485,7 @@ window.SewanSync = (function () {
   function pesanLihatSaja() {
     var pesan = 'Mode lihat saja — trial ' + labelTrial() + ' sudah selesai.\n\n' +
       'Data tetap bisa dilihat, diunduh CSV, dicetak, dan dibagikan ke WhatsApp. ' +
-      'Untuk menambah, mengubah, atau menghapus data, aktifkan '+(opts&&opts.hargaLabel?opts.hargaLabel:'Rp29.000/bulan')+' lewat WhatsApp pemilik.';
+      'Untuk menambah, mengubah, atau menghapus data, ' + (daftarNanti() ? 'daftar/masuk untuk aktivasi ' : 'aktifkan ') + (opts&&opts.hargaLabel?opts.hargaLabel:'Rp29.000/bulan')+' lewat WhatsApp pemilik.';
     if (typeof window.sewanAlert === 'function') window.sewanAlert(pesan);
     else setStatus(pesan);
   }
@@ -488,6 +501,7 @@ window.SewanSync = (function () {
          tetapi menu, kembali, tab, kartu Bayar, dan tanya jawab tetap
          bisa dibuka untuk melihat hasil dan membayar. */
       if (ikatPerangkat() && e.target && e.target.closest) {
+        if (e.target.closest('#syncCard')) return;
         var panelAlat = e.target.closest('.tab-panel');
         if (panelAlat && !e.target.closest('#kartu-bayar') &&
             !e.target.closest('.menu-alat') && !e.target.closest('.bar-kembali') &&
@@ -495,7 +509,7 @@ window.SewanSync = (function () {
             !e.target.closest('.checklist-simpan')) {
           var tombolAlat = e.target.closest('button,a,input,select,textarea,summary');
           var teksBoleh = tombolAlat ? (tombolAlat.textContent || '') : '';
-          if (tombolAlat && !/csv|cetak|whatsapp|bagikan|salin|simpan gambar|simpan foto|unduh|konsultasi/i.test(teksBoleh)) {
+          if (tombolAlat && !/csv|cetak|whatsapp|bagikan|salin|simpan gambar|simpan foto|unduh|konsultasi|aktivasi|daftar|masuk akun/i.test(teksBoleh)) {
             e.preventDefault(); e.stopPropagation(); pesanLihatSaja(); return;
           }
         }
@@ -506,7 +520,7 @@ window.SewanSync = (function () {
          "bayar" di daftar BLOKIR: justru pengguna trial habis yang harus
          bisa membuka kartu QRIS dan membayar. Pengecualian sempit hanya
          untuk tombol bayar aplikasi, bukan tombol bayar transaksi kasir. */
-      if (el.id === 'tombol-bayar-header' || el.closest('#kartu-bayar') || el.closest('.checklist-simpan')) return;
+      if (el.id === 'tombol-bayar-header' || el.closest('#kartu-bayar') || el.closest('#syncCard') || el.closest('.checklist-simpan')) return;
       if (((el.getAttribute && el.getAttribute('onclick')) || '').indexOf('bukaPembayaran') > -1) return;
       if (el.closest('.menu-alat') && /bayar \/ perpanjang/i.test(el.textContent || '')) return;
       if (el.id === 'syncKeluar' || el.id === 'sewan-tutorial-aplikasi' || el.id === 'sewan-bagikan-aplikasi') return;
@@ -524,7 +538,7 @@ window.SewanSync = (function () {
     document.addEventListener('focusin', function (e) {
       if (e.target && 'value' in e.target) nilaiLama.set(e.target, e.target.value);
       if (terkunci && ikatPerangkat() && e.target && e.target.closest &&
-          e.target.closest('.tab-panel') && !e.target.closest('#kartu-bayar') &&
+          e.target.closest('.tab-panel') && !e.target.closest('#kartu-bayar') && !e.target.closest('#syncCard') &&
           !e.target.closest('.checklist-simpan') &&
           e.target.id !== 'faq-cari' && e.target.id !== 'konsultasi-topik' &&
           /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName || '')) {
@@ -554,8 +568,11 @@ window.SewanSync = (function () {
         b.id = 'syncBannerLihatSaja';
         b.style.cssText = 'background:#b42318;color:#fff;padding:12px;text-align:center;font-weight:700;line-height:1.5';
         b.innerHTML = 'Mode lihat saja — jatah trial habis. Hasil tetap bisa dilihat, diunduh, dicetak, dan dibagikan. ' +
+          (daftarNanti() && !user ? '<a href="#" id="syncBannerDaftar" style="color:#fff;text-decoration:underline">Daftar / masuk untuk aktivasi</a> · ' : '') +
           '<a href="https://wa.me/6289675521808?text=' + encodeURIComponent('Halo Kak, saya mau aktivasi aplikasi SewanApp Store '+(opts&&opts.hargaLabel?opts.hargaLabel:'Rp19.000/bulan')+'. Akun saya: ' + identitasUser()) + '" style="color:#fff;text-decoration:underline">Aktivasi '+(opts&&opts.hargaLabel?opts.hargaLabel:'Rp19.000/bulan')+' via WhatsApp</a>';
         document.body.insertBefore(b, document.body.firstChild);
+        var tautDaftar = b.querySelector('#syncBannerDaftar');
+        if (tautDaftar) tautDaftar.onclick = function (ev) { ev.preventDefault(); bukaAkunAktivasi(); };
       }
       var keluar = document.getElementById('syncKeluar');
       if (keluar) keluar.disabled = false;
@@ -568,9 +585,12 @@ window.SewanSync = (function () {
     d.innerHTML = '<div style="background:var(--card,#fff);color:var(--d,#172A35);border-radius:20px;padding:26px;width:100%;max-width:420px;box-sizing:border-box;text-align:center">' +
       '<h2 style="margin:0 0 8px;color:var(--e,#006B4F)">Trial ' + labelTrial() + ' selesai</h2>' +
       '<p>Jatah trial gratis di HP ini sudah habis dan tidak bisa diulang dengan nomor lain. Data kamu aman dan tidak dihapus. Kamu masih bisa melihat detail, mengunduh CSV, mencetak, dan membagikan ke WhatsApp. Sudah berbayar? Login akun berbayarmu. Untuk lanjut menambah/mengubah data, aktifkan '+(opts&&opts.hargaLabel?opts.hargaLabel:'Rp29.000/bulan')+'.</p>' +
+      (daftarNanti() && !user ? '<button id="syncLockDaftar" style="background:#006B4F;color:#fff;border:0;padding:14px;border-radius:12px;font-weight:700;width:100%;margin:14px 0 0">Daftar / masuk untuk aktivasi</button>' : '') +
       '<a href="https://wa.me/6289675521808?text=' + encodeURIComponent('Halo Kak, saya mau aktivasi aplikasi SewanApp Store '+(opts&&opts.hargaLabel?opts.hargaLabel:'Rp29.000/bulan')+'. Akun saya: ' + identitasUser()) + '" style="display:block;background:#006B4F;color:#fff;padding:14px;border-radius:12px;font-weight:700;text-decoration:none;margin:14px 0">Aktivasi via WhatsApp</a>' +
       '<button id="syncLockLihat" style="background:var(--card,#fff);color:var(--e,#006B4F);border:1px solid var(--e,#006B4F);padding:12px;border-radius:12px;font-weight:700;width:100%">Lihat data saja</button></div>';
     document.body.appendChild(d);
+    var tombolDaftar = d.querySelector('#syncLockDaftar');
+    if (tombolDaftar) tombolDaftar.onclick = function () { bukaAkunAktivasi(); };
     d.querySelector('#syncLockLihat').onclick = function () {
       d.remove();
       pasangPenjagaLihatSaja();
@@ -692,7 +712,7 @@ window.SewanSync = (function () {
           beriTahu('Tautan dari email sudah kedaluwarsa atau tidak berlaku. Isi emailmu lalu ketuk Lupa kata sandi? untuk meminta tautan baru.');
           try { history.replaceState(null, '', location.pathname); } catch (e) {}
         } else {
-          setStatus('Belum login. Login dengan email yang sama di HP lain agar data sama.');
+          setStatus(daftarNanti() ? 'Langsung coba tanpa daftar. Akun hanya perlu saat trial habis atau mau aktivasi; sudah berbayar tinggal masuk.' : 'Belum login. Login dengan email yang sama di HP lain agar data sama.');
         }
         if (sb.auth.onAuthStateChange) {
           sb.auth.onAuthStateChange(function (event) {
@@ -717,7 +737,7 @@ window.SewanSync = (function () {
           window.__klaimAnonim = function () {
           klaimTrialPerangkat().then(function (sisa) {
             if (sisa == null || user) return;
-            setPaket(teksSisaJatah() + ' Login supaya data tersinkron; jatah HP ini tidak bisa diulang dengan nomor lain.');
+            setPaket(teksSisaJatah() + (daftarNanti() ? ' Tidak perlu daftar untuk mencoba; daftar hanya saat trial habis atau mau aktivasi. Jatah HP ini tidak bisa diulang dengan nomor lain.' : ' Login supaya data tersinkron; jatah HP ini tidak bisa diulang dengan nomor lain.'));
             if (sisa > 0) bukaKunci(); else kunci();
           });
           };
@@ -742,6 +762,7 @@ window.SewanSync = (function () {
     catatPakai: function (alat) { catatPakai(alat); },
     sisaJatah: function () { return sisaJatah; },
     berbayarAktif: function () { return berbayarAktif; },
-    modeLihatSaja: function () { return terkunci; }
+    modeLihatSaja: function () { return terkunci; },
+    bukaAkunAktivasi: function () { bukaAkunAktivasi(); }
   };
 })();

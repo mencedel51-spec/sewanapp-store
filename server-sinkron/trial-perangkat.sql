@@ -1,11 +1,17 @@
--- SewanApp Store: trial 3x pakai sekali per perangkat (Konsultan Seller).
+-- SewanApp Store: trial 5x pakai sekali per perangkat (Konsultan Seller).
+-- Langsung coba TANPA daftar: jatah menempel ke HP, akun hanya perlu
+-- saat trial habis atau mau aktivasi. Pengguna berbayar masuk akun.
+-- PERUBAHAN 31 Des 2026 (3x -> 5x): jalankan ulang berkas ini SEKALI di
+-- Supabase proyek sewanapp-store supaya HP lama yang jatahnya masih 3
+-- ikut naik jadi 5 (terpakai tidak dihapus, sisa = 5 - terpakai).
+-- HP baru langsung dapat 5 dari aplikasi walau SQL ini belum dijalankan.
 -- Jalankan SEKALI di Supabase proyek sewanapp-store:
 -- Dashboard Supabase > SQL Editor > tempel semua > Run.
 -- Aman dijalankan ulang (tidak menghapus catatan yang sudah ada).
 --
 -- Cara kerja: aplikasi mengirim hash tanda pengenal HP (bukan nomor HP,
 -- bukan Android ID mentah). Baris pertama untuk HP itu mencatat jatah
--- 3x pakai. Setiap hasil hitungan/impor selesai, aplikasi memanggil
+-- 5x pakai. Setiap hasil hitungan/impor selesai, aplikasi memanggil
 -- pakai_trial_perangkat yang mengurangi jatah secara atomik di server.
 -- Ganti nomor/akun atau hapus data aplikasi tidak mengembalikan jatah,
 -- karena catatannya menempel ke HP, bukan ke akun.
@@ -16,7 +22,7 @@
 create table if not exists public.trial_perangkat (
   app_slug text not null,
   sidik_perangkat text not null,
-  jatah integer not null default 3,
+  jatah integer not null default 5,
   terpakai integer not null default 0,
   user_id_pertama uuid,
   created_at timestamptz not null default now(),
@@ -33,7 +39,7 @@ alter table public.trial_perangkat enable row level security;
 create or replace function public.klaim_trial_perangkat(
   p_app text,
   p_sidik text,
-  p_jatah integer default 3
+  p_jatah integer default 5
 )
 returns table (sisa_jatah integer, terpakai integer, sudah_pernah boolean)
 language plpgsql
@@ -41,7 +47,10 @@ security definer
 set search_path = public
 as $$
 declare
-  v_jatah integer := least(greatest(coalesce(p_jatah, 3), 0), 100);
+  -- Jatah Konsultan Seller dikunci server 5x: klien lama (3) tidak
+  -- menurunkan, klien nakal tidak bisa meminta lebih.
+  v_jatah integer := case when p_app = 'hitung-bep' then 5
+                          else least(greatest(coalesce(p_jatah, 5), 0), 100) end;
   v_baru boolean;
 begin
   if p_app is null or p_app !~ '^[a-z0-9-]{2,60}$' then
@@ -53,8 +62,10 @@ begin
 
   insert into public.trial_perangkat (app_slug, sidik_perangkat, jatah, terpakai, user_id_pertama)
   values (p_app, p_sidik, v_jatah, 0, auth.uid())
-  on conflict (app_slug, sidik_perangkat) do nothing
-  returning true into v_baru;
+  on conflict (app_slug, sidik_perangkat) do update
+    set jatah = greatest(public.trial_perangkat.jatah, excluded.jatah),
+        updated_at = now()
+  returning (xmax = 0) into v_baru;
 
   return query
     select greatest(t.jatah - t.terpakai, 0), t.terpakai, coalesce(not v_baru, true)
@@ -66,7 +77,7 @@ $$;
 create or replace function public.pakai_trial_perangkat(
   p_app text,
   p_sidik text,
-  p_jatah integer default 3
+  p_jatah integer default 5
 )
 returns table (sisa_jatah integer, terpakai integer, boleh boolean)
 language plpgsql
@@ -74,7 +85,10 @@ security definer
 set search_path = public
 as $$
 declare
-  v_jatah integer := least(greatest(coalesce(p_jatah, 3), 0), 100);
+  -- Jatah Konsultan Seller dikunci server 5x: klien lama (3) tidak
+  -- menurunkan, klien nakal tidak bisa meminta lebih.
+  v_jatah integer := case when p_app = 'hitung-bep' then 5
+                          else least(greatest(coalesce(p_jatah, 5), 0), 100) end;
   v_terpakai integer;
   v_total integer;
 begin
@@ -87,7 +101,9 @@ begin
 
   insert into public.trial_perangkat (app_slug, sidik_perangkat, jatah, terpakai, user_id_pertama)
   values (p_app, p_sidik, v_jatah, 0, auth.uid())
-  on conflict (app_slug, sidik_perangkat) do nothing;
+  on conflict (app_slug, sidik_perangkat) do update
+    set jatah = greatest(public.trial_perangkat.jatah, excluded.jatah),
+        updated_at = now();
 
   -- Kurangi jatah hanya bila masih ada sisa; atomik, tidak bisa
   -- dipakai melebihi jatah walau dipanggil bersamaan.
