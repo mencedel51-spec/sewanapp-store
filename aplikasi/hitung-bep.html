@@ -561,6 +561,37 @@ html[data-tema="gelap"] .sewan-dialog-tombol button.sewan-dialog-batal{border-co
 </section>
 
 
+<section class="card"><h2 class="bisa-lipat" onclick="lipatKartu(this)" title="Ketuk untuk buka/tutup">🍜 Kalkulator harga menu ShopeeFood</h2>
+<p class="muted"><b>Buat apa:</b> harga menu di ShopeeFood dipotong komisi platform, promo/voucher, dan ongkir yang ditanggung resto. Isi angkamu, langsung ketahuan untung per pesanan, harga menu paling rendah yang aman, dan harus berapa pesanan sebulan biar impas. <b>Persen komisi kamu isi sendiri</b> dari perjanjian/laporan ShopeeFood restomu — aplikasi ini tidak memakai tarif komisi resmi, karena tiap resto bisa beda. Kalkulator ini dihitung <b>1x pakai</b> dari trial gratis 3x pakai, sama seperti kalkulator lain.</p>
+<div class="petunjuk-langkah"><b class="judul-langkah">Caranya:</b><ol>
+<li>Isi <b>Harga menu</b> yang tampil di ShopeeFood dan <b>Modal bahan</b> 1 porsi.</li>
+<li>Isi <b>Kemasan per pesanan</b> terpisah (kotak, plastik, sendok, stiker segel). Kemasan dihitung terpisah, jangan dobel: kalau modal bahan sudah termasuk kemasan, kotak kemasan kosongkan saja.</li>
+<li>Isi <b>Komisi platform (%)</b> sesuai perjanjian/laporan restomu sendiri, contoh isian 20 hanya contoh hitungan, bukan tarif resmi.</li>
+<li>Isi <b>Promo/voucher yang kamu tanggung (%)</b> dan batas maksimalnya bila ada, plus <b>Ongkir yang ditanggung resto</b> per pesanan. Promo/ongkir yang ditanggung platform jangan dimasukkan.</li>
+<li>Isi <b>Untung yang kamu mau per pesanan</b> dan <b>Biaya tetap sebulan</b> (sewa, gaji, gas/listrik tetap) untuk melihat harga aman dan titik impasnya.</li>
+</ol></div>
+<div class="row">
+<div><label>Harga menu di ShopeeFood (Rp)</label><input id="sf-harga" type="text" min="0" inputmode="numeric" class="angka-ribuan" placeholder="Contoh: 25.000" oninput="formatRibuan(this);window.__sfDiubah=true;fiturBerubah()"></div>
+<div><label>Modal bahan 1 porsi (Rp)</label><input id="sf-bahan" type="text" min="0" inputmode="numeric" class="angka-ribuan" placeholder="Contoh: 10.000" oninput="formatRibuan(this);window.__sfDiubah=true;fiturBerubah()"></div>
+</div>
+<div class="row">
+<div><label>Kemasan per pesanan (Rp) — dihitung terpisah, jangan dobel</label><input id="sf-kemasan" type="text" min="0" inputmode="numeric" class="angka-ribuan" placeholder="Contoh: 1.500" oninput="formatRibuan(this);window.__sfDiubah=true;fiturBerubah()"></div>
+<div><label>Komisi platform (% dari harga menu) — isi dari perjanjian/laporan restomu</label><input id="sf-komisi" type="number" min="0" max="99" inputmode="decimal" placeholder="Contoh isian: 20" oninput="window.__sfDiubah=true;fiturBerubah()"></div>
+</div>
+<div class="row">
+<div><label>Promo/voucher yang kamu tanggung (% dari harga menu, boleh kosong)</label><input id="sf-promo-persen" type="number" min="0" max="99" inputmode="decimal" placeholder="Contoh: 10" oninput="window.__sfDiubah=true;fiturBerubah()"></div>
+<div><label>Batas maksimal promo/voucher (Rp, boleh kosong)</label><input id="sf-promo-maks" type="text" min="0" inputmode="numeric" class="angka-ribuan" placeholder="Contoh: 5.000" oninput="formatRibuan(this);window.__sfDiubah=true;fiturBerubah()"></div>
+</div>
+<div class="row">
+<div><label>Ongkir yang ditanggung resto per pesanan (Rp, boleh kosong)</label><input id="sf-ongkir" type="text" min="0" inputmode="numeric" class="angka-ribuan" placeholder="Contoh: 3.000" oninput="formatRibuan(this);window.__sfDiubah=true;fiturBerubah()"></div>
+<div><label>Untung yang kamu mau per pesanan (Rp, boleh kosong)</label><input id="sf-target-untung" type="text" min="0" inputmode="numeric" class="angka-ribuan" placeholder="Contoh: 5.000" oninput="formatRibuan(this);window.__sfDiubah=true;fiturBerubah()"></div>
+</div>
+<label>Biaya tetap sebulan (Rp) — sewa, gaji, internet</label>
+<input id="sf-tetap" type="text" min="0" inputmode="numeric" class="angka-ribuan" placeholder="Contoh: 3.000.000" oninput="formatRibuan(this);window.__sfDiubah=true;fiturBerubah()">
+<div id="hasilShopeeFood"><p class="muted">Isi harga menu, modal bahan, dan komisi platform dari perjanjian restomu. Untung per pesanan, harga aman, dan titik impasnya langsung muncul di sini.</p></div>
+</section>
+
+
 <section class="card"><h2 class="bisa-lipat" onclick="lipatKartu(this)" title="Ketuk untuk buka/tutup">🚚 Estimasi biaya ekspedisi (cek ongkir)</h2>
 <p class="muted"><b>Buat apa:</b> membandingkan perkiraan ongkir semua ekspedisi untuk paketmu, dari yang termurah. <b>Ini perkiraan hitungan, bukan tarif resmi ekspedisi.</b> Tarif per kg kamu isi sendiri dari hasil cek resmi di aplikasi/agen ekspedisi atau Seller Center untuk rute asal–tujuanmu, lalu aplikasi menghitung berat tertagih dan totalnya. Cek ongkir ini dihitung <b>1x pakai</b> dari trial gratis 3x pakai, sama seperti kalkulator lain.</p>
 <div class="petunjuk-langkah"><b class="judul-langkah">Caranya:</b><ol>
@@ -1148,6 +1179,176 @@ html[data-tema="gelap"] .sewan-dialog-tombol button.sewan-dialog-batal{border-co
 <div class="checklist-simpan" data-checklist="live-siap"><div class="checklist-judul"><b>Checklist live siap tayang</b><span class="checklist-progres" aria-live="polite">0 dari 7 selesai</span></div><p class="muted" style="margin:4px 0 0">Ketuk kotaknya untuk mencentang. Centangan tersimpan di HP ini.</p><ul><li><label><input type="checkbox" data-item="produk-stok"><span>Produk dan stok nyata siap</span></label></li><li><label><input type="checkbox" data-item="harga-voucher"><span>Harga dan voucher live sudah dihitung</span></label></li><li><label><input type="checkbox" data-item="cahaya-jaringan"><span>Cahaya, baterai, jaringan diuji</span></label></li><li><label><input type="checkbox" data-item="demo-siap"><span>Demo dan jawaban stok/ongkir siap</span></label></li><li><label><input type="checkbox" data-item="jadwal-tetap"><span>Jam live tetap diumumkan</span></label></li><li><label><input type="checkbox" data-item="tanpa-klaim-palsu"><span>Tanpa harga coret/klaim palsu</span></label></li><li><label><input type="checkbox" data-item="evaluasi"><span>Evaluasi untung sesudah live dicatat</span></label></li></ul><button type="button" class="alt checklist-kosongkan" onclick="kosongkanCentangKS(this)">Kosongkan semua centang</button></div>
 </section>
 
+<section class="card" id="panduan-shopeefood"><h2 class="bisa-lipat" onclick="lipatKartu(this)" title="Ketuk untuk buka/tutup">🍜 Panduan ShopeeFood dari daftar sampai ramai</h2>
+<p class="muted"><b>Buat apa:</b> langkah membuka dan menjalankan resto di ShopeeFood: daftar, foto dan nama menu, harga yang tidak boncos, jam buka, kecepatan terima pesanan, rating dan ulasan, promo, menu andalan, kemasan, sampai menangani komplain. Ikuti urutannya, hitung dulu baru promo.</p>
+<div class="peringatan">⚠ Panduan ini membantu mengurangi kesalahan, bukan janji pasti ramai atau pasti untung. Persen komisi dan syarat program tiap resto bisa berbeda dan berubah — selalu baca perjanjian dan pengumuman di akun ShopeeFood/Shopee Partner restomu sendiri, jangan memakai angka contoh di aplikasi ini sebagai tarif resmi.</div>
+
+<h3>1. Daftar dan siapkan resto</h3>
+<ol>
+<li>Siapkan identitas pemilik, rekening/e-wallet untuk pencairan, alamat resto yang persis di peta, dan nomor HP yang selalu aktif saat jam buka.</li>
+<li>Daftar lewat jalur resmi ShopeeFood untuk mitra resto, isi data apa adanya. Data yang tidak cocok adalah penyebab umum pengajuan tertahan.</li>
+<li>Baca perjanjian kemitraannya sebelum setuju, terutama persen komisi, siapa menanggung promo dan ongkir, jadwal pencairan, dan aturan pembatalan. Catat persen komisimu, itu yang kamu isi di kalkulator harga menu.</li>
+<li>Uji satu pesanan pertama dengan orang terdekat: pesanan masuk, bunyi notifikasi, terima pesanan, masak, serahkan ke driver, sampai uangnya tercatat. Perbaiki yang macet sebelum promosi.</li>
+</ol>
+
+<h3>2. Foto menu yang membuat orang lapar</h3>
+<ul>
+<li>Foto makanan aslinya, porsi sesuai yang diterima pembeli. Foto comotan dari internet membuat pembeli kecewa, komplain, dan rating turun.</li>
+<li>Cahaya terang dekat jendela, latar bersih, ambil dari atas agak miring supaya isi piring terlihat semua. Hindari foto gelap, buram, dan terlalu banyak tulisan.</li>
+<li>Tunjukkan lauk utamanya besar dan jelas, sertakan pendampingnya (nasi, sambal, kerupuk) bila memang termasuk paket.</li>
+<li>Satu menu satu foto utama yang paling menggoda. Ganti foto menu yang sepi peminat, jangan ganti semua sekaligus supaya tahu mana yang bekerja.</li>
+</ul>
+
+<h3>3. Nama menu dan deskripsi yang jelas</h3>
+<ul>
+<li>Tulis nama seperti pembeli mencari: nama makanan + lauk utama + ciri khas. Contoh: Nasi Ayam Geprek Sambal Bawang Level Pedas, bukan Menu Spesial 1.</li>
+<li>Deskripsi sebut isi paketnya: nasi berapa, lauk apa, sambal, lalapan, minuman termasuk atau tidak. Yang tidak tertulis sering jadi komplain.</li>
+<li>Tulis pilihan level pedas, tambah nasi/lauk, dan catatan yang bisa diminta pembeli. Harga tambahan variasi harus masuk hitungan juga.</li>
+<li>Jangan memakai nama merek resto lain dan jangan klaim paling enak/termurah bila tidak bisa dibuktikan.</li>
+</ul>
+<div class="row">
+<button type="button" class="alt" onclick="bukaTab('strategi');bukaAlatJudul('tab-strategi','Kalkulator harga menu ShopeeFood')">Hitung harga menu aman</button>
+<button type="button" class="alt" onclick="bukaTab('strategi');bukaAlatJudul('tab-strategi','Kalkulator ongkir')">Cek ongkir &amp; voucher</button>
+</div>
+
+<h3>4. Harga menu jangan asal ikut resto sebelah</h3>
+<ol>
+<li>Hitung modal bahan 1 porsi dari harga belanja aslimu, termasuk susut dan bahan kecil (minyak, bumbu, gas per porsi).</li>
+<li>Kemasan dihitung terpisah, jangan dobel: kotak, plastik, sendok, stiker segel masuk kolom kemasan, bukan dimasukkan lagi ke modal bahan.</li>
+<li>Masukkan komisi platform dari perjanjian restomu, promo/voucher yang kamu tanggung, dan ongkir yang ditanggung resto ke <b>Kalkulator harga menu ShopeeFood</b> di tab Strategi. Harga tampil harus di atas harga aman.</li>
+<li>Harga di aplikasi boleh berbeda dari harga makan di tempat karena ada komisi dan promo, asal hitungannya sehat dan tidak melanggar aturan platform. Jangan perang harga di bawah harga aman.</li>
+<li>Menu andalan: pilih 3–5 menu yang paling laku, marginnya sehat, dan cepat dimasak. Taruh paling atas, foto terbaik, stok selalu siap. Menu yang jarang laku dan marginnya tipis pertimbangkan dihapus supaya dapur fokus.</li>
+</ol>
+
+<h3>5. Jam buka dan kecepatan terima pesanan</h3>
+<ul>
+<li>Buka di jam orang lapar: sarapan, makan siang, sore–malam. Jam buka harus sesuai kenyataan; resto tampil buka tapi tidak ada yang menjaga membuat pesanan batal dan rating turun.</li>
+<li>Notifikasi pesanan harus terdengar: HP/tablet resto jangan mode senyap, aplikasi jangan ditutup paksa, baterai dan kuota dijaga.</li>
+<li>Terima pesanan secepatnya, lalu masak sesuai urutan masuk. Siapkan bahan menu andalan (bumbu dasar, lauk setengah jadi yang aman) supaya waktu masak pendek.</li>
+<li>Perkirakan waktu siap dengan jujur. Driver menunggu lama dan makanan dingin adalah sumber ulasan buruk.</li>
+<li>Stok habis? Matikan menu itu di aplikasi saat itu juga. Menerima pesanan yang tidak bisa dibuat lebih merugikan daripada menolak dengan jujur.</li>
+<li>Tutup sementara (pause) bila dapur kewalahan, bahan habis, atau mati listrik, daripada menerima pesanan lalu membatalkan.</li>
+</ul>
+
+<h3>6. Rating dan ulasan: dijaga tiap pesanan</h3>
+<ul>
+<li>Rating naik dari hal membosankan yang konsisten: rasa sama, porsi sama, kemasan rapi, pesanan lengkap, tepat waktu.</li>
+<li>Cek pesanan sebelum disegel: lauk, nasi, sambal, minuman, alat makan, dan catatan pembeli (tidak pedas, tanpa bawang). Pesanan salah/kurang adalah komplain paling sering.</li>
+<li>Balas ulasan buruk dengan sopan, minta maaf, sebut perbaikanmu, dan arahkan penyelesaian lewat jalur resmi platform. Jangan berdebat dan jangan menyalahkan driver di kolom ulasan.</li>
+<li>Jangan membeli ulasan, jangan memberi imbalan untuk mengubah ulasan, dan jangan membuat pesanan palsu. Itu melanggar aturan dan bisa membuat resto dibatasi/ditutup.</li>
+<li>Ulasan baik boleh dibalas terima kasih singkat. Pembeli yang kembali lagi lebih murah daripada mencari pembeli baru terus.</li>
+</ul>
+
+<h3>7. Promo yang tidak boncos</h3>
+<ol>
+<li>Sebelum ikut promo/voucher/gratis ongkir, baca siapa yang menanggung biayanya: platform, resto, atau dibagi. Yang kamu tanggung masukkan ke kalkulator harga menu.</li>
+<li>Promo hanya untuk menu yang marginnya cukup dan dapur sanggup mengejar volumenya. Promo menu rugi membuat ramai tapi nombok.</li>
+<li>Pasang batas: persen diskon, maksimal potongan, minimal belanja, dan masa promo. Voucher tanpa batas bisa menghabiskan untung seminggu.</li>
+<li>Paket bundel (makanan + minuman) dan minimal belanja menaikkan nilai pesanan, lebih sehat daripada diskon besar untuk 1 porsi murah.</li>
+<li>Evaluasi sesudah promo: pesanan naik berapa, untung bersih naik atau turun. Ramai karena promo rugi bukan keberhasilan.</li>
+</ol>
+
+<h3>8. Kemasan yang aman sampai tujuan</h3>
+<ul>
+<li>Makanan berkuah: wadah rapat, kuah dipisah bila perlu, plastik dobel untuk yang rawan bocor. Makanan gorengan: kemasan yang tidak membuat cepat lembek.</li>
+<li>Segel/stiker penutup menunjukkan makanan belum dibuka di jalan dan mengurangi komplain.</li>
+<li>Tulis nama menu di kemasan bila satu pesanan berisi banyak menu berbeda, supaya pembeli dan driver tidak tertukar.</li>
+<li>Kemasan rapi adalah bagian dari rasa: makanan enak yang tumpah tetap dapat bintang satu. Biaya kemasan sudah kamu hitung terpisah di kalkulator.</li>
+</ul>
+
+<h3>9. Komplain dan kendala lain, solusinya</h3>
+<ul>
+<li><b>Pesanan salah/kurang.</b> Minta maaf, selesaikan lewat jalur resmi platform (pengembalian dana/kirim ulang sesuai aturan), lalu perbaiki ceklis sebelum segel. Jangan menyelesaikan di luar platform.</li>
+<li><b>Makanan dingin/lama sampai.</b> Periksa apakah dari dapurmu (lama masak, driver menunggu) atau perjalanan. Percepat persiapan menu andalan dan perbaiki kemasan penahan panas.</li>
+<li><b>Driver lama datang / pesanan menumpuk.</b> Jangan masak semua sekaligus sampai dingin; atur urutan, komunikasikan perkiraan siap, dan pause resto sebentar bila dapur kewalahan.</li>
+<li><b>Bahan habis di tengah jam ramai.</b> Matikan menu terkait, jangan mengganti lauk tanpa persetujuan pembeli. Siapkan stok cadangan menu andalan dan daftar belanja harian.</li>
+<li><b>Promo ramai tapi uang tidak terasa.</b> Hitung ulang: komisi + promo yang kamu tanggung + ongkir resto bisa menghabiskan untung per pesanan. Naikkan harga aman, kecilkan promo, atau buat minimal belanja.</li>
+<li><b>Rating turun.</b> Baca ulasan terakhir, cari penyebab berulangnya (rasa berubah, porsi mengecil, lama, kemasan bocor), perbaiki satu penyebab terbesar dulu.</li>
+<li><b>Pesanan dibatalkan pembeli/driver.</b> Makanan yang sudah dimasak adalah risiko resto; ikuti aturan pembatalan platform dan simpan bukti waktu terima pesanan serta foto makanan siap bila diminta banding.</li>
+<li><b>Komplain tidak wajar / dugaan curang.</b> Tetap sopan, simpan bukti (foto pesanan, struk, catatan waktu), dan ajukan banding lewat jalur resmi. Jangan mengancam pembeli.</li>
+<li><b>Aplikasi/notifikasi bermasalah.</b> Periksa internet, izinkan notifikasi, perbarui aplikasi, dan siapkan HP cadangan yang login akun resto. Pesanan yang tidak terdengar adalah pesanan yang batal.</li>
+</ul>
+
+<h3>10. Evaluasi tiap minggu</h3>
+<div class="rumus">Untung resto = penjualan selesai − modal bahan − kemasan − komisi platform − promo/ongkir yang kamu tanggung − biaya tetap</div>
+<ul>
+<li>Catat pesanan selesai, menu terlaris, jam paling ramai, rating, komplain terbanyak, dan untung bersihnya. Omzet besar tanpa untung belum tentu sehat.</li>
+<li>Perbaiki satu hal tiap minggu: foto menu sepi, harga menu rugi, kecepatan masak, atau promo yang boncos. Jangan mengubah semuanya sekaligus.</li>
+<li>Menu andalan dijaga stok dan rasanya; menu yang terus rugi atau jarang laku berani dihapus.</li>
+</ul>
+<div class="checklist-simpan" data-checklist="shopeefood-siap"><div class="checklist-judul"><b>Checklist ShopeeFood siap jualan</b><span class="checklist-progres" aria-live="polite">0 dari 8 selesai</span></div><p class="muted" style="margin:4px 0 0">Ketuk kotaknya untuk mencentang. Centangan tersimpan di HP ini.</p><ul><li><label><input type="checkbox" data-item="komisi-dicatat"><span>Persen komisi dari perjanjian resto dicatat</span></label></li><li><label><input type="checkbox" data-item="harga-aman-dihitung"><span>Harga aman tiap menu andalan dihitung</span></label></li><li><label><input type="checkbox" data-item="foto-menu-asli"><span>Foto menu asli, porsi sesuai</span></label></li><li><label><input type="checkbox" data-item="nama-deskripsi-jelas"><span>Nama menu dan isi paket jelas</span></label></li><li><label><input type="checkbox" data-item="jam-buka-nyata"><span>Jam buka sesuai dan ada yang menjaga</span></label></li><li><label><input type="checkbox" data-item="notifikasi-terdengar"><span>Notifikasi pesanan terdengar, HP siap</span></label></li><li><label><input type="checkbox" data-item="kemasan-aman"><span>Kemasan aman dan bersegel</span></label></li><li><label><input type="checkbox" data-item="promo-dihitung"><span>Promo/voucher dihitung sebelum ikut</span></label></li></ul><button type="button" class="alt checklist-kosongkan" onclick="kosongkanCentangKS(this)">Kosongkan semua centang</button></div>
+</section>
+
+<section class="card" id="panduan-banding"><h2 class="bisa-lipat" onclick="lipatKartu(this)" title="Ketuk untuk buka/tutup">⚖️ Panduan ajukan banding Shopee &amp; TikTok</h2>
+<p class="muted"><b>Buat apa:</b> toko kena poin penalti, produk dihapus, pesanan dibatalkan platform, dana ditahan, atau akun dibatasi? Banding adalah jalur resmi untuk meminta platform meninjau ulang. Panduan ini: langkahnya, bukti yang disiapkan, contoh kalimat banding yang sopan, dan kendala-solusinya.</p>
+<div class="peringatan">⚠ Banding tidak menjamin diterima. Keputusan akhir ada di platform, dan banding yang asal-asalan atau buktinya tidak nyambung biasanya ditolak. Yang bisa kamu kendalikan: banding lewat jalur resmi, sebelum batas waktunya, dengan bukti yang benar dan penjelasan yang jujur. Jangan membuat akun baru untuk menghindari sanksi, itu bisa memperberat masalah.</div>
+
+<h3>1. Baca dulu alasan resminya</h3>
+<ol>
+<li>Buka pemberitahuan pelanggarannya di Seller Center/Seller Centre atau aplikasi seller, baca <b>alasan persisnya</b>: aturan apa yang dianggap dilanggar, produk/pesanan mana, dan tanggal kejadiannya.</li>
+<li>Catat <b>batas waktu banding</b> yang tertera. Lewat batas waktu, banding biasanya tidak bisa diajukan lagi. Kerjakan hari itu juga bila bisa.</li>
+<li>Jujur ke diri sendiri: memang melanggar atau salah deteksi? Kalau memang salah, banding berisi pengakuan dan perbaikan nyata lebih masuk akal daripada menyangkal. Kalau salah deteksi, siapkan bukti bantahannya.</li>
+<li>Perbaiki penyebabnya <b>sebelum</b> banding: hapus/ubah produk bermasalah, lengkapi dokumen, perbaiki stok dan masa kirim. Platform menilai perbaikanmu, bukan hanya kalimatmu.</li>
+</ol>
+
+<h3>2. Bukti yang disiapkan</h3>
+<ul>
+<li><b>Identitas dan usaha:</b> KTP pemilik, NIB/izin usaha bila diminta, NPWP, dan data rekening — pastikan nama dan nomornya sama persis dengan data toko. Data tidak cocok adalah penyebab umum banding dokumen ditolak.</li>
+<li><b>Produk:</b> foto produk asli dari beberapa sisi, foto kemasan dan label, invoice/nota pembelian dari supplier atau distributor resmi, surat izin merek/distributor bila menjual merek orang lain.</li>
+<li><b>Pesanan dan pengiriman:</b> nomor pesanan, foto/video packing, foto label resi, bukti serah terima ke kurir, tangkapan layar status pengiriman, dan chat dengan pembeli di dalam platform.</li>
+<li><b>Retur/refund:</b> foto kondisi barang saat dikirim dan saat kembali, video unboxing paket retur, berat paket, dan kronologi singkat bertanggal.</li>
+<li><b>ShopeeFood/resto:</b> foto menu dan kemasan, struk pesanan, catatan waktu terima pesanan dan waktu siap, foto makanan siap kirim.</li>
+<li>Bukti harus <b>terbaca jelas</b>: foto terang, tidak buram, tidak dipotong bagian pentingnya. Satu berkas satu bukti, beri nama berkas yang jelas bila bisa.</li>
+<li>Jangan mengedit/memalsukan bukti, jangan memakai dokumen orang lain. Bukti palsu bisa membuat akun ditutup permanen.</li>
+</ul>
+
+<h3>3. Langkah banding di Shopee</h3>
+<ol>
+<li>Buka <b>Seller Centre</b> (atau aplikasi Shopee bagian Toko Saya), masuk ke pemberitahuan <b>pelanggaran/poin penalti</b> atau halaman produk/pesanan yang bermasalah.</li>
+<li>Pilih pelanggaran yang mau dibanding, ketuk <b>Ajukan Banding</b> (nama tombol bisa sedikit berbeda mengikuti tampilan akunmu).</li>
+<li>Pilih alasan banding yang paling sesuai, tulis penjelasan singkat dan sopan (contoh di bawah), lalu unggah bukti pendukungnya.</li>
+<li>Periksa sekali lagi: nomor pesanan/produk benar, bukti terbaca, tidak ada data pribadi orang lain yang ikut terunggah. Lalu kirim.</li>
+<li>Pantau hasilnya di halaman yang sama dan di notifikasi/email toko. Bila diminta dokumen tambahan, kirim sebelum batas waktunya.</li>
+</ol>
+<p class="muted">Untuk produk yang dihapus karena merek/dokumen, banding biasanya meminta invoice pembelian resmi atau surat izin. Untuk poin penalti pengiriman, bukti serah terima kurir dan status resi adalah kuncinya.</p>
+
+<h3>4. Langkah banding di TikTok Shop</h3>
+<ol>
+<li>Buka <b>TikTok Shop Seller Center</b> (web atau aplikasi), masuk ke menu <b>Kesehatan Akun / Pelanggaran</b> (Account Health / Violations) atau pemberitahuan pelanggaran tokomu.</li>
+<li>Pilih pelanggaran yang mau dibanding, ketuk <b>Banding / Appeal</b>, baca alasan dan batas waktunya.</li>
+<li>Tulis penjelasan singkat dan sopan, unggah bukti pendukung yang sesuai alasan pelanggaran, lalu kirim.</li>
+<li>Bila pelanggaran dari video/live (klaim, merek, mengarahkan transaksi keluar platform), siapkan tangkapan layar atau potongan konteksnya dan jelaskan perbaikanmu: video dihapus/diperbaiki, skrip live diubah.</li>
+<li>Pantau hasil banding di menu yang sama. Selama menunggu, jangan mengulangi pelanggaran yang sama di video/live berikutnya.</li>
+</ol>
+
+<h3>5. Contoh kalimat banding yang sopan</h3>
+<p class="muted">Sesuaikan dengan kejadian aslimu, jangan menyalin mentah-mentah bila isinya tidak benar. Singkat, sopan, ada kronologi dan perbaikan.</p>
+<div class="catatan"><b>Contoh — salah deteksi produk:</b><br>“Selamat pagi Tim Shopee/TikTok Shop. Saya mengajukan banding atas penghapusan produk [nama produk] pada [tanggal] karena dianggap [alasan di pemberitahuan]. Produk ini barang asli yang saya beli dari [nama supplier/distributor], invoice pembeliannya saya lampirkan. Foto produk dan kemasan asli juga saya lampirkan. Mohon ditinjau ulang, terima kasih.”</div>
+<div class="catatan"><b>Contoh — poin penalti pengiriman:</b><br>“Selamat pagi. Saya mengajukan banding atas poin penalti pesanan [nomor pesanan]. Paket sudah saya serahkan ke kurir pada [tanggal, jam], bukti serah terima dan status resinya saya lampirkan. Keterlambatan terjadi sesudah paket di tangan kurir. Mohon ditinjau ulang, terima kasih.”</div>
+<div class="catatan"><b>Contoh — memang salah, sudah diperbaiki:</b><br>“Selamat pagi. Saya mengakui pelanggaran [sebutkan] pada [tanggal] karena kelalaian saya. Produk/konten tersebut sudah saya hapus dan perbaiki pada [tanggal], dan saya sudah membaca ulang aturan [nama aturan] supaya tidak terulang. Mohon keringanan dan peninjauan ulang. Terima kasih.”</div>
+<div class="catatan"><b>Contoh — retur/refund tidak sesuai:</b><br>“Selamat pagi. Saya mengajukan banding atas refund pesanan [nomor pesanan]. Barang yang saya kirim sesuai deskripsi, foto dan video packing-nya saya lampirkan, sedangkan barang yang kembali kondisinya berbeda seperti di foto/video unboxing terlampir. Mohon ditinjau ulang, terima kasih.”</div>
+
+<h3>6. Kendala banding dan solusinya</h3>
+<ul>
+<li><b>Banding ditolak.</b> Baca alasan penolakannya, itu petunjuk bukti apa yang kurang. Bila masih ada kesempatan banding ulang, lengkapi bukti yang diminta, jangan mengirim banding yang sama persis. Bila kesempatan habis, terima sanksinya, perbaiki penyebabnya, dan jaga toko bersih selama masa sanksi.</li>
+<li><b>Batas waktu banding lewat.</b> Biasanya tidak bisa dibuka lagi. Pelajarannya: pemberitahuan pelanggaran dibuka dan dikerjakan di hari yang sama. Atur notifikasi email/aplikasi seller supaya tidak terlewat.</li>
+<li><b>Dokumen ditolak karena data tidak cocok.</b> Samakan nama, nomor KTP/NPWP, dan alamat di semua dokumen dengan data toko. Foto dokumen harus utuh, terbaca, tidak terpotong dan tidak silau.</li>
+<li><b>Tidak punya invoice resmi.</b> Minta invoice/nota pembelian ke suppliermu. Ke depan, beli stok dari supplier yang bisa memberi invoice, apalagi untuk produk bermerek.</li>
+<li><b>Bukti unggahan gagal/format ditolak.</b> Kecilkan ukuran foto, pakai format gambar umum (JPG/PNG) atau PDF bila diminta, dan unggah satu per satu dengan internet stabil.</li>
+<li><b>Akun dibatasi/diblokir.</b> Banding tetap lewat jalur resmi dengan dokumen identitas dan penjelasan perbaikan. Jangan membuat akun baru untuk menghindari sanksi, dan jangan memakai data orang lain.</li>
+<li><b>Dana ditahan.</b> Baca alasan penahanannya (pesanan bermasalah, dokumen belum lengkap, dugaan pelanggaran), lengkapi yang diminta lewat menu resmi, dan simpan nomor tiket/laporan bila menghubungi layanan pelanggan platform.</li>
+<li><b>Merasa diperlakukan tidak adil.</b> Tetap sopan dan berbasis bukti. Kalimat marah, ancaman, atau spam banding berulang tidak membantu dan bisa memperburuk penilaian.</li>
+</ul>
+
+<h3>7. Sesudah banding: jaga toko tetap bersih</h3>
+<ul>
+<li>Catat pelanggaran dan penyebabnya, buat aturan kecil di tokomu: cek stok tiap pagi, packing difoto, masa kirim realistis, foto dan judul tidak menyesatkan.</li>
+<li>Baca pengumuman aturan baru di Seller Center secara berkala; aturan promo, merek, dan pengiriman bisa berubah.</li>
+<li>Poin penalti dan rating yang sehat menjaga toko tetap bisa ikut promo dan tampil di pencarian. Mencegah jauh lebih murah daripada banding.</li>
+</ul>
+<div class="checklist-simpan" data-checklist="banding-siap"><div class="checklist-judul"><b>Checklist banding siap kirim</b><span class="checklist-progres" aria-live="polite">0 dari 6 selesai</span></div><p class="muted" style="margin:4px 0 0">Ketuk kotaknya untuk mencentang. Centangan tersimpan di HP ini.</p><ul><li><label><input type="checkbox" data-item="alasan-dibaca"><span>Alasan pelanggaran resmi sudah dibaca</span></label></li><li><label><input type="checkbox" data-item="batas-waktu"><span>Batas waktu banding dicatat</span></label></li><li><label><input type="checkbox" data-item="penyebab-diperbaiki"><span>Penyebab pelanggaran sudah diperbaiki</span></label></li><li><label><input type="checkbox" data-item="bukti-terbaca"><span>Bukti lengkap dan terbaca jelas</span></label></li><li><label><input type="checkbox" data-item="kalimat-sopan"><span>Penjelasan singkat, sopan, sesuai fakta</span></label></li><li><label><input type="checkbox" data-item="jalur-resmi"><span>Banding lewat jalur resmi platform</span></label></li></ul><button type="button" class="alt checklist-kosongkan" onclick="kosongkanCentangKS(this)">Kosongkan semua centang</button></div>
+</section>
+
 <section class="card" id="kartu-bayar"><h2>💳 Bayar / perpanjang aplikasi ini</h2>
 <p class="muted"><b>Buat apa:</b> trial gratis 3x pakai. Sesudah itu Rp19.000/bulan pakai sepuasnya atau Rp99.000 sekali bayar selamanya, bayar pakai QRIS di bawah. Pengguna berbayar juga dapat <b>bonus tanya jawab singkat via WhatsApp</b>.</p>
 <label>Pilih paket</label>
@@ -1262,6 +1463,7 @@ function bacaForm(){
   platform:{komisi:num('plat-komisi'),layanan:num('plat-layanan'),ongkir:num('plat-ongkir'),afiliasi:num('plat-afiliasi'),lain:num('plat-lain'),harga:num('plat-harga')},
   iklan:{harian:num('iklan-harian'),bulanan:num('iklan-bulanan'),roas:num('iklan-roas'),harga:num('iklan-harga'),untung:num('iklan-untung')},
   refundPersen:num('f-refund'),afiliasiPersen:Math.min(99,num('afiliasi-persen')),
+  shopeeFood:{harga:num('sf-harga'),bahan:num('sf-bahan'),kemasan:num('sf-kemasan'),komisi:Math.min(99,num('sf-komisi')),promoPersen:Math.min(99,num('sf-promo-persen')),promoMaks:num('sf-promo-maks'),ongkir:num('sf-ongkir'),targetUntung:num('sf-target-untung'),tetap:num('sf-tetap')},
   ongkirVoucher:{harga:num('ov-harga'),biaya:num('ov-biaya'),ongkir:num('ov-ongkir'),program:num('ov-program'),voucherPersen:Math.min(99,num('ov-voucher-persen')),voucherMaks:num('ov-voucher-maks'),tetap:num('ov-tetap')},
   wizard:{harga:num('w-harga'),modal:num('w-modal'),tetap:num('w-tetap'),aktual:num('w-aktual'),langkah:(typeof wizardLangkah!=='undefined'?wizardLangkah:1)},
   ekspedisi:{asal:teks('eks-asal'),tujuan:teks('eks-tujuan'),jarak:num('eks-jarak'),berat:num('eks-berat'),panjang:num('eks-panjang'),lebar:num('eks-lebar'),tinggi:num('eks-tinggi'),tambahan:num('eks-tambahan'),tarif:{spx:num('eks-tarif-spx'),jne:num('eks-tarif-jne'),jnt:num('eks-tarif-jnt'),sicepat:num('eks-tarif-sicepat'),anteraja:num('eks-tarif-anteraja'),lex:num('eks-tarif-lex'),pos:num('eks-tarif-pos'),tiki:num('eks-tarif-tiki'),wahana:num('eks-tarif-wahana'),idexpress:num('eks-tarif-idexpress'),ninja:num('eks-tarif-ninja'),lion:num('eks-tarif-lion'),paxel:num('eks-tarif-paxel'),sap:num('eks-tarif-sap'),jntcargo:num('eks-tarif-jntcargo'),sentral:num('eks-tarif-sentral')}},
@@ -1302,6 +1504,7 @@ function isiForm(d){
  setNilai('iklan-harian',ikl.harian);setNilai('iklan-bulanan',ikl.bulanan);setNilai('iklan-roas',ikl.roas);setNilai('iklan-harga',ikl.harga);setNilai('iklan-untung',ikl.untung);
  setNilai('f-refund',d.refundPersen);
  setNilai('afiliasi-persen',d.afiliasiPersen);
+ var sf=d.shopeeFood||{};setNilai('sf-harga',sf.harga);setNilai('sf-bahan',sf.bahan);setNilai('sf-kemasan',sf.kemasan);setNilai('sf-komisi',sf.komisi);setNilai('sf-promo-persen',sf.promoPersen);setNilai('sf-promo-maks',sf.promoMaks);setNilai('sf-ongkir',sf.ongkir);setNilai('sf-target-untung',sf.targetUntung);setNilai('sf-tetap',sf.tetap);
  var ov=d.ongkirVoucher||{};setNilai('ov-harga',ov.harga);setNilai('ov-biaya',ov.biaya);
  setNilai('ov-ongkir',ov.ongkir);setNilai('ov-program',ov.program);
  setNilai('ov-voucher-persen',ov.voucherPersen);setNilai('ov-voucher-maks',ov.voucherMaks);setNilai('ov-tetap',ov.tetap);
@@ -1756,6 +1959,40 @@ function hitungAfiliasi(h){
   bepSesudah:bepSesudah,
   naikUnit:(bepSebelum&&bepSesudah)?bepSesudah-bepSebelum:null};
 }
+function hitungShopeeFood(h){
+ if(!h||!h.data.shopeeFood)return null;
+ var f=h.data.shopeeFood;
+ if(!(f.harga>0)||!(f.bahan>0))return null;
+ var komisiPersen=Math.min(99,f.komisi||0),promoPersen=Math.min(99,f.promoPersen||0);
+ var biaya=(f.bahan||0)+(f.kemasan||0);
+ var komisi=f.harga*komisiPersen/100;
+ var promo=f.harga*promoPersen/100;
+ if(f.promoMaks>0)promo=Math.min(promo,f.promoMaks);
+ var ongkir=f.ongkir||0;
+ var potongan=komisi+promo+ongkir;
+ var untung=f.harga-biaya-potongan;
+ var target=f.targetUntung||0;
+ /* Harga aman: harga menu terendah supaya untung per pesanan mencapai
+    target. Dua keadaan: promo belum kena batas maksimal, dan promo
+    sudah mentok di batas maksimal. Ambil yang konsisten. */
+ var hargaAman=null;
+ var sisaPersen=1-(komisiPersen+promoPersen)/100;
+ if(sisaPersen>0){
+  var calon=(biaya+ongkir+target)/sisaPersen;
+  if(!(f.promoMaks>0)||calon*promoPersen/100<=f.promoMaks+0.5)hargaAman=calon;
+ }
+ if(hargaAman==null&&f.promoMaks>0&&(1-komisiPersen/100)>0){
+  var calon2=(biaya+ongkir+target+f.promoMaks)/(1-komisiPersen/100);
+  if(calon2*promoPersen/100>=f.promoMaks-0.5)hargaAman=calon2;
+ }
+ if(hargaAman!=null)hargaAman=Math.ceil(hargaAman/500)*500;
+ return {harga:f.harga,bahan:f.bahan||0,kemasan:f.kemasan||0,biaya:biaya,
+  komisiPersen:komisiPersen,komisi:komisi,promoPersen:promoPersen,promo:promo,
+  promoMaks:f.promoMaks||0,ongkir:ongkir,potongan:potongan,untung:untung,
+  marginPersen:f.harga>0?untung/f.harga*100:null,valid:untung>0,
+  targetUntung:target,hargaAman:hargaAman,tetap:f.tetap||0,
+  bepPesanan:(untung>0&&f.tetap>0)?Math.ceil(f.tetap/untung):0};
+}
 function hitungOngkirVoucher(h){
  if(!h||!h.data.ongkirVoucher)return null;
  var o=h.data.ongkirVoucher;
@@ -1830,6 +2067,20 @@ function renderFiturBaru(h){
    (st.cukup?'<div class="catatan">✅ Stok sekarang '+st.sekarang.toLocaleString('id-ID')+' barang, sudah di atas minimum.</div>'
     :(st.sekarang>0?'<div class="peringatan">⚠ Stok sekarang '+st.sekarang.toLocaleString('id-ID')+' barang, di bawah minimum. Kurang <b>'+st.kurang.toLocaleString('id-ID')+' barang</b> lagi biar aman.</div>'
     :'<div class="catatan">Isi kolom "Stok sekarang" kalau mau dicek cukup atau tidak. Belum tahu? Kosongkan saja.</div>'));
+ }
+ var wsf=document.getElementById('hasilShopeeFood');
+ if(wsf){
+  var sfr=hitungShopeeFood(h);
+  if(!sfr)wsf.innerHTML='<p class="muted">Isi harga menu, modal bahan, dan komisi platform dari perjanjian restomu di kartu ini. Untung per pesanan, harga aman, dan titik impasnya langsung muncul di sini.</p>';
+  else{
+   if(window.__sfDiubah){window.__sfDiubah=false;catatPakaiTrial('shopeefood');}
+   var rincianSf='<p class="muted">Rinciannya per pesanan: harga menu '+rp(sfr.harga)+' − modal bahan '+rp(sfr.bahan)+' − kemasan '+rp(sfr.kemasan)+' − komisi platform '+persenFmt(sfr.komisiPersen)+' ('+rp(sfr.komisi)+') − promo/voucher yang kamu tanggung '+persenFmt(sfr.promoPersen)+' ('+rp(sfr.promo)+(sfr.promoMaks>0?', maks '+rp(sfr.promoMaks):'')+') − ongkir yang ditanggung resto '+rp(sfr.ongkir)+' = <b>'+rp(sfr.untung)+'</b>. Persen komisi dari isianmu sendiri, bukan tarif resmi ShopeeFood — cocokkan dengan perjanjian/laporan restomu. Promo dan ongkir yang ditanggung platform tidak dihitung di sini.</p>';
+   if(!sfr.valid)wsf.innerHTML='<div class="peringatan">⚠ Menu ini <b>rugi '+rp(Math.abs(sfr.untung))+' per pesanan</b>. Harga menu '+rp(sfr.harga)+' habis oleh modal bahan+kemasan '+rp(sfr.biaya)+' dan potongan '+rp(sfr.potongan)+' (komisi, promo/voucher, ongkir resto).'+(sfr.hargaAman?' Naikkan harga menu ke minimal <b>'+rp(sfr.hargaAman)+'</b>'+(sfr.targetUntung>0?' supaya untung '+rp(sfr.targetUntung)+' per pesanan':' supaya tidak rugi per pesanan')+', atau kecilkan promo/ongkir yang kamu tanggung.':'')+'</div>'+rincianSf;
+   else wsf.innerHTML='<div class="stats"><div class="stat"><b>'+rp(sfr.untung)+' ('+persenFmt(sfr.marginPersen)+')</b>Untung per pesanan</div>'+
+    '<div class="stat"><b>'+(sfr.hargaAman?rp(sfr.hargaAman):'—')+'</b>Harga menu paling rendah yang aman'+(sfr.targetUntung>0?' (untung '+rp(sfr.targetUntung)+'/pesanan)':' (tidak rugi/pesanan)')+'</div>'+
+    '<div class="stat kuning"><b>'+(sfr.bepPesanan?sfr.bepPesanan.toLocaleString('id-ID')+' pesanan':'Isi biaya tetap')+'</b>BEP per bulan'+(sfr.bepPesanan?' ('+Math.ceil(sfr.bepPesanan/30).toLocaleString('id-ID')+' pesanan/hari)':'')+'</div></div>'+rincianSf+
+    (sfr.bepPesanan?'<p class="muted">Biaya tetap '+rp(sfr.tetap)+' sebulan dibagi untung '+rp(sfr.untung)+' per pesanan: harus tembus <b>'+sfr.bepPesanan.toLocaleString('id-ID')+' pesanan sebulan</b> biar impas. Di bawah itu resto masih nombok biaya tetap.</p>':'<p class="muted">Isi biaya tetap sebulan untuk melihat harus berapa pesanan biar impas.</p>');
+  }
  }
  var wov=document.getElementById('hasilOngkirVoucher');
  if(wov){
@@ -4212,6 +4463,9 @@ var SUB={
  'Panduan ROAS lengkap':'Cara pasang target iklan yang sehat',
  'Panduan dropship':'Dari pilih produk sampai evaluasi, plus kendala dan solusinya',
  'Kalkulator ongkir':'Ongkir + voucher, untung tersisa berapa',
+ 'Kalkulator harga menu ShopeeFood':'Harga menu aman sesudah komisi, promo, ongkir resto',
+ 'Panduan ShopeeFood':'Resto online dari daftar sampai evaluasi, plus kendala',
+ 'Panduan ajukan banding':'Banding Shopee & TikTok: langkah, bukti, contoh kalimat',
  'Estimasi biaya ekspedisi':'Cek ongkir semua ekspedisi, perkiraan dari tarifmu',
  'Panduan affiliate':'Komisi affiliate sehat, tanpa klaim palsu',
  'Panduan live selling':'Live rapi dari persiapan sampai evaluasi',
