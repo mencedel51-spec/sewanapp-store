@@ -152,7 +152,23 @@ details.rincian summary{font-weight:800;cursor:pointer;min-height:32px;color:var
 .wizard-chip{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
 .wizard-chip button{flex:1;min-width:96px;padding:12px 8px;border-radius:999px}
 .wizard-nav{display:flex;gap:10px;margin-top:14px}.wizard-nav button{flex:1;padding:16px;font-size:17px}
-.wizard-hasil{font-size:21px;font-weight:800;line-height:1.55;background:var(--softhijau);border:1px solid var(--hijau);border-radius:14px;padding:16px}
+.wizard-hasil{font-size:17px;font-weight:700;line-height:1.55;background:var(--softhijau);border:1px solid var(--hijau);border-radius:14px;padding:16px}
+.wizard-hasil.rugi{background:var(--softmerah);border-color:var(--merah)}
+/* Hasil 4 pertanyaan tampil besar bahasa awam (30 Des 2026): angka utama
+   harus langsung terasa manfaatnya dalam trial pertama, bukan angka kecil. */
+.hasil-utama-label{display:block;font-size:15px;font-weight:800;color:var(--muted)}
+.hasil-utama-angka{display:block;font-size:38px;font-weight:900;line-height:1.15;margin:2px 0;overflow-wrap:anywhere}
+.wizard-hasil .hasil-utama-angka{color:var(--hijau)}
+.wizard-hasil.rugi .hasil-utama-angka{color:var(--merah)}
+.hasil-utama-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.hasil-utama-kartu{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center;min-width:0}
+.hasil-utama-kartu .label-atas{display:block;font-size:12px;font-weight:800;color:var(--muted)}
+.hasil-utama-kartu .nilai-besar{display:block;font-size:26px;font-weight:900;line-height:1.2;margin:3px 0;overflow-wrap:anywhere}
+.hasil-utama-kartu .penjelas{display:block;font-size:13px;font-weight:600;color:var(--muted);line-height:1.45}
+.pengingat-trial{display:none;background:var(--softkuning);border:1px solid var(--kuning);border-radius:12px;padding:12px;margin:10px 0;font-weight:800;line-height:1.5}
+.pengingat-trial.tampil{display:block}
+.pengingat-trial button{margin-top:8px;width:100%;padding:13px;font-size:16px}
+.contoh-banner{background:var(--softkuning);border:1px solid var(--kuning);border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:15px}
 .qr-bayar{display:block;width:min(320px,86vw);height:auto;margin:12px auto;border:1px solid var(--line);border-radius:16px;background:#fff;padding:10px;box-sizing:border-box}
 .qr-nominal{text-align:center;font-size:26px;font-weight:900;margin:6px 0}
 .qr-penerima{text-align:center;font-weight:800}
@@ -183,6 +199,7 @@ details.rincian summary{font-weight:800;cursor:pointer;min-height:32px;color:var
 <div class="tab-panel aktif" id="tab-hitung" role="tabpanel">
 <div class="tab-judul">Hitung untung tokomu — cukup jawab 3 langkah, jawaban langsung keluar</div>
 <section class="card" id="kartu-wizard"><h2>Hitung cepat, jawab 4 pertanyaan saja</h2>
+<div class="pengingat-trial" id="pengingatTrial" role="alert"></div>
 <p class="muted" id="wizardProgres">Pertanyaan 1 dari 4</p>
 <div class="wizard-langkah aktif" id="wizard-1">
 <div class="wizard-tanya">1. Harga jual 1 barangmu berapa?</div>
@@ -216,7 +233,7 @@ details.rincian summary{font-weight:800;cursor:pointer;min-height:32px;color:var
 <button type="button" class="alt" id="wizardKembali" onclick="wizardGeser(-1)" style="display:none">← Kembali</button>
 <button type="button" class="kuning" id="wizardLanjut" onclick="wizardGeser(1)">Lanjut →</button>
 </div>
-<p class="muted">Tidak tahu angkanya? <button type="button" class="alt" onclick="isiContohSeller();wizardContoh()">Lihat contoh seller dulu</button> Trial gratis, tidak perlu login atau bayar dulu untuk mencoba.</p>
+<p class="muted">Belum punya angka? <button type="button" class="alt" onclick="wizardContoh()">Coba contoh pemula</button> Contohnya langsung jadi jawaban, dan <b>tidak mengurangi trial</b> gratis 3x pakai.</p>
 </section>
 <section class="card"><h2>Atau isi rinciannya sendiri</h2>
 <p class="muted">Orderan ramai belum tentu untung. Isi angkanya, aplikasi yang menghitung. Belum tahu angkanya? Ketuk contoh dulu.</p>
@@ -652,7 +669,7 @@ details.rincian summary{font-weight:800;cursor:pointer;min-height:32px;color:var
 <div id="daftarFaq"></div>
 <p class="muted" id="faq-kosong" style="display:none">Tidak ada pertanyaan yang cocok. Coba kata lain, atau tanyakan lewat WhatsApp di bawah.</p>
 <h3>Masih bingung? Konsultasi jualan lewat WhatsApp</h3>
-<p class="muted">Tanya soal jualan dan hitungan toko, dibalas <b>manual</b> oleh pemilik SewanApp Store. Pilih topiknya, pesan siap kirim dibuatkan. Kamu bisa mengubahnya dulu, tidak terkirim otomatis.</p>
+<p class="muted">Tanya jawab singkat lewat WhatsApp adalah <b>bonus pengguna berbayar</b> (Rp19.000/bulan atau Rp99.000 selamanya), dibalas <b>manual</b> oleh pemilik SewanApp Store. Masih trial/gratis? Pakai tanya jawab di aplikasi ini dulu. Butuh dibantu hitung khusus tokomu? Ada <b>konsultasi mendalam Rp50.000</b> sekali konsultasi.</p>
 <label>Topik konsultasi</label>
 <select id="konsultasi-topik">
 <option value="Mulai jualan">Mulai jualan</option>
@@ -663,7 +680,8 @@ details.rincian summary{font-weight:800;cursor:pointer;min-height:32px;color:var
 <option value="Retur/pelanggaran">Retur/pelanggaran</option>
 <option value="Hitungan BEP">Hitungan BEP</option>
 </select>
-<button type="button" class="kuning" onclick="konsultasiWa()">💬 Konsultasi via WhatsApp</button>
+<button type="button" class="kuning" onclick="konsultasiWa()">💬 Tanya via WhatsApp (bonus berbayar)</button>
+<button type="button" class="alt" onclick="konsultasiMendalamWa()">Konsultasi mendalam Rp50.000 via WhatsApp</button>
 </section>
 
 <section class="card"><h2 class="bisa-lipat" onclick="lipatKartu(this)" title="Ketuk untuk buka/tutup">📷 Foto produk yang benar</h2>
@@ -739,7 +757,7 @@ details.rincian summary{font-weight:800;cursor:pointer;min-height:32px;color:var
 </section>
 
 <section class="card" id="kartu-bayar"><h2>💳 Bayar / perpanjang aplikasi ini</h2>
-<p class="muted"><b>Buat apa:</b> trial gratis 3x pakai. Sesudah itu Rp19.000/bulan pakai sepuasnya atau Rp99.000 sekali bayar selamanya, bayar pakai QRIS di bawah.</p>
+<p class="muted"><b>Buat apa:</b> trial gratis 3x pakai. Sesudah itu Rp19.000/bulan pakai sepuasnya atau Rp99.000 sekali bayar selamanya, bayar pakai QRIS di bawah. Pengguna berbayar juga dapat <b>bonus tanya jawab singkat via WhatsApp</b>.</p>
 <label>Pilih paket</label>
 <div class="row" role="radiogroup" aria-label="Pilih paket">
 <label style="flex:1;border:1px solid var(--line);border-radius:12px;padding:10px"><input type="radio" name="paket-bayar" value="bulanan" checked onchange="pilihPaketBayar()"> <b>Bulanan</b><br>Rp19.000 / bulan</label>
@@ -1410,11 +1428,14 @@ window.saringFaq=function(){
  var kosong=document.getElementById('faq-kosong');
  if(kosong)kosong.style.display=tampil?'none':'block';
 };
-window.konsultasiWa=function(){
+function penggunaBerbayar(){
+ return !!(window.SewanSync&&SewanSync.berbayarAktif&&SewanSync.berbayarAktif());
+}
+function kirimPesanKonsultasi(judul){
  var h=hitungBep(bacaForm());hasilTerakhir=h;
  var d=h.data;
  var topikEl=document.getElementById('konsultasi-topik');var topik=topikEl?topikEl.value:'Hitungan BEP';
- var baris=['Halo, saya pengguna aplikasi Konsultan Seller (SewanApp Store), mau konsultasi jualan TikTok/Shopee.','Topik konsultasi: '+topik,''];
+ var baris=[judul,'Topik konsultasi: '+topik,''];
  if(d.harga>0){
   baris.push('Ringkasan hitungan saya saat ini:');
   if(d.nama)baris.push('- Toko/barang: '+d.nama);
@@ -1433,6 +1454,20 @@ window.konsultasiWa=function(){
  if(window.sewanBukaWa)sewanBukaWa('089675521808',teks);
  else window.open('https://api.whatsapp.com/send?phone=6289675521808&text='+encodeURIComponent(teks),'_blank');
  if(window.sewanAlert)sewanAlert('Pesan konsultasi disiapkan di WhatsApp dengan ringkasan hitunganmu. Periksa dan ubah dulu sebelum mengirim. Konsultasi dibalas manual, tidak selalu instan.');
+}
+window.konsultasiWa=function(){
+ /* Tanya jawab WA singkat hanya bonus pengguna berbayar (keputusan
+    Riki 30 Des 2026): yang gratis cukup hasil hitungan aplikasi dan
+    tanya jawab di dalam aplikasi, konsultasi manusianya berbayar. */
+ if(!penggunaBerbayar()){
+  if(window.sewanAlert)sewanAlert('Tanya jawab singkat via WhatsApp adalah bonus pengguna berbayar Rp19.000/bulan atau Rp99.000 selamanya.\n\nSudah berbayar? Login dulu dengan akun berbayarmu, lalu ketuk tombol ini lagi.\n\nMasih trial/gratis? Pakai tanya jawab di aplikasi ini, atau ambil konsultasi mendalam Rp50.000 sekali konsultasi lewat tombol di bawahnya.\n\nKartu Bayar kubuka sekarang ya.');
+  if(window.bukaPembayaran)bukaPembayaran();
+  return;
+ }
+ kirimPesanKonsultasi('Halo, saya pengguna berbayar aplikasi Konsultan Seller (SewanApp Store), mau tanya jualan TikTok/Shopee (bonus tanya jawab pengguna berbayar).');
+};
+window.konsultasiMendalamWa=function(){
+ kirimPesanKonsultasi('Halo, saya mau konsultasi mendalam Konsultan Seller (SewanApp Store) Rp50.000 sekali konsultasi. Mohon info cara bayar dan jadwalnya.');
 };
 window.paketBayar=function(){
  var el=document.querySelector('input[name="paket-bayar"]:checked');
@@ -1477,6 +1512,20 @@ window.wizardGeser=function(arah){
  if(kartu)kartu.scrollIntoView({behavior:'smooth',block:'start'});
 };
 function catatPakaiTrial(alat){if(window.__hitungUlang)return;if(window.SewanSync&&SewanSync.catatPakai)SewanSync.catatPakai(alat)}
+/* Pengingat saat trial tersisa 1 kali pakai (keputusan Riki 30 Des 2026):
+   tampil di kartu Hitung cepat, hilang untuk pengguna berbayar. */
+function perbaruiPengingatTrial(){
+ var el=document.getElementById('pengingatTrial');if(!el)return;
+ var sisa=(window.SewanSync&&SewanSync.sisaJatah)?SewanSync.sisaJatah():null;
+ if(!penggunaBerbayar()&&sisa===1){
+  el.innerHTML='⚠️ Trial terakhir: sisa <b>1 kali pakai</b> lagi. Sesudah ini alat hitung terkunci, hasilmu tetap bisa dilihat, diunduh, dan dibagikan. Aktifkan Rp19.000/bulan atau Rp99.000 selamanya supaya bisa pakai sepuasnya, sekalian dapat bonus tanya jawab via WhatsApp.'+
+   '<button type="button" class="kuning" onclick="bukaPembayaran()">💳 Bayar / perpanjang mulai Rp19.000</button>';
+  el.classList.add('tampil');
+ }else{
+  el.innerHTML='';el.classList.remove('tampil');
+ }
+}
+window.addEventListener('sewan-trial-status',perbaruiPengingatTrial);
 function wizardJawaban(){
  var harga=num('w-harga'),modal=num('w-modal'),tetap=num('w-tetap'),aktual=num('w-aktual');
  function set(id,v){var el=document.getElementById(id);if(el)el.value=v?Number(v).toLocaleString('id-ID'):'';}
@@ -1484,18 +1533,41 @@ function wizardJawaban(){
  set('f-tetap-sewa',0);set('f-tetap-gaji',0);set('f-tetap-internet',0);set('f-tetap-lain',tetap);
  var ak=document.getElementById('f-aktual');if(ak)ak.value=aktual||'';
  if(window.hitung)hitung();
+ var contoh=!!window.__contohWizard;
  var untungPer=harga-modal,hasil=document.getElementById('wizardHasil');
  if(!hasil)return;
- if(untungPer<=0){hasil.innerHTML='⚠️ Harga jualmu belum menutup modal + biaya 1 barang. Tiap barang terjual kamu rugi '+rp(Math.abs(untungPer))+'. Naikkan harga atau turunkan biaya dulu ya.';return;}
- var impas=tetap>0?Math.ceil(tetap/untungPer):0;
- var teks='✅ Untung kotor kamu <b>'+rp(untungPer)+' tiap barang</b>.<br>Harus jual <b>'+impas.toLocaleString('id-ID')+' barang sebulan</b> biar impas (tidak rugi).';
- if(aktual>0){
-  var total=aktual*untungPer-tetap;
-  teks+='<br>Kamu sudah jual '+aktual.toLocaleString('id-ID')+' barang, jadi bulan ini '+(total>=0?'untung <b>'+rp(total)+'</b>. 🎉':'masih rugi <b>'+rp(Math.abs(total))+'</b>, perlu jual '+(impas-aktual).toLocaleString('id-ID')+' barang lagi biar impas.');
+ var bannerContoh=contoh?'<div class="contoh-banner">👆 Ini <b>angka contoh pemula</b>, bukan angka tokomu, dan tidak mengurangi trial. Ketuk <b>Hitung lagi</b> lalu isi harga, modal, dan biaya tokomu sendiri.</div>':'';
+ if(untungPer<=0){
+  hasil.classList.add('rugi');
+  hasil.innerHTML=bannerContoh+
+   '<span class="hasil-utama-label">⚠️ Kamu rugi tiap barang terjual</span>'+
+   '<span class="hasil-utama-angka">-'+rp(Math.abs(untungPer))+' per barang</span>'+
+   'Harga jual '+rp(harga)+' belum menutup modal + biaya 1 barang '+rp(modal)+'. Jualan sebanyak apa pun tetap rugi, dan jangan pasang iklan dulu. Naikkan harga jual atau turunkan biaya, lalu hitung lagi.';
+ }else{
+  hasil.classList.remove('rugi');
+  var impas=tetap>0?Math.ceil(tetap/untungPer):0;
+  /* Target ROAS aman sama rumusnya dengan Hitung Iklan Otomatis:
+     ROAS impas = harga ÷ untung per barang, target aman 25% di atasnya. */
+  var roasImpas=harga/untungPer;
+  var roasAman=Math.ceil(roasImpas*1.25*10)/10;
+  function fmtRoas(n){return n.toFixed(2).replace('.',',');}
+  var teks=bannerContoh+
+   '<span class="hasil-utama-label">✅ Untungmu tiap barang terjual</span>'+
+   '<span class="hasil-utama-angka">'+rp(untungPer)+' per barang</span>'+
+   '<div class="hasil-utama-grid">'+
+   '<div class="hasil-utama-kartu"><span class="label-atas">HARUS JUAL BIAR IMPAS</span><span class="nilai-besar">'+impas.toLocaleString('id-ID')+' barang</span><span class="penjelas">'+(tetap>0?'sebulan, untuk menutup biaya tetap '+rp(tetap)+'. Di atas itu kamu untung.':'Tidak ada biaya tetap, tiap barang terjual langsung untung.')+'</span></div>'+
+   '<div class="hasil-utama-kartu"><span class="label-atas">TARGET ROAS AMAN</span><span class="nilai-besar">'+fmtRoas(roasAman)+'</span><span class="penjelas">Pasang target ini di iklan Shopee/TikTok supaya tidak boncos.</span></div>'+
+   '</div>'+
+   'Artinya gampang: tiap <b>Rp10.000</b> uang iklan harus menghasilkan penjualan minimal <b>'+rp(roasAman*10000)+'</b>. Kalau hasil iklanmu di bawah <b>'+fmtRoas(roasImpas)+'</b>, iklan sedang memakan untungmu: kecilkan budget atau matikan dulu.';
+  if(aktual>0){
+   var total=aktual*untungPer-tetap;
+   teks+='<br><br>Kamu sudah jual '+aktual.toLocaleString('id-ID')+' barang bulan ini, jadi bulan ini '+(total>=0?'untung <b>'+rp(total)+'</b>. 🎉':'masih rugi <b>'+rp(Math.abs(total))+'</b>, perlu jual '+(impas-aktual).toLocaleString('id-ID')+' barang lagi biar impas.');
+  }
+  hasil.innerHTML=teks;
  }
- hasil.innerHTML=teks;
- if(!window.__contohWizard)catatPakaiTrial('hitung-cepat');
+ if(!contoh)catatPakaiTrial('hitung-cepat');
  window.__contohWizard=false;
+ perbaruiPengingatTrial();
 }
 window.wizardRincian=function(){
  var r=document.getElementById('rincianHasil');if(r)r.open=true;
@@ -1514,10 +1586,16 @@ window.wizardRincian=function(){
 };
 window.wizardUlang=function(){wizardLangkah=1;wizardTampil();};
 window.wizardContoh=function(){
+ /* Contoh siap pakai pemula: harga Rp70.000, modal Rp25.000 + potongan
+    5% (Rp3.500) = modal+biaya Rp28.500, biaya tetap Rp750.000, sudah
+    terjual 36. Hasilnya untung Rp41.500/barang, impas 19 barang,
+    target ROAS aman 2,20. Contoh tidak mengurangi trial. */
  function set(id,v){var el=document.getElementById(id);if(el)el.value=Number(v).toLocaleString('id-ID');}
- set('w-harga',100000);set('w-modal',75000);set('w-tetap',10000000);
- var ak=document.getElementById('w-aktual');if(ak)ak.value=500;
+ set('w-harga',70000);set('w-modal',28500);set('w-tetap',750000);
+ var ak=document.getElementById('w-aktual');if(ak)ak.value=36;
  window.__contohWizard=true;wizardLangkah=5;wizardJawaban();wizardTampil();
+ var kartu=document.getElementById('kartu-wizard');
+ if(kartu)kartu.scrollIntoView({behavior:'smooth',block:'start'});
 };
 wizardTampil();
 window.bukaPembayaran=function(){
@@ -3050,7 +3128,7 @@ window.addEventListener('resize',function(){if(hasilTerakhir)renderPosisi(hasilT
 window.__sewanApp={get db(){return db},set db(v){var n=normalisasi(v);if(n){db=n;simpanLokal();isiForm(db.draf&&db.draf.harga?db.draf:{hari:30});renderSimpanan();renderBulanan();window.hitung()}},render:window.render,KEY:KEY};
 })();
 </script>
-<script src="../server-sinkron/config.js"></script><script src="../server-sinkron/sinkron.js?v=20261230b"></script>
+<script src="../server-sinkron/config.js"></script><script src="../server-sinkron/sinkron.js?v=20261230c"></script>
 <script>SewanSync.init({app:'hitung-bep',jatahTrial:3,ikatTrialPerangkat:true,loginDuaPilihan:true,hargaLabel:'Rp19.000/bulan atau Rp99.000 selamanya',storageKey:__sewanApp.KEY,get:function(){return __sewanApp.db},set:function(d){__sewanApp.db=d}});</script>
 <script>
 /* rp() harus didefinisikan di script ini juga: definisi di script utama

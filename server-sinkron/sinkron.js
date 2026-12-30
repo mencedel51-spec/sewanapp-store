@@ -8,6 +8,12 @@ window.SewanSync = (function () {
   function ikatPerangkat() { return !!(opts && opts.ikatTrialPerangkat); }
   function kunciCacheTrial() { return (opts && opts.app ? opts.app : 'app') + '-trial-perangkat-sisa'; }
   function jatahTrial() { return (opts && opts.jatahTrial) || 3; }
+  /* Beri tahu halaman aplikasi setiap sisa trial/status berbayar berubah,
+     supaya pengingat "trial tersisa 1" dan bonus konsultasi pengguna
+     berbayar tampil/hilang tanpa muat ulang. */
+  function umumkanStatusTrial() {
+    try { window.dispatchEvent(new CustomEvent('sewan-trial-status', { detail: { sisa: sisaJatah, berbayar: berbayarAktif } })); } catch (e) {}
+  }
   function labelTrial() { return ikatPerangkat() ? jatahTrial() + 'x pakai' : hariTrial() + ' hari'; }
   function teksSisaJatah() {
     if (sisaJatah == null) return 'Trial gratis ' + jatahTrial() + 'x pakai di HP ini.';
@@ -88,6 +94,7 @@ window.SewanSync = (function () {
       if (!row || row.sisa_jatah == null) return null;
       sisaJatah = Math.max(0, Number(row.sisa_jatah) || 0);
       try { localStorage.setItem(kunciCacheTrial(), String(sisaJatah)); } catch (e) {}
+      umumkanStatusTrial();
       return sisaJatah;
     }).catch(function () { return null; });
   }
@@ -110,6 +117,7 @@ window.SewanSync = (function () {
       if (!row || row.sisa_jatah == null) return;
       sisaJatah = Math.max(0, Number(row.sisa_jatah) || 0);
       try { localStorage.setItem(kunciCacheTrial(), String(sisaJatah)); } catch (e) {}
+      umumkanStatusTrial();
       setPaket(teksSisaJatah());
       if (sisaJatah <= 0 && !berbayarAktif) {
         terkunci = true;
@@ -434,7 +442,7 @@ window.SewanSync = (function () {
         .then(function (r) {
           var lis = r && !r.error ? r.data : null;
           var berbayar = lis && lis.paid_until && Date.parse(lis.paid_until) > Date.now();
-          if (berbayar) { berbayarAktif = true; bukaKunci(); return cekLisensi(lis); }
+          if (berbayar) { berbayarAktif = true; umumkanStatusTrial(); bukaKunci(); return cekLisensi(lis); }
           return klaimTrialPerangkat().then(function () {
             if (!lis) {
               var akhir = new Date(Date.now() + 86400000).toISOString();
@@ -588,7 +596,7 @@ window.SewanSync = (function () {
         if (!r || r.error || !r.data) return 'Lisensi belum terbaca.';
         var now = Date.now();
         if (r.data.paid_until && Date.parse(r.data.paid_until) > now) {
-          berbayarAktif = true; bukaKunci();
+          berbayarAktif = true; umumkanStatusTrial(); bukaKunci();
           if (new Date(r.data.paid_until).getFullYear() > 2100) { setPaket('Selamanya — sekali bayar, akses selamanya untuk aplikasi ini.'); return 'Paket Selamanya aktif.'; }
           var sampai = new Date(r.data.paid_until).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
           setPaket('Bulanan — aktif sampai ' + sampai + '.');
@@ -700,6 +708,7 @@ window.SewanSync = (function () {
             var cacheSisa = localStorage.getItem(kunciCacheTrial());
             if (cacheSisa != null && cacheSisa !== '') {
               sisaJatah = Math.max(0, Number(cacheSisa) || 0);
+              umumkanStatusTrial();
               if (sisaJatah <= 0) kunci();
             }
           } catch (e) {}
@@ -730,6 +739,7 @@ window.SewanSync = (function () {
     terkunci: function () { return terkunci; },
     catatPakai: function (alat) { catatPakai(alat); },
     sisaJatah: function () { return sisaJatah; },
+    berbayarAktif: function () { return berbayarAktif; },
     modeLihatSaja: function () { return terkunci; }
   };
 })();
