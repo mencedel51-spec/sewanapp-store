@@ -205,6 +205,14 @@ details.rincian summary{font-weight:800;cursor:pointer;min-height:32px;color:var
 .baris-bagikan button{flex:1 1 180px;margin:0;padding:14px 12px;font-size:16px;border-radius:12px}
 button.bagikan-header{background:transparent;color:#fff;border:2px solid #fff}
 button.bagikan-header:active{background:#ffffff33}
+/* Tombol komunitas WhatsApp (31 Des 2026): wadah komunitas Konsultan
+   Seller dibuat Riki, tombolnya hijau WA dan selalu bisa diketuk,
+   termasuk saat trial habis/mode lihat saja (di header, di luar panel
+   alat, dan teksnya mengandung kata WhatsApp untuk penjaga sinkron). */
+.baris-bagikan a{flex:1 1 180px;margin:0;padding:14px 12px;font-size:16px;border-radius:12px;text-align:center;text-decoration:none;font-weight:800;box-sizing:border-box;min-height:44px}
+a.komunitas-wa{background:#0e7a3d;color:#fff;border:2px solid #0e7a3d}
+a.komunitas-wa:active{background:#0a5c2e}
+a.tombol-komunitas{display:block;text-align:center;background:#0e7a3d;color:#fff;padding:14px;border-radius:12px;font-weight:800;text-decoration:none;margin:10px 0;min-height:44px;box-sizing:border-box}
 .pengingat-trial{display:none;background:var(--softkuning);border:1px solid var(--kuning);border-radius:12px;padding:12px;margin:10px 0;font-weight:800;line-height:1.5}
 .pengingat-trial.tampil{display:block}
 .pengingat-trial button{margin-top:8px;width:100%;padding:13px;font-size:16px}
@@ -251,6 +259,7 @@ html[data-tema="gelap"] .sewan-dialog-tombol button.sewan-dialog-batal{border-co
 <p class="kecil">Konsultan Seller · SewanApp Store · Trial gratis 5x pakai tanpa daftar · Rp19.000/bulan sepuasnya · Rp99.000 selamanya<br><b>Langsung coba, tidak perlu daftar.</b> Daftar hanya saat trial habis atau mau aktivasi; sudah berbayar tinggal masuk akun. Semua alat hitung dihitung 1x pakai per alat dalam satu kunjungan, saat hasilnya selesai.</p>
 <p><button type="button" class="kuning" id="tombol-bayar-header" onclick="bukaPembayaran()">💳 Bayar / perpanjang mulai Rp19.000 via QRIS / SeaBank</button></p>
 <div class="baris-bagikan">
+<a class="komunitas-wa" id="tombol-komunitas-wa" href="https://chat.whatsapp.com/C2E3aetGjSeFrDPt7PjvJr" target="_blank" rel="noopener" aria-label="Gabung Komunitas WhatsApp Konsultan Seller">💬 Gabung Komunitas WA</a>
 <button type="button" class="bagikan-header" id="sewan-bagikan-aplikasi" onclick="bagikanAplikasiKS()">↗ Bagikan aplikasi ini</button>
 <button type="button" class="bagikan-header" id="tombol-bagikan-hasil-header" onclick="bagikanHasilUmum()">↗ Bagikan hasil hitungan</button>
 <button type="button" class="bagikan-header" id="tombol-tema" aria-pressed="false" aria-label="Ganti ke mode gelap" onclick="gantiTemaKS()">🌙 Mode gelap</button>
@@ -968,6 +977,8 @@ html[data-tema="gelap"] .sewan-dialog-tombol button.sewan-dialog-batal{border-co
 </select>
 <button type="button" class="kuning" onclick="konsultasiWa()">💬 Tanya via WhatsApp (bonus berbayar)</button>
 <button type="button" class="alt" onclick="konsultasiMendalamWa()">Konsultasi mendalam Rp50.000 via WhatsApp</button>
+<p class="muted">Mau saling bantu dengan seller lain? Ada <b>komunitas WhatsApp Konsultan Seller</b> untuk belajar hitung modal, harga aman, ROAS, dan strategi biar tidak boncos. Gratis gabung, tanpa spam dan tanpa penipuan.</p>
+<a class="tombol-komunitas" href="https://chat.whatsapp.com/C2E3aetGjSeFrDPt7PjvJr" target="_blank" rel="noopener">💬 Gabung Komunitas WhatsApp (gratis)</a>
 </section>
 
 <section class="card"><h2 class="bisa-lipat" onclick="lipatKartu(this)" title="Ketuk untuk buka/tutup">📷 Foto produk yang benar</h2>
@@ -4382,7 +4393,8 @@ window.bagikanAplikasiKS=function(){
   'Untuk seller Shopee/TikTok: hitung modal, harga jual aman, target ROAS iklan biar tidak boncos, dan screenshot laporan dijawab otomatis.\n'+
   'Trial gratis 5x pakai tanpa daftar, lanjut Rp19.000/bulan sepuasnya atau Rp99.000 selamanya bila cocok.\n'+
   'Unduh APK Android: '+URL_UNDUH_KS+'\n'+
-  'Coba di browser: https://sewanapp-store.pages.dev/aplikasi/hitung-bep');
+  'Coba di browser: https://sewanapp-store.pages.dev/aplikasi/hitung-bep\n'+
+  'Gabung komunitas WA seller: https://chat.whatsapp.com/C2E3aetGjSeFrDPt7PjvJr');
 };
 window.bagikanHasilUmum=function(){
  var teks=teksHasil(hitungBep(bacaForm()));
