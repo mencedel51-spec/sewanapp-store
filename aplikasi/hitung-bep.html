@@ -560,6 +560,41 @@ html[data-tema="gelap"] .sewan-dialog-tombol button.sewan-dialog-batal{border-co
 <div id="hasilOngkirVoucher"><p class="muted">Isi harga jual, modal+biaya, dan ongkir atau voucher yang kamu tanggung. Untung tersisa per pesanannya langsung muncul di sini.</p></div>
 </section>
 
+
+<section class="card"><h2 class="bisa-lipat" onclick="lipatKartu(this)" title="Ketuk untuk buka/tutup">🚚 Estimasi biaya ekspedisi (cek ongkir)</h2>
+<p class="muted"><b>Buat apa:</b> membandingkan perkiraan ongkir semua ekspedisi untuk paketmu, dari yang termurah. <b>Ini perkiraan hitungan, bukan tarif resmi ekspedisi.</b> Tarif per kg kamu isi sendiri dari hasil cek resmi di aplikasi/agen ekspedisi atau Seller Center untuk rute asal–tujuanmu, lalu aplikasi menghitung berat tertagih dan totalnya. Cek ongkir ini dihitung <b>1x pakai</b> dari trial gratis 3x pakai, sama seperti kalkulator lain.</p>
+<div class="petunjuk-langkah"><b class="judul-langkah">Caranya:</b><ol>
+<li>Isi kota asal, kota tujuan, dan jarak perkiraan (boleh kosong, hanya catatan rute).</li>
+<li>Isi berat paket beserta kemasan, dan ukuran panjang × lebar × tinggi. Berat tertagih diambil yang lebih besar antara berat asli dan berat volumetrik (P×L×T ÷ 6.000), dibulatkan ke atas per 0,5 kg, minimal 1 kg. Pembulatan tiap ekspedisi bisa berbeda.</li>
+<li>Isi tarif per kg ekspedisi yang mau dibandingkan, dari cek tarif resmi rute itu. Kosongkan yang tidak dipakai.</li>
+<li>Hasilnya terurut dari termurah. Sebelum kirim, cocokkan lagi tarif resminya di aplikasi/agen ekspedisi.</li>
+</ol></div>
+<div class="row">
+<div><label>Kota asal</label><input id="eks-asal" type="text" placeholder="Contoh: Tangerang" oninput="window.__eksDiubah=true;fiturBerubah()"></div>
+<div><label>Kota tujuan</label><input id="eks-tujuan" type="text" placeholder="Contoh: Surabaya" oninput="window.__eksDiubah=true;fiturBerubah()"></div>
+</div>
+<div class="row">
+<div><label>Jarak perkiraan (km, boleh kosong)</label><input id="eks-jarak" type="number" min="0" inputmode="decimal" placeholder="Contoh: 780" oninput="window.__eksDiubah=true;fiturBerubah()"></div>
+<div><label>Berat paket + kemasan (kg)</label><input id="eks-berat" type="number" min="0" step="0.1" inputmode="decimal" placeholder="Contoh: 1,5" oninput="window.__eksDiubah=true;fiturBerubah()"></div>
+</div>
+<div class="row">
+<div><label>Panjang paket (cm)</label><input id="eks-panjang" type="number" min="0" inputmode="decimal" placeholder="Contoh: 30" oninput="window.__eksDiubah=true;fiturBerubah()"></div>
+<div><label>Lebar paket (cm)</label><input id="eks-lebar" type="number" min="0" inputmode="decimal" placeholder="Contoh: 20" oninput="window.__eksDiubah=true;fiturBerubah()"></div>
+</div>
+<div class="row">
+<div><label>Tinggi paket (cm)</label><input id="eks-tinggi" type="number" min="0" inputmode="decimal" placeholder="Contoh: 15" oninput="window.__eksDiubah=true;fiturBerubah()"></div>
+<div><label>Biaya tambahan per paket (Rp, boleh kosong) — packing/asuransi</label><input id="eks-tambahan" type="text" min="0" inputmode="numeric" class="angka-ribuan" placeholder="Contoh: 2.000" oninput="formatRibuan(this);window.__eksDiubah=true;fiturBerubah()"></div>
+</div>
+<div class="row"><div><label>Tarif JNE per kg (Rp)</label><input id="eks-tarif-jne" data-nama="JNE" type="text" min="0" inputmode="numeric" class="angka-ribuan eks-tarif" placeholder="Dari cek resmi" oninput="formatRibuan(this);window.__eksDiubah=true;fiturBerubah()"></div><div><label>Tarif J&T Express per kg (Rp)</label><input id="eks-tarif-jnt" data-nama="J&T Express" type="text" min="0" inputmode="numeric" class="angka-ribuan eks-tarif" placeholder="Dari cek resmi" oninput="formatRibuan(this);window.__eksDiubah=true;fiturBerubah()"></div></div>
+<div class="row"><div><label>Tarif SiCepat per kg (Rp)</label><input id="eks-tarif-sicepat" data-nama="SiCepat" type="text" min="0" inputmode="numeric" class="angka-ribuan eks-tarif" placeholder="Dari cek resmi" oninput="formatRibuan(this);window.__eksDiubah=true;fiturBerubah()"></div><div><label>Tarif AnterAja per kg (Rp)</label><input id="eks-tarif-anteraja" data-nama="AnterAja" type="text" min="0" inputmode="numeric" class="angka-ribuan eks-tarif" placeholder="Dari cek resmi" oninput="formatRibuan(this);window.__eksDiubah=true;fiturBerubah()"></div></div>
+<div class="row"><div><label>Tarif Pos Indonesia per kg (Rp)</label><input id="eks-tarif-pos" data-nama="Pos Indonesia" type="text" min="0" inputmode="numeric" class="angka-ribuan eks-tarif" placeholder="Dari cek resmi" oninput="formatRibuan(this);window.__eksDiubah=true;fiturBerubah()"></div><div><label>Tarif TIKI per kg (Rp)</label><input id="eks-tarif-tiki" data-nama="TIKI" type="text" min="0" inputmode="numeric" class="angka-ribuan eks-tarif" placeholder="Dari cek resmi" oninput="formatRibuan(this);window.__eksDiubah=true;fiturBerubah()"></div></div>
+<div class="row"><div><label>Tarif Wahana per kg (Rp)</label><input id="eks-tarif-wahana" data-nama="Wahana" type="text" min="0" inputmode="numeric" class="angka-ribuan eks-tarif" placeholder="Dari cek resmi" oninput="formatRibuan(this);window.__eksDiubah=true;fiturBerubah()"></div><div><label>Tarif ID Express per kg (Rp)</label><input id="eks-tarif-idexpress" data-nama="ID Express" type="text" min="0" inputmode="numeric" class="angka-ribuan eks-tarif" placeholder="Dari cek resmi" oninput="formatRibuan(this);window.__eksDiubah=true;fiturBerubah()"></div></div>
+<div class="row"><div><label>Tarif Ninja Xpress per kg (Rp)</label><input id="eks-tarif-ninja" data-nama="Ninja Xpress" type="text" min="0" inputmode="numeric" class="angka-ribuan eks-tarif" placeholder="Dari cek resmi" oninput="formatRibuan(this);window.__eksDiubah=true;fiturBerubah()"></div><div><label>Tarif Lion Parcel per kg (Rp)</label><input id="eks-tarif-lion" data-nama="Lion Parcel" type="text" min="0" inputmode="numeric" class="angka-ribuan eks-tarif" placeholder="Dari cek resmi" oninput="formatRibuan(this);window.__eksDiubah=true;fiturBerubah()"></div></div>
+<div id="hasilEkspedisi"><p class="muted">Isi berat paket dan tarif per kg minimal satu ekspedisi dari cek tarif resmi. Perkiraan ongkirnya terurut dari termurah langsung muncul di sini.</p></div>
+<button type="button" class="alt" onclick="pakaiEstimasiTermurah()">Pakai estimasi termurah ke Kalkulator ongkir &amp; voucher</button>
+<div id="catatanEkspedisi" aria-live="polite"></div>
+</section>
+
 <section class="card"><h2 class="bisa-lipat" onclick="lipatKartu(this)" title="Ketuk untuk buka/tutup">💰 Modal balik kapan?</h2>
 <p class="muted"><b>Buat apa:</b> tahu modal awalmu balik berapa bulan. Contoh modal Rp25.000.000, untung Rp2.500.000 sebulan = balik 10 bulan.</p>
 <div class="row">
@@ -1178,7 +1213,7 @@ var persenFmt=function(n){return (Math.round(n*10)/10).toLocaleString('id-ID')+'
    bukan popup yang menutupi hasil dan membingungkan awam. */
 var catatanDi=function(id,html){var el=document.getElementById(id);if(el)el.innerHTML=html};
 var ribuan=function(n){return Math.round(Number(n||0)).toLocaleString('id-ID')};
-var ID_RUPIAH=['f-harga','f-var-bahan','f-var-kemasan','f-var-komisi','f-var-lain','f-tetap-sewa','f-tetap-gaji','f-tetap-internet','f-tetap-lain','hpp-bahan','hpp-kemasan','hpp-tenaga','hpp-lain','hm-var','hm-tetap','hm-target','hm-laba','f-target-laba','flash-harga','modal-awal','modal-untung','stok-modal','iklan-harian','iklan-bulanan','tl-harga','tl-biaya','tl-tetap','tl-aktual','multi-tetap','plat-harga','afiliasi-harga','afiliasi-biaya','afiliasi-tetap','flash-harga-jual','flash-biaya','flash-tetap','sim-dasar-harga','sim-dasar-biaya','sim-dasar-tetap','sim-dasar-jual','iklan-harga','iklan-untung','refund-bep','refund-aktual','refund-harga','ov-harga','ov-biaya','ov-ongkir','ov-program','ov-voucher-maks','ov-tetap'];
+var ID_RUPIAH=['f-harga','f-var-bahan','f-var-kemasan','f-var-komisi','f-var-lain','f-tetap-sewa','f-tetap-gaji','f-tetap-internet','f-tetap-lain','hpp-bahan','hpp-kemasan','hpp-tenaga','hpp-lain','hm-var','hm-tetap','hm-target','hm-laba','f-target-laba','flash-harga','modal-awal','modal-untung','stok-modal','iklan-harian','iklan-bulanan','tl-harga','tl-biaya','tl-tetap','tl-aktual','multi-tetap','plat-harga','afiliasi-harga','afiliasi-biaya','afiliasi-tetap','flash-harga-jual','flash-biaya','flash-tetap','sim-dasar-harga','sim-dasar-biaya','sim-dasar-tetap','sim-dasar-jual','iklan-harga','iklan-untung','refund-bep','refund-aktual','refund-harga','ov-harga','ov-biaya','ov-ongkir','ov-program','ov-voucher-maks','ov-tetap','eks-tambahan','eks-tarif-jne','eks-tarif-jnt','eks-tarif-sicepat','eks-tarif-anteraja','eks-tarif-pos','eks-tarif-tiki','eks-tarif-wahana','eks-tarif-idexpress','eks-tarif-ninja','eks-tarif-lion'];
 window.formatRibuan=function(el){
  if(!el)return;
  var digit=String(el.value||'').replace(/\D/g,'').replace(/^0+(?=\d)/,'');
@@ -1225,6 +1260,7 @@ function bacaForm(){
   iklan:{harian:num('iklan-harian'),bulanan:num('iklan-bulanan'),roas:num('iklan-roas'),harga:num('iklan-harga'),untung:num('iklan-untung')},
   refundPersen:num('f-refund'),afiliasiPersen:Math.min(99,num('afiliasi-persen')),
   ongkirVoucher:{harga:num('ov-harga'),biaya:num('ov-biaya'),ongkir:num('ov-ongkir'),program:num('ov-program'),voucherPersen:Math.min(99,num('ov-voucher-persen')),voucherMaks:num('ov-voucher-maks'),tetap:num('ov-tetap')},
+  ekspedisi:{asal:teks('eks-asal'),tujuan:teks('eks-tujuan'),jarak:num('eks-jarak'),berat:num('eks-berat'),panjang:num('eks-panjang'),lebar:num('eks-lebar'),tinggi:num('eks-tinggi'),tambahan:num('eks-tambahan'),tarif:{jne:num('eks-tarif-jne'),jnt:num('eks-tarif-jnt'),sicepat:num('eks-tarif-sicepat'),anteraja:num('eks-tarif-anteraja'),pos:num('eks-tarif-pos'),tiki:num('eks-tarif-tiki'),wahana:num('eks-tarif-wahana'),idexpress:num('eks-tarif-idexpress'),ninja:num('eks-tarif-ninja'),lion:num('eks-tarif-lion')}},
   flash:{diskon:Math.min(99,num('flash-diskon')),harga:num('flash-harga'),hargaJual:num('flash-harga-jual'),biaya:num('flash-biaya'),tetap:num('flash-tetap')},
   modal:{awal:num('modal-awal'),untung:num('modal-untung')},
   stok:{target:num('stok-target'),cadangan:num('stok-cadangan'),sekarang:num('stok-sekarang'),modal:num('stok-modal')},sisaHari:Math.min(31,Math.max(1,num('f-sisa-hari')||sisaHariBulanIni())),
@@ -1265,6 +1301,11 @@ function isiForm(d){
  var ov=d.ongkirVoucher||{};setNilai('ov-harga',ov.harga);setNilai('ov-biaya',ov.biaya);
  setNilai('ov-ongkir',ov.ongkir);setNilai('ov-program',ov.program);
  setNilai('ov-voucher-persen',ov.voucherPersen);setNilai('ov-voucher-maks',ov.voucherMaks);setNilai('ov-tetap',ov.tetap);
+ var eks=d.ekspedisi||{};var setTeks=function(id,v){var el=document.getElementById(id);if(el)el.value=v||''};
+ setTeks('eks-asal',eks.asal);setTeks('eks-tujuan',eks.tujuan);
+ setNilai('eks-jarak',eks.jarak);setNilai('eks-berat',eks.berat);setNilai('eks-panjang',eks.panjang);
+ setNilai('eks-lebar',eks.lebar);setNilai('eks-tinggi',eks.tinggi);setNilai('eks-tambahan',eks.tambahan);
+ var eksTarif=eks.tarif||{};setNilai('eks-tarif-jne',eksTarif.jne);setNilai('eks-tarif-jnt',eksTarif.jnt);setNilai('eks-tarif-sicepat',eksTarif.sicepat);setNilai('eks-tarif-anteraja',eksTarif.anteraja);setNilai('eks-tarif-pos',eksTarif.pos);setNilai('eks-tarif-tiki',eksTarif.tiki);setNilai('eks-tarif-wahana',eksTarif.wahana);setNilai('eks-tarif-idexpress',eksTarif.idexpress);setNilai('eks-tarif-ninja',eksTarif.ninja);setNilai('eks-tarif-lion',eksTarif.lion);
  var fl=d.flash||{};setNilai('flash-diskon',fl.diskon);setNilai('flash-harga',fl.harga);setNilai('flash-harga-jual',fl.hargaJual);setNilai('flash-biaya',fl.biaya);setNilai('flash-tetap',fl.tetap);
  var md=d.modal||{};setNilai('modal-awal',md.awal);setNilai('modal-untung',md.untung);
  var st=d.stok||{};setNilai('stok-target',st.target);setNilai('stok-cadangan',st.cadangan);
@@ -1731,6 +1772,29 @@ function hitungOngkirVoucher(h){
   bepSebelum:untungSebelum>0?Math.ceil(tetap/untungSebelum):0,
   bepSesudah:untungSesudah>0?Math.ceil(tetap/untungSesudah):0};
 }
+
+var NAMA_EKSPEDISI={jne:'JNE',jnt:'J&T Express',sicepat:'SiCepat',anteraja:'AnterAja',pos:'Pos Indonesia',tiki:'TIKI',wahana:'Wahana',idexpress:'ID Express',ninja:'Ninja Xpress',lion:'Lion Parcel'};
+function hitungEkspedisi(h){
+ if(!h||!h.data.ekspedisi)return null;
+ var e=h.data.ekspedisi;
+ var volumetrik=(e.panjang>0&&e.lebar>0&&e.tinggi>0)?e.panjang*e.lebar*e.tinggi/6000:0;
+ var dasar=Math.max(e.berat||0,volumetrik);
+ if(!(dasar>0))return null;
+ var tertagih=Math.max(1,Math.ceil(dasar*2)/2);
+ var daftar=[];
+ for(var k in NAMA_EKSPEDISI){var t=(e.tarif&&e.tarif[k])||0;if(t>0)daftar.push({kunci:k,nama:NAMA_EKSPEDISI[k],tarif:t,total:t*tertagih+(e.tambahan||0)});}
+ if(!daftar.length)return null;
+ daftar.sort(function(a,b){return a.total-b.total});
+ return {asal:e.asal,tujuan:e.tujuan,jarak:e.jarak||0,berat:e.berat||0,volumetrik:volumetrik,tertagih:tertagih,tambahan:e.tambahan||0,daftar:daftar,termurah:daftar[0]};
+}
+window.pakaiEstimasiTermurah=function(){
+ var r=hitungEkspedisi(hitungBep(bacaForm()));
+ if(!r){catatanDi('catatanEkspedisi','<div class="catatan">Isi berat paket dan tarif per kg minimal satu ekspedisi dulu, estimasi termurahnya baru bisa dipakai.</div>');return;}
+ var el=document.getElementById('ov-ongkir');
+ if(el){el.value=Math.round(r.termurah.total).toLocaleString('id-ID');window.__ovDiubah=true;}
+ catatanDi('catatanEkspedisi','<div class="catatan">Estimasi termurah '+esc(r.termurah.nama)+' '+rp(r.termurah.total)+' sudah dimasukkan ke ongkir yang kamu tanggung di Kalkulator ongkir &amp; voucher. Ini perkiraan, cocokkan tarif resminya sebelum kirim.</div>');
+ fiturBerubah();
+};
 function renderFiturBaru(h){
  var d=h.data;
  var wf=document.getElementById('hasilFlash');
@@ -1773,6 +1837,18 @@ function renderFiturBaru(h){
     '<div class="stat"><b>'+rp(ovr.untungSesudah)+' ('+persenFmt(ovr.marginSesudah)+')</b>Untung tersisa per pesanan</div>'+
     '<div class="stat kuning"><b>'+ovr.bepSesudah.toLocaleString('id-ID')+' barang</b>BEP sesudah ongkir &amp; voucher</div></div>'+
     '<p class="muted">Rinciannya: ongkir yang kamu tanggung '+rp(ovr.ongkir)+', voucher '+persenFmt(ovr.voucherPersen)+' = '+rp(ovr.voucher)+', program/promo lain '+rp(ovr.program)+'. Untung turun dari '+rp(ovr.untungSebelum)+' jadi '+rp(ovr.untungSesudah)+' per pesanan'+(ovr.bepSebelum?', titik impas naik dari '+ovr.bepSebelum.toLocaleString('id-ID')+' ke '+ovr.bepSesudah.toLocaleString('id-ID')+' barang':'')+'. Ongkir yang dibayar pembeli tidak dihitung di sini.</p>';
+  }
+ }
+
+ var weks=document.getElementById('hasilEkspedisi');
+ if(weks){
+  var ekr=hitungEkspedisi(h);
+  if(!ekr)weks.innerHTML='<p class="muted">Isi berat paket dan tarif per kg minimal satu ekspedisi dari cek tarif resmi. Perkiraan ongkirnya terurut dari termurah langsung muncul di sini.</p>';
+  else{
+   if(window.__eksDiubah){window.__eksDiubah=false;catatPakaiTrial('cek-ongkir-ekspedisi');}
+   var barisEks=ekr.daftar.map(function(x,i){return '<div class="stat'+(i===0?' kuning':'')+'"><b>'+rp(x.total)+'</b>'+esc(x.nama)+(i===0?' — termurah (perkiraan)':'')+'<br><span class="muted">tarif '+rp(x.tarif)+'/kg × '+ekr.tertagih.toLocaleString('id-ID')+' kg'+(ekr.tambahan>0?' + tambahan '+rp(ekr.tambahan):'')+'</span></div>'}).join('');
+   weks.innerHTML='<div class="stats">'+barisEks+'</div>'+
+    '<p class="muted">Rute '+(ekr.asal?esc(ekr.asal):'asal belum diisi')+' → '+(ekr.tujuan?esc(ekr.tujuan):'tujuan belum diisi')+(ekr.jarak>0?', jarak perkiraan '+ekr.jarak.toLocaleString('id-ID')+' km':'')+'. Berat asli '+(ekr.berat>0?ekr.berat.toLocaleString('id-ID')+' kg':'belum diisi')+(ekr.volumetrik>0?', berat volumetrik '+(Math.round(ekr.volumetrik*100)/100).toLocaleString('id-ID')+' kg':'')+', berat tertagih <b>'+ekr.tertagih.toLocaleString('id-ID')+' kg</b>. <b>Ini perkiraan dari tarif per kg yang kamu isi, bukan tarif resmi ekspedisi.</b> Tarif asli bisa beda karena zona, layanan (reguler/express/cargo), pembulatan berat, dan biaya lain. Cek tarif resmi di aplikasi/agen ekspedisi atau Seller Center sebelum kirim.</p>';
   }
  }
  var wa=document.getElementById('hasilAfiliasi');
@@ -3994,6 +4070,7 @@ var SUB={
  'Panduan ROAS lengkap':'Cara pasang target iklan yang sehat',
  'Panduan dropship':'Dari pilih produk sampai evaluasi, plus kendala dan solusinya',
  'Kalkulator ongkir':'Ongkir + voucher, untung tersisa berapa',
+ 'Estimasi biaya ekspedisi':'Cek ongkir semua ekspedisi, perkiraan dari tarifmu',
  'Panduan affiliate':'Komisi affiliate sehat, tanpa klaim palsu',
  'Panduan live selling':'Live rapi dari persiapan sampai evaluasi',
  'Bayar / perpanjang':'QRIS Rp19.000/bulan atau Rp99.000'
