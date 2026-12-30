@@ -161,8 +161,10 @@ android{
         hitungBep {
             dimension 'app'
             applicationId 'id.sewanapp.hitungbep'
+            versionCode 35
+            versionName '1.0.34'
             resValue 'string','app_name','Konsultan Seller'
-            buildConfigField 'String','APP_URL','"https://sewanapp-store.pages.dev/aplikasi/hitung-bep.html?v=133"'
+            buildConfigField 'String','APP_URL','"https://sewanapp-store.pages.dev/aplikasi/hitung-bep.html?v=134"'
             buildConfigField 'String','APP_SLUG','"hitung-bep"'
         }
     }
