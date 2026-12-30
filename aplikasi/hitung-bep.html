@@ -233,7 +233,7 @@ details.rincian summary{font-weight:800;cursor:pointer;min-height:32px;color:var
 <button type="button" class="alt" id="wizardKembali" onclick="wizardGeser(-1)" style="display:none">← Kembali</button>
 <button type="button" class="kuning" id="wizardLanjut" onclick="wizardGeser(1)">Lanjut →</button>
 </div>
-<p class="muted">Belum punya angka? <button type="button" class="alt" onclick="wizardContoh()">Coba contoh pemula</button> Contohnya langsung jadi jawaban, dan <b>tidak mengurangi trial</b> gratis 3x pakai.</p>
+<p class="muted">Belum punya angka? <button type="button" class="alt" onclick="wizardContoh()">Coba contoh pemula</button> Contohnya langsung jadi jawaban, dan dihitung <b>1x pakai</b> dari trial gratis 3x pakai, sama seperti hitung sendiri.</p>
 </section>
 <section class="card"><h2>Atau isi rinciannya sendiri</h2>
 <p class="muted">Orderan ramai belum tentu untung. Isi angkanya, aplikasi yang menghitung. Belum tahu angkanya? Ketuk contoh dulu.</p>
@@ -1536,7 +1536,7 @@ function wizardJawaban(){
  var contoh=!!window.__contohWizard;
  var untungPer=harga-modal,hasil=document.getElementById('wizardHasil');
  if(!hasil)return;
- var bannerContoh=contoh?'<div class="contoh-banner">👆 Ini <b>angka contoh pemula</b>, bukan angka tokomu, dan tidak mengurangi trial. Ketuk <b>Hitung lagi</b> lalu isi harga, modal, dan biaya tokomu sendiri.</div>':'';
+ var bannerContoh=contoh?'<div class="contoh-banner">👆 Ini <b>angka contoh pemula</b>, bukan angka tokomu. Ketuk <b>Hitung lagi</b> lalu isi harga, modal, dan biaya tokomu sendiri.</div>':'';
  if(untungPer<=0){
   hasil.classList.add('rugi');
   hasil.innerHTML=bannerContoh+
@@ -1565,7 +1565,7 @@ function wizardJawaban(){
   }
   hasil.innerHTML=teks;
  }
- if(!contoh)catatPakaiTrial('hitung-cepat');
+ catatPakaiTrial('hitung-cepat');
  window.__contohWizard=false;
  perbaruiPengingatTrial();
 }
@@ -1589,7 +1589,8 @@ window.wizardContoh=function(){
  /* Contoh siap pakai pemula: harga Rp70.000, modal Rp25.000 + potongan
     5% (Rp3.500) = modal+biaya Rp28.500, biaya tetap Rp750.000, sudah
     terjual 36. Hasilnya untung Rp41.500/barang, impas 19 barang,
-    target ROAS aman 2,20. Contoh tidak mengurangi trial. */
+    target ROAS aman 2,20. Contoh mengurangi trial sama seperti hitung
+    sendiri (keputusan Riki 30 Des 2026). */
  function set(id,v){var el=document.getElementById(id);if(el)el.value=Number(v).toLocaleString('id-ID');}
  set('w-harga',70000);set('w-modal',28500);set('w-tetap',750000);
  var ak=document.getElementById('w-aktual');if(ak)ak.value=36;
