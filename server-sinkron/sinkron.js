@@ -493,6 +493,13 @@ window.SewanSync = (function () {
       }
       var el = e.target && e.target.closest ? e.target.closest('button,a,[onclick],input[type=file]') : null;
       if (!el || el.closest('#syncLock, #syncBannerLihatSaja')) return;
+      /* Tombol Bayar/perpanjang aplikasi TIDAK boleh ikut terblokir kata
+         "bayar" di daftar BLOKIR: justru pengguna trial habis yang harus
+         bisa membuka kartu QRIS dan membayar. Pengecualian sempit hanya
+         untuk tombol bayar aplikasi, bukan tombol bayar transaksi kasir. */
+      if (el.id === 'tombol-bayar-header' || el.closest('#kartu-bayar')) return;
+      if (((el.getAttribute && el.getAttribute('onclick')) || '').indexOf('bukaPembayaran') > -1) return;
+      if (el.closest('.menu-alat') && /bayar \/ perpanjang/i.test(el.textContent || '')) return;
       if (el.id === 'syncKeluar' || el.id === 'sewan-tutorial-aplikasi' || el.id === 'sewan-bagikan-aplikasi') return;
       var href = el.getAttribute && (el.getAttribute('href') || '');
       if (/^(https:\/\/(wa\.me|api\.whatsapp\.com)|tel:|\.\.\/tutorial\.html|tutorial\.html)/.test(href)) return;
