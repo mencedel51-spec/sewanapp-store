@@ -208,6 +208,8 @@ button.bagikan-header:active{background:#ffffff33}
 .pengingat-trial{display:none;background:var(--softkuning);border:1px solid var(--kuning);border-radius:12px;padding:12px;margin:10px 0;font-weight:800;line-height:1.5}
 .pengingat-trial.tampil{display:block}
 .pengingat-trial button{margin-top:8px;width:100%;padding:13px;font-size:16px}
+.pengingat-trial.habis{background:var(--softmerah);border:2px solid var(--merah)}
+.pengingat-trial .row button{width:auto;margin-top:8px}
 .contoh-banner{background:var(--softkuning);border:1px solid var(--kuning);border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:15px}
 .qr-bayar{display:block;width:min(320px,86vw);height:auto;margin:12px auto;border:1px solid var(--line);border-radius:16px;background:#fff;padding:10px;box-sizing:border-box}
 .qr-nominal{text-align:center;font-size:26px;font-weight:900;margin:6px 0}
@@ -255,6 +257,7 @@ html[data-tema="gelap"] .sewan-dialog-tombol button.sewan-dialog-batal{border-co
 </div>
 </header>
 <main>
+<div class="pengingat-trial" id="pengingatTrialGlobal" role="alert"></div>
 <div class="tab-panel aktif" id="tab-hitung" role="tabpanel">
 <div class="tab-judul">Hitung untung tokomu — cukup jawab 3 langkah, jawaban langsung keluar</div>
 <section class="card" id="kartu-wizard"><h2>Hitung cepat, jawab 4 pertanyaan saja</h2>
@@ -286,7 +289,8 @@ html[data-tema="gelap"] .sewan-dialog-tombol button.sewan-dialog-batal{border-co
 </div>
 <div class="wizard-langkah" id="wizard-5">
 <div class="wizard-hasil" id="wizardHasil"></div>
-<div class="row"><button type="button" onclick="bagikanHasilUmum()">↗ Bagikan hasil ini</button><button type="button" class="alt" onclick="wizardRincian()">Lihat rincian</button><button type="button" class="alt" onclick="wizardUlang()">Hitung lagi</button></div>
+<div class="row"><button type="button" onclick="bagikanHasilUmum()">↗ Bagikan hasil ini</button><button type="button" class="alt" onclick="bagikanHasilGambar()">🖼 Bagikan hasil sebagai gambar</button></div>
+<div class="row"><button type="button" class="alt" onclick="wizardRincian()">Lihat rincian</button><button type="button" class="alt" onclick="wizardUlang()">Hitung lagi</button></div>
 </div>
 <div class="wizard-nav">
 <button type="button" class="alt" id="wizardKembali" onclick="wizardGeser(-1)" style="display:none">← Kembali</button>
@@ -368,6 +372,9 @@ html[data-tema="gelap"] .sewan-dialog-tombol button.sewan-dialog-batal{border-co
 </div>
 <div class="row">
 <button type="button" class="alt" onclick="bagikanHasilWa()">Bagikan hasil ke WhatsApp</button>
+<button type="button" class="alt" onclick="bagikanHasilGambar()">🖼 Bagikan hasil sebagai gambar</button>
+</div>
+<div class="row">
 <button type="button" class="alt" onclick="bagikanAplikasiKS()">↗ Bagikan aplikasi ini</button>
 </div>
 <div class="row">
@@ -525,6 +532,32 @@ html[data-tema="gelap"] .sewan-dialog-tombol button.sewan-dialog-batal{border-co
 <label>Biaya tetap sebulan (Rp) — kosongkan bila dari isian utama</label>
 <input id="flash-tetap" type="text" min="0" inputmode="numeric" class="angka-ribuan" placeholder="Contoh: 750.000" oninput="formatRibuan(this);fiturBerubah()">
 <div id="hasilFlash"><p class="muted">Isi diskon atau harga flash sale, harga jual biasa, dan modal+biaya 1 barang. Aman atau ruginya langsung muncul di sini.</p></div>
+</section>
+
+
+<section class="card"><h2 class="bisa-lipat" onclick="lipatKartu(this)" title="Ketuk untuk buka/tutup">🧾 Kalkulator ongkir &amp; voucher</h2>
+<p class="muted"><b>Buat apa:</b> ongkir yang kamu tanggung dan voucher toko sering membuat seller boncos diam-diam. Isi angkanya, langsung ketahuan untung tersisa per pesanan dan harus jual berapa biar impas.</p>
+<div class="petunjuk-langkah"><b class="judul-langkah">Caranya:</b><ol>
+<li>Isi <b>Harga jual 1 barang</b> dan <b>Modal + biaya 1 barang</b> sebelum ongkir/voucher. Kosongkan bila sudah isi Hitung cepat, angkanya diambil dari isian utama.</li>
+<li>Isi <b>Ongkir yang kamu tanggung</b> per pesanan, contoh subsidi gratis ongkir Rp10.000. Ongkir yang dibayar pembeli jangan dimasukkan.</li>
+<li>Isi <b>Voucher toko (%)</b> dan batas maksimalnya bila ada. Contoh voucher 10% maks Rp20.000: barang Rp70.000 kena voucher Rp7.000.</li>
+<li>Biaya program/promo lain per pesanan dan biaya tetap sebulan boleh diisi untuk melihat titik impas barunya.</li>
+</ol></div>
+<div class="row">
+<div><label>Harga jual 1 barang (Rp) — kosongkan bila dari isian utama</label><input id="ov-harga" type="text" min="0" inputmode="numeric" class="angka-ribuan" placeholder="Contoh: 70.000" oninput="formatRibuan(this);window.__ovDiubah=true;fiturBerubah()"></div>
+<div><label>Modal + biaya 1 barang sebelum ongkir/voucher (Rp)</label><input id="ov-biaya" type="text" min="0" inputmode="numeric" class="angka-ribuan" placeholder="Contoh: 28.500" oninput="formatRibuan(this);window.__ovDiubah=true;fiturBerubah()"></div>
+</div>
+<div class="row">
+<div><label>Ongkir yang kamu tanggung per pesanan (Rp)</label><input id="ov-ongkir" type="text" min="0" inputmode="numeric" class="angka-ribuan" placeholder="Contoh: 10.000" oninput="formatRibuan(this);window.__ovDiubah=true;fiturBerubah()"></div>
+<div><label>Biaya program/promo lain per pesanan (Rp, boleh kosong)</label><input id="ov-program" type="text" min="0" inputmode="numeric" class="angka-ribuan" placeholder="Contoh: 2.000" oninput="formatRibuan(this);window.__ovDiubah=true;fiturBerubah()"></div>
+</div>
+<div class="row">
+<div><label>Voucher toko (% dari harga jual)</label><input id="ov-voucher-persen" type="number" min="0" max="99" inputmode="decimal" placeholder="Contoh: 10" oninput="window.__ovDiubah=true;fiturBerubah()"></div>
+<div><label>Batas maksimal voucher (Rp, boleh kosong)</label><input id="ov-voucher-maks" type="text" min="0" inputmode="numeric" class="angka-ribuan" placeholder="Contoh: 20.000" oninput="formatRibuan(this);window.__ovDiubah=true;fiturBerubah()"></div>
+</div>
+<label>Biaya tetap sebulan (Rp) — kosongkan bila dari isian utama</label>
+<input id="ov-tetap" type="text" min="0" inputmode="numeric" class="angka-ribuan" placeholder="Contoh: 750.000" oninput="formatRibuan(this);window.__ovDiubah=true;fiturBerubah()">
+<div id="hasilOngkirVoucher"><p class="muted">Isi harga jual, modal+biaya, dan ongkir atau voucher yang kamu tanggung. Untung tersisa per pesanannya langsung muncul di sini.</p></div>
 </section>
 
 <section class="card"><h2 class="bisa-lipat" onclick="lipatKartu(this)" title="Ketuk untuk buka/tutup">💰 Modal balik kapan?</h2>
@@ -985,6 +1018,98 @@ html[data-tema="gelap"] .sewan-dialog-tombol button.sewan-dialog-batal{border-co
 <div class="checklist-simpan" data-checklist="dropship-siap-mulai"><div class="checklist-judul"><b>Checklist siap mulai</b><span class="checklist-progres" aria-live="polite">0 dari 10 selesai</span></div><p class="muted" style="margin:4px 0 0">Ketuk kotaknya untuk mencentang. Centangan tersimpan di HP ini.</p><ul><li><label><input type="checkbox" data-item="produk-dipilih"><span>1 produk dipilih</span></label></li><li><label><input type="checkbox" data-item="izin-supplier"><span>Izin supplier tertulis</span></label></li><li><label><input type="checkbox" data-item="sampel-diperiksa"><span>Sampel diperiksa</span></label></li><li><label><input type="checkbox" data-item="berat-dimensi"><span>Berat/dimensi ditimbang</span></label></li><li><label><input type="checkbox" data-item="harga-aman"><span>Harga aman dihitung</span></label></li><li><label><input type="checkbox" data-item="foto-video-sendiri"><span>Foto/video sendiri</span></label></li><li><label><input type="checkbox" data-item="stok-masa-kirim"><span>Stok dan masa kirim realistis</span></label></li><li><label><input type="checkbox" data-item="modal-putar"><span>Modal putar siap</span></label></li><li><label><input type="checkbox" data-item="aturan-retur"><span>Aturan retur supplier jelas</span></label></li><li><label><input type="checkbox" data-item="anggaran-tes-iklan"><span>Anggaran tes iklan dibatasi</span></label></li></ul><button type="button" class="alt checklist-kosongkan" onclick="kosongkanCentangKS(this)">Kosongkan semua centang</button></div>
 </section>
 
+
+<section class="card" id="panduan-affiliate"><h2 class="bisa-lipat" onclick="lipatKartu(this)" title="Ketuk untuk buka/tutup">🤝 Panduan affiliate dari awal</h2>
+<p class="muted"><b>Buat apa:</b> cara memakai affiliate untuk menjual lebih banyak tanpa memakan untungmu, dan cara menjadi affiliate yang dipercaya pembeli. Ikuti urutannya, hitung dulu komisinya sebelum memasang.</p>
+<div class="peringatan">⚠ Affiliate bukan janji pasti laku atau pasti dapat penghasilan. Komisi hanya keluar bila ada penjualan yang berhasil dan tidak dibatalkan, besarnya tergantung produk, harga, dan aturan platform yang bisa berubah.</div>
+<h3>1. Pahami dulu dua perannya</h3>
+<ul>
+<li><b>Kamu sebagai seller:</b> kamu memasang persen komisi, affiliate mempromosikan produkmu, komisi dipotong dari hasil penjualanmu.</li>
+<li><b>Kamu sebagai affiliate:</b> kamu mempromosikan produk toko lain lewat tautan/keranjangmu, kamu dapat komisi dari penjualan yang masuk lewat promosimu.</li>
+<li>Di dua-duanya, yang menentukan untung atau rugi adalah hitungan per penjualan, bukan jumlah tayangan.</li>
+</ul>
+<h3>2. Sebagai seller: hitung komisi yang sehat dulu</h3>
+<div class="rumus">Untung tersisa = Harga jual − modal − potongan platform − komisi affiliate − ongkir yang kamu tanggung</div>
+<ol>
+<li>Hitung untungmu sebelum komisi. Kalau sudah tipis atau minus, jangan pasang komisi dulu: naikkan harga atau turunkan modal.</li>
+<li>Mulai dari persen kecil yang masih menyisakan untung minimal sekitar 10% dari harga, lalu naikkan hanya untuk produk yang terbukti laku.</li>
+<li>Ingat titik impasmu naik sesudah ada komisi. Cek kenaikannya sebelum memasang, jangan sesudah boncos.</li>
+<li>Siapkan foto, video, dan contoh barang untuk affiliate yang serius. Affiliate yang bagus butuh bahan yang jujur, bukan klaim berlebihan.</li>
+</ol>
+<div class="row">
+<button type="button" class="alt" onclick="bukaTab('strategi');bukaAlatJudul('tab-strategi','Komisi Affiliate Sehat')">Hitung komisi sehat</button>
+<button type="button" class="alt" onclick="bukaTab('produk');bukaAlatJudul('tab-produk','Komisi afiliasi')">Cek BEP sesudah komisi</button>
+</div>
+<h3>3. Sebagai affiliate: pilih produk yang benar-benar kamu kenal</h3>
+<ol>
+<li>Pilih produk yang pernah kamu pakai atau sanggup kamu periksa sendiri. Pembeli cepat tahu mana ulasan asli, mana asal promosi.</li>
+<li>Cek harga, ulasan toko, dan stoknya. Mempromosikan barang yang sering habis atau tokonya lambat kirim merusak kepercayaan penontonmu.</li>
+<li>Hitung komisi per penjualan dan berapa penjualan untuk targetmu. Komisi besar dari barang yang tidak laku tetap nol.</li>
+<li>Satu video satu produk, satu manfaat utama. Tunjukkan barang aslinya, cara pakainya, dan kekurangannya dengan jujur.</li>
+</ol>
+<div class="row">
+<button type="button" class="alt" onclick="bukaTab('strategi');bukaAlatJudul('tab-strategi','Kalkulator ROAS')">Hitung penghasilan affiliate</button>
+</div>
+<h3>4. Aturan main yang menjaga akunmu</h3>
+<ul>
+<li>Jangan klaim palsu: jangan bilang paling murah, pasti sembuh, atau hasil sebelum-sesudah yang tidak nyata.</li>
+<li>Jangan spam tautan di kolom komentar orang, jangan memakai merek/logo toko lain seolah milikmu.</li>
+<li>Jangan mengarahkan transaksi ke luar platform dan jangan membeli produk lewat tautanmu sendiri untuk mengejar komisi, itu bisa dianggap curang.</li>
+<li>Baca aturan program affiliate di platformmu, persen dan syaratnya bisa berubah sewaktu-waktu.</li>
+</ul>
+<h3>5. Kendala dan solusinya</h3>
+<ul>
+<li><b>Banyak klik, tidak ada yang beli.</b> Periksa harga, ongkir, ulasan, dan stok produknya. Ganti produk atau perbaiki 3 detik pertama videomu.</li>
+<li><b>Komisi terasa kecil.</b> Naikkan nilai penjualan per pembeli: promosikan bundel atau produk yang memang dibutuhkan berulang, bukan mengejar persen saja.</li>
+<li><b>Penjualan dibatalkan/retur.</b> Komisi penjualan yang batal biasanya ikut batal. Pilih toko yang packing dan pengirimannya rapi.</li>
+<li><b>Seller: affiliate ramai tapi untung habis.</b> Persen komisimu terlalu besar untuk marginmu. Turunkan ke angka sehat atau naikkan harga jual.</li>
+</ul>
+<div class="checklist-simpan" data-checklist="affiliate-siap"><div class="checklist-judul"><b>Checklist affiliate siap mulai</b><span class="checklist-progres" aria-live="polite">0 dari 6 selesai</span></div><p class="muted" style="margin:4px 0 0">Ketuk kotaknya untuk mencentang. Centangan tersimpan di HP ini.</p><ul><li><label><input type="checkbox" data-item="peran-jelas"><span>Peran jelas: seller atau affiliate</span></label></li><li><label><input type="checkbox" data-item="komisi-dihitung"><span>Komisi sehat sudah dihitung</span></label></li><li><label><input type="checkbox" data-item="produk-dikenal"><span>Produk dikenal/diperiksa sendiri</span></label></li><li><label><input type="checkbox" data-item="stok-ulasan"><span>Stok dan ulasan toko dicek</span></label></li><li><label><input type="checkbox" data-item="tanpa-klaim-palsu"><span>Tanpa klaim palsu/spam tautan</span></label></li><li><label><input type="checkbox" data-item="aturan-dibaca"><span>Aturan program affiliate dibaca</span></label></li></ul><button type="button" class="alt checklist-kosongkan" onclick="kosongkanCentangKS(this)">Kosongkan semua centang</button></div>
+</section>
+
+<section class="card" id="panduan-live"><h2 class="bisa-lipat" onclick="lipatKartu(this)" title="Ketuk untuk buka/tutup">🔴 Panduan live selling dari persiapan sampai evaluasi</h2>
+<p class="muted"><b>Buat apa:</b> live jualan yang rapi dan tidak boncos: persiapan, urutan bicara, cara menjawab penonton, sampai membaca hasil sesudah live selesai.</p>
+<div class="peringatan">⚠ Live tidak menjamin ramai atau pasti laku. Yang bisa kamu kendalikan adalah persiapan, kejelasan penjelasan, harga yang sehat, dan konsistensi jam tayang.</div>
+<h3>1. Persiapan sebelum live</h3>
+<ol>
+<li><b>Satu tema, sedikit produk:</b> siapkan produk utama dan 2–3 pendukung. Terlalu banyak produk membuat penjelasan loncat-loncat.</li>
+<li><b>Cek stok dan harga:</b> stok di keranjang harus nyata, harga dan voucher live sudah dihitung untungnya. Jangan memberi diskon live yang membuatmu rugi.</li>
+<li><b>Tempat dan cahaya:</b> latar bersih, cahaya menghadap wajah dan barang, HP stabil, baterai dan kuota cukup, jaringan diuji dulu.</li>
+<li><b>Barang contoh di tangan:</b> tunjukkan ukuran asli, cara pakai, isi paket, dan perbedaan variasi. Siapkan juga jawaban stok, ongkir, dan pengiriman.</li>
+<li><b>Jadwal tetap:</b> pilih jam saat pembelimu santai, umumnya malam, lalu konsisten di jam yang sama supaya penonton hafal.</li>
+</ol>
+<div class="row">
+<button type="button" class="alt" onclick="bukaTab('strategi');bukaAlatJudul('tab-strategi','Kalkulator ongkir')">Hitung ongkir &amp; voucher live</button>
+<button type="button" class="alt" onclick="bukaTab('strategi');bukaAlatJudul('tab-strategi','Harga flash sale')">Cek harga promo live</button>
+</div>
+<h3>2. Urutan bicara saat live</h3>
+<ol>
+<li><b>Pembuka jelas:</b> sebut masalah dan manfaat produk dalam kalimat pertama, jangan mulai dengan menunggu penonton.</li>
+<li><b>Demo langsung:</b> pakai barangnya di depan kamera, tunjukkan hasil dan batasannya dengan jujur.</li>
+<li><b>Harga dan promo:</b> sebut harga normal, harga live, voucher yang berlaku, dan sampai kapan. Jangan membuat harga coret palsu.</li>
+<li><b>Ajakan beli:</b> sebut nomor/nama produk di keranjang dan cara memilih variasi, ulangi tiap ada penonton baru masuk.</li>
+<li><b>Jawab pertanyaan:</b> sapa nama penanya, jawab singkat dan jujur. Pertanyaan yang berulang adalah bahan perbaikan deskripsi produkmu.</li>
+<li><b>Penutup:</b> ingatkan promo yang berakhir, jadwal live berikutnya, dan terima kasih. Jangan memaksa penonton membeli di luar platform.</li>
+</ol>
+<h3>3. Kendala saat live dan solusinya</h3>
+<ul>
+<li><b>Sepi penonton.</b> Tetap jalan sesuai jadwal, perbaiki pembuka dan judul live, umumkan jadwal di video/postingan sebelumnya. Sepi di awal itu wajar, yang dinilai adalah perbaikan tiap sesi.</li>
+<li><b>Ramai tapi tidak ada yang beli.</b> Periksa harga dibanding toko lain, ongkir, ulasan, dan kejelasan variasi. Tanyakan langsung ke penonton apa yang membuat ragu.</li>
+<li><b>Stok habis di tengah live.</b> Katakan jujur stoknya habis, arahkan ke produk pengganti yang setara, dan jangan menerima pesanan melebihi stok.</li>
+<li><b>Komentar negatif/penonton mengganggu.</b> Jawab sopan sekali, gunakan fitur moderasi platform bila mengganggu, jangan berdebat panjang di live.</li>
+<li><b>Jaringan putus-putus.</b> Turunkan kualitas video bila ada pengaturannya, dekatkan ke sumber internet, dan siapkan kuota cadangan.</li>
+<li><b>Promo live membuat rugi.</b> Hitung voucher dan subsidi ongkir sebelum live berikutnya. Ramai karena rugi bukan keberhasilan.</li>
+</ul>
+<h3>4. Evaluasi sesudah live</h3>
+<div class="rumus">Untung live = penjualan selesai − modal − potongan platform − voucher/ongkir yang kamu tanggung − biaya live/iklan</div>
+<ul>
+<li>Catat penonton, klik keranjang, pesanan, penjualan selesai, retur, dan untung bersihnya. Tayangan besar tanpa untung belum tentu bagus.</li>
+<li>Perbaiki satu hal tiap sesi: pembuka, demo, harga, jam tayang, atau urutan produk. Jangan mengubah semuanya sekaligus.</li>
+<li>Potongan live yang paling jelas bisa dijadikan video pendek untuk mendatangkan penonton live berikutnya.</li>
+</ul>
+<div class="checklist-simpan" data-checklist="live-siap"><div class="checklist-judul"><b>Checklist live siap tayang</b><span class="checklist-progres" aria-live="polite">0 dari 7 selesai</span></div><p class="muted" style="margin:4px 0 0">Ketuk kotaknya untuk mencentang. Centangan tersimpan di HP ini.</p><ul><li><label><input type="checkbox" data-item="produk-stok"><span>Produk dan stok nyata siap</span></label></li><li><label><input type="checkbox" data-item="harga-voucher"><span>Harga dan voucher live sudah dihitung</span></label></li><li><label><input type="checkbox" data-item="cahaya-jaringan"><span>Cahaya, baterai, jaringan diuji</span></label></li><li><label><input type="checkbox" data-item="demo-siap"><span>Demo dan jawaban stok/ongkir siap</span></label></li><li><label><input type="checkbox" data-item="jadwal-tetap"><span>Jam live tetap diumumkan</span></label></li><li><label><input type="checkbox" data-item="tanpa-klaim-palsu"><span>Tanpa harga coret/klaim palsu</span></label></li><li><label><input type="checkbox" data-item="evaluasi"><span>Evaluasi untung sesudah live dicatat</span></label></li></ul><button type="button" class="alt checklist-kosongkan" onclick="kosongkanCentangKS(this)">Kosongkan semua centang</button></div>
+</section>
+
 <section class="card" id="kartu-bayar"><h2>💳 Bayar / perpanjang aplikasi ini</h2>
 <p class="muted"><b>Buat apa:</b> trial gratis 3x pakai. Sesudah itu Rp19.000/bulan pakai sepuasnya atau Rp99.000 sekali bayar selamanya, bayar pakai QRIS di bawah. Pengguna berbayar juga dapat <b>bonus tanya jawab singkat via WhatsApp</b>.</p>
 <label>Pilih paket</label>
@@ -1053,7 +1178,7 @@ var persenFmt=function(n){return (Math.round(n*10)/10).toLocaleString('id-ID')+'
    bukan popup yang menutupi hasil dan membingungkan awam. */
 var catatanDi=function(id,html){var el=document.getElementById(id);if(el)el.innerHTML=html};
 var ribuan=function(n){return Math.round(Number(n||0)).toLocaleString('id-ID')};
-var ID_RUPIAH=['f-harga','f-var-bahan','f-var-kemasan','f-var-komisi','f-var-lain','f-tetap-sewa','f-tetap-gaji','f-tetap-internet','f-tetap-lain','hpp-bahan','hpp-kemasan','hpp-tenaga','hpp-lain','hm-var','hm-tetap','hm-target','hm-laba','f-target-laba','flash-harga','modal-awal','modal-untung','stok-modal','iklan-harian','iklan-bulanan','tl-harga','tl-biaya','tl-tetap','tl-aktual','multi-tetap','plat-harga','afiliasi-harga','afiliasi-biaya','afiliasi-tetap','flash-harga-jual','flash-biaya','flash-tetap','sim-dasar-harga','sim-dasar-biaya','sim-dasar-tetap','sim-dasar-jual','iklan-harga','iklan-untung','refund-bep','refund-aktual','refund-harga'];
+var ID_RUPIAH=['f-harga','f-var-bahan','f-var-kemasan','f-var-komisi','f-var-lain','f-tetap-sewa','f-tetap-gaji','f-tetap-internet','f-tetap-lain','hpp-bahan','hpp-kemasan','hpp-tenaga','hpp-lain','hm-var','hm-tetap','hm-target','hm-laba','f-target-laba','flash-harga','modal-awal','modal-untung','stok-modal','iklan-harian','iklan-bulanan','tl-harga','tl-biaya','tl-tetap','tl-aktual','multi-tetap','plat-harga','afiliasi-harga','afiliasi-biaya','afiliasi-tetap','flash-harga-jual','flash-biaya','flash-tetap','sim-dasar-harga','sim-dasar-biaya','sim-dasar-tetap','sim-dasar-jual','iklan-harga','iklan-untung','refund-bep','refund-aktual','refund-harga','ov-harga','ov-biaya','ov-ongkir','ov-program','ov-voucher-maks','ov-tetap'];
 window.formatRibuan=function(el){
  if(!el)return;
  var digit=String(el.value||'').replace(/\D/g,'').replace(/^0+(?=\d)/,'');
@@ -1099,6 +1224,7 @@ function bacaForm(){
   platform:{komisi:num('plat-komisi'),layanan:num('plat-layanan'),ongkir:num('plat-ongkir'),afiliasi:num('plat-afiliasi'),lain:num('plat-lain'),harga:num('plat-harga')},
   iklan:{harian:num('iklan-harian'),bulanan:num('iklan-bulanan'),roas:num('iklan-roas'),harga:num('iklan-harga'),untung:num('iklan-untung')},
   refundPersen:num('f-refund'),afiliasiPersen:Math.min(99,num('afiliasi-persen')),
+  ongkirVoucher:{harga:num('ov-harga'),biaya:num('ov-biaya'),ongkir:num('ov-ongkir'),program:num('ov-program'),voucherPersen:Math.min(99,num('ov-voucher-persen')),voucherMaks:num('ov-voucher-maks'),tetap:num('ov-tetap')},
   flash:{diskon:Math.min(99,num('flash-diskon')),harga:num('flash-harga'),hargaJual:num('flash-harga-jual'),biaya:num('flash-biaya'),tetap:num('flash-tetap')},
   modal:{awal:num('modal-awal'),untung:num('modal-untung')},
   stok:{target:num('stok-target'),cadangan:num('stok-cadangan'),sekarang:num('stok-sekarang'),modal:num('stok-modal')},sisaHari:Math.min(31,Math.max(1,num('f-sisa-hari')||sisaHariBulanIni())),
@@ -1136,6 +1262,9 @@ function isiForm(d){
  setNilai('iklan-harian',ikl.harian);setNilai('iklan-bulanan',ikl.bulanan);setNilai('iklan-roas',ikl.roas);setNilai('iklan-harga',ikl.harga);setNilai('iklan-untung',ikl.untung);
  setNilai('f-refund',d.refundPersen);
  setNilai('afiliasi-persen',d.afiliasiPersen);
+ var ov=d.ongkirVoucher||{};setNilai('ov-harga',ov.harga);setNilai('ov-biaya',ov.biaya);
+ setNilai('ov-ongkir',ov.ongkir);setNilai('ov-program',ov.program);
+ setNilai('ov-voucher-persen',ov.voucherPersen);setNilai('ov-voucher-maks',ov.voucherMaks);setNilai('ov-tetap',ov.tetap);
  var fl=d.flash||{};setNilai('flash-diskon',fl.diskon);setNilai('flash-harga',fl.harga);setNilai('flash-harga-jual',fl.hargaJual);setNilai('flash-biaya',fl.biaya);setNilai('flash-tetap',fl.tetap);
  var md=d.modal||{};setNilai('modal-awal',md.awal);setNilai('modal-untung',md.untung);
  var st=d.stok||{};setNilai('stok-target',st.target);setNilai('stok-cadangan',st.cadangan);
@@ -1581,6 +1710,27 @@ function hitungAfiliasi(h){
   bepSesudah:bepSesudah,
   naikUnit:(bepSebelum&&bepSesudah)?bepSesudah-bepSebelum:null};
 }
+function hitungOngkirVoucher(h){
+ if(!h||!h.data.ongkirVoucher)return null;
+ var o=h.data.ongkirVoucher;
+ var harga=angkaEfektif(o.harga,h.data.harga);
+ if(!(harga>0))return null;
+ if(!(o.ongkir>0)&&!(o.voucherPersen>0)&&!(o.program>0))return null;
+ var biaya=o.biaya>0?o.biaya:h.variabel;
+ var tetap=o.tetap>0?o.tetap:h.tetap;
+ var voucher=harga*Math.min(99,o.voucherPersen||0)/100;
+ if(o.voucherMaks>0)voucher=Math.min(voucher,o.voucherMaks);
+ var promo=(o.ongkir||0)+voucher+(o.program||0);
+ var untungSebelum=harga-biaya;
+ var untungSesudah=untungSebelum-promo;
+ return {harga:harga,biaya:biaya,tetap:tetap,ongkir:o.ongkir||0,program:o.program||0,
+  voucherPersen:Math.min(99,o.voucherPersen||0),voucher:voucher,promo:promo,
+  untungSebelum:untungSebelum,untungSesudah:untungSesudah,
+  marginSesudah:harga>0?untungSesudah/harga*100:null,
+  valid:untungSesudah>0,
+  bepSebelum:untungSebelum>0?Math.ceil(tetap/untungSebelum):0,
+  bepSesudah:untungSesudah>0?Math.ceil(tetap/untungSesudah):0};
+}
 function renderFiturBaru(h){
  var d=h.data;
  var wf=document.getElementById('hasilFlash');
@@ -1611,6 +1761,19 @@ function renderFiturBaru(h){
    (st.cukup?'<div class="catatan">✅ Stok sekarang '+st.sekarang.toLocaleString('id-ID')+' barang, sudah di atas minimum.</div>'
     :(st.sekarang>0?'<div class="peringatan">⚠ Stok sekarang '+st.sekarang.toLocaleString('id-ID')+' barang, di bawah minimum. Kurang <b>'+st.kurang.toLocaleString('id-ID')+' barang</b> lagi biar aman.</div>'
     :'<div class="catatan">Isi kolom "Stok sekarang" kalau mau dicek cukup atau tidak. Belum tahu? Kosongkan saja.</div>'));
+ }
+ var wov=document.getElementById('hasilOngkirVoucher');
+ if(wov){
+  var ovr=hitungOngkirVoucher(h);
+  if(!ovr)wov.innerHTML='<p class="muted">Isi harga jual, modal+biaya, dan ongkir atau voucher yang kamu tanggung di kartu ini. Untung tersisa per pesanannya langsung muncul di sini.</p>';
+  else{
+   if(window.__ovDiubah){window.__ovDiubah=false;catatPakaiTrial('ongkir-voucher');}
+   if(!ovr.valid)wov.innerHTML='<div class="peringatan">⚠ Ongkir + voucher + program yang kamu tanggung <b>'+rp(ovr.promo)+' per pesanan</b> menghabiskan untungmu. Untung sebelum promo '+rp(ovr.untungSebelum)+', sesudah promo jadi <b>'+rp(ovr.untungSesudah)+' per pesanan</b>. Tiap pesanan kamu rugi. Kecilkan voucher/subsidi ongkir, naikkan harga, atau buat syarat belanja minimum.</div>';
+   else wov.innerHTML='<div class="stats"><div class="stat"><b>'+rp(ovr.promo)+'/pesanan</b>Biaya ongkir + voucher + program</div>'+
+    '<div class="stat"><b>'+rp(ovr.untungSesudah)+' ('+persenFmt(ovr.marginSesudah)+')</b>Untung tersisa per pesanan</div>'+
+    '<div class="stat kuning"><b>'+ovr.bepSesudah.toLocaleString('id-ID')+' barang</b>BEP sesudah ongkir &amp; voucher</div></div>'+
+    '<p class="muted">Rinciannya: ongkir yang kamu tanggung '+rp(ovr.ongkir)+', voucher '+persenFmt(ovr.voucherPersen)+' = '+rp(ovr.voucher)+', program/promo lain '+rp(ovr.program)+'. Untung turun dari '+rp(ovr.untungSebelum)+' jadi '+rp(ovr.untungSesudah)+' per pesanan'+(ovr.bepSebelum?', titik impas naik dari '+ovr.bepSebelum.toLocaleString('id-ID')+' ke '+ovr.bepSesudah.toLocaleString('id-ID')+' barang':'')+'. Ongkir yang dibayar pembeli tidak dihitung di sini.</p>';
+  }
  }
  var wa=document.getElementById('hasilAfiliasi');
  if(wa){
@@ -1775,18 +1938,37 @@ window.wizardGeser=function(arah){
 function catatPakaiTrial(alat){if(window.__hitungUlang)return;if(window.SewanSync&&SewanSync.catatPakai)SewanSync.catatPakai(alat)}
 /* Pengingat saat trial tersisa 1 kali pakai (keputusan Riki 30 Des 2026):
    tampil di kartu Hitung cepat, hilang untuk pengguna berbayar. */
+window.aktivasiWaKS=function(){
+ var teks='Halo, saya mau aktivasi Konsultan Seller (SewanApp Store) Rp19.000/bulan atau Rp99.000 selamanya. Trial gratis 3x pakai saya sudah habis. Mohon info cara aktivasinya. Terima kasih.';
+ if(window.sewanBukaWa)sewanBukaWa('089675521808',teks);
+ else window.open('https://api.whatsapp.com/send?phone=6289675521808&text='+encodeURIComponent(teks),'_blank');
+};
+/* Pengingat trial (30 Des 2026): sisa 1 = peringatan kuning, sisa 0 =
+   banner merah jelas dengan tombol aktivasi, tampil global di semua
+   tab dan di kartu Hitung cepat. Hilang untuk pengguna berbayar.
+   Tombolnya tidak boleh terblokir mode lihat saja: bukaPembayaran
+   dikecualikan penjaga, tombol WhatsApp masuk daftar boleh. */
 function perbaruiPengingatTrial(){
- var el=document.getElementById('pengingatTrial');if(!el)return;
  var sisa=(window.SewanSync&&SewanSync.sisaJatah)?SewanSync.sisaJatah():null;
- if(!penggunaBerbayar()&&sisa===1){
-  el.innerHTML='⚠️ Trial terakhir: sisa <b>1 kali pakai</b> lagi. Sesudah ini alat hitung terkunci, hasilmu tetap bisa dilihat, diunduh, dan dibagikan. Aktifkan Rp19.000/bulan atau Rp99.000 selamanya supaya bisa pakai sepuasnya, sekalian dapat bonus tanya jawab via WhatsApp.'+
-   '<button type="button" class="kuning" onclick="bukaPembayaran()">💳 Bayar / perpanjang mulai Rp19.000</button>';
-  el.classList.add('tampil');
- }else{
-  el.innerHTML='';el.classList.remove('tampil');
+ var isi='',kelas='';
+ if(!penggunaBerbayar()&&sisa===0){
+  kelas=' habis';
+  isi='⛔ <b>Trial gratis 3x pakai sudah habis.</b> Alat hitung sekarang mode lihat saja, tetapi hasilmu tetap bisa dilihat, diunduh, dicetak, dan dibagikan. Aktifkan <b>Rp19.000/bulan pakai sepuasnya</b> atau <b>Rp99.000 selamanya</b> supaya bisa hitung lagi, sekalian dapat bonus tanya jawab via WhatsApp.'+
+   '<div class="row"><button type="button" class="kuning" onclick="bukaPembayaran()">💳 Aktivasi sekarang mulai Rp19.000</button>'+
+   '<button type="button" class="alt" onclick="aktivasiWaKS()">Aktivasi via WhatsApp</button></div>';
+ }else if(!penggunaBerbayar()&&sisa===1){
+  isi='⚠️ Trial terakhir: sisa <b>1 kali pakai</b> lagi. Sesudah ini alat hitung terkunci, hasilmu tetap bisa dilihat, diunduh, dan dibagikan. Aktifkan Rp19.000/bulan atau Rp99.000 selamanya supaya bisa pakai sepuasnya, sekalian dapat bonus tanya jawab via WhatsApp.'+
+   '<div class="row"><button type="button" class="kuning" onclick="bukaPembayaran()">💳 Bayar / perpanjang mulai Rp19.000</button>'+
+   '<button type="button" class="alt" onclick="aktivasiWaKS()">Aktivasi via WhatsApp</button></div>';
  }
+ ['pengingatTrial','pengingatTrialGlobal'].forEach(function(id){
+  var el=document.getElementById(id);if(!el)return;
+  el.className='pengingat-trial'+kelas+(isi?' tampil':'');
+  el.innerHTML=isi;
+ });
 }
 window.addEventListener('sewan-trial-status',perbaruiPengingatTrial);
+perbaruiPengingatTrial();
 function wizardJawaban(){
  var harga=num('w-harga'),modal=num('w-modal'),tetap=num('w-tetap'),aktual=num('w-aktual');
  function set(id,v){var el=document.getElementById(id);if(el)el.value=v?Number(v).toLocaleString('id-ID'):'';}
@@ -3345,6 +3527,8 @@ function teksHasil(h){
  if(mdT&&mdT.valid)baris.push('Modal '+rp(mdT.awal)+' balik sekitar '+mdT.bulanBulat.toLocaleString('id-ID')+' bulan (perkiraan '+mdT.perkiraan+')');
  var stT=hitungStok(h);
  if(stT)baris.push('Stok minimum '+stT.minimum.toLocaleString('id-ID')+' barang, modal stok '+rp(stT.nilaiModal)+(stT.kurang>0?', kurang '+stT.kurang.toLocaleString('id-ID')+' barang':''));
+ var ovT=hitungOngkirVoucher(h);
+ if(ovT)baris.push('Ongkir + voucher + program '+rp(ovT.promo)+'/pesanan: untung tersisa '+rp(ovT.untungSesudah)+'/pesanan, BEP '+(ovT.valid?ovT.bepSesudah.toLocaleString('id-ID')+' barang':'tidak tercapai (rugi per pesanan)'));
  var afT=hitungAfiliasi(h);
  if(afT)baris.push('Komisi afiliasi '+persenFmt(afT.persen)+' = '+rp(afT.perUnit)+'/barang, BEP '+afT.bepSebelum.toLocaleString('id-ID')+' → '+(afT.bepSesudah?afT.bepSesudah.toLocaleString('id-ID'):'tidak tercapai')+' barang');
  baris.push('Ingat: omzet BEP bukan keuntungan, itu omzet untuk menutup seluruh biaya.');
@@ -3413,6 +3597,91 @@ window.bagikanHasilUmum=function(){
  bagikanTeksUmum('Hasil hitungan Konsultan Seller',
   teks+'\n\nDihitung dengan Konsultan Seller (trial gratis 3x pakai). Unduh: '+URL_UNDUH_KS);
 };
+/* Bagikan hasil sebagai gambar (30 Des 2026): kartu ringkasan digambar
+   di canvas HP pengguna sendiri, tanpa server. Di browser memakai
+   lembar bagikan berkas bila didukung; di APK memakai simpan gambar
+   Android lalu dibagikan dari galeri. Angka sama dengan teksHasil. */
+function gambarHasilKS(h){
+ var d=h.data,c=document.createElement('canvas');c.width=1080;c.height=1350;
+ var x=c.getContext('2d');
+ var grad=x.createLinearGradient(0,0,1080,1350);
+ grad.addColorStop(0,'#071a2c');grad.addColorStop(.6,'#0a1f33');grad.addColorStop(1,'#123a5e');
+ x.fillStyle=grad;x.fillRect(0,0,1080,1350);
+ x.fillStyle='#ffb703';x.fillRect(0,0,1080,18);
+ x.textAlign='center';
+ x.fillStyle='#ffffff';x.font='900 58px system-ui,sans-serif';
+ x.fillText('Konsultan Seller',540,120);
+ x.font='600 34px system-ui,sans-serif';x.fillStyle='#c3d6e6';
+ x.fillText('SewanApp Store · untuk seller Shopee/TikTok',540,172);
+ var nama=(d.nama||'Tokoku').slice(0,42);
+ x.fillStyle='#ffffff';x.font='800 44px system-ui,sans-serif';
+ x.fillText(nama,540,262);
+ function kartu(y,judul,angka,ket,warna){
+  x.fillStyle='rgba(255,255,255,.08)';
+  x.beginPath();if(x.roundRect)x.roundRect(90,y,900,190,28);else x.rect(90,y,900,190);x.fill();
+  x.fillStyle='#c3d6e6';x.font='800 30px system-ui,sans-serif';
+  x.fillText(judul,540,y+56);
+  x.fillStyle=warna;x.font='900 64px system-ui,sans-serif';
+  x.fillText(angka,540,y+128);
+  x.fillStyle='#eef6ff';x.font='600 30px system-ui,sans-serif';
+  x.fillText(ket,540,y+170);
+ }
+ kartu(320,'UNTUNG KOTOR PER BARANG',rp(h.cm),persenFmt(h.marginPersen)+' dari harga jual '+rp(d.harga),h.cm>0?'#2ee06f':'#ff9d94');
+ if(h.valid){
+  kartu(550,'HARUS JUAL BIAR IMPAS',h.bepUnit.toLocaleString('id-ID')+' barang','sebulan · omzet impas '+rp(h.bepRupiah),'#ffb703');
+  kartu(780,'HARUS JUAL PER HARI',(Math.ceil(h.bepHari*10)/10).toLocaleString('id-ID')+' barang','di atas itu kamu untung','#ffffff');
+ }else{
+  kartu(550,'BELUM BISA IMPAS','Harga belum menutup biaya','naikkan harga atau turunkan biaya','#ff9d94');
+  kartu(780,'BIAYA TIAP BARANG',rp(h.variabel),'biaya tetap '+rp(h.tetap)+'/bulan','#ffffff');
+ }
+ if(h.labaAktual!=null){
+  x.fillStyle=h.labaAktual>=0?'#2ee06f':'#ff9d94';x.font='900 42px system-ui,sans-serif';
+  x.fillText(d.aktual.toLocaleString('id-ID')+' barang terjual: '+h.statusAktual+' '+(h.labaAktual>=0?'+':'')+rp(h.labaAktual),540,1062);
+ }
+ x.fillStyle='#ffffff';x.font='800 36px system-ui,sans-serif';
+ x.fillText('Trial gratis 3x pakai · Rp19.000/bulan',540,1160);
+ x.fillStyle='#ffb703';x.font='700 31px system-ui,sans-serif';
+ x.fillText('sewanapp-store.pages.dev/unduh/konsultan-seller',540,1218);
+ x.fillStyle='#c3d6e6';x.font='600 27px system-ui,sans-serif';
+ x.fillText('Hitung modal, harga aman, dan target ROAS biar tidak boncos',540,1272);
+ return c;
+}
+function kirimGambarHasil(h){
+ if(!h||h.data.harga<=0)return sewanAlert('Isi harga jual dan biaya dulu, hasil hitungannya baru bisa dibagikan sebagai gambar.');
+ var c=gambarHasilKS(h);
+ var namaFile='hasil-konsultan-seller.jpg';
+ function simpan(){
+  var dataUrl=c.toDataURL('image/jpeg',0.92);
+  if(window.sewanSimpanFoto){sewanSimpanFoto(dataUrl,namaFile);
+   sewanAlert('Gambar hasil disimpan ke HP ini. Bagikan dari galeri ke WhatsApp atau statusmu.');}
+  else{
+   var a=document.createElement('a');a.href=dataUrl;a.download=namaFile;
+   document.body.appendChild(a);a.click();a.remove();
+   sewanAlert('Gambar hasil disimpan ke folder unduhan HP ini. Bagikan dari galeri ke WhatsApp atau statusmu.');
+  }
+ }
+ if(window.SewanAndroid&&SewanAndroid.shareImage){
+  try{SewanAndroid.shareImage(namaFile,c.toDataURL('image/jpeg',0.92).split(',')[1]||'');return}catch(e){}
+ }
+ if(navigator.share&&navigator.canShare&&c.toBlob){
+  c.toBlob(function(blob){
+   if(!blob)return simpan();
+   var berkas=new File([blob],namaFile,{type:'image/jpeg'});
+   if(navigator.canShare({files:[berkas]})){
+    navigator.share({title:'Hasil hitungan Konsultan Seller',files:[berkas],
+     text:'Dihitung dengan Konsultan Seller (trial gratis 3x pakai). Unduh: '+URL_UNDUH_KS})
+     .catch(function(err){if(!err||err.name!=='AbortError')simpan();});
+   }else simpan();
+  },'image/jpeg',0.92);
+  return;
+ }
+ simpan();
+}
+window.bagikanHasilGambar=function(){kirimGambarHasil(hitungBep(bacaForm()));};
+window.bagikanSimpananGambar=function(id){
+ var item=db.items.find(function(x){return x.id===id});if(!item)return;
+ kirimGambarHasil(hitungBep(item));
+};
 window.bagikanSimpananUmum=function(id){
  var item=db.items.find(function(x){return x.id===id});if(!item)return;
  var teks=teksHasil(hitungBep(item));
@@ -3469,6 +3738,7 @@ function renderSimpanan(){
    (h.valid?' · BEP rupiah '+rp(h.bepRupiah):'')+'</div>'+
    '<div class="row"><button type="button" class="alt" onclick="bukaSimpanan('+item.id+')">Buka</button>'+
    '<button type="button" class="alt" onclick="bagikanSimpananUmum('+item.id+')">↗ Bagikan hasil</button>'+
+   '<button type="button" class="alt" onclick="bagikanSimpananGambar('+item.id+')">🖼 Bagikan gambar</button>'+
    '<button type="button" class="alt" onclick="bagikanSimpananWa('+item.id+')">Bagikan WA</button>'+
    '<button type="button" class="alt" onclick="hapusSimpanan('+item.id+')">Hapus</button></div></div>';
  }).join('');
@@ -3723,6 +3993,9 @@ var SUB={
  'NIB lewat OSS':'Izin usaha gratis di oss.go.id',
  'Panduan ROAS lengkap':'Cara pasang target iklan yang sehat',
  'Panduan dropship':'Dari pilih produk sampai evaluasi, plus kendala dan solusinya',
+ 'Kalkulator ongkir':'Ongkir + voucher, untung tersisa berapa',
+ 'Panduan affiliate':'Komisi affiliate sehat, tanpa klaim palsu',
+ 'Panduan live selling':'Live rapi dari persiapan sampai evaluasi',
  'Bayar / perpanjang':'QRIS Rp19.000/bulan atau Rp99.000'
 };
 var PRIORITAS=['Kalkulator ROAS','Hitung Iklan Otomatis','Komisi Affiliate Sehat','Hitung Persen','Harga jual paling rendah','Potongan Shopee','Masukkan laporan','Hitung cepat','Jawaban untuk tokomu'];
