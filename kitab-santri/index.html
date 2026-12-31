@@ -4346,8 +4346,8 @@ async function catatInstallAnonim(){try{
  if(!id){id=LS.get('ks_device_anon','');if(!id){id='ks-'+Math.random().toString(36).slice(2)+Date.now().toString(36);LS.set('ks_device_anon',id)}}
  const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('kitab-santri:'+id));
  const hash=[...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('');
- const r=await fetch('https://wfpmlamhoucbtmdcqdmq.supabase.co/rest/v1/install_kitab_santri?on_conflict=perangkat_hash',{
-  method:'POST',headers:{'apikey':'sb_publishable_dlhim7b5ferdNEhGXx0wXQ_ox1nH5N1','Authorization':'Bearer sb_publishable_dlhim7b5ferdNEhGXx0wXQ_ox1nH5N1','Content-Type':'application/json','Prefer':'resolution=ignore-duplicates,return=minimal'},
+ const r=await fetch('https://wfpmlamhoucbtmdcqdmq.supabase.co/rest/v1/install_kitab_santri',{
+  method:'POST',headers:{'apikey':'sb_publishable_dlhim7b5ferdNEhGXx0wXQ_ox1nH5N1','Authorization':'Bearer sb_publishable_dlhim7b5ferdNEhGXx0wXQ_ox1nH5N1','Content-Type':'application/json','Prefer':'return=minimal'},
   body:JSON.stringify({perangkat_hash:hash,versi:KS_VERSION_NAME})});
  if(r.ok||r.status===201||r.status===409)LS.set('ks_install_tercatat',true);
 }catch(e){}}
