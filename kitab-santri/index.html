@@ -734,6 +734,9 @@ margin:0 auto 5px;border-radius:50%;background:rgba(255,255,255,.22);font-size:1
 .ibadahgrid button:nth-child(4){background:#6D28D9}
 .ibadahgrid button:nth-child(5){background:#0E7490}
 .ibadahgrid button:nth-child(6){background:#B45309}
+.ibadahgrid button:nth-child(7){background:#BE185D}
+.ibadahgrid button:nth-child(8){background:#1E3A8A}
+.ibadahgrid button:nth-child(9){background:#15803D}
 .quickrow button{border:0;color:#fff;font-weight:700;border-radius:20px;
 min-height:64px;box-shadow:0 8px 18px rgba(18,62,143,.16)}
 .quickrow button span{display:grid;place-items:center;width:32px;height:32px;
@@ -1995,28 +1998,14 @@ function renderMore(){view='more';applyTheme();
  ${menu('openLast()','◷','Terakhir Dibaca','Lanjut dari bacaan terakhir')}
  ${menu('renderStats()','▥','Statistik Bacaan','Bab selesai, hari membaca, catatan')}
  ${menu('renderHistory()','◎','Riwayat & Target Khatam','Kemajuan dan target selesai kitab')}
- <h2 class="sec">Ibadah Harian</h2>
- ${menu('renderPrayer()','🕌','Jadwal Sholat','Jam digital, sholat berikutnya, pengingat')}
- ${menu('renderHijri()','📅','Kalender Islam','Tanggal Hijriah dan hari besar Islam')}
- ${menu('renderQibla()','🧭','Arah Kiblat','Derajat kiblat dari lokasi Anda')}
- ${menu('renderTasbih()','📿','Dzikir Penghitung','Tasbih digital tersimpan di HP')}
- ${menu('renderDoa()','🤲','Doa Harian','Doa sehari-hari berujukan kitab klasik')}
- ${menu('renderRamadan()','🌙','Ramadhan','Imsak, buka, khatam, qadha, zakat fitrah')}
- <h2 class="sec">Al-Qur'an & Tajwid</h2>
- ${menu('renderQiraah()','🎧',"Murotal Qira'ah Sab'ah",'7 imam, 14 riwayat, 114 surah — online, butuh internet')}
- ${menu('renderTajwid()','📖','Ilmu Tajwid','Makhraj, sifat, nun/mim sukun, mad, waqaf, dan lainnya')}
  <h2 class="sec">Alat & Kitab</h2>
  ${menu('renderKasus()','§','Cari Hukum per Kata Kunci','Ketik kata kunci hukum, tampil hukum terkait berujukan kitab')}
  ${menu('renderTanya()','✦','Cari Jawaban per Kata Kunci Hukum','Ketik kata kunci hukum, jawaban langsung berujukan')}
  ${menu('renderQuiz()','✎','Kuis Kitab','Nahwu, Shorof, Fiqih, Hadits, Akhlak, Tasawuf, Tafsir, Ilmu Mantiq')}
- ${menu('renderUnduhan()','📥','Daftar Unduhan Kitab','Kitab besar dari sumber terbuka OpenITI')}
+ ${menu('renderUnduhan()','📥','Daftar Unduhan Kitab','Teks Arab kitab besar — ketuk untuk cara mengunduhnya')}
  ${menu('renderCompare()','⧉','Bandingkan Dua Kitab','Dua kitab berdampingan')}
  ${menu('renderClass()','⚑','Kelas Baca Bersama','Target bersama, dicatat di HP ini')}
  ${menu("renderCert(BOOKS[0].id)",'🏅','Sertifikat','Untuk kitab yang sudah selesai')}
- ${menu('renderGono()','💑','Harta Gono-Gini','Pisahkan harta bersama sebelum waris')}
- ${menu('renderWarisan()','⚖️','Kalkulator Warisan Islam','Faraid rinci + warisan, wasiat, hibah')}
- ${menu('renderDriveKitab()','📚','Koleksi Kitab Fiqh','Kitab fiqh & ushul fiqh siap baca (PDF)')}
- ${menu('renderZakat()','🌙','Kalkulator Zakat','Zakat mal, fitrah, pertanian + pengertian zakat')}
   ${menu('renderStore()','✚','Gratis & Donasi','Semua kitab gratis, donasi SeaBank seikhlasnya')}
   ${menu('bagikanApk()','📲','Bagikan APK','Kirim teks + link unduh KITAB SANTRI ke teman')}
  <a class="chapter" style="text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/6289675521808?text=Assalamualaikum%2C%20saya%20ingin%20menyampaikan%20pengaduan%20tentang%20aplikasi%20KITAB%20SANTRI."><span class="no">💬</span>
@@ -4166,11 +4155,12 @@ function renderUnduhan(){view='unduhan';applyTheme();
   <p><span class="lbl">${esc(d[0])}</span> — ${esc(d[1])}</p>
   <p class="meta">${esc(d[3])}. Berkas besar, tidak dimasukkan ke APK agar aplikasi
   tetap ringan; unduh teksnya dari sumber terbuka berikut.</p>
-  <div class="kasusact"><a class="btn btn2" style="flex:1;text-align:center;text-decoration:none;
+  <div class="kasusact"><a class="btn" style="flex:1;text-align:center;text-decoration:none;background:#15803D;color:#fff;
   display:flex;align-items:center;justify-content:center" href="${esc(d[4])}"
-  target="_blank" rel="noopener">Buka Sumber Unduhan</a></div></div>`).join('');
+  target="_blank" rel="noopener">⬇ Buka Halaman Unduhan di GitHub</a></div></div>`).join('');
  app.innerHTML=header()+`<main><button class="back" onclick="renderMore()">← Lainnya</button>
  <h2>Daftar Unduhan Kitab</h2>
+ <div class="panel"><b>Cara mengunduhnya:</b><br>1. Ketuk tombol hijau di kitab yang dipilih.<br>2. Halaman GitHub terbuka (butuh internet).<br>3. Di sana ketuk berkas teks kitabnya, lalu tombol unduh ⬇ di GitHub.<br><span class="meta">Isinya teks Arab asli kitab besar, belum ada terjemahan dan tidak otomatis masuk ke aplikasi ini. Kitab-kitab ini tidak dimasukkan ke APK agar aplikasi tetap ringan.</span></div>
  ${rows}</main>`+nav();window.scrollTo(0,0);}
 try{const _bm=JSON.parse(document.getElementById('kitab-bang-mahdi').textContent);
  const _ada2=new Set(BOOKS.map(b=>b.id));
