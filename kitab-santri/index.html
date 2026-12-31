@@ -232,9 +232,9 @@ border-radius:12px;padding:18px;box-shadow:var(--shadow)}
 .steps li:last-child{border-bottom:0}
 .steps li::before{counter-increment:st;content:counter(st);position:absolute;left:0;top:7px;width:30px;height:30px;
 border-radius:50%;background:var(--clay);color:#F0DFA8;display:flex;align-items:center;justify-content:center;font-weight:800}
-.tour{position:fixed;inset:0;background:rgba(6,26,19,.72);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.tour{position:fixed;inset:0;background:rgba(6,26,19,.72);z-index:10000;display:flex;align-items:flex-end;justify-content:center}
 .tourcard{background:var(--card);color:var(--ink);border-top:5px solid var(--gold);border-radius:16px 16px 0 0;
-padding:22px 20px calc(20px + env(safe-area-inset-bottom));width:100%;max-width:560px;box-shadow:0 -8px 34px rgba(0,0,0,.4)}
+padding:22px 20px calc(28px + env(safe-area-inset-bottom));width:100%;max-width:560px;max-height:92dvh;overflow-y:auto;box-shadow:0 -8px 34px rgba(0,0,0,.4)}
 .tourcard h2{margin:2px 0 8px;font-size:20px}
 .tourcard p{line-height:1.65;font-size:15px;margin:0 0 8px}
 .tourdots{display:flex;gap:6px;margin:14px 0}
@@ -1278,7 +1278,7 @@ function tourHtml(){if(LS.get('mahdi_tour_done',false))return '';
   <div class="cat">Tur pengenalan · ${tourStep+1} dari ${TOUR.length}</div>
   <h2>${t[0]}</h2><p>${t[1]}</p>
   <div class="tourdots">${TOUR.map((_,i)=>`<i class="${i===tourStep?'on':''}"></i>`).join('')}</div>
-  <div class="row"><button class="btn btn2" onclick="endTour()">Lewati</button>
+  <div class="row"><button class="btn btn2" style="font-size:17px;font-weight:800;min-height:52px;border:2px solid currentColor" onclick="endTour()">✕ Lewati</button>
   ${tourStep<TOUR.length-1?`<button class="btn" onclick="tourStep++;renderHome()">Berikutnya</button>`
    :`<button class="btn" onclick="endTour()">Mulai Membaca</button>`}</div>
  </div></div>`;}
