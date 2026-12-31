@@ -1081,7 +1081,7 @@ function toast(msg){const t=document.createElement('div');t.className='toast';t.
  document.body.appendChild(t);setTimeout(()=>t.remove(),2600);}
 function unlocked(){return true}
 function bookBytes(b){return b.bytes||new Blob([JSON.stringify(b)]).size}
-function fmtKB(n){return n<1024?n+' byte':(n/1024).toFixed(1).replace('.',',')+' KB'}
+function fmtKB(n){return n<1024?n.toLocaleString('id-ID')+' byte':(n/1024).toLocaleString('id-ID',{maximumFractionDigits:1})+' KB'}
 function doneOf(id){return LS.get('mahdi_done',{})[id]||[]}
 function isDone(id,ch){return doneOf(id).includes(ch)}
 function bookLast(id){const m=LS.get('mahdi_booklast',{});return (id in m)?m[id]:null}
@@ -1202,10 +1202,10 @@ function renderHome(){view='home';focusMode=false;applyTheme();
   <h2>${greeting()}, selamat datang.</h2>
   <p>Kitab klasik Arab berharakat + terjemahan Indonesia, offline di HP. Ketuk kata Arab untuk artinya.</p>
   <div class="statstrip">
-   <div><b>${st.books}</b><span>kitab</span></div>
-   <div><b>${st.chapters}</b><span>bab</span></div>
-   <div><b>${st.cats}</b><span>kategori ilmu</span></div>
-   <div><b>${st.authors}</b><span>pengarang</span></div>
+   <div><b>${st.books.toLocaleString('id-ID')}</b><span>kitab</span></div>
+   <div><b>${st.chapters.toLocaleString('id-ID')}</b><span>bab</span></div>
+   <div><b>${st.cats.toLocaleString('id-ID')}</b><span>kategori ilmu</span></div>
+   <div><b>${st.authors.toLocaleString('id-ID')}</b><span>pengarang</span></div>
   </div>
   <button class="btn" style="margin-top:12px;background:#E7C65A;color:#241A05;font-weight:800" onclick="bagikanApk()">📤 Bagikan APK ke Teman</button>
  </div>
@@ -1226,7 +1226,7 @@ function renderHome(){view='home';focusMode=false;applyTheme();
    <button class="btn btn2" onclick="cols=cols===2?3:2;renderHome()">Tampilan ${cols} kolom</button>
   </div>
  </details>
- <div class="count">${list.length} dari ${BOOKS.length} kitab${authorFilter?' · karya '+esc(authorFilter):''}${cat!=='Semua'?' · '+esc(cat):''} · geser menyamping →</div>
+ <div class="count">${list.length.toLocaleString('id-ID')} dari ${BOOKS.length.toLocaleString('id-ID')} kitab${authorFilter?' · karya '+esc(authorFilter):''}${cat!=='Semua'?' · '+esc(cat):''} · geser menyamping →</div>
  ${list.length?`<div class="catslide ${cols===3?'grid3':''}" id="catslide">${list.map(bookCard).join('')}</div>
  <div class="catnav"><button onclick="slideKatalog(-1)">‹ Geser Kiri</button><button onclick="slideKatalog(1)">Geser Kanan ›</button></div>`
   :`<div class="empty">Tidak ada kitab yang cocok.<br>Coba kata lain atau tampilkan semua kategori.
@@ -1238,6 +1238,8 @@ function renderHome(){view='home';focusMode=false;applyTheme();
   <button onclick="renderTanya()"><span>✦</span>Cari Jawaban Hukum</button>
   <button onclick="renderWarisan()"><span>⚖️</span>Kalkulator Warisan</button>
   <button onclick="renderZakat()"><span>🌙</span>Kalkulator Zakat</button>
+  <button onclick="renderQiraah()"><span>🎧</span>Murotal Qira'ah Sab'ah</button>
+  <button onclick="renderTajwid()"><span>📖</span>Ilmu Tajwid</button>
  </div>
  ${continueCard()}
   <h2 class="sec">Pengarang / Ulama · ketuk nama untuk melihat karyanya</h2>
@@ -1630,7 +1632,7 @@ function renderSearch(){view='search';
      if(v)hit++;score+=v;});
     return {b,score,hit};}).filter(x=>x.score>0)
    .sort((a,b)=>(b.hit-a.hit)||(b.score-a.score)).map(x=>x.b):[];
-  body=searchQ?(list.length?`<div class="count">${list.length} kitab ditemukan</div><div class="grid">${list.map(bookCard).join('')}</div>`
+  body=searchQ?(list.length?`<div class="count">${list.length.toLocaleString('id-ID')} kitab ditemukan</div><div class="grid">${list.map(bookCard).join('')}</div>`
    :'<div class="empty">Tidak ada yang persis cocok.<br>Coba kata penting saja, atau cari di isi kitab.</div><h2 class="sec">Kitab Terdekat</h2><div class="grid">'+BOOKS.slice(0,4).map(bookCard).join('')+'</div>')
    :`<div class="empty">Ketik ${searchTab==='judul'?'judul kitab':'nama pengarang'} untuk mencari.</div>`;
  }else{
@@ -1905,7 +1907,7 @@ function renderStore(){view='store';const wa=LS.get('mahdi_wa','').replace(/[^0-
   </div>
  </div>
  <div class="panel"><span class="badge">Sudah di HP Anda</span>
-  <h3 style="margin:8px 0 4px">${st.books} Kitab · ${st.chapters} Bab · ${st.cats} Kategori</h3>
+  <h3 style="margin:8px 0 4px">${st.books.toLocaleString('id-ID')} Kitab · ${st.chapters.toLocaleString('id-ID')} Bab · ${st.cats.toLocaleString('id-ID')} Kategori</h3>
   <p class="small">Angka ini konsisten dari data nyata aplikasi, tidak berubah-ubah. Isi kitab lengkap: 30 kitab lengkap dan 5 teks lengkap sumber terbuka.</p>
   ${BOOKS.map(b=>`<div class="kv"><span>${esc(b.title)}</span><span>${b.chapters.length} bab · ±${readMinutes(b)} mnt · ${fmtKB(bookBytes(b))}</span></div>`).join('')}
   <button class="btn btn2" style="margin-top:10px" onclick="exportBookList()">Ekspor Daftar Kitab</button>
@@ -1938,6 +1940,9 @@ function renderMore(){view='more';applyTheme();
  ${menu('renderTasbih()','📿','Dzikir Penghitung','Tasbih digital tersimpan di HP')}
  ${menu('renderDoa()','🤲','Doa Harian','Doa sehari-hari berujukan kitab klasik')}
  ${menu('renderRamadan()','🌙','Ramadhan','Imsak, buka, khatam, qadha, zakat fitrah')}
+ <h2 class="sec">Al-Qur'an & Tajwid</h2>
+ ${menu('renderQiraah()','🎧',"Murotal Qira'ah Sab'ah",'7 imam, 14 riwayat, 114 surah — online, butuh internet')}
+ ${menu('renderTajwid()','📖','Ilmu Tajwid','Makhraj, sifat, nun/mim sukun, mad, waqaf, dan lainnya')}
  <h2 class="sec">Alat & Kitab</h2>
  ${menu('renderKasus()','§','Cari Hukum per Kata Kunci','Ketik kata kunci hukum, tampil hukum terkait berujukan kitab')}
  ${menu('renderTanya()','✦','Cari Jawaban per Kata Kunci Hukum','Ketik kata kunci hukum, jawaban langsung berujukan')}
@@ -1999,7 +2004,7 @@ function renderMore(){view='more';applyTheme();
   <button class="btn btn2" onclick="LS.set('mahdi_name',document.getElementById('my-name').value.trim());toast('Nama tersimpan')">Simpan Nama</button>
  </div>
  </details>
- <p class="small">KITAB SANTRI · ${BOOKS.length} kitab. Semua data Anda tersimpan di HP ini saja.</p>
+ <p class="small">KITAB SANTRI · ${BOOKS.length.toLocaleString('id-ID')} kitab. Semua data Anda tersimpan di HP ini saja.</p>
  </main>`+nav();window.scrollTo(0,0);}
 function setTheme(t){theme=t;LS.set('mahdi_theme',t);applyTheme();renderMore();}
 function setBeginner(v){beginner=v;LS.set('mahdi_beginner',v);applyTheme();
@@ -2388,7 +2393,7 @@ function renderDoa(){view='doa';applyTheme();
   placeholder="Cari doa, mis. makan, tidur, masjid…" aria-label="Cari doa harian"
   oninput="doaQ=this.value;renderDoaKeep(this)">${esc(doaQ)}</textarea>
  ${doaQ?`<button class="clear" aria-label="Hapus pencarian" onclick="doaQ='';renderDoa()">✕</button>`:''}</div>
- <p class="meta">${list.length} dari ${DOA.length} doa · rujukan kitab adab dan dzikir klasik Ahlussunnah</p>
+ <p class="meta">${list.length.toLocaleString('id-ID')} dari ${DOA.length} doa · rujukan kitab adab dan dzikir klasik Ahlussunnah</p>
  ${list.length?list.map(([d,i])=>`<div class="kasuscard doacard"><div class="kat">${esc(d[0])}</div>
   <p class="ar">${d[1]}</p><p>${esc(d[2])}</p>
   <div class="ref"><b>Rujukan:</b> ${esc(refStrLengkap(d[3]))}</div>
@@ -2821,7 +2826,7 @@ function renderMantiq(){view='mantiq';applyTheme();loadBank();
    onkeydown="if(event.key==='Enter'&&!event.shiftKey)event.preventDefault()">${esc(mantiqQ)}</textarea>
   ${mantiqQ?`<button class="clear" aria-label="Hapus pencarian" onclick="mantiqQ='';renderMantiq()">✕</button>`:''}
  </div>
- <div class="count">${list.length} dari ${MANTIQ.length} bab materi</div>
+ <div class="count">${list.length.toLocaleString('id-ID')} dari ${MANTIQ.length} bab materi</div>
  ${list.length?list.map(({b,i})=>`<details class="fold mantiqbab" ${toks.length?'open':''}>
    <summary>${i+1}. ${esc(b.judul)}${b.arab?' · <span dir="rtl">'+esc(b.arab)+'</span>':''}</summary>
    ${b.isi.split(/\n\n+/).map(p=>`<p>${esc(p)}</p>`).join('')}
@@ -3188,7 +3193,7 @@ function renderTanya(){view='tanya';applyTheme();loadKasus();
  }else if(r){
   result=`<div id="tj-result"><div class="empty"><b>Belum ada jawabannya di koleksi.</b><br>
    Kata kunci &ldquo;${esc(r.q)}&rdquo; belum dibahas dalam ${TJ_DEFS.length} pengertian istilah, ${total} kasus &amp; jawaban,
-   isi ${BOOKS.length} kitab, dan bank pengetahuan aplikasi ini, jadi aplikasi
+   isi ${BOOKS.length.toLocaleString('id-ID')} kitab, dan bank pengetahuan aplikasi ini, jadi aplikasi
    tidak mengarang jawaban agama. Coba kata kunci lain, contoh pertanyaan di bawah,
    atau kasus terdekat berikut.
    <div class="kasusact"><button onclick="copyTanya()">Salin</button>
@@ -3971,7 +3976,7 @@ function renderTanya(){view='tanya';applyTheme();loadKasus();
  }else if(r){
   result=`<div id="tj-result"><div class="empty"><b>Belum ada jawabannya di koleksi.</b><br>
    Kata kunci &ldquo;${esc(r.q)}&rdquo; belum dibahas dalam ${TJ_DEFS.length} pengertian istilah, ${total} kasus &amp; jawaban,
-   isi ${BOOKS.length} kitab lengkap, dan bank pengetahuan aplikasi ini, jadi aplikasi
+   isi ${BOOKS.length.toLocaleString('id-ID')} kitab lengkap, dan bank pengetahuan aplikasi ini, jadi aplikasi
    tidak mengarang jawaban agama. Coba kata kunci hukum lain atau contoh kata kunci di bawah.
    <div class="kasusact"><button onclick="copyTanya()">Salin</button>
    <button onclick="shareTanya()">Bagikan</button></div></div>
@@ -4115,7 +4120,10 @@ function _mul(a,b){return _fr(a[0]*b[0],a[1]*b[1])}
 function _div(a,b){return _fr(a[0]*b[1],a[1]*b[0])}
 function _val(a){return a[0]/a[1]}
 function _fmtFr(a){return a[1]===1?String(a[0]):a[0]+'/'+a[1]}
-function _rp(n){return 'Rp'+Math.round(n).toLocaleString('id-ID')}
+function _rp(n){return 'Rp '+Math.round(n).toLocaleString('id-ID')}
+function _num(n){return (+n||0).toLocaleString('id-ID',{maximumFractionDigits:2})}
+function fmtRibuan(v){var d=String(v).replace(/[^0-9]/g,'');return d?Number(d).toLocaleString('id-ID'):''}
+function _parseNum(v){v=String(v||'').trim();if(/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(v))v=v.replace(/\./g,'');v=v.replace(',','.').replace(/[^0-9.]/g,'');return parseFloat(v)||0}
 function hitungWarisan(inp){
  var L=inp.jk==='L', istri=L?inp.pasangan:0, suami=L?0:(inp.pasangan>0?1:0);
  var anakL=inp.anakL, anakP=inp.anakP, cucuL=inp.cucuL, cucuP=inp.cucuP;
@@ -4224,12 +4232,12 @@ function hitungWarisan(inp){
 }
 function renderWarisan(){
  view='warisan';applyTheme();
- var f=function(id,label,ph){return '<label class="lab">'+label+'</label><input id="'+id+'" type="number" min="0" inputmode="numeric" placeholder="'+(ph||'0')+'" style="width:100%;padding:12px;border-radius:12px;border:1px solid #8884;font-size:17px;margin-bottom:8px">'};
+ var f=function(id,label,ph){var rp=label.indexOf('(Rp')>=0;return '<label class="lab">'+label+'</label><input id="'+id+'" type="'+(rp?'text':'number')+'" min="0" inputmode="numeric" '+(rp?'oninput="this.value=fmtRibuan(this.value)" ':'')+'placeholder="'+(ph||'0')+'" style="width:100%;padding:12px;border-radius:12px;border:1px solid #8884;font-size:17px;margin-bottom:8px">'};
  app.innerHTML=header()+'<main><button class="back" onclick="renderMore()">\u2190 Lainnya</button>'
  +'<h2>\u2696\ufe0f Kalkulator Warisan Islam (Faraid)</h2>'
  +'<div class="panel"><p>Isi kolom di bawah, aplikasi menghitung otomatis bagian tiap ahli waris: pecahan, persen, dan rupiah. Urutan syariat: biaya jenazah &rarr; hutang &rarr; wasiat (maksimal 1/3) &rarr; warisan.</p>'
  +'<label class="lab">Mayit</label><select id="w-jk" style="width:100%;padding:12px;border-radius:12px;font-size:17px;margin-bottom:8px"><option value="L">Laki-laki</option><option value="P">Perempuan</option></select>'
- +f('w-harta','Total harta peninggalan (Rp)','Contoh: 240000000')
+ +f('w-harta','Total harta peninggalan (Rp)','Contoh: 240.000.000')
  +f('w-hutang','Hutang & biaya jenazah (Rp)')
  +f('w-wasiat','Wasiat untuk bukan ahli waris (Rp, maks 1/3 sisa)')
  +f('w-pasangan','Jumlah istri (mayit laki-laki) / suami 0-1 (mayit perempuan)')
@@ -4254,8 +4262,8 @@ function renderWarisan(){
  +'<div class="panel"><h3>Rujukan</h3><p>Al-Qur\u2019an QS An-Nisa ayat 11 (anak, orang tua), ayat 12 (suami/istri, saudara seibu), ayat 176 (kalalah/saudara kandung & seayah); Matan Ar-Rahbiyah karya Imam Muhammad bin Ali Ar-Rahbi (kitab faraid Syafi\u2019iyah: furudh, ashabah, hijab, \u2019aul, radd); Fathul Qarib karya Syekh Muhammad bin Qasim Al-Ghazi, bab faraid & wasiat. Kalkulator ini alat bantu hitung, bukan fatwa. Kasus rumit (kakek bersama saudara, ahli waris hilang, beda agama, pembunuhan, anak angkat, harta bersama/gono-gini) wajib dikonsultasikan ke ulama/ahli faraid dan KUA/Pengadilan Agama.</p></div>'
  +'</main>'+nav();window.scrollTo(0,0);
 }
-function _wNum(id){var e=document.getElementById(id);return Math.max(0,parseFloat((e&&e.value||'').replace(/[^0-9.]/g,''))||0)}
-function contohWarisan(){document.getElementById('w-jk').value='L';document.getElementById('w-harta').value=240000000;document.getElementById('w-pasangan').value=1;document.getElementById('w-anakL').value=3;prosesWarisan()}
+function _wNum(id){var e=document.getElementById(id);return Math.max(0,_parseNum(e&&e.value))}
+function contohWarisan(){document.getElementById('w-jk').value='L';document.getElementById('w-harta').value='240.000.000';document.getElementById('w-pasangan').value=1;document.getElementById('w-anakL').value=3;prosesWarisan()}
 function prosesWarisan(){
  var harta=_wNum('w-harta'),hutang=_wNum('w-hutang'),wasiat=_wNum('w-wasiat');
  var bersih=Math.max(0,harta-hutang), maksWasiat=bersih/3, wasiatSah=Math.min(wasiat,maksWasiat);
@@ -4318,7 +4326,7 @@ function nav(){return `<nav>
 <button onclick="renderHome();setTimeout(()=>{const e=document.getElementById('katalog');if(e)e.scrollIntoView()},50)"><span class="ic">▦</span>Perpustakaan</button>
 <button class="${['search','qa'].includes(view)?'on':''}" onclick="renderSearch()"><span class="ic">⌕</span>Pencarian</button>
 <button class="${view==='bm'?'on':''}" onclick="renderBookmarks()"><span class="ic">🔖</span>Favorit</button>
-<button class="${['more','notes'].includes(view)?'on':''}" onclick="renderMore()"><span class="ic">👤</span>Profil</button></nav>`}
+<button class="${['more','notes','qiraah','tajwid'].includes(view)?'on':''}" onclick="renderMore()"><span class="ic">👤</span>Profil</button></nav>`}
 const _renderHomeV1=renderHome;
 renderHome=function(){_renderHomeV1();
  const main=document.querySelector('main');if(!main||document.getElementById('v2home'))return;
@@ -4393,12 +4401,12 @@ function hitungZakat(inp){
 }
 function renderZakat(){
  view='zakat';applyTheme();
- var f=function(id,label,ph){return '<label class="lab">'+label+'</label><input id="'+id+'" type="number" min="0" inputmode="numeric" placeholder="'+(ph||'0')+'" style="width:100%;padding:12px;border-radius:12px;border:1px solid #8884;font-size:17px;margin-bottom:8px">'};
+ var f=function(id,label,ph){var rp=label.indexOf('(Rp')>=0;return '<label class="lab">'+label+'</label><input id="'+id+'" type="'+(rp?'text':'number')+'" min="0" inputmode="numeric" '+(rp?'oninput="this.value=fmtRibuan(this.value)" ':'')+'placeholder="'+(ph||'0')+'" style="width:100%;padding:12px;border-radius:12px;border:1px solid #8884;font-size:17px;margin-bottom:8px">'};
  app.innerHTML=header()+'<main><button class="back" onclick="renderMore()">\u2190 Lainnya</button>'
  +'<h2>\U0001F319 Kalkulator Zakat</h2>'
  +'<div class="panel"><h3>1. Zakat Mal (harta)</h3>'
  +'<p>Nisab zakat mal = 85 gram emas. Wajib zakat 2,5% bila harta mencapai nisab dan sudah dimiliki satu tahun hijriah (haul), selain hasil pertanian dan zakat fitrah yang tidak menunggu haul.</p>'
- +f('z-hargaemas','Harga emas hari ini per gram (Rp)','Contoh: 1400000')
+ +f('z-hargaemas','Harga emas hari ini per gram (Rp)','Contoh: 1.400.000')
  +f('z-emas','Emas yang dimiliki (gram)')
  +f('z-hargaperak','Harga perak per gram (Rp, bila punya perak)')
  +f('z-perak','Perak yang dimiliki (gram)')
@@ -4409,7 +4417,7 @@ function renderZakat(){
  +'<label class="lab">Sudah haul (dimiliki 1 tahun hijriah)?</label><select id="z-haul" style="width:100%;padding:12px;border-radius:12px;font-size:17px;margin-bottom:8px"><option value="1">Ya, sudah haul</option><option value="0">Belum haul</option></select>'
  +'<h3>2. Zakat Fitrah</h3><p>Wajib atas setiap muslim yang mempunyai kelebihan makanan pada malam dan hari Idul Fitri, untuk dirinya dan orang yang ditanggung nafkahnya. Ukurannya 1 sha\u2019 makanan pokok; di Indonesia umumnya ditakar 2,5 kg beras per jiwa.</p>'
  +f('z-jiwa','Jumlah jiwa yang ditanggung')
- +f('z-kgfitrah','Takaran per jiwa (kg)','2.5')
+ +f('z-kgfitrah','Takaran per jiwa (kg)','2,5')
  +f('z-hargaberas','Harga beras per kg (Rp)')
  +'<h3>3. Zakat Pertanian</h3><p>Nisab 5 wasaq: sekitar 653 kg gabah kering atau 520 kg beras. Tarif 10% bila diairi hujan/sungai tanpa biaya besar, 5% bila dengan irigasi berbayar, 7,5% bila campuran.</p>'
  +'<label class="lab">Hasil panen berupa</label><select id="z-jenistani" style="width:100%;padding:12px;border-radius:12px;font-size:17px;margin-bottom:8px"><option value="gabah">Gabah (nisab 653 kg)</option><option value="beras">Beras (nisab 520 kg)</option></select>'
@@ -4434,8 +4442,8 @@ function renderZakat(){
  +'<div class="panel"><h3>Rujukan</h3><p>Al-Qur\u2019an QS At-Taubah ayat 60 (8 golongan penerima) dan 103 (perintah zakat), QS Al-Baqarah ayat 43 dan 267; hadits nisab emas 20 dinar/perak 200 dirham dan zakat pertanian 10%/5% (HR Bukhari), hadits zakat fitrah 1 sha\u2019 (HR Bukhari-Muslim dari Ibnu Umar); Fathul Qarib karya Syekh Muhammad bin Qasim Al-Ghazi bab zakat; Kifayatul Akhyar karya Imam Taqiyuddin Al-Hishni bab zakat; Minhajut Thalibin karya Imam An-Nawawi bab zakat; Fiqhuz Zakat karya Syekh Yusuf Al-Qaradhawi untuk zakat profesi. Kalkulator ini alat bantu hitung, bukan fatwa. Zakat ternak, rikaz (harta temuan), tambang, dan kasus khusus seperti hutang besar, harta bersama suami-istri, dan gaji tidak tetap, konsultasikan ke ulama/amil zakat terpercaya.</p></div>'
  +'</main>'+nav();window.scrollTo(0,0);
 }
-function _zNum(id){var e=document.getElementById(id);return Math.max(0,parseFloat((e&&e.value||'').replace(/[^0-9.]/g,''))||0)}
-function contohZakat(){document.getElementById('z-hargaemas').value=1400000;document.getElementById('z-uang').value=200000000;document.getElementById('z-jiwa').value=4;document.getElementById('z-kgfitrah').value=2.5;document.getElementById('z-hargaberas').value=15000;document.getElementById('z-hasiltani').value=1000;prosesZakat()}
+function _zNum(id){var e=document.getElementById(id);return Math.max(0,_parseNum(e&&e.value))}
+function contohZakat(){document.getElementById('z-hargaemas').value='1.400.000';document.getElementById('z-uang').value='200.000.000';document.getElementById('z-jiwa').value=4;document.getElementById('z-kgfitrah').value=2.5;document.getElementById('z-hargaberas').value='15.000';document.getElementById('z-hasiltani').value=1000;prosesZakat()}
 function prosesZakat(){
  var inp={hargaEmas:_zNum('z-hargaemas'),emas:_zNum('z-emas'),hargaPerak:_zNum('z-hargaperak'),perak:_zNum('z-perak'),
   uang:_zNum('z-uang'),stok:_zNum('z-stok'),piutang:_zNum('z-piutang'),hutangDagang:_zNum('z-hutangdagang'),
@@ -4451,10 +4459,10 @@ function prosesZakat(){
     :h.wajibMal?'<b>Wajib zakat mal 2,5% = '+_rp(h.zakatMal)+'.</b>'
     :h.totalMal<h.nisabEmas?'Belum mencapai nisab, belum wajib zakat mal (boleh shodaqoh).'
     :'Sudah mencapai nisab tetapi belum haul; zakat wajib setelah genap satu tahun hijriah, sebesar '+_rp(h.totalMal*0.025)+' bila harta tetap mencapai nisab.')+'</p>';
- html+='<p><b>Zakat fitrah:</b> '+inp.jiwa+' jiwa \u00d7 '+inp.kgFitrah+' kg = <b>'+h.fitrahKg+' kg beras</b>'
+ html+='<p><b>Zakat fitrah:</b> '+_num(inp.jiwa)+' jiwa \u00d7 '+_num(inp.kgFitrah)+' kg = <b>'+_num(h.fitrahKg)+' kg beras</b>'
   +(inp.hargaBeras>0?', setara '+_rp(h.fitrahRp)+' bila dibayar uang menurut pendapat yang membolehkan nilai uang (mazhab Hanafi dan sebagian ulama); mazhab Syafi\u2019i mewajibkan makanan pokok.':'')+'</p>';
- html+='<p><b>Zakat pertanian:</b> nisab '+h.nisabTani+' kg, hasil '+inp.hasilTani+' kg. '
-  +(h.wajibTani?'<b>Wajib zakat '+(h.tarifTani*100)+'% = '+h.zakatTaniKg+' kg.</b>':'Belum mencapai nisab, belum wajib zakat pertanian.')+'</p>';
+ html+='<p><b>Zakat pertanian:</b> nisab '+_num(h.nisabTani)+' kg, hasil '+_num(inp.hasilTani)+' kg. '
+  +(h.wajibTani?'<b>Wajib zakat '+_num(h.tarifTani*100)+'% = '+_num(h.zakatTaniKg)+' kg.</b>':'Belum mencapai nisab, belum wajib zakat pertanian.')+'</p>';
  if(inp.penghasilan>0)html+='<p><b>Zakat penghasilan:</b> nisab bulanan (85 gram emas \u00f7 12) = '+_rp(h.nisabProfesiBulan)+'. '
   +(h.wajibProfesi?'<b>Zakat 2,5% = '+_rp(h.zakatProfesi)+' per bulan</b> menurut pendapat ulama kontemporer.':'Penghasilan belum mencapai nisab bulanan.')+'</p>';
  html+='<p class="meta">Rujukan: QS At-Taubah 60 & 103; HR Bukhari-Muslim tentang nisab, pertanian, dan fitrah; Fathul Qarib, Kifayatul Akhyar, Minhajut Thalibin bab zakat. Alat bantu hitung, bukan fatwa.</p>';
@@ -4462,4 +4470,284 @@ function prosesZakat(){
 }
 </script>
 
+<script id="kitab-santri-qiraah-tajwid">
+/* Murotal Qira'ah Sab'ah + Ilmu Tajwid.
+   Audio streaming dari mp3quran.net (cdn.mp3quran.net), terverifikasi hidup
+   1 Jan 2027: 14 riwayat x surah 1/36/114 = 42/42 HEAD 200 audio/mpeg.
+   Rujukan qira'ah: Asy-Syathibiyyah (Hirzul Amani) Imam asy-Syathibi,
+   An-Nasyr fil Qira'atil 'Asyr Ibnul Jazari, Al-Itqan as-Suyuthi.
+   Rujukan tajwid: Tuhfatul Athfal al-Jamzuri, Al-Jazariyyah Ibnul Jazari,
+   Hidayatul Mustafid. */
+var QR_SURAH=['Al-Fatihah','Al-Baqarah','Ali Imran','An-Nisa','Al-Ma\'idah','Al-An\'am','Al-A\'raf','Al-Anfal','At-Taubah','Yunus','Hud','Yusuf','Ar-Ra\'d','Ibrahim','Al-Hijr','An-Nahl','Al-Isra','Al-Kahfi','Maryam','Thaha','Al-Anbiya','Al-Hajj','Al-Mu\'minun','An-Nur','Al-Furqan','Asy-Syu\'ara','An-Naml','Al-Qashash','Al-\'Ankabut','Ar-Rum','Luqman','As-Sajdah','Al-Ahzab','Saba','Fathir','Yasin','Ash-Shaffat','Shad','Az-Zumar','Ghafir','Fushshilat','Asy-Syura','Az-Zukhruf','Ad-Dukhan','Al-Jatsiyah','Al-Ahqaf','Muhammad','Al-Fath','Al-Hujurat','Qaf','Adz-Dzariyat','Ath-Thur','An-Najm','Al-Qamar','Ar-Rahman','Al-Waqi\'ah','Al-Hadid','Al-Mujadalah','Al-Hasyr','Al-Mumtahanah','Ash-Shaff','Al-Jumu\'ah','Al-Munafiqun','At-Taghabun','Ath-Thalaq','At-Tahrim','Al-Mulk','Al-Qalam','Al-Haqqah','Al-Ma\'arij','Nuh','Al-Jinn','Al-Muzzammil','Al-Muddatstsir','Al-Qiyamah','Al-Insan','Al-Mursalat','An-Naba','An-Nazi\'at','\'Abasa','At-Takwir','Al-Infithar','Al-Muthaffifin','Al-Insyiqaq','Al-Buruj','Ath-Thariq','Al-A\'la','Al-Ghasyiyah','Al-Fajr','Al-Balad','Asy-Syams','Al-Lail','Adh-Dhuha','Asy-Syarh','At-Tin','Al-\'Alaq','Al-Qadr','Al-Bayyinah','Az-Zalzalah','Al-\'Adiyat','Al-Qari\'ah','At-Takatsur','Al-\'Ashr','Al-Humazah','Al-Fil','Quraisy','Al-Ma\'un','Al-Kautsar','Al-Kafirun','An-Nashr','Al-Lahab','Al-Ikhlas','Al-Falaq','An-Nas'];
+var QR_IMAM=[
+ {imam:'Imam Nafi\' al-Madani',kota:'Madinah',wafat:'169 H',perawi:[
+  {nama:'Qalun',lengkap:'Isa bin Mina (w. 220 H)',qari:'Mahmud Khalil al-Hushari',server:'https://cdn.mp3quran.net/audio/mahmoud-husary/r5/',ciri:'Di antaranya: menyambung (silah) mim jamak dan mad munfashil yang pendek (qashr) atau sedang (tawassuth). Banyak dibaca di Libya dan sebagian Tunisia.'},
+  {nama:'Warsh',lengkap:'Utsman bin Sa\'id (w. 197 H)',qari:'Mahmud Khalil al-Hushari',server:'https://cdn.mp3quran.net/audio/mahmoud-husary/r3/',ciri:'Di antaranya: naql (memindahkan harakat hamzah), taqlil (imalah ringan), mad yang panjang, tarqiq ra\' dan taghlizh lam pada syarat tertentu. Banyak dibaca di Afrika Utara dan Afrika Barat.'}]},
+ {imam:'Imam Ibnu Katsir al-Makki',kota:'Makkah',wafat:'120 H',perawi:[
+  {nama:'Al-Bazzi',lengkap:'Ahmad bin Muhammad (w. 250 H)',qari:'Okasha Kameny',server:'https://cdn.mp3quran.net/audio/okasha-kameny/r2/',ciri:'Di antaranya: silah mim jamak dan ha\' kinayah, serta takbir di akhir surah mulai Adh-Dhuha sampai An-Nas.'},
+  {nama:'Qunbul',lengkap:'Muhammad bin Abdurrahman (w. 291 H)',qari:'Muhammad al-Abdullah',server:'https://cdn.mp3quran.net/audio/muhammad-abdullah/r4/',ciri:'Di antaranya: silah mim jamak; mirip Al-Bazzi pada banyak tempat, berbeda pada sejumlah kata tertentu.'}]},
+ {imam:'Imam Abu Amr al-Bashri',kota:'Bashrah',wafat:'154 H',perawi:[
+  {nama:'Ad-Duri',lengkap:'Hafsh bin Umar (w. 246 H)',qari:'Mahmud Khalil al-Hushari',server:'https://cdn.mp3quran.net/audio/mahmoud-husary/r4/',ciri:'Di antaranya: imalah dan taqlil pada banyak kata, mad munfashil pendek. Banyak dibaca di Sudan dan Somalia.'},
+  {nama:'As-Susi',lengkap:'Shalih bin Ziyad (w. 261 H)',qari:'Abdulrasyid Sufi',server:'https://cdn.mp3quran.net/audio/abdulrasheed-sufi/r2/',ciri:'Terkenal dengan idgham kabir: memasukkan huruf ke huruf sesudahnya meski huruf pertama berharakat, misalnya ar-rahimi malik dibaca menyatu.'}]},
+ {imam:'Imam Ibnu Amir asy-Syami',kota:'Damaskus (Syam)',wafat:'118 H',perawi:[
+  {nama:'Hisyam',lengkap:'Hisyam bin Ammar (w. 245 H)',qari:'Miftah as-Salthani',server:'https://cdn.mp3quran.net/audio/muftah-saltani/r6/',ciri:'Di antaranya: cara waqaf pada hamzah yang beragam dan imalah pada sebagian kata.'},
+  {nama:'Ibnu Dzakwan',lengkap:'Abdullah bin Ahmad (w. 242 H)',qari:'Miftah as-Salthani',server:'https://cdn.mp3quran.net/audio/muftah-saltani/r5/',ciri:'Di antaranya: imalah dan taqlil pada sebagian kata; mirip Hisyam pada banyak tempat, berbeda pada sejumlah kata tertentu.'}]},
+ {imam:'Imam Ashim al-Kufi',kota:'Kufah',wafat:'127 H',perawi:[
+  {nama:'Syu\'bah',lengkap:'Syu\'bah bin Ayyash (w. 193 H)',qari:'Ali al-Hudzaifi',server:'https://cdn.mp3quran.net/audio/ali-hudhaifi/r3/',ciri:'Satu guru dengan Hafs, tetapi berbeda pada banyak kata, misalnya ridhwan dibaca rudhwan pada sejumlah tempat.'},
+  {nama:'Hafs',lengkap:'Hafs bin Sulaiman (w. 180 H)',qari:'Misyari Rasyid al-Afasi',server:'https://cdn.mp3quran.net/audio/mishary-alafasy/r1/',ciri:'Riwayat yang paling umum dibaca di Indonesia dan sebagian besar dunia Islam, dan menjadi dasar mushaf yang biasa kita pakai.'}]},
+ {imam:'Imam Hamzah al-Kufi',kota:'Kufah',wafat:'156 H',perawi:[
+  {nama:'Khalaf',lengkap:'Khalaf bin Hisyam (w. 229 H)',qari:'Abdulrasyid Sufi',server:'https://cdn.mp3quran.net/audio/abdulrasheed-sufi/r1/',ciri:'Di antaranya: sakt (berhenti sejenak tanpa napas) pada al- dan kata syai\', imalah, dan idgham nun sukun/tanwin ke ya\' dan waw tanpa ghunnah.'},
+  {nama:'Khallad',lengkap:'Khallad bin Khalid (w. 220 H)',qari:'Miftah as-Salthani',server:'https://cdn.mp3quran.net/audio/muftah-saltani/r7/',ciri:'Mirip Khalaf, tetapi idgham ke ya\' dan waw disertai ghunnah, dan sakt-nya lebih ringan (ada khilaf riwayat).'}]},
+ {imam:'Imam Al-Kisa\'i',kota:'Kufah',wafat:'189 H',perawi:[
+  {nama:'Abul Harits',lengkap:'Al-Laits bin Khalid (w. 240 H)',qari:'Abdulrasyid Sufi',server:'https://cdn.mp3quran.net/audio/abdulrasheed-sufi/r7/',ciri:'Di antaranya: imalah yang luas, termasuk ha\' ta\'nits (ta\' marbuthah) saat waqaf pada syarat tertentu.'},
+  {nama:'Ad-Duri',lengkap:'Hafsh bin Umar (w. 246 H) — perawi yang sama dengan Ad-Duri dari Abu Amr',qari:'Abdulrasyid Sufi',server:'https://cdn.mp3quran.net/audio/abdulrasheed-sufi/r8/',ciri:'Di antaranya: imalah yang luas dan taqlil pada sebagian kata.'}]}
+];
+var QR_LIST=[];
+QR_IMAM.forEach(function(g,gi){g.perawi.forEach(function(p){QR_LIST.push({imam:g.imam,nama:p.nama,qari:p.qari,server:p.server});});});
+function qrState(){var s=null;try{s=LS.get('ks_qiraah_v1',null);}catch(e){}
+ if(!s||typeof s.r!=='number'||!QR_LIST[s.r])s={r:9,s:1};
+ if(!(s.s>=1&&s.s<=114))s.s=1;return s;}
+function qrUrl(r,s){return QR_LIST[r].server+('00'+s).slice(-3)+'.mp3';}
+function qrLabel(r,s){return 'Surah '+s+'. '+QR_SURAH[s-1]+' — riwayat '+QR_LIST[r].nama+' dari '+QR_LIST[r].imam.replace('Imam ','')+', dibaca '+QR_LIST[r].qari;}
+function qrLoad(play){
+ var r=+document.getElementById('qr-riwayat').value;
+ var s=+document.getElementById('qr-surah').value;
+ try{LS.set('ks_qiraah_v1',{r:r,s:s});}catch(e){}
+ var a=document.getElementById('qr-audio');
+ document.getElementById('qr-now').textContent=qrLabel(r,s);
+ document.getElementById('qr-err').textContent='';
+ a.src=qrUrl(r,s);
+ if(play){var p=a.play();if(p&&p.catch)p.catch(function(){
+  document.getElementById('qr-err').textContent='Audio belum bisa diputar. Periksa koneksi internet, lalu ketuk tombol putar pada pemutar.';});}
+}
+function qrStep(d){
+ var sel=document.getElementById('qr-surah');
+ var s=+sel.value+d;if(s<1)s=114;if(s>114)s=1;
+ sel.value=String(s);qrLoad(true);
+}
+function qrPilih(r){
+ document.getElementById('qr-riwayat').value=String(r);
+ qrLoad(true);
+ var el=document.getElementById('qr-player');
+ if(el)el.scrollIntoView({behavior:'smooth',block:'start'});
+}
+function renderQiraah(){view='qiraah';applyTheme();
+ var st=qrState();
+ var opts='';var idx=0;
+ QR_IMAM.forEach(function(g){
+  opts+='<optgroup label="'+g.imam+' ('+g.kota+', w. '+g.wafat+')">';
+  g.perawi.forEach(function(p){
+   opts+='<option value="'+idx+'"'+(idx===st.r?' selected':'')+'>Riwayat '+p.nama+' — '+p.qari+'</option>';idx++;});
+  opts+='</optgroup>';});
+ var sopts=QR_SURAH.map(function(n,i){
+  return '<option value="'+(i+1)+'"'+(i+1===st.s?' selected':'')+'>'+(i+1)+'. '+n+'</option>';}).join('');
+ var cards='';idx=0;
+ QR_IMAM.forEach(function(g,gi){
+  cards+='<div class="panel"><h3 style="margin:0 0 2px">'+(gi+1)+'. '+g.imam+'</h3>'
+   +'<p class="meta" style="margin:0 0 8px">Imam qira\'ah kota '+g.kota+', wafat '+g.wafat+'</p>';
+  g.perawi.forEach(function(p){
+   cards+='<div style="border-top:1px solid var(--line);padding:10px 0 2px">'
+    +'<b>Riwayat '+p.nama+'</b> <span class="meta">('+p.lengkap+')</span>'
+    +'<p style="margin:6px 0;line-height:1.6">'+p.ciri+'</p>'
+    +'<p class="meta" style="margin:0 0 8px">Audio: '+p.qari+' · 114 surah lengkap</p>'
+    +'<button class="btn btn2" onclick="qrPilih('+idx+')">▶ Dengarkan Riwayat '+p.nama+'</button></div>';idx++;});
+  cards+='</div>';});
+ app.innerHTML=header()+'<main><button class="back" onclick="renderMore()">← Lainnya</button>'
+ +'<h2>🎧 Murotal Qira\'ah Sab\'ah</h2>'
+ +'<div class="note"><b>Online, butuh internet.</b> Audio tidak tersimpan di HP; diputar streaming dari mp3quran.net. '
+ +'Semua 14 riwayat di bawah ini tersedia lengkap 114 surah. Memutar surah panjang memakai kuota cukup besar, '
+ +'sebaiknya memakai Wi-Fi. Fitur lain di aplikasi tetap bisa dipakai offline.</div>'
+ +'<div class="panel" id="qr-player"><h3 style="margin-top:0">Pemutar Murotal</h3>'
+ +'<label class="lab" for="qr-riwayat">Pilih imam &amp; riwayat (perawi)</label>'
+ +'<select id="qr-riwayat" onchange="qrLoad(false)">'+opts+'</select>'
+ +'<label class="lab" for="qr-surah">Pilih surah (1–114)</label>'
+ +'<select id="qr-surah" onchange="qrLoad(false)">'+sopts+'</select>'
+ +'<p id="qr-now" style="font-weight:700;line-height:1.55;margin:8px 0">'+qrLabel(st.r,st.s)+'</p>'
+ +'<audio id="qr-audio" controls preload="none" style="width:100%" src="'+qrUrl(st.r,st.s)+'"></audio>'
+ +'<p id="qr-err" class="meta" style="color:var(--err)"></p>'
+ +'<div style="display:flex;gap:8px;margin-top:6px">'
+ +'<button class="btn btn2" style="flex:1" onclick="qrStep(-1)">⏮ Surah Sebelumnya</button>'
+ +'<button class="btn" style="flex:1" onclick="qrLoad(true)">▶ Putar</button>'
+ +'<button class="btn btn2" style="flex:1" onclick="qrStep(1)">Surah Berikutnya ⏭</button></div>'
+ +'<label style="display:flex;gap:8px;align-items:center;margin-top:12px;font-size:14.5px">'
+ +'<input type="checkbox" id="qr-auto" checked style="width:20px;height:20px"> Putar surah berikutnya otomatis setelah selesai</label>'
+ +'<p class="meta" style="margin-top:10px">Sumber audio: mp3quran.net. Nama qari (pembaca) tercantum pada tiap riwayat.</p></div>'
+ +'<h2 class="sec">Tujuh Imam &amp; Dua Perawinya</h2>'+cards
+ +'<h2 class="sec">Penjelasan Qira\'ah Sab\'ah</h2>'
+ +'<div class="panel"><h3 style="margin-top:0">Apa itu qira\'ah?</h3>'
+ +'<p style="line-height:1.7"><b>Qira\'ah</b> adalah cara membaca Al-Qur\'an yang diriwayatkan dari Rasulullah ﷺ melalui para sahabat, '
+ +'tabi\'in, lalu para imam qira\'ah dengan sanad (rantai guru) yang bersambung. Perbedaan qira\'ah bukan karangan para imam: '
+ +'Rasulullah ﷺ bersabda Al-Qur\'an diturunkan atas <b>tujuh huruf (sab\'ah ahruf)</b> (HR Bukhari dan Muslim), '
+ +'sehingga umat diberi kelonggaran membaca dengan bacaan yang diajarkan guru-guru mereka.</p>'
+ +'<p style="line-height:1.7">Istilah yang perlu dibedakan: <b>qira\'ah</b> dinisbatkan kepada imam (misalnya qira\'ah Ashim), '
+ +'<b>riwayat</b> dinisbatkan kepada perawi yang mengambil dari imam itu (misalnya riwayat Hafs dari Ashim), dan '
+ +'<b>thariq</b> adalah jalur murid-murid perawi sesudahnya (misalnya thariq Asy-Syathibiyyah). '
+ +'Jadi yang kita dengar sehari-hari di Indonesia adalah riwayat Hafs dari Imam Ashim.</p>'
+ +'<h3>Kenapa tujuh imam?</h3>'
+ +'<p style="line-height:1.7">Pada awal abad ke-4 Hijriah, Imam Ibnu Mujahid (w. 324 H) menyusun kitab <i>As-Sab\'ah fil Qira\'at</i> '
+ +'dan memilih tujuh imam yang bacaannya masyhur dan disepakati di kota-kota besar Islam: Nafi\' (Madinah), Ibnu Katsir (Makkah), '
+ +'Abu Amr (Bashrah), Ibnu Amir (Syam), serta Ashim, Hamzah, dan Al-Kisa\'i (Kufah). Tujuh imam inilah yang disebut '
+ +'<b>qira\'ah sab\'ah</b> (tujuh qira\'ah), masing-masing diambil melalui dua perawi terkenal, sehingga ada 14 riwayat seperti pada pemutar di atas. '
+ +'Di luar tujuh ini masih ada tiga imam lagi (Abu Ja\'far, Ya\'qub, dan Khalaf al-\'Asyir) yang bersama tujuh tadi disebut qira\'ah \'asyr (sepuluh).</p>'
+ +'<h3>Syarat qira\'ah yang sahih</h3>'
+ +'<p style="line-height:1.7">Menurut Ibnul Jazari, bacaan diterima sebagai qira\'ah sahih bila memenuhi tiga syarat: '
+ +'(1) sanadnya sahih dan masyhur (mutawatir), (2) sesuai dengan rasm (tulisan) mushaf Utsmani walau dengan kemungkinan tafsir tulisan, '
+ +'dan (3) sesuai dengan kaidah bahasa Arab. Bacaan yang tidak memenuhi syarat ini tidak boleh dibaca sebagai Al-Qur\'an.</p>'
+ +'<h3>Contoh perbedaan bacaan</h3>'
+ +'<p style="line-height:1.7">Perbedaan qira\'ah umumnya pada bunyi dan sebagian kata, dan maknanya saling melengkapi, bukan bertentangan. Contohnya:</p>'
+ +'<ul style="line-height:1.8;margin:6px 0;padding-left:20px">'
+ +'<li>QS Al-Fatihah ayat 4: <b>Maliki</b> yaumid-din (riwayat Hafs) dan <b>Maaliki</b> yaumid-din (sebagian riwayat lain) — artinya Raja dan Pemilik hari pembalasan.</li>'
+ +'<li>QS Al-Baqarah ayat 259: <i>nunsyizuha</i> dan <i>nansyuruha</i> — tulang yang disusun lalu dihidupkan kembali.</li>'
+ +'<li>QS Al-Baqarah ayat 222: <i>yathurna</i> dan <i>yattahharna</i> — suci dan bersuci.</li>'
+ +'<li>Perbedaan bunyi: imalah (memiringkan bunyi a ke arah e, misalnya pada riwayat Hamzah dan Al-Kisa\'i), '
+ +'mad yang lebih panjang (Warsh), idgham kabir (As-Susi), dan sakt (Hamzah).</li></ul>'
+ +'<p style="line-height:1.7">Karena itu mendengar riwayat lain bukan berarti mushaf kita salah. Semuanya bacaan yang sahih; '
+ +'yang terpenting membaca dengan tajwid yang benar sesuai riwayat yang dipelajari, dan tidak mencampur-campur riwayat dalam satu bacaan tanpa ilmu.</p>'
+ +'<h3>Belajar qira\'ah yang benar</h3>'
+ +'<p style="line-height:1.7">Qira\'ah dipelajari dengan <b>talaqqi dan musyafahah</b>: membaca langsung di hadapan guru bersanad yang membetulkan bacaan. '
+ +'Audio di aplikasi ini hanya pendamping untuk mendengar dan membandingkan bunyi, bukan pengganti guru. '
+ +'Bagi pemula, kuatkan dulu riwayat Hafs dan ilmu tajwidnya, baru mengenal riwayat lain.</p></div>'
+ +'<div class="panel"><h3 style="margin-top:0">Referensi Kitab Terpercaya</h3>'
+ +'<ul style="line-height:1.8;margin:6px 0;padding-left:20px">'
+ +'<li><b>Asy-Syathibiyyah</b> (<i>Hirzul Amani wa Wajhut Tahani</i>) karya Imam asy-Syathibi (w. 590 H) — nazham (syair) 1.173 bait yang menjadi pegangan utama qira\'ah sab\'ah sampai hari ini.</li>'
+ +'<li><b>An-Nasyr fil Qira\'atil \'Asyr</b> karya Imam Ibnul Jazari (w. 833 H) — rujukan paling lengkap tentang sepuluh qira\'ah, sanad, dan syarat qira\'ah sahih.</li>'
+ +'<li><b>Al-Itqan fi \'Ulumil Qur\'an</b> karya Imam as-Suyuthi (w. 911 H) — bab khusus tentang qira\'ah, sab\'ah ahruf, dan para imamnya.</li>'
+ +'<li><b>At-Taisir fil Qira\'atis Sab\'</b> karya Imam ad-Dani (w. 444 H) — kitab asal yang diringkas menjadi Asy-Syathibiyyah.</li></ul>'
+ +'<p class="meta">Audio: mp3quran.net (streaming online, butuh internet).</p></div>'
+ +'<button class="btn btn2" onclick="renderTajwid()">📖 Lanjut ke Ilmu Tajwid</button>'
+ +'</main>'+nav();window.scrollTo(0,0);
+ var a=document.getElementById('qr-audio');
+ if(a){a.addEventListener('ended',function(){
+   var c=document.getElementById('qr-auto');
+   if(c&&c.checked)qrStep(1);});
+  a.addEventListener('error',function(){
+   var e=document.getElementById('qr-err');
+   if(e&&a.getAttribute('src'))e.textContent='Audio gagal dimuat. Periksa koneksi internet lalu ketuk Putar lagi.';});}
+}
+function tjBab(judul,isi){
+ return '<details class="fold"><summary>'+judul+'</summary><div style="line-height:1.75;font-size:15.5px;padding:4px 2px 10px">'+isi+'</div></details>';
+}
+function renderTajwid(){view='tajwid';applyTheme();
+ var h='';
+ h+='<div class="panel"><h3 style="margin-top:0">Apa itu ilmu tajwid?</h3>'
+ +'<p style="line-height:1.7"><b>Tajwid</b> menurut bahasa artinya membaguskan. Menurut istilah: mengeluarkan setiap huruf dari makhrajnya '
+ +'dan memberi hak serta mustahak huruf itu (sifat-sifatnya), seperti dibaca Nabi ﷺ dan diajarkan para sahabat. '
+ +'Allah berfirman: <i>“Dan bacalah Al-Qur\'an itu dengan tartil (perlahan dan jelas)”</i> (QS Al-Muzzammil: 4).</p>'
+ +'<p style="line-height:1.7">Mempelajari teori tajwid hukumnya fardhu kifayah, sedangkan membaca Al-Qur\'an dengan benar sesuai tajwid '
+ +'hukumnya wajib bagi setiap pembaca. Kesalahan baca disebut <b>lahn</b>: <i>lahn jali</i> (kesalahan jelas, misalnya mengganti huruf atau harakat sampai mengubah makna) '
+ +'dan <i>lahn khafi</i> (kesalahan samar, misalnya kurang tepat panjang mad atau ghunnah). Materi di bawah ini mengikuti riwayat Hafs dari Imam Ashim, '
+ +'riwayat yang umum dipakai di Indonesia.</p>'
+ +'<p class="meta">Ketuk tiap bab untuk membuka penjelasannya. Belajar tajwid yang benar tetap harus talaqqi (berhadapan) dengan guru; halaman ini ringkasan pengingat.</p></div>';
+ h+=tjBab('1. Makharijul Huruf (Tempat Keluar Huruf)',
+  '<p>Menurut pendapat masyhur (Ibnul Jazari), makhraj huruf ada <b>17</b>, terkumpul pada <b>5 tempat</b>:</p>'
+  +'<ul style="padding-left:20px;margin:6px 0">'
+  +'<li><b>Al-Jauf</b> (rongga mulut dan tenggorokan): huruf mad ا و ي (alif, waw sukun sesudah dhammah, ya\' sukun sesudah kasrah).</li>'
+  +'<li><b>Al-Halq</b> (tenggorokan), 3 makhraj: pangkal tenggorokan ء هـ; tengah tenggorokan ع ح; ujung tenggorokan (dekat mulut) غ خ.</li>'
+  +'<li><b>Al-Lisan</b> (lidah), 10 makhraj: pangkal lidah ق; pangkal lidah agak ke depan ك; tengah lidah ج ش ي; tepi lidah ض; ujung tepi lidah ل; ujung lidah ن; ujung lidah agak ke dalam ر; ujung lidah bertemu pangkal gigi seri atas ط د ت; ujung lidah dekat gigi seri bawah ص ز س; ujung lidah bertemu ujung gigi seri atas ظ ذ ث.</li>'
+  +'<li><b>Asy-Syafatain</b> (dua bibir), 2 makhraj: bibir bawah bertemu ujung gigi seri atas ف; dua bibir ب م و.</li>'
+  +'<li><b>Al-Khaisyum</b> (pangkal hidung): tempat keluar bunyi ghunnah (dengung) pada nun dan mim.</li></ul>'
+  +'<p>Huruf yang makhrajnya berdekatan harus dibedakan dengan hati-hati, misalnya س ص ث, ذ ز ظ, ت ط, ح هـ, ع ء, ق ك, ض ظ.</p>');
+ h+=tjBab('2. Sifat Huruf',
+  '<p>Sifat huruf ada <b>17</b>. Sepuluh sifat berlawanan (5 pasang) dan tujuh tidak berlawanan.</p>'
+  +'<p><b>Sifat berlawanan:</b></p><ul style="padding-left:20px;margin:6px 0">'
+  +'<li><b>Hams</b> (napas mengalir: فحثه شخص سكت) lawan <b>jahr</b> (napas tertahan, huruf selainnya).</li>'
+  +'<li><b>Syiddah</b> (suara tertahan kuat: أجد قط بكت), <b>bainiyyah/tawassuth</b> (pertengahan: لن عمر), lawan <b>rakhawah</b> (suara mengalir, huruf selain keduanya).</li>'
+  +'<li><b>Isti\'la</b> (pangkal lidah terangkat, bunyi tebal: خص ضغط قظ) lawan <b>istifal</b> (lidah turun, bunyi tipis, huruf selainnya).</li>'
+  +'<li><b>Ithbaq</b> (lidah melekat ke langit-langit: ص ض ط ظ) lawan <b>infitah</b> (terbuka, huruf selainnya).</li>'
+  +'<li><b>Idzlaq</b> (ringan di ujung lidah/bibir: فر من لب) lawan <b>ishmat</b> (huruf selainnya).</li></ul>'
+  +'<p><b>Sifat tidak berlawanan:</b> <b>shafir</b> (desis: ص ز س), <b>qalqalah</b> (pantulan: قطب جد), <b>lin</b> (lunak: و ي sukun sesudah fathah), '
+  +'<b>inhiraf</b> (lidah condong: ل ر), <b>takrir</b> (bergetar: ر, cukup sekali getar), <b>tafasyi</b> (udara menyebar: ش), '
+  +'<b>istithalah</b> (memanjang di tepi lidah: ض), dan <b>ghunnah</b> (dengung dari khaisyum: ن م).</p>');
+ h+=tjBab('3. Hukum Nun Sukun & Tanwin',
+  '<p>Nun sukun (نْ) dan tanwin (ــً ــٍ ــٌ) bila bertemu huruf hijaiyah mempunyai 4 hukum:</p>'
+  +'<ul style="padding-left:20px;margin:6px 0">'
+  +'<li><b>Izhar halqi</b> (jelas): bertemu huruf tenggorokan ء هـ ع ح غ خ. Contoh: <i>min khauf</i> (مِنْ خَوْفٍ).</li>'
+  +'<li><b>Idgham</b> (memasukkan): bertemu ي ن م و dibaca <b>idgham bighunnah</b> (dengan dengung 2 harakat), contoh <i>man yaqul</i>; '
+  +'bertemu ل ر dibaca <b>idgham bilaghunnah</b> (tanpa dengung), contoh <i>min rabbihim</i>. Syarat idgham: nun sukun/tanwin dan huruf sesudahnya berada pada dua kata yang berbeda.</li>'
+  +'<li><b>Iqlab</b> (mengganti): bertemu ب, nun/tanwin diganti bunyi mim disertai ghunnah dan bibir tidak dirapatkan kuat. Contoh: <i>min ba\'di</i>.</li>'
+  +'<li><b>Ikhfa haqiqi</b> (samar): bertemu 15 huruf sisanya ت ث ج د ذ ز س ش ص ض ط ظ ف ق ك, dibaca samar disertai ghunnah 2 harakat, '
+  +'tebal-tipis dengungnya mengikuti huruf sesudahnya. Contoh: <i>min qabl</i>, <i>anfusakum</i>.</li></ul>'
+  +'<p><b>Pengecualian:</b> nun sukun bertemu ي atau و dalam satu kata dibaca jelas, disebut izhar muthlaq. Hanya ada pada 4 kata: '
+  +'<i>dunya</i> (دُنْيَا), <i>bunyan</i> (بُنْيَان), <i>shinwan</i> (صِنْوَان), <i>qinwan</i> (قِنْوَان).</p>');
+ h+=tjBab('4. Hukum Mim Sukun & Ghunnah',
+  '<p>Mim sukun (مْ) mempunyai 3 hukum:</p>'
+  +'<ul style="padding-left:20px;margin:6px 0">'
+  +'<li><b>Ikhfa syafawi</b>: bertemu ب, dibaca samar di bibir disertai ghunnah. Contoh: <i>tar mihim bihijarah</i> (تَرْمِيهِمْ بِحِجَارَةٍ).</li>'
+  +'<li><b>Idgham mitslain shaghir</b>: bertemu م, dimasukkan disertai ghunnah. Contoh: <i>lahum ma</i> (لَهُمْ مَا).</li>'
+  +'<li><b>Izhar syafawi</b>: bertemu huruf selain ب dan م, dibaca jelas. Hati-hati terutama bertemu و dan ف karena makhrajnya berdekatan. Contoh: <i>hum fiha</i> (هُمْ فِيهَا).</li></ul>'
+  +'<p><b>Nun dan mim bertasydid</b> (نّ مّ) wajib dibaca ghunnah (dengung) 2 harakat, disebut ghunnah musyaddadah. Contoh: <i>inna</i>, <i>amma</i>.</p>');
+ h+=tjBab('5. Hukum Mad (Panjang Bacaan)',
+  '<p><b>Mad thabi\'i (ashli)</b>: alif sesudah fathah, waw sukun sesudah dhammah, ya\' sukun sesudah kasrah. Panjangnya <b>2 harakat</b>. Contoh: <i>qala, yaqulu, qila</i>.</p>'
+  +'<p><b>Mad far\'i</b> (cabang, karena bertemu hamzah atau sukun):</p>'
+  +'<ul style="padding-left:20px;margin:6px 0">'
+  +'<li><b>Mad wajib muttashil</b>: huruf mad bertemu hamzah dalam satu kata. Panjang 4–5 harakat. Contoh: <i>ja\'a</i> (جَاءَ), <i>as-sama\'</i>.</li>'
+  +'<li><b>Mad jaiz munfashil</b>: huruf mad di akhir kata bertemu hamzah di awal kata berikutnya. Pada riwayat Hafs dibaca 4–5 harakat. Contoh: <i>ya ayyuha</i> (يَا أَيُّهَا).</li>'
+  +'<li><b>Mad lazim</b>: huruf mad bertemu sukun asli/bertasydid. Panjang <b>6 harakat</b>. Terbagi: kalimi muthaqqal (<i>adh-dhallin</i>), kalimi mukhaffaf (<i>al-ana</i> pada QS Yunus: 51 dan 91), harfi muthaqqal dan mukhaffaf pada huruf pembuka surah (misalnya الٓمٓ).</li>'
+  +'<li><b>Mad \'aridh lissukun</b>: huruf mad sebelum huruf terakhir yang disukunkan karena waqaf. Panjang 2, 4, atau 6 harakat (6 lebih utama). Contoh waqaf pada <i>al-\'alamin</i>.</li>'
+  +'<li><b>Mad lin</b>: waw/ya\' sukun sesudah fathah sebelum huruf yang disukunkan karena waqaf. Panjang 2, 4, atau 6 harakat. Contoh: <i>khauf, bait</i> saat waqaf.</li>'
+  +'<li><b>Mad badal</b>: hamzah bertemu huruf mad, dibaca 2 harakat. Contoh: <i>amana</i> (آمَنَ), <i>imanan</i>.</li>'
+  +'<li><b>Mad \'iwadh</b>: tanwin fathah di akhir kata saat waqaf diganti alif 2 harakat (kecuali ta\' marbuthah). Contoh: <i>\'aliman</i> dibaca <i>\'alimaa</i>.</li>'
+  +'<li><b>Mad shilah</b>: ha\' dhamir (ــهُ ــهِ) di antara dua huruf berharakat dipanjangkan: shilah qashirah 2 harakat, dan shilah thawilah 4–5 harakat bila sesudahnya hamzah.</li>'
+  +'<li><b>Mad tamkin</b>: ya\' bertasydid bertemu ya\' sukun, ditekan dan dipanjangkan 2 harakat. Contoh: <i>an-nabiyyin</i>.</li></ul>'
+  +'<p>Ukuran harakat: 1 harakat kira-kira sepanjang mengangkat atau menurunkan jari dengan tempo sedang. Yang terpenting panjangnya konsisten dan tidak berlebihan.</p>');
+ h+=tjBab('6. Qalqalah',
+  '<p><b>Qalqalah</b> adalah pantulan bunyi pada huruf <b>قطب جد</b> (qaf, tha, ba, jim, dal) ketika huruf itu sukun atau disukunkan karena waqaf.</p>'
+  +'<ul style="padding-left:20px;margin:6px 0">'
+  +'<li><b>Qalqalah shughra</b> (kecil): huruf qalqalah sukun di tengah kata. Contoh: <i>yaqtha\'un</i>, <i>abshar</i>.</li>'
+  +'<li><b>Qalqalah kubra</b> (besar): huruf qalqalah di akhir kata dan diwaqafkan, pantulannya lebih kuat. Contoh waqaf pada <i>al-falaq</i>, <i>lahab</i>, <i>ahad</i>.</li></ul>'
+  +'<p>Pantulan cukup seperlunya: jangan ditambah bunyi vokal (misalnya jangan dibaca “qalaqa”), dan jangan dihilangkan sampai hurufnya tidak terdengar.</p>');
+ h+=tjBab('7. Idgham & Hukum Alif Lam',
+  '<p>Selain idgham nun sukun, ada idgham karena dua huruf bertemu:</p>'
+  +'<ul style="padding-left:20px;margin:6px 0">'
+  +'<li><b>Idgham mutamatsilain</b>: dua huruf sama, pertama sukun. Contoh: <i>idhrib bi\'ashaka</i> (ba sukun bertemu ba), <i>rabihat tijaratuhum</i> (ta sukun bertemu ta).</li>'
+  +'<li><b>Idgham mutajanisain</b>: makhraj sama, sifat berbeda. Contoh: <i>qad tabayyana</i> (dal sukun bertemu ta), <i>irkab ma\'ana</i> (ba sukun bertemu mim, QS Hud: 42).</li>'
+  +'<li><b>Idgham mutaqaribain</b>: makhraj dan sifat berdekatan. Contoh: <i>alam nakhluqkum</i> (qaf sukun bertemu kaf, QS Al-Mursalat: 20), <i>qul rabbi</i> (lam sukun bertemu ra).</li></ul>'
+  +'<p><b>Alif lam ta\'rif (الـ)</b> mempunyai 2 hukum: <b>idzhar qamariyah</b> bila bertemu huruf ابغ حجك وخف عقيمه (lam dibaca jelas, contoh <i>al-qamar, al-kitab</i>), '
+  +'dan <b>idgham syamsiyah</b> bila bertemu 14 huruf sisanya (lam dimasukkan ke huruf sesudahnya yang bertasydid, contoh <i>asy-syams, an-nas, ar-rahman</i>).</p>');
+ h+=tjBab('8. Tafkhim & Tarqiq (Tebal & Tipis)',
+  '<ul style="padding-left:20px;margin:6px 0">'
+  +'<li><b>Huruf isti\'la</b> خص ضغط قظ selalu dibaca <b>tafkhim</b> (tebal), paling tebal bila berharakat fathah, lalu dhammah, lalu kasrah. Huruf selainnya pada dasarnya <b>tarqiq</b> (tipis).</li>'
+  +'<li><b>Ra\'</b> dibaca tafkhim bila berharakat fathah/dhammah, atau sukun sesudah fathah/dhammah, atau sukun sesudah kasrah tetapi sesudahnya huruf isti\'la dalam satu kata (contoh <i>qirthas, mirshad</i>). Ra\' dibaca tarqiq bila berharakat kasrah, atau sukun sesudah kasrah asli dan sesudahnya bukan huruf isti\'la (contoh <i>fir\'aun</i>). Ada beberapa kata yang boleh dua wajah, misalnya <i>firq</i> (QS Asy-Syu\'ara: 63).</li>'
+  +'<li><b>Lam jalalah</b> (lam pada lafazh Allah) dibaca tafkhim bila huruf sebelumnya berharakat fathah atau dhammah (<i>qala-llah, \'abdu-llah</i>), dan tarqiq bila sebelumnya kasrah (<i>bismi-llah, lillah</i>).</li>'
+  +'<li><b>Alif mad</b> mengikuti huruf sebelumnya: tebal sesudah huruf tebal, tipis sesudah huruf tipis.</li>'
+  +'<li><b>Ghunnah ikhfa</b> mengikuti huruf sesudahnya: tebal bila sesudahnya huruf isti\'la, tipis bila sesudahnya huruf istifal.</li></ul>');
+ h+=tjBab('9. Waqaf & Ibtida\' (Berhenti & Memulai)',
+  '<p><b>Waqaf</b> adalah berhenti di akhir kata sambil mengambil napas, dengan niat melanjutkan bacaan. <b>Ibtida\'</b> adalah memulai bacaan dari kata yang maknanya baik dan tidak merusak arti.</p>'
+  +'<p><b>Tanda waqaf pada mushaf:</b></p><ul style="padding-left:20px;margin:6px 0">'
+  +'<li><b>مـ</b> waqaf lazim: wajib berhenti.</li>'
+  +'<li><b>لا</b> waqaf mamnu\': jangan berhenti (bila terpaksa berhenti karena napas habis, ulangi dari kata sebelumnya).</li>'
+  +'<li><b>ج</b> waqaf jaiz: boleh berhenti, boleh lanjut.</li>'
+  +'<li><b>صلى</b>: lanjut lebih utama. <b>قلى</b>: berhenti lebih utama.</li>'
+  +'<li><b>∴ ∴</b> waqaf mu\'anaqah: berhenti pada salah satu dari dua tanda, tidak pada keduanya.</li>'
+  +'<li><b>س</b> saktah: berhenti sejenak tanpa mengambil napas.</li></ul>'
+  +'<p><b>Cara waqaf:</b> pada umumnya huruf terakhir disukunkan. Boleh juga <i>raum</i> (mengucapkan sebagian harakat dengan suara lirih, pada kasrah/dhammah) '
+  +'dan <i>isymam</i> (memonyongkan bibir sesudah menyukunkan huruf berharakat dhammah). Tanwin fathah diwaqafkan menjadi mad \'iwadh, ta\' marbuthah menjadi ha\' sukun.</p>'
+  +'<p><b>Jenis waqaf menurut makna:</b> <i>tam</i> (sempurna, akhir ayat/kalimat), <i>kafi</i> (cukup, makna sudah utuh meski terkait ayat sesudahnya), '
+  +'<i>hasan</i> (baik, makna utuh tetapi terkait lafazh sesudahnya), dan <i>qabih</i> (buruk, berhenti pada tempat yang merusak makna — harus dihindari).</p>');
+ h+=tjBab('10. Hamzah Washal, Saktah & Bacaan Khusus Hafs',
+  '<ul style="padding-left:20px;margin:6px 0">'
+  +'<li><b>Hamzah washal</b> (ٱ) dibaca bila memulai bacaan dari kata itu, dan gugur bila disambung dari kata sebelumnya. Contoh: <i>al-hamdu</i> dibaca dari awal, tetapi <i>bismillahir-rahman</i> hamzahnya gugur.</li>'
+  +'<li><b>Saktah</b> riwayat Hafs ada 4 tempat masyhur: antara QS Al-Kahfi ayat 1–2 (<i>\'iwaja</i>), QS Yasin: 52 (<i>marqadina</i>), QS Al-Qiyamah: 27 (<i>man raq</i>), dan QS Al-Muthaffifin: 14 (<i>bal ran</i>).</li>'
+  +'<li><b>Imalah</b> riwayat Hafs hanya pada kata <i>majreha</i> (QS Hud: 41), bunyi a dimiringkan ke arah e.</li>'
+  +'<li><b>Isymam</b> pada kata <i>la ta\'manna</i> (QS Yusuf: 11): bibir dimonyongkan sesudah nun pertama.</li>'
+  +'<li><b>Tashil</b> pada kata <i>a\'jamiyyun</i> (QS Fushshilat: 44): hamzah kedua dibaca ringan antara hamzah dan alif.</li></ul>');
+ h+=tjBab('11. Tartil, Tempo & Adab Membaca',
+  '<p>Tingkatan tempo membaca: <b>tahqiq</b> (sangat perlahan, untuk belajar), <b>tartil</b> (perlahan dan jelas, tempo yang diperintahkan), '
+  +'<b>tadwir</b> (sedang), dan <b>hadr</b> (cepat) — semuanya tetap wajib menjaga hukum tajwid.</p>'
+  +'<ul style="padding-left:20px;margin:6px 0">'
+  +'<li>Berwudhu, menghadap kiblat, dan membaca ta\'awudz serta basmalah di awal surah (kecuali QS At-Taubah).</li>'
+  +'<li>Membaca dengan khusyuk, merenungi makna (tadabbur), dan berhenti pada ayat rahmat untuk memohon serta ayat azab untuk berlindung.</li>'
+  +'<li>Tidak membaca dengan tergesa-gesa mengejar khatam sampai mengorbankan makhraj dan hukum bacaan.</li>'
+  +'<li>Belajar dan menyetorkan bacaan kepada guru (talaqqi), karena tajwid adalah ilmu bunyi yang tidak cukup hanya dibaca dari tulisan.</li></ul>');
+ h+='<div class="panel"><h3 style="margin-top:0">Referensi Kitab Terpercaya</h3>'
+ +'<ul style="line-height:1.8;margin:6px 0;padding-left:20px">'
+ +'<li><b>Tuhfatul Athfal</b> karya Syaikh Sulaiman al-Jamzuri — nazham 61 bait tentang hukum nun sukun/tanwin, mim sukun, mad, dan dasar tajwid; matan pertama yang dihafal santri.</li>'
+ +'<li><b>Al-Jazariyyah</b> (<i>Al-Muqaddimah fima \'ala Qari\'il Qur\'an an Ya\'lamah</i>) karya Imam Ibnul Jazari (w. 833 H) — pegangan utama makhraj, sifat huruf, waqaf, dan bacaan khusus.</li>'
+ +'<li><b>Hidayatul Mustafid fi Ahkamit Tajwid</b> — kitab ringkas hukum-hukum tajwid yang banyak diajarkan di pesantren dan madrasah.</li></ul>'
+ +'<p class="meta">Ringkasan ini mengikuti riwayat Hafs. Untuk mendengar bunyinya, buka Murotal Qira\'ah Sab\'ah dan pilih riwayat Hafs.</p></div>'
+ +'<button class="btn" onclick="renderQiraah()">🎧 Dengarkan Murotal Qira\'ah Sab\'ah</button>';
+ app.innerHTML=header()+'<main><button class="back" onclick="renderMore()">← Lainnya</button>'
+ +'<h2>📖 Ilmu Tajwid</h2>'+h+'</main>'+nav();window.scrollTo(0,0);
+}
+</script>
 </body></html>
