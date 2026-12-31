@@ -1207,6 +1207,7 @@ function renderHome(){view='home';focusMode=false;applyTheme();
    <div><b>${st.cats}</b><span>kategori ilmu</span></div>
    <div><b>${st.authors}</b><span>pengarang</span></div>
   </div>
+  <button class="btn" style="margin-top:12px;background:#E7C65A;color:#241A05;font-weight:800" onclick="bagikanApk()">📤 Bagikan APK ke Teman</button>
  </div>
  <h2 class="sec" id="katalog">Katalog Kitab</h2>
  ${ibadahCardHtml()}
@@ -1327,6 +1328,15 @@ async function shareBook(id){const b=byId(id);
  if(window.KitabSantriAndroid&&KitabSantriAndroid.shareText){KitabSantriAndroid.shareText(b.title,t);return;}
  if(navigator.share){try{await navigator.share({title:b.title,text:t});return}catch(e){if(e.name==='AbortError')return;}}
  try{await navigator.clipboard.writeText(t);toast('Info kitab tersalin');}catch(e){toast('Tidak bisa membagikan di perangkat ini');}}
+async function bagikanApk(){
+ const link='https://sewanapp-store.pages.dev/unduh/kitab-santri.apk';
+ const promo='Assalamualaikum. Yuk, belajar kitab klasik pakai aplikasi KITAB SANTRI — kitab Arab berharakat + terjemahan Indonesia, bisa dibaca offline di HP. Unduh APK-nya gratis di sini:';
+ const t=promo+' '+link;
+ if(window.KitabSantriAndroid&&KitabSantriAndroid.shareText){KitabSantriAndroid.shareText('KITAB SANTRI',t);return;}
+ if(navigator.share){try{await navigator.share({title:'KITAB SANTRI',text:promo,url:link});return}catch(e){if(e.name==='AbortError')return;}}
+ try{if(!navigator.clipboard||!navigator.clipboard.writeText)throw new Error('no clipboard');
+  await navigator.clipboard.writeText(t);toast('Teks + link APK tersalin, tinggal tempel untuk dibagikan');}
+ catch(e){window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank');toast('Membuka WhatsApp untuk membagikan APK');}}
 function renderInfo(id){const b=byId(id);view='info';
  app.innerHTML=`<main><button class="back" onclick="openBook('${id}')">← ${esc(b.title)}</button>
  <h2>Info Kitab</h2><div class="panel">
@@ -1939,6 +1949,7 @@ function renderMore(){view='more';applyTheme();
  ${menu('renderWarisan()','⚖️','Kalkulator Warisan Islam','Faraid rinci + warisan, wasiat, hibah')}
  ${menu('renderZakat()','🌙','Kalkulator Zakat','Zakat mal, fitrah, pertanian + pengertian zakat')}
   ${menu('renderStore()','✚','Gratis & Donasi','Semua kitab gratis, donasi SeaBank seikhlasnya')}
+  ${menu('bagikanApk()','📲','Bagikan APK','Kirim teks + link unduh KITAB SANTRI ke teman')}
  <a class="chapter" style="text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/6289675521808?text=Assalamualaikum%2C%20saya%20ingin%20menyampaikan%20pengaduan%20tentang%20aplikasi%20KITAB%20SANTRI."><span class="no">💬</span>
   <span><b>Pengaduan via WhatsApp</b><br><span class="meta">089675521808 — kendala, kesalahan isi, atau saran</span></span><span class="chev">›</span></a>
  ${menu('replayTour()','🎓','Tur Pengenalan','Putar lagi tur singkat aplikasi')}
