@@ -5324,8 +5324,9 @@ function openKisah(k,i){view='kisahbaca';applyTheme();stopTTS();kisahNow={k:k,i:
  +'<h2>'+esc(x.judul)+'</h2>'
  +'<div class="panel"><button class="btn" onclick="suaraKisah()">🔊 Dengarkan Audio Suara</button> '
  +'<button class="btn" onclick="jedaKisah()">⏸ Jeda / Lanjut</button> '
- +'<button class="btn" onclick="stopTTS()">⏹ Berhenti</button>'
- +'<p class="meta">Audio dibacakan suara Bahasa Indonesia di HP ini. Bila tidak bunyi, aktifkan suara/TTS Bahasa Indonesia di pengaturan HP.</p></div>'
+ +'<button class="btn" onclick="berhentiKisah()">⏹ Berhenti</button>'
+ +'<audio id="kisahAudio" controls preload="none" style="width:100%;margin-top:10px" src="audio/kisah/'+k+'-'+i+'.mp3"></audio>'
+ +'<p class="meta">Rekaman suara sungguhan, langsung bunyi. Butuh internet saat pertama diputar.</p></div>'
  +'<div class="panel">'+paras+'</div>'
  +'<div class="panel"><h3 style="margin-top:0">💡 Pelajaran</h3><p style="line-height:1.8">'+esc(x.pelajaran)+'</p>'
  +'<h3>📖 Rujukan Kitab</h3><p style="line-height:1.8">'+esc(x.rujukan)+'</p></div>'
@@ -5333,15 +5334,8 @@ function openKisah(k,i){view='kisahbaca';applyTheme();stopTTS();kisahNow={k:k,i:
  +(i>0?'<button class="btn" style="flex:1" onclick="openKisah(\''+k+'\','+(i-1)+')">← Kisah Sebelumnya</button>':'')
  +(i<KISAH[k].length-1?'<button class="btn" style="flex:1" onclick="openKisah(\''+k+'\','+(i+1)+')">Kisah Berikutnya →</button>':'')
  +'</div></main>';window.scrollTo(0,0);}
-function suaraKisah(){if(!kisahNow)return;stopTTS();
- if(!('speechSynthesis' in window)){toast('Suara HP tidak tersedia di perangkat ini');return;}
- var x=KISAH[kisahNow.k][kisahNow.i];
- var teks=x.judul+'. '+x.isi.replace(/\n+/g,' ')+' Pelajaran: '+x.pelajaran;
- var potong=teks.match(/[^.!?]+[.!?]+/g)||[teks];
- potong.forEach(function(t){var u=new SpeechSynthesisUtterance(t.trim());u.lang='id-ID';u.rate=.92;
-  var v=speechSynthesis.getVoices().find(function(v){return v.lang&&v.lang.startsWith('id')});
-  if(v)u.voice=v;speechSynthesis.speak(u);});ttsOn=true;toast('Membacakan kisah…');}
-function jedaKisah(){if(!('speechSynthesis' in window))return;
- if(speechSynthesis.paused)speechSynthesis.resume();else speechSynthesis.pause();}
+function suaraKisah(){var a=document.getElementById('kisahAudio');if(!a)return;a.play();toast('Memutar rekaman kisah…');}
+function berhentiKisah(){var a=document.getElementById('kisahAudio');if(!a)return;a.pause();a.currentTime=0;}
+function jedaKisah(){var a=document.getElementById('kisahAudio');if(!a)return;if(a.paused)a.play();else a.pause();}
 </script>
 </body></html>
