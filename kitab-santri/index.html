@@ -1384,7 +1384,7 @@ function findCount(i){if(!findQ.trim())return '';
  return n?('Ditemukan '+n+' kali di bab ini (Arab + terjemahan)'):'Tidak ditemukan di bab ini';}
 function setArFont(f,i){keepReadPos(i);arFont=f;LS.set('mahdi_arfont',f);openChapter(i);}
 function setLineH(v,i){keepReadPos(i);lineH=v;LS.set('mahdi_lineh',v);openChapter(i);}
-function setHarakat(v,i){keepReadPos(i);harakat=v;LS.set('mahdi_harakat',v);
+function setHarakat(v,i){keepReadPos(i);harakat=!!v;LS.set('mahdi_harakat',harakat);if(harakat&&_harakatObs){_harakatObs.disconnect();_harakatObs=null;}
  toast(v?'Harakat ditampilkan (sesuai data kitab)':'Harakat disembunyikan');openChapter(i);}
 function setReadTheme(t,i){keepReadPos(i);theme=t;LS.set('mahdi_theme',t);applyTheme();openChapter(i);}
 const _chCache=[];
