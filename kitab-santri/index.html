@@ -4340,7 +4340,6 @@ renderHome=function(){_renderHomeV1();
  const cats=[['Semua','📖','Semua'],['Fiqih','🕌','Fiqih'],["Al-Qur'an",'📗','Tafsir'],['Nahwu','ن','Nahwu'],['Akhlak','💚','Akhlak & Adab'],['Tarikh','⭐','__tarikh']];
  const div=document.createElement('div');div.id='v2home';
  div.innerHTML=`<div class="hsearch"><span>⌕</span><input placeholder="Cari kitab, bab, atau halaman..." value="${esc(q)}" onchange="q=this.value;renderHome()"></div>
- <div class="catcircles">${cats.map(c=>`<button class="${cat===c[2]?'on':''}" onclick="${c[2]==='__tarikh'?"searchQ='sejarah';renderSearch()":`cat='${c[2]}';renderHome()`}"><span class="c">${c[1]}</span>${c[0]}</button>`).join('')}</div>
  ${pick?`<div class="banner"><small>KITAB PILIHAN HARI INI</small><h3>${esc(pick.title)}</h3><p>${esc(pick.category)} • ${esc(pick.author)}</p><button onclick="openBook('${pick.id}')">Baca Sekarang ›</button></div>`:''}
  <h2 class="sec">Kitab Populer</h2><div class="poprow">${BOOKS.slice(0,8).map(bookCard).join('')}</div>`;
  const hero=main.querySelector('.hero');main.insertBefore(div,hero?hero.nextSibling:main.firstChild);
@@ -4831,5 +4830,33 @@ function renderDriveKitab(){view='drivekitab';applyTheme();
  +'<h2>📚 Koleksi Kitab Fiqh</h2><div class="panel"><p>'+DRIVE_KITAB.length+' kitab fiqh, ushul fiqh, dan qawa\'id fiqhiyyah siap baca. Ketuk judul untuk membuka kitabnya (PDF, perlu internet). Judul sudah diterjemahkan; isi kitab berbahasa Arab sesuai aslinya, kecuali Terjemah Matan Abu Syuja yang sudah Bahasa Indonesia.</p></div>'
  +DRIVE_KITAB.map(function(k,i){return '<a class="chapter" style="text-decoration:none" target="_blank" rel="noopener" href="https://drive.google.com/file/d/'+k[3]+'/view"><span class="no">'+(i+1)+'</span><span><b>'+k[0]+'</b><br><span class="meta">'+k[1]+' · '+k[2]+'</span></span><span class="chev">›</span></a>'}).join('')
  +'</main>'+nav();window.scrollTo(0,0);}
+</script>
+
+<style>
+/* Menu Lainnya nomor 3: klasik pesantren navy pasir */
+body{background:#0e1b2c}
+main .chapter{background:#f3e9d2;color:#16283f;border:1px solid #c9b083;border-radius:14px}
+main .chapter .meta{color:#5a6b80}
+main .chapter .no{background:#16283f;color:#e7c65a}
+main h2.sec{color:#e7c65a}
+</style>
+<script>
+function renderSafinah(){
+ app.innerHTML=header()+`<main><button class="back" onclick="renderMore()">← Lainnya</button>
+ <h2>Safinatun Najah — Terjemahan Bertahap</h2>
+ <p class="small">Kitab fiqih Syafi'i karya Salim bin Sumair al-Hadhrami. Terjemahan dikerjakan perlahan per bab, Arab berharakat + terjemahan Indonesia.</p>
+ <div class="panel"><h3>Bab 1: Rukun Islam</h3>
+ <p dir="rtl" style="font-size:22px;line-height:2">أَرْكَانُ الْإِسْلَامِ خَمْسَةٌ: شَهَادَةُ أَنْ لَا إِلَهَ إِلَّا اللهُ وَأَنَّ مُحَمَّدًا رَسُولُ اللهِ، وَإِقَامُ الصَّلَاةِ، وَإِيتَاءُ الزَّكَاةِ، وَصَوْمُ رَمَضَانَ، وَحَجُّ الْبَيْتِ لِمَنِ اسْتَطَاعَ إِلَيْهِ سَبِيلًا</p>
+ <p>Rukun Islam ada lima: bersaksi bahwa tiada tuhan selain Allah dan Muhammad adalah utusan Allah, mendirikan shalat, menunaikan zakat, puasa Ramadhan, dan haji ke Baitullah bagi yang mampu menempuh perjalanannya.</p></div>
+ <div class="panel"><h3>Bab 2: Rukun Iman</h3>
+ <p dir="rtl" style="font-size:22px;line-height:2">أَرْكَانُ الْإِيمَانِ سِتَّةٌ: أَنْ تُؤْمِنَ بِاللهِ، وَمَلَائِكَتِهِ، وَكُتُبِهِ، وَرُسُلِهِ، وَالْيَوْمِ الْآخِرِ، وَبِالْقَدَرِ خَيْرِهِ وَشَرِّهِ مِنَ اللهِ تَعَالَى</p>
+ <p>Rukun iman ada enam: engkau beriman kepada Allah, malaikat-malaikat-Nya, kitab-kitab-Nya, rasul-rasul-Nya, hari akhir, dan takdir yang baik maupun yang buruk dari Allah Ta'ala.</p></div>
+ <div class="panel"><h3>Bab 3: Makna La ilaha illallah</h3>
+ <p dir="rtl" style="font-size:22px;line-height:2">وَمَعْنَى لَا إِلَهَ إِلَّا اللهُ: لَا مَعْبُودَ بِحَقٍّ إِلَّا اللهُ</p>
+ <p>Makna la ilaha illallah: tidak ada yang berhak disembah dengan benar selain Allah.</p>
+ <p class="small">Bab selesai: 3 bab awal. Bab berikutnya diterjemahkan bertahap.</p></div></main>`+nav();
+}
+const _rm=renderMore;
+renderMore=function(){_rm();const m=document.querySelector('main');if(m){const b=document.createElement('button');b.className='chapter';b.innerHTML='<span class="no">📖</span><span><b>Safinatun Najah Terjemahan</b><br><span class="meta">Arab berharakat + terjemahan per bab, bertahap</span></span><span class="chev">›</span>';b.onclick=renderSafinah;m.appendChild(b);}};
 </script>
 </body></html>
