@@ -4295,7 +4295,7 @@ nav{background:#062e2b!important}nav button{color:#cfe8dd!important}nav button.o
 #updlater{background:#e6f0ec}#updnow{background:#0b9b6e;color:#fff}.updbadge{background:#dff5ea;color:#0b5d46;border-radius:8px;padding:4px 12px;font-weight:800}
 </style>
 <script id="kitab-santri-v2-js">
-const KS_VERSION_CODE=58,KS_VERSION_NAME='1.18.36';
+const KS_VERSION_CODE=59,KS_VERSION_NAME='1.18.37';
 function header(){return `<header><div class="logo"><svg width="46" height="46" viewBox="0 0 48 48"><path d="M24 13c-3.2-2.6-7.4-3.8-12-3.6v25c4.6-.2 8.8 1 12 3.6 3.2-2.6 7.4-3.8 12-3.6v-25c-4.6-.2-8.8 1-12 3.6z" fill="#F7EFD2"/><path d="M24 13v25" stroke="#0B5D46" stroke-width="2.4"/></svg><div><h1>KITAB <span>SANTRI</span></h1><div class="sub">Belajar • Mengaji • Mengamalkan</div></div>
 <div class="hicons"><button aria-label="Mode gelap terang" onclick="theme=theme==='dark'?'light':'dark';LS.set('mahdi_theme',theme);applyTheme();renderHome()">☾</button>
 <button aria-label="Cek update" onclick="cekUpdate(true)">🔔<span class="dot"></span></button></div></div></header>`}
@@ -4326,14 +4326,14 @@ function tampilPopupUpdate(v){if(document.getElementById('updwrap'))return;
  <div class="row"><button id="updlater">Nanti</button><button id="updnow">⬇ Update Sekarang</button></div></div>`;
  document.body.appendChild(w);
  w.querySelector('#updlater').onclick=()=>{LS.set('ks_upd_dismiss',new Date().toISOString().slice(0,10)+':'+v.versionCode);w.remove()};
- w.querySelector('#updnow').onclick=()=>{window.open('https://sewanapp-store.pages.dev/unduh/kitab-santri.apk','_blank')};
+ w.querySelector('#updnow').onclick=()=>{w.remove();window.location.href='https://sewanapp-store.pages.dev/unduh/kitab-santri.apk'};
 }
 async function cekUpdate(manual){try{
  const r=await fetch('https://sewanapp-store.pages.dev/kitab-santri/versi.json?t='+Date.now(),{cache:'no-store'});
  const v=await r.json();
  if(v.versionCode>KS_VERSION_CODE){
    if(manual||LS.get('ks_upd_dismiss','')!==new Date().toISOString().slice(0,10)+':'+v.versionCode)tampilPopupUpdate(v);
- }else if(manual)toast('Sudah versi terbaru '+KS_VERSION_NAME);
+ }else{const w=document.getElementById('updwrap');if(w)w.remove();if(manual)toast('Sudah versi terbaru '+KS_VERSION_NAME)}
 }catch(e){if(manual)toast('Tidak bisa cek update, periksa internet')}}
 setTimeout(()=>cekUpdate(false),2500);
 async function catatInstallAnonim(){try{
