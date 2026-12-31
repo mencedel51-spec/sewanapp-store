@@ -1105,7 +1105,7 @@ function exportBookList(){const lines=['DAFTAR KITAB — KITAB SANTRI',
   b.chapters.forEach((c,j)=>lines.push('   Bab '+(j+1)+': '+c.title));lines.push('');});
  const txt=lines.join('\n');
  if(window.KitabSantriAndroid&&KitabSantriAndroid.saveTextFile){KitabSantriAndroid.saveTextFile('daftar-kitab-mahdi.txt',txt);toast('Daftar kitab disimpan ke folder Download');return;}
- const blob=new Blob([txt],{type:'text/plain'});const a=document.createElement('a');
+ const blob=new Blob([txt],{type:'text/plain'});try{if(window.KitabSantriAndroid&&KitabSantriAndroid.shareText){KitabSantriAndroid.shareText('Update KITAB SANTRI','Download update KITAB SANTRI: '+u);return;}}catch(e){}const a=document.createElement('a');
  a.href=URL.createObjectURL(blob);a.download='daftar-kitab-mahdi.txt';a.click();
  setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('Daftar kitab diekspor');}
 function renderStats(){view='stats';
@@ -1883,7 +1883,7 @@ function saveCert(id){const blob=window._certBlob;if(!blob)return;
  if(window.KitabSantriAndroid&&KitabSantriAndroid.saveBase64File){
   const r=new FileReader();r.onload=()=>{KitabSantriAndroid.saveBase64File('sertifikat-'+id+'.png',String(r.result).split(',')[1]);toast('Sertifikat disimpan ke folder Download')};
   r.readAsDataURL(blob);return;}
- const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+ try{if(window.KitabSantriAndroid&&KitabSantriAndroid.shareText){KitabSantriAndroid.shareText('Update KITAB SANTRI','Download update KITAB SANTRI: '+u);return;}}catch(e){}const a=document.createElement('a');a.href=URL.createObjectURL(blob);
  a.download='sertifikat-'+id+'.png';a.click();}
 async function shareCert(id){const blob=window._certBlob;if(!blob)return;
  const f=new File([blob],'sertifikat-'+id+'.png',{type:'image/png'});
@@ -2032,7 +2032,7 @@ function exportData(){const data={app:'mahdi-kitab',exportedAt:new Date().toISOS
  const txt=JSON.stringify(data,null,2);
  if(window.KitabSantriAndroid&&KitabSantriAndroid.saveTextFile){KitabSantriAndroid.saveTextFile('cadangan-kitab-santri.json',txt);toast('Cadangan disimpan ke folder Download');return;}
  const blob=new Blob([txt],{type:'application/json'});
- const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+ try{if(window.KitabSantriAndroid&&KitabSantriAndroid.shareText){KitabSantriAndroid.shareText('Update KITAB SANTRI','Download update KITAB SANTRI: '+u);return;}}catch(e){}const a=document.createElement('a');a.href=URL.createObjectURL(blob);
  a.download='cadangan-kitab-santri.json';a.click();
  setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('Cadangan diekspor');}
 function importData(input){const f=input.files&&input.files[0];if(!f)return;
@@ -4353,7 +4353,7 @@ function tampilPopupUpdate(v){if(document.getElementById('updwrap'))return;
  <div class="row"><button id="updlater">Nanti</button><button id="updnow">⬇ Update Sekarang</button></div></div>`;
  document.body.appendChild(w);
  w.querySelector('#updlater').onclick=()=>{LS.set('ks_upd_dismiss',new Date().toISOString().slice(0,10)+':'+v.versionCode);w.remove()};
- w.querySelector('#updnow').onclick=()=>{const u='https://sewanapp-store.pages.dev/unduh/kitab-santri.apk';try{if(window.KitabSantriAndroid&&KitabSantriAndroid.openUrl){KitabSantriAndroid.openUrl(u);return;}}catch(e){}const a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();toast('Membuka tautan unduhan…');};
+ w.querySelector('#updnow').onclick=()=>{const u='https://sewanapp-store.pages.dev/unduh/kitab-santri.apk';try{if(window.KitabSantriAndroid&&KitabSantriAndroid.openUrl){KitabSantriAndroid.openUrl(u);return;}}catch(e){}try{if(window.KitabSantriAndroid&&KitabSantriAndroid.shareText){KitabSantriAndroid.shareText('Update KITAB SANTRI','Download update KITAB SANTRI: '+u);return;}}catch(e){}const a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();toast('Membuka tautan unduhan…');};
 }
 async function cekUpdate(manual){try{
  const r=await fetch('https://sewanapp-store.pages.dev/kitab-santri/versi.json?t='+Date.now(),{cache:'no-store'});
