@@ -539,6 +539,7 @@ border-radius:10px;padding:10px 12px;margin:10px 0;line-height:1.65}
 .loadmore{margin-top:12px}
 
 /* baca bertumpuk: Arab di atas, terjemahan di bawah (penjual 28 Des 2026) */
+.maksud{margin-top:10px;padding:10px 12px;border-radius:12px;background:rgba(32,189,145,.12);border:1px solid rgba(32,189,145,.35);line-height:1.65}
 .readpair{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;padding:10px 0;border-bottom:1px dashed var(--line)}
 .readpair>div{min-width:0}
 .readpair .arabic{font-size:calc(var(--ar,26px)*.8);overflow-wrap:break-word}
@@ -1442,19 +1443,40 @@ function openChapter(i,keep){curCh=i;view='read';stopTTS();applyWakeLock();
  const readHead=(mode==='both'&&chHasAr&&chHasTr)
    ?'<div class="readhead"><span>Arab di atas</span><span style="text-align:right">Terjemahan di bawah</span></div>':'';
  const paired=c.blocks?pairBlocks(c.blocks):null;
+ // Tampilan per potongan: Arab -> terjemahan -> Maksudnya, berulang, tanpa scroll jauh.
+ let maksudText='';
+ try{const m=JSON.parse(document.getElementById('kitab-maksud-awal').textContent)[curBook.id];if(m&&m[i])maksudText=m[i].replace(/^Maksudnya:\s*/,'');}catch(e){}
+ let fullAr=paired?paired.map(u=>u.a||'').filter(Boolean).join('\n\n'):(c.arabic||'');
+ let fullTr=paired?paired.map(u=>u.t||'').filter(Boolean).join('\n\n'):(c.translation||'');
+ const mm=fullTr.match(/\n*\s*Maksudnya:\s*([\s\S]*)$/);
+ if(mm){if(!maksudText)maksudText=mm[1].trim();fullTr=fullTr.slice(0,mm.index).trim();}
+ const splitInto=(text,n)=>{
+   text=(text||'').trim();if(!text)return Array(n).fill('');
+   let parts=text.split(/\n{2,}/).map(x=>x.trim()).filter(Boolean);
+   if(parts.length<n){ // pecah paragraf panjang per kalimat
+     const out=[];
+     for(const para of parts){
+       if(para.length>320){const ss=para.match(/[^.!?؟؛\n]+[.!?؟؛]?/g)||[para];let buf='';
+         for(const x of ss){if((buf+' '+x).length>320&&buf){out.push(buf.trim());buf=x;}else buf+=' '+x;}
+         if(buf.trim())out.push(buf.trim());}
+       else out.push(para);}
+     parts=out;}
+   if(parts.length===n)return parts;
+   const res=Array.from({length:n},()=>'');
+   parts.forEach((x,k)=>{const idx=Math.min(n-1,Math.floor(k*n/parts.length));res[idx]+=(res[idx]?'\n\n':'')+x;});
+   return res;};
+ const chunkCount=Math.max(1,Math.min(24,Math.ceil(Math.max(fullAr.length,fullTr.length)/420)));
+ const arChunks=splitInto(fullAr,chunkCount),trChunks=splitInto(fullTr,chunkCount),mkChunks=splitInto(maksudText,chunkCount);
+ const maksudHtml=k=>mkChunks[k]?`<div class="maksud"><b>Maksudnya:</b> ${esc(mkChunks[k])}</div>`:'';
  const inlineBody=()=>{
-   if(mode==='both'&&chHasAr&&chHasTr){
-    const aps=(c.arabic||'').split(/\n{2,}/).filter(x=>x.trim());
-    const tps=(c.translation||'').split(/\n{2,}/).filter(x=>x.trim());
-    const n=Math.max(aps.length,tps.length);let h='';
-    for(let k=0;k<n;k++)h+=blockHtml({a:aps[k]||'',t:tps[k]||''});
-    return h+'<div class="small" style="text-align:right">Ketuk kata Arab untuk kamus & i\'rab singkat</div>';}
-   const aps=(c.arabic||'').split(/\n{2,}/).filter(x=>x.trim());
-   const tps=(c.translation||'').split(/\n{2,}/).filter(x=>x.trim());
    let h='';
-   if(mode!=='tr'&&chHasAr)h+=aps.map(a=>`<div class="readblock">${arHtml(a)}</div>`).join('')+
-    '<div class="small" style="text-align:right">Ketuk kata Arab untuk kamus & i\'rab singkat</div>';
-   if(mode!=='ar'&&chHasTr)h+=tps.map(t=>`<div class="readblock">${trHtml(t)}</div>`).join('');
+   for(let k=0;k<chunkCount;k++){
+     if(mode==='both'&&chHasAr&&chHasTr){
+       h+=`<div class="readpair">${arChunks[k]?arHtml(arChunks[k]):''}${trChunks[k]?trHtml(trChunks[k]):''}${maksudHtml(k)}</div>`;
+     }else{
+       h+=`<div class="readblock">${mode!=='tr'&&arChunks[k]?arHtml(arChunks[k]):''}${mode!=='ar'&&trChunks[k]?trHtml(trChunks[k]):''}${maksudHtml(k)}</div>`;
+     }}
+   if(mode!=='tr'&&chHasAr)h+='<div class="small" style="text-align:right">Ketuk kata Arab untuk kamus & i\'rab singkat</div>';
    return h;};
  const body=`${TERJEMAHAN_SAJA.includes(curBook.id)&&mode!=='tr'
    ?`<div class="note" style="margin:0 0 10px"><b>Catatan:</b> ${CATATAN_TERJEMAHAN_SAJA}</div>`:''}
@@ -1471,8 +1493,7 @@ function openChapter(i,keep){curCh=i;view='read';stopTTS();applyWakeLock();
   </div>
   <div class="readcard" id="readcard" style="--ar:${aSize}px;--tr:${tSize}px">
    ${readHead}
-   ${paired?paired.map(blockHtml).join(''):inlineBody()}
-   ${(()=>{try{const m=JSON.parse(document.getElementById('kitab-maksud-awal').textContent)[curBook.id];return m&&m[i]?`<div class="readpair"><p class="small"><b>Maksudnya:</b> ${esc(m[i].replace(/^Maksudnya:\s*/,''))}</p></div>`:''}catch(e){return ''}})()}
+   ${inlineBody()}
   </div>`;
  if(focusMode){
    app.innerHTML=`<div class="focuswrap"><button class="back" onclick="focusMode=false;openBook('${curBook.id}')">← ${esc(curBook.title)}</button>
