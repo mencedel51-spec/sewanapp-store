@@ -1391,7 +1391,7 @@ function setHarakat(v,i){keepReadPos(i);harakat=!!v;LS.set('mahdi_harakat',harak
 function setReadTheme(t,i){keepReadPos(i);theme=t;LS.set('mahdi_theme',t);applyTheme();openChapter(i);}
 const _chCache=[];
 function loadChapterData(file){return new Promise((res,rej)=>{
- const s=document.createElement('script');s.src=file;
+ const s=document.createElement('script');s.src=(/^https?:$/.test(location.protocol)&&file.indexOf('kitab-data/')===0)?'../mahdi-kitab/'+file:file;
  s.onload=()=>{const d=window.__MAHDI_CHAPTER__;window.__MAHDI_CHAPTER__=null;s.remove();
   if(Array.isArray(d))res(d);else rej(new Error('data bab kosong'));};
  s.onerror=()=>{s.remove();rej(new Error('gagal memuat '+file));};
@@ -1445,43 +1445,74 @@ function openChapter(i,keep){curCh=i;view='read';stopTTS();applyWakeLock();
  const readHead=(mode==='both'&&chHasAr&&chHasTr)
    ?`<div class="readhead"><span>Arab di atas</span><span class="pageno">Halaman ${pageNo}</span><span style="text-align:right">Terjemahan di bawah</span></div>`:'';
  const paired=c.blocks?pairBlocks(c.blocks):null;
- // Tampilan per potongan: Arab -> terjemahan -> Maksudnya, berulang, tanpa scroll jauh.
- let maksudText='',dariAwal=false;
- try{const m=JSON.parse(document.getElementById('kitab-maksud-awal').textContent)[curBook.id];if(m&&m[i]){maksudText=m[i].replace(/^Maksudnya:\s*/,'');dariAwal=true;}}catch(e){}
- let fullAr=paired?paired.map(u=>u.a||'').filter(Boolean).join('\n\n'):(c.arabic||'');
- let fullTr=paired?paired.map(u=>u.t||'').filter(Boolean).join('\n\n'):(c.translation||'');
- const mm=fullTr.match(/\n*\s*Maksudnya:\s*([\s\S]*)$/);
- if(mm){if(!maksudText)maksudText=mm[1].trim();fullTr=fullTr.slice(0,mm.index).trim();}
- const splitInto=(text,n)=>{
-   text=(text||'').trim();if(!text)return Array(n).fill('');
-   if(dariAwal&&n>1){const out=[];let start=0;
-     for(let k=1;k<n;k++){let cut=Math.round(text.length*k/n);while(cut<text.length&&!/\s/.test(text[cut]))cut++;
-       out.push(text.slice(start,cut).trim());start=cut;}
-     out.push(text.slice(start).trim());return out;}
-   let parts=text.split(/\n{2,}/).map(x=>x.trim()).filter(Boolean);
-   if(parts.length<n){ // pecah paragraf panjang per kalimat
-     const out=[];
-     for(const para of parts){
-       if(para.length>320){const ss=para.match(/[^.!?؟؛\n]+[.!?؟؛]?/g)||[para];let buf='';
-         for(const x of ss){if((buf+' '+x).length>320&&buf){out.push(buf.trim());buf=x;}else buf+=' '+x;}
-         if(buf.trim())out.push(buf.trim());}
-       else out.push(para);}
-     parts=out;}
-   if(parts.length===n)return parts;
-   const res=Array.from({length:n},()=>'');
-   parts.forEach((x,k)=>{const idx=Math.min(n-1,Math.floor(k*n/parts.length));res[idx]+=(res[idx]?'\n\n':'')+x;});
-   return res;};
- const chunkCount=dariAwal?Math.max(1,Math.min(160,Math.ceil(Math.max(fullAr.length,fullTr.length)/200))):Math.max(1,Math.min(24,Math.ceil(Math.max(fullAr.length,fullTr.length)/420)));
- const arChunks=splitInto(fullAr,chunkCount),trChunks=splitInto(fullTr,chunkCount),mkChunks=splitInto(maksudText,chunkCount);
- const maksudHtml=k=>mkChunks[k]?`<div class="maksud"><b>Maksudnya:</b> ${esc(mkChunks[k])}</div>`:'';
+ // Tampilan potongan kecil sesuai contoh: Arab pendek (sekitar 7 kata) -> terjemahan
+ // sepadan -> Maksudnya: satu penjelasan utuh, berulang. Penjelasan maksud bab yang
+ // sudah ditulis disebar per kalimat pada potongan yang posisinya sepadan; potongan
+ // lain maksudnya disusun dari terjemahan potongan itu dengan bahasa sederhana.
+ // Maksudnya TIDAK pernah dipecah per kata.
+ let maksudText='';
+ try{const m=JSON.parse(document.getElementById('kitab-maksud-awal').textContent)[curBook.id];if(m&&m[i])maksudText=m[i].replace(/^Maksudnya:\s*/,'');}catch(e){}
+ let units=paired?paired.map(u=>({a:u.a||'',t:u.t||''})):[{a:c.arabic||'',t:c.translation||''}];
+ if(!maksudText){ // maksudnya menempel di akhir terjemahan kitab lain
+   for(let k=units.length-1;k>=0;k--){const mm=(units[k].t||'').match(/\n*\s*Maksudnya:\s*([\s\S]*)$/);
+     if(mm){maksudText=mm[1].trim();units[k]={a:units[k].a,t:units[k].t.slice(0,mm.index).trim()};break;}}}
+ const kata=t=>(t||'').trim().split(/\s+/).filter(Boolean);
+ const bagiKata=(t,n,snap)=>{const w=kata(t);if(!w.length)return Array(n).fill('');
+   const out=[];let awal=0;
+   for(let k=1;k<=n;k++){let akhir=k===n?w.length:Math.round(w.length*k/n);
+     // geser batas ke akhir frasa terdekat (tanda koma/titik) agar tidak memotong di tengah frasa
+     if(k<n&&snap){let best=akhir,bd=99;
+       for(let j=Math.max(awal+2,akhir-4);j<=Math.min(w.length-2,akhir+4);j++){
+         if(/[,;:.\u061b\u061f!?]$/.test(w[j-1])){const d=Math.abs(j-akhir);if(d<bd){bd=d;best=j;}}}
+       akhir=best;}
+     if(akhir<=awal)akhir=Math.min(w.length,awal+1);
+     out.push(w.slice(awal,akhir).join(' '));awal=akhir;}
+   return out;};
+ const potongan=[];
+ for(const u of units){
+   const aw=kata(u.a),tw=kata(u.t);
+   if(!aw.length&&!tw.length)continue;
+   const n=Math.max(1,Math.ceil(aw.length/7),Math.ceil(tw.length/18));
+   const ac=bagiKata(u.a,n),tc=bagiKata(u.t,n,true);
+   for(let k=0;k<n;k++)if(ac[k]||tc[k])potongan.push({a:ac[k],t:tc[k]});}
+ const kalimatMaksud=(maksudText.match(/[^.!?]+[.!?]+["')\]]*\s*/g)||(maksudText?[maksudText]:[])).map(x=>x.trim()).filter(Boolean);
+ const maksudDi={};
+ kalimatMaksud.forEach((kal,s)=>{
+   let idx=potongan.length?Math.min(potongan.length-1,Math.floor((s+0.5)*potongan.length/Math.max(1,kalimatMaksud.length))):0;
+   while(maksudDi[idx]&&idx<potongan.length-1)idx++;
+   maksudDi[idx]=(maksudDi[idx]?maksudDi[idx]+' ':'')+kal;});
+ const maksudPotongan=(p,idx)=>{
+   if(maksudDi[idx])return maksudDi[idx];
+   let t=(p.t||'').replace(/\[([^\]]*)\]/g,'$1').replace(/\s+/g,' ').trim();
+   if(!t)return '';
+   t=t.replace(/^[-–—:;,\s]+/,'');
+   if(kata(t).length<4&&potongan[idx+1])t=(t+' '+(potongan[idx+1].t||'').replace(/\[([^\]]*)\]/g,'$1')).trim();
+   // sederhanakan bahasa terjemahan jadi penjelasan maksudnya, bukan salinan persis
+   const sederhana=[[/\bketahuilah bahwa\b/gi,'perlu diketahui,'],[/\bketahuilah\b/gi,'perlu diketahui'],
+     [/\bsesungguhnya\b/gi,'sebenarnya'],[/\badapun\b/gi,''],[/\bapabila\b/gi,'kalau'],
+     [/\bmerupakan\b/gi,'adalah'],[/\btersebut\b/gi,'itu'],[/\byakni\b/gi,'yaitu'],
+     [/\bhendaklah\b/gi,'sebaiknya'],[/\btidaklah\b/gi,'tidak'],[/\bmaka\b/gi,'jadi'],
+     [/\bkarena\b/gi,'sebab'],[/\bdi antara\b/gi,'di antaranya'],[/\bsecara umum\b/gi,'pada umumnya'],
+     [/\bsangat banyak\b/gi,'banyak sekali'],[/\bTa'ala\b/g,''],[/\bSubhanahu wa Ta'ala\b/gi,''],
+     [/\bshallallahu 'alaihi wa sallam\b/gi,''],[/\bradhiyallahu 'anhu\b/gi,''],
+     [/\s+/g,' ']];
+   for(const [re,ganti] of sederhana)t=t.replace(re,ganti);
+   t=t.replace(/\s+([,.;:!?])/g,'$1').replace(/^[,;:\s]+/,'').trim();
+   t=t.charAt(0).toLowerCase()+t.slice(1);
+   if(!/[.!?…]$/.test(t))t=t.replace(/[,;:]$/,'')+'.';
+   return t;};
+ const tampil=Math.min(potongan.length,readShown);
  const inlineBody=()=>{
    let h='';
-   for(let k=0;k<chunkCount;k++){
+   for(let k=0;k<tampil;k++){const p=potongan[k],mk=maksudPotongan(p,k);
+     const mkHtml=mk?`<div class="maksud"><b>Maksudnya:</b> ${esc(mk)}</div>`:'';
      if(mode==='both'&&chHasAr&&chHasTr){
-       h+=`<div class="readpair">${arChunks[k]?arHtml(arChunks[k]):''}${trChunks[k]?trHtml(trChunks[k]):''}${maksudHtml(k)}</div>`;
+       h+=`<div class="readpair">${p.a?arHtml(p.a):''}${p.t?trHtml(p.t):''}${mkHtml}</div>`;
      }else{
-       h+=`<div class="readblock">${mode!=='tr'&&arChunks[k]?arHtml(arChunks[k]):''}${mode!=='ar'&&trChunks[k]?trHtml(trChunks[k]):''}${maksudHtml(k)}</div>`;
+       h+=`<div class="readblock">${mode!=='tr'&&p.a?arHtml(p.a):''}${mode!=='ar'&&p.t?trHtml(p.t):''}${mkHtml}</div>`;
      }}
+   if(tampil<potongan.length)
+     h+=`<button class="btn" style="width:100%;margin-top:12px" onclick="moreRead(${i})">Tampilkan potongan berikutnya (${tampil} dari ${potongan.length} potongan)</button>`;
    if(mode!=='tr'&&chHasAr)h+='<div class="small" style="text-align:right">Ketuk kata Arab untuk kamus & i\'rab singkat</div>';
    return h;};
  const body=`${TERJEMAHAN_SAJA.includes(curBook.id)&&mode!=='tr'
