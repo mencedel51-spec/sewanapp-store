@@ -1,0 +1,4 @@
+/kitab-santri/data/*
+  Cache-Control: public, max-age=31536000, immutable
+/kitab-santri/*.ttf
+  Cache-Control: public, max-age=31536000, immutable
