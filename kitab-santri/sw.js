@@ -1,10 +1,11 @@
 /* KITAB SANTRI service worker: pembukaan berikutnya langsung dari cache HP,
    tidak mengunduh ulang JS/CSS/data. Naikkan versi cache ini setiap app berubah. */
-var CACHE = 'kitab-santri-20270102b';
+var CACHE = 'kitab-santri-20270102c';
 var INTI = [
   './',
-  'app/app-20270102a.css',
-  'app/app-20270102b.js'
+  'app/app-20270102b.css',
+  'app/app-20270102c.js',
+  'data/katalog-20270102c.json'
 ];
 
 self.addEventListener('install', function (e) {
@@ -46,7 +47,7 @@ self.addEventListener('fetch', function (e) {
   }
 
   /* Berkas berversi nama (app/, data/, font): cache dulu, unduh sekali saja. */
-  if (/\/(app|data)\//.test(url.pathname) || /\.ttf$/.test(url.pathname)) {
+  if (/\/(app|data|data-full)\//.test(url.pathname) || /\.ttf$/.test(url.pathname)) {
     e.respondWith(
       caches.match(req, { ignoreSearch: true }).then(function (hit) {
         if (hit) return hit;
