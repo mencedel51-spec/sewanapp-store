@@ -912,7 +912,18 @@ button{transition:transform .18s ease,filter .18s ease}button:active{transform:s
 #ks-progress{position:fixed;top:0;left:0;height:4px;width:0;background:linear-gradient(90deg,#0a7a5c,#d4af37);z-index:9999;border-radius:0 4px 4px 0}
 #ks-theme{position:fixed;right:14px;bottom:86px;z-index:9998;width:52px;height:52px;border-radius:50%;border:2px solid #d4af37;background:#063f5c;color:#fff;font-size:22px;box-shadow:0 8px 22px rgba(0,0,0,.28)}
 .ks-reveal{animation:ksUp .45s ease both}@keyframes ksUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-</style><style id="audit-fix">nav{z-index:999!important;pointer-events:auto!important}nav button{pointer-events:auto!important;touch-action:manipulation;cursor:pointer;min-height:48px}#katalog{scroll-margin-top:14px}.readpair{padding:10px 0!important}:root:not([data-theme=light]):not([data-theme=sepia]) main>h2,:root:not([data-theme=light]):not([data-theme=sepia]) main>.meta,:root:not([data-theme=light]):not([data-theme=sepia]) main>.lab{color:#EAF2FF}</style></head><body>
+</style><style id="audit-fix">nav{z-index:999!important;pointer-events:auto!important}nav button{pointer-events:auto!important;touch-action:manipulation;cursor:pointer;min-height:48px}#katalog{scroll-margin-top:14px}.readpair{padding:10px 0!important}:root:not([data-theme=light]):not([data-theme=sepia]) main>h2,:root:not([data-theme=light]):not([data-theme=sepia]) main>.meta,:root:not([data-theme=light]):not([data-theme=sepia]) main>.lab{color:#EAF2FF}
+.nahwu-sentence{display:flex;flex-wrap:wrap;direction:rtl;gap:8px;justify-content:flex-start;margin:10px 0 4px}
+.nahwu-word{flex:1 1 118px;max-width:230px;background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:8px 10px 7px;text-align:center;color:var(--ink);min-width:86px}
+.nahwu-word.on{border-color:var(--gold);box-shadow:0 0 0 2px rgba(201,162,39,.35)}
+.nahwu-word .lbl{display:block;direction:ltr;font-size:10.5px;white-space:normal;word-break:break-word;font-weight:800;line-height:1.35;border-radius:6px;padding:3px 6px;margin-bottom:4px}
+.nahwu-word .lbl-n{background:#0B5D46;color:#fff}
+.nahwu-word .lbl-s{background:#E7C65A;color:#241A05}
+.nahwu-word .arw{display:block;font-family:Amiri,serif;font-size:30px;line-height:1.7;direction:rtl}
+.nahwu-word .arti{display:block;direction:ltr;font-size:12px;color:var(--muted);line-height:1.35}
+.nahwu-detail{background:var(--note);border:1px solid var(--note-line);border-left:4px solid var(--gold);border-radius:10px;padding:11px 13px;margin:8px 0 2px;font-size:14px;line-height:1.6}
+.nahwu-detail .arw{font-family:Amiri,serif;font-size:26px}
+</style></head><body>
 <div id="ks-loading" style="position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#0B3D2E;color:#F3E9C8;font-family:system-ui,sans-serif;text-align:center;z-index:99999"><div style="font-size:28px;font-weight:800;letter-spacing:2px">KITAB SANTRI</div><div style="font-size:14px;opacity:.85">Memuat kitab…</div></div>
 <style>#app{visibility:hidden}</style>
 <div id="app"></div>
@@ -1152,7 +1163,7 @@ function nav(){const on=v=>view===v?'on':'';
  <button class="${['home','book','read','info'].includes(view)?'on':''}" onclick="renderHome();window.scrollTo(0,0)"><span class="ic">▦</span>Kitab</button>
  <button class="${['search','qa'].includes(view)?'on':''}" onclick="renderSearch()"><span class="ic">⌕</span>Cari</button>
  <button class="${on('notes')}" onclick="renderNotes()"><span class="ic">✎</span>Catatan</button>
- <button class="${['more','bm','last','history','class','cert','compare','store','stats','quiz','quizplay','quizresult','kasus','unduhan','tanya','mantiq','prayer','hijri','qibla','tasbih','doa','ramadan'].includes(view)?'on':''}" onclick="renderMore()"><span class="ic">☰</span>Lainnya</button></nav>`}
+ <button class="${['more','bm','last','history','class','cert','compare','store','stats','quiz','quizplay','quizresult','nahwu','kasus','unduhan','tanya','mantiq','prayer','hijri','qibla','tasbih','doa','ramadan'].includes(view)?'on':''}" onclick="renderMore()"><span class="ic">☰</span>Lainnya</button></nav>`}
 function header(){return `<header><div class="logo"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 13c-3.2-2.6-7.4-3.8-12-3.6v25c4.6-.2 8.8 1 12 3.6 3.2-2.6 7.4-3.8 12-3.6v-25c-4.6-.2-8.8 1-12 3.6z" fill="#F7EFD2"/><path d="M24 13v25" stroke="#0B5D46" stroke-width="2.4"/><path d="M16 17.5c2-.1 3.9.3 5.6 1.2M16 23c2-.1 3.9.3 5.6 1.2M32 17.5c-2-.1-3.9.3-5.6 1.2M32 23c-2-.1-3.9.3-5.6 1.2" stroke="#0B5D46" stroke-width="1.7" fill="none" stroke-linecap="round"/><path d="M24 2.5l1.5 3.4 3.7.4-2.8 2.5.8 3.6L24 10.6l-3.2 1.8.8-3.6-2.8-2.5 3.7-.4z" fill="#D9B44A"/></svg></div><div>
  <h1>KITAB <span>SANTRI</span></h1>
  <div class="sub">Kitab klasik Arab & terjemahan Indonesia.</div></div></header>`}
@@ -1240,6 +1251,7 @@ function renderHome(){view='home';focusMode=false;applyTheme();
     <button class="btn btn2" onclick="q='';cat='Semua';authorFilter='';onlyTr=false;renderHome()">Tampilkan Semua Kitab</button></div>`}
  <div class="quickrow" aria-label="Tombol cepat, geser ke kanan">
   <button onclick="renderQuiz()"><span>✎</span>Kuis Kitab</button>
+   <button onclick="renderNahwu()"><span>ن</span>Nahwu Sharaf</button>
   <button onclick="openBook(BOOKS[Math.floor(Math.random()*BOOKS.length)].id)"><span>🎲</span>Acak Kitab</button>
   <button onclick="renderKasus()"><span>§</span>Cari Hukum per Kata Kunci</button>
   <button onclick="renderTanya()"><span>✦</span>Cari Jawaban Hukum</button>
@@ -1776,6 +1788,7 @@ function renderNotes(){view='notes';const notes=LS.get('mahdi_notes',[]);
  <div class="quickrow">
   <button onclick="renderBookmarks()"><span>★</span>Bookmark</button>
   <button onclick="renderQuiz()"><span>✎</span>Kuis Kitab</button>
+   <button onclick="renderNahwu()"><span>ن</span>Nahwu Sharaf</button>
   <button onclick="renderHistory()"><span>◎</span>Target Khatam</button>
  </div>
  </main>`+nav();window.scrollTo(0,0);}
@@ -2005,6 +2018,7 @@ function renderMore(){view='more';applyTheme();
  ${menu('renderTanya()','✦','Cari Jawaban per Kata Kunci Hukum','Ketik kata kunci hukum, jawaban langsung berujukan')}
  ${menu('renderKisah()','🌟','Kisah Islami','Kisah anak, 25 nabi, dan ulama + audio suara + rujukan')}
  ${menu('renderQuiz()','✎','Kuis Kitab','Nahwu, Shorof, Fiqih, Hadits, Akhlak, Tasawuf, Tafsir, Ilmu Mantiq')}
+ ${menu('renderNahwu()','ن','Nahwu Sharaf','Analisis nahwu & sharaf kata per kata di atas teks Arab')}
  ${menu('renderUnduhan()','📥','Daftar Unduhan Kitab','Teks Arab kitab besar — ketuk untuk cara mengunduhnya')}
  ${menu('renderCompare()','⧉','Bandingkan Dua Kitab','Dua kitab berdampingan')}
  ${menu('renderClass()','⚑','Kelas Baca Bersama','Target bersama, dicatat di HP ini')}
@@ -3278,6 +3292,93 @@ function renderTanya(){view='tanya';applyTheme();loadKasus();
   :'<p class="small">Belum ada riwayat kata kunci. Riwayat tersimpan di HP ini dan ikut cadangan data.</p>'}
  </main>`+nav();window.scrollTo(0,0);}
 // ===== /MAHDI-TANYA =====
+
+
+// ===== Nahwu Sharaf (analisis kata per kata di atas teks Arab) =====
+let nahwuCat='Semua',nahwuShowN=true,nahwuShowS=true,nahwuSel=null;
+// w: [arab, arti, label nahwu, label sharaf, penjelasan]
+const NAHWU_EX=[
+{cat:"Jumlah Ismiyyah",tr:"Ilmu itu bermanfaat.",w:[
+["الْعِلْمُ","ilmu","Mubtada' · marfu' dhammah","Isim · masdar","Mubtada' adalah isim yang menjadi awal jumlah ismiyyah, hukumnya marfu'. Tanda rafa'nya dhammah zhahirah di akhir kata. Dari sisi sharaf, al-'ilm adalah masdar dari 'alima–ya'lamu."],
+["نَافِعٌ","bermanfaat","Khabar · marfu' dhammah","Isim fa'il · wazan فَاعِل","Khabar adalah penyempurna makna mubtada', hukumnya marfu' dengan dhammah. Naafi' adalah isim fa'il dari nafa'a–yanfa'u, mengikuti wazan faa'il."]]},
+{cat:"Jumlah Fi'liyyah",tr:"Siswa itu menulis pelajaran.",w:[
+["يَكْتُبُ","menulis","Fi'il mudhari' · marfu' dhammah","Fi'il · tsulatsi mujarrad","Fi'il mudhari' marfu' selama tidak didahului 'amil nashb atau jazm. Yaktubu dari kataba–yaktubu, tsulatsi mujarrad bab pertama."],
+["الطَّالِبُ","siswa itu","Fa'il · marfu' dhammah","Isim fa'il · wazan فَاعِل","Fa'il adalah pelaku perbuatan, hukumnya marfu'. Ath-thaalib isim fa'il dari thalaba–yathlubu."],
+["الدَّرْسَ","pelajaran itu","Maf'ul bih · manshub fathah","Isim · masdar","Maf'ul bih adalah objek yang dikenai perbuatan, hukumnya manshub. Tanda nashbnya fathah zhahirah. Ad-dars masdar dari darasa–yadrusu."]]},
+{cat:"Jumlah Fi'liyyah",tr:"Guru itu membaca kitab.",w:[
+["قَرَأَ","membaca (telah)","Fi'il madhi · mabni fathah","Fi'il · tsulatsi mujarrad","Fi'il madhi hukumnya mabni, di sini mabni 'ala al-fath. Qara'a tsulatsi mujarrad bab ketiga (qara'a–yaqra'u)."],
+["الْمُعَلِّمُ","guru itu","Fa'il · marfu' dhammah","Isim fa'il · wazan مُفَعِّل","Fa'il marfu' dengan dhammah. Al-mu'allim isim fa'il dari 'allama–yu'allimu (bab taf'il), wazannya mufa''il."],
+["الْكِتَابَ","kitab itu","Maf'ul bih · manshub fathah","Isim jamid","Maf'ul bih manshub dengan fathah. Al-kitaab isim jamid, bukan bentukan dari fi'il."]]},
+{cat:"Nawasikh",tr:"Sesungguhnya ilmu itu cahaya.",w:[
+["إِنَّ","sesungguhnya","Harf nasikh (inna)","Harf · mabni","Inna adalah harf yang menashabkan mubtada' menjadi ism inna dan merafa'kan khabar menjadi khabar inna."],
+["الْعِلْمَ","ilmu","Ism inna · manshub fathah","Isim · masdar","Ism inna hukumnya manshub, tanda nashbnya fathah zhahirah."],
+["نُورٌ","cahaya","Khabar inna · marfu' dhammah","Isim jamid","Khabar inna hukumnya marfu' dengan dhammah zhahirah."]]},
+{cat:"Nawasikh",tr:"Cuaca itu cerah.",w:[
+["كَانَ","adalah / dahulu","Fi'il naqis nasikh (kana)","Fi'il madhi · ajwaf","Kana merafa'kan mubtada' menjadi ism kana dan menashabkan khabar menjadi khabar kana. Kaana fi'il ajwaf karena 'ain fi'ilnya huruf 'illat."],
+["الْجَوُّ","cuaca itu","Ism kana · marfu' dhammah","Isim jamid","Ism kana hukumnya marfu' dengan dhammah zhahirah."],
+["صَافِيًا","cerah","Khabar kana · manshub fathah","Isim fa'il · wazan فَاعِل","Khabar kana hukumnya manshub dengan fathah. Shaafiyan isim fa'il dari shafaa–yashfuu."]]},
+{cat:"Jar dan Majrur",tr:"Siswa itu pergi ke sekolah.",w:[
+["ذَهَبَ","pergi (telah)","Fi'il madhi · mabni fathah","Fi'il · tsulatsi mujarrad","Fi'il madhi mabni 'ala al-fath. Dzahaba tsulatsi mujarrad bab ketiga."],
+["الطَّالِبُ","siswa itu","Fa'il · marfu' dhammah","Isim fa'il · wazan فَاعِل","Fa'il marfu' dengan dhammah zhahirah."],
+["إِلَى","ke / menuju","Harf jar","Harf · mabni","Ilaa adalah harf jar yang menjarkan isim sesudahnya."],
+["الْمَدْرَسَةِ","sekolah","Ism majrur · kasrah","Isim makan · wazan مَفْعَلَة","Ism majrur tanda jarnya kasrah zhahirah. Al-madrasah isim makan (nama tempat) dari darasa, wazan maf'alah."]]},
+{cat:"Idhafah",tr:"Kitab siswa itu baru.",w:[
+["كِتَابُ","kitab","Mubtada' · marfu' dhammah","Isim jamid · mudhaf","Kitaab mubtada' marfu' dengan dhammah, sekaligus mudhaf sehingga tidak bertanwin."],
+["الطَّالِبِ","siswa itu","Mudhaf ilaih · majrur kasrah","Isim fa'il · wazan فَاعِل","Mudhaf ilaih hukumnya majrur, tanda jarnya kasrah zhahirah."],
+["جَدِيدٌ","baru","Khabar · marfu' dhammah","Sifat musyabbahah · فَعِيل","Khabar marfu' dengan dhammah. Jadiid sifat musyabbahah mengikuti wazan fa'iil."]]},
+{cat:"Na'at (Sifat)",tr:"Datang seorang laki-laki yang mulia.",w:[
+["جَاءَ","datang (telah)","Fi'il madhi · mabni fathah","Fi'il · ajwaf","Fi'il madhi mabni 'ala al-fath. Jaa'a fi'il ajwaf."],
+["رَجُلٌ","seorang laki-laki","Fa'il · marfu' dhammah","Isim jamid · nakirah","Fa'il marfu' dengan dhammah. Rajul isim nakirah, ditandai tanwin."],
+["كَرِيمٌ","yang mulia","Na'at · marfu' dhammah","Sifat musyabbahah · فَعِيل","Na'at mengikuti man'utnya dalam i'rab: karena rajul marfu', kariim pun marfu'. Kariim sifat musyabbahah wazan fa'iil."]]},
+{cat:"Jar dan Majrur",tr:"Ilmu itu di dalam dada.",w:[
+["الْعِلْمُ","ilmu","Mubtada' · marfu' dhammah","Isim · masdar","Mubtada' marfu' dengan dhammah zhahirah."],
+["فِي","di dalam","Harf jar","Harf · mabni","Fii harf jar yang menjarkan isim sesudahnya."],
+["الصَّدْرِ","dada","Ism majrur · kasrah","Isim jamid","Jar-majrur (fii ash-shadr) berkedudukan sebagai khabar mubtada', mahalnya marfu'."]]},
+{cat:"Jazm",tr:"Siswa itu tidak menulis pelajaran.",w:[
+["لَمْ","tidak (lampau)","Harf jazm dan nafi","Harf · mabni","Lam adalah harf yang menjazmkan fi'il mudhari' dan mengubah maknanya menjadi lampau yang dinegasikan."],
+["يَكْتُبْ","menulis","Fi'il mudhari' · majzum sukun","Fi'il · tsulatsi mujarrad","Fi'il mudhari' majzum karena didahului lam, tanda jazmnya sukun."],
+["الطَّالِبُ","siswa itu","Fa'il · marfu' dhammah","Isim fa'il · wazan فَاعِل","Fa'il tetap marfu' dengan dhammah zhahirah."],
+["الدَّرْسَ","pelajaran itu","Maf'ul bih · manshub fathah","Isim · masdar","Maf'ul bih manshub dengan fathah zhahirah."]]},
+{cat:"Nashb",tr:"Pemalas itu tidak akan berhasil.",w:[
+["لَنْ","tidak akan","Harf nashb dan nafi","Harf · mabni","Lan adalah harf yang menashabkan fi'il mudhari' dan menegasikan masa depan."],
+["يَنْجَحَ","berhasil","Fi'il mudhari' · manshub fathah","Fi'il · tsulatsi mujarrad","Fi'il mudhari' manshub karena didahului lan, tanda nashbnya fathah zhahirah. Najaha–yanjahu tsulatsi mujarrad."],
+["الْكَسْلَانُ","pemalas itu","Fa'il · marfu' dhammah","Sifat · wazan فَعْلَان","Fa'il marfu' dengan dhammah. Al-kaslaan mengikuti wazan fa'laan."]]},
+{cat:"Jumlah Fi'liyyah",tr:"Orang beriman itu memohon ampun kepada Tuhannya.",w:[
+["اِسْتَغْفَرَ","memohon ampun","Fi'il madhi · mabni fathah","Fi'il · bab istif'al","Istighfaar adalah bab istif'al: tsulatsi mazid tiga huruf (hamzah, sin, ta') dari ghafara. Fi'il madhi mabni 'ala al-fath."],
+["الْمُؤْمِنُ","orang beriman itu","Fa'il · marfu' dhammah","Isim fa'il · wazan مُفْعِل","Fa'il marfu' dengan dhammah. Al-mu'min isim fa'il dari aamana–yu'minu (bab if'al), wazan muf'il."],
+["رَبَّهُ","Tuhannya","Maf'ul bih · manshub fathah","Isim + dhamir","Rabb maf'ul bih manshub dengan fathah, sekaligus mudhaf. Dhamir -hu berkedudukan mudhaf ilaih, mahalnya majrur."]]}
+];
+function nahwuWordHtml(ex,i,w,j){
+ const on=nahwuSel&&nahwuSel[0]===i&&nahwuSel[1]===j;
+ return `<button class="nahwu-word${on?' on':''}" onclick="nahwuSel=[${i},${j}];renderNahwu(true)" aria-label="${esc(w[1])}">
+ ${nahwuShowN?`<span class="lbl lbl-n">Nahwu: ${esc(w[2])}</span>`:''}
+ ${nahwuShowS?`<span class="lbl lbl-s">Sharaf: ${esc(w[3])}</span>`:''}
+ <span class="arw">${esc(w[0])}</span><span class="arti">${esc(w[1])}</span></button>`;}
+function renderNahwu(keep){view='nahwu';applyTheme();
+ const cats=['Semua',...new Set(NAHWU_EX.map(e=>e.cat))];
+ const list=NAHWU_EX.map((e,i)=>[e,i]).filter(([e])=>nahwuCat==='Semua'||e.cat===nahwuCat);
+ const cards=list.map(([e,i])=>{
+  const sel=(nahwuSel&&nahwuSel[0]===i)?e.w[nahwuSel[1]]:null;
+  return `<div class="panel"><span class="badge">${esc(e.cat)}</span>
+  <div class="nahwu-sentence">${e.w.map((w,j)=>nahwuWordHtml(e,i,w,j)).join('')}</div>
+  <p class="small" style="margin:4px 0 0">Artinya: ${esc(e.tr)} <span class="meta">· ketuk kata untuk penjelasan lengkap</span></p>
+  ${sel?`<div class="nahwu-detail"><span class="arw">${esc(sel[0])}</span> <b>${esc(sel[1])}</b><br>
+   <b>Nahwu:</b> ${esc(sel[2])}<br><b>Sharaf:</b> ${esc(sel[3])}<br>${esc(sel[4])}</div>`:''}
+  </div>`}).join('');
+ app.innerHTML=header()+`<main><button class="back" onclick="renderHome()">← Perpustakaan</button>
+ <h2 style="color:var(--clay-d)">Nahwu Sharaf</h2>
+ <p class="small">Analisis kata per kata di atas teks Arab untuk yang belajar kitab kuning: label <b style="color:#0B5D46">hijau</b> adalah nahwu (kedudukan dan i'rab), label <b style="color:#8a6d1a">kuning</b> adalah sharaf (jenis kata dan wazan). Ketuk kata Arab untuk penjelasan lengkapnya.</p>
+ <div class="seg">
+  <button class="${nahwuShowN?'on':''}" onclick="nahwuShowN=!nahwuShowN;renderNahwu(true)">${nahwuShowN?'✓ ':''}Nahwu</button>
+  <button class="${nahwuShowS?'on':''}" onclick="nahwuShowS=!nahwuShowS;renderNahwu(true)">${nahwuShowS?'✓ ':''}Sharaf</button>
+ </div>
+ <div class="chips">${cats.map(c=>`<button class="chip ${c===nahwuCat?'on':''}" onclick="nahwuCat='${esc(c)}';nahwuSel=null;renderNahwu(true)">${esc(c)}</button>`).join('')}</div>
+ <div class="count">${list.length} contoh kalimat · dibaca kanan ke kiri</div>
+ ${cards}
+ <button class="chapter" onclick="renderQuiz()"><span class="no">✎</span>
+  <span><b>Lanjut Kuis Kitab</b><br><span class="meta">Uji nahwu dan sharaf dengan soal bertingkat</span></span>
+  <span class="chev">›</span></button>
+ </main>`+nav();if(!keep)window.scrollTo(0,0);}
 
 // ===== Kuis Kitab (bank soal terpisah, dimuat saat kuis dibuka) =====
 // Sumber bank: quiz/bank-soal.json (dibangun quiz/buat-bank-soal.py), ditanam
