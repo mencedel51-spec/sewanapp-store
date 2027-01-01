@@ -8,3 +8,5 @@
   Cache-Control: no-cache
 /kitab-santri/index.html
   Cache-Control: no-cache
+/kitab-santri/sw.js
+  Cache-Control: no-cache

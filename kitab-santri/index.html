@@ -1,24 +1,110 @@
 <!DOCTYPE html>
 <html lang="id"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<style>html{background:#0B3D2E}body{margin:0;background:#0B3D2E}
-#ks-loading{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#0B3D2E;color:#F3E9C8;font-family:system-ui,sans-serif;text-align:center;z-index:99999}
-#ks-loading .ks-judul{font-size:28px;font-weight:800;letter-spacing:2px}
-#ks-loading .ks-sub{font-size:14px;opacity:.85}
-#ks-loading .ks-putar{width:34px;height:34px;border-radius:50%;border:4px solid rgba(243,233,200,.25);border-top-color:#D9B44A;animation:ksputar .8s linear infinite}
-@keyframes ksputar{to{transform:rotate(360deg)}}.card,.panel,.kasuscard{content-visibility:auto;contain-intrinsic-size:auto 180px}
-#app{visibility:hidden}</style>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📖</text></svg>">
 <title>KITAB SANTRI</title>
 <meta name="theme-color" content="#0B3D2E">
 <meta name="description" content="Ruang baca digital kitab klasik. Perpustakaan kitab klasik gratis, langsung terbuka tanpa serial key.">
-<!-- Cangkang ringan: layar hijau tampil sejak awal, CSS/JS besar terpisah bercache.
-     Bila mengubah app/app-*.js|css atau data/kitab-inline-*.js, naikkan nama versinya
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📖</text></svg>">
+<link rel="preload" as="script" href="app/app-20270102b.js">
+<link rel="preload" as="style" href="app/app-20270102a.css">
+<!-- Cangkang beranda statis: tampil seketika dari HTML, aplikasi penuh mengambil
+     alih begitu JS siap. Tombol yang diketuk sebelum siap diantrekan (ksGo).
+     Bila mengubah app/app-*.js|css, naikkan nama versinya DAN versi cache di sw.js
      agar HP pengguna tidak terjebak cache lama. -->
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:#EDF2EC}body{margin:0;background:#EDF2EC;color:#12241B;
+font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+button{font-family:inherit;cursor:pointer;color:inherit}
+#ks-bar{position:fixed;top:0;left:0;height:3px;width:40%;background:#D9B44A;z-index:99999;
+animation:ksbar 1.2s ease-in-out infinite alternate}
+@keyframes ksbar{from{transform:translateX(-60%)}to{transform:translateX(220%)}}
+header{padding:calc(18px + env(safe-area-inset-top,0px)) 18px 18px;
+background:linear-gradient(135deg,#0B5D46,#084A38);border-bottom:3px solid #B8912A;
+color:#F4F8F2;display:flex;gap:13px;align-items:center}
+.logo{flex:0 0 auto;width:48px;height:48px;border-radius:10px;background:rgba(255,255,255,.08);
+border:1.5px solid #B8912A;display:flex;align-items:center;justify-content:center}
+.logo svg{width:32px;height:32px}
+h1{margin:0;font-size:clamp(20px,6vw,26px);letter-spacing:2.5px;line-height:1.2;font-weight:800}
+h1 span{color:#B8912A;display:block;font-size:.62em;font-weight:700;letter-spacing:3.5px;
+text-transform:uppercase;margin-top:2px}
+.sub{color:#CFE6DA;font-size:13px;margin-top:4px;line-height:1.45}
+main{padding:14px 18px calc(96px + env(safe-area-inset-bottom));max-width:760px;margin:auto}
+.hero{background:linear-gradient(135deg,#0B5D46,#084A38);color:#F4F8F2;border-radius:14px;
+padding:20px 18px;border:1px solid #B8912A}
+.hero .ar{font-size:26px;text-align:center;line-height:1.9;color:#F3E9C8}
+.hero h2{margin:10px 0 6px;font-size:20px}
+.hero p{margin:0;font-size:14px;line-height:1.55;color:#DCEDE2}
+.statstrip{display:flex;gap:10px;margin-top:14px}
+.statstrip div{flex:1;background:rgba(255,255,255,.09);border-radius:10px;padding:10px 4px;text-align:center}
+.statstrip b{display:block;font-size:18px;color:#E7C65A}
+.statstrip span{font-size:11.5px;color:#CFE6DA}
+h2.sec{font-size:18px;margin:22px 0 10px}
+.quickrow{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 12px;scrollbar-width:none}
+.quickrow::-webkit-scrollbar{display:none}
+.quickrow button{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:6px;
+min-width:92px;max-width:120px;padding:14px 10px;border:1px solid #D5E0D5;border-radius:12px;
+background:#fff;font-size:13px;font-weight:600;line-height:1.35}
+.quickrow button span{font-size:22px}
+.ks-skel{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.ks-skel div{height:150px;border-radius:10px;background:linear-gradient(100deg,#DCE8DC 40%,#EDF2EC 50%,#DCE8DC 60%);
+background-size:200% 100%;animation:ksskel 1.4s infinite}
+@keyframes ksskel{to{background-position:-200% 0}}
+.ks-note{color:#52665B;font-size:13.5px;margin:10px 0}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#fff;border-top:1px solid #D5E0D5;
+padding-bottom:env(safe-area-inset-bottom);z-index:9998}
+nav button{flex:1;border:0;background:none;padding:9px 0 8px;font-size:12.5px;color:#52665B;
+display:flex;flex-direction:column;align-items:center;gap:2px}
+nav button .ic{font-size:20px;line-height:1}
+nav button.on{color:#0B5D46;font-weight:800}
+#ks-toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);
+background:#12241B;color:#F4F8F2;padding:11px 18px;border-radius:24px;font-size:14px;z-index:99999;
+display:none;box-shadow:0 4px 16px rgba(0,0,0,.25);white-space:nowrap}
+.card,.panel,.kasuscard{content-visibility:auto;contain-intrinsic-size:auto 180px}
+</style>
 </head><body>
-<div id="ks-loading"><div class="ks-judul">KITAB SANTRI</div><div class="ks-putar"></div><div class="ks-sub" id="ks-sub">Memuat kitab…</div></div>
+<div id="ks-bar"></div>
+<div id="app">
+<header><div class="logo"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 13c-3.2-2.6-7.4-3.8-12-3.6v25c4.6-.2 8.8 1 12 3.6 3.2-2.6 7.4-3.8 12-3.6v-25c-4.6-.2-8.8 1-12 3.6z" fill="#F7EFD2"/><path d="M24 13v25" stroke="#0B5D46" stroke-width="2.4"/><path d="M16 17.5c2-.1 3.9.3 5.6 1.2M16 23c2-.1 3.9.3 5.6 1.2M32 17.5c-2-.1-3.9.3-5.6 1.2M32 23c-2-.1-3.9.3-5.6 1.2" stroke="#0B5D46" stroke-width="1.7" fill="none" stroke-linecap="round"/><path d="M24 2.5l1.5 3.4 3.7.4-2.8 2.5.8 3.6L24 10.6l-3.2 1.8.8-3.6-2.8-2.5 3.7-.4z" fill="#D9B44A"/></svg></div><div>
+<h1>KITAB <span>SANTRI</span></h1>
+<div class="sub">Kitab klasik Arab &amp; terjemahan Indonesia.</div></div></header>
+<main>
+<div class="hero"><div class="ar">بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ</div>
+<h2><span id="ks-sapa">Selamat datang</span>, selamat datang.</h2>
+<p>Kitab klasik Arab berharakat + terjemahan Indonesia, offline di HP. Ketuk kata Arab untuk artinya.</p>
+<div class="statstrip">
+<div><b>212</b><span>kitab</span></div>
+<div><b>…</b><span>bab</span></div>
+<div><b>…</b><span>kategori ilmu</span></div>
+<div><b>…</b><span>pengarang</span></div>
+</div></div>
+<h2 class="sec">Fitur</h2>
+<div class="quickrow" aria-label="Tombol cepat, geser ke kanan">
+<button onclick="ksGo('renderQuiz')"><span>✎</span>Kuis Kitab</button>
+<button onclick="ksGo('renderNahwu')"><span>ن</span>Nahwu Sharaf</button>
+<button onclick="ksGo('renderHaid')"><span>❦</span>Haid &amp; Nifas</button>
+<button onclick="ksGo('renderKasus')"><span>§</span>Cari Hukum per Kata Kunci</button>
+<button onclick="ksGo('renderTanya')"><span>✦</span>Cari Jawaban Hukum</button>
+<button onclick="ksGo('renderGono')"><span>💑</span>Harta Gono-Gini</button>
+<button onclick="ksGo('renderWarisan')"><span>⚖️</span>Kalkulator Warisan</button>
+<button onclick="ksGo('renderQuran')"><span>🕌</span>Al-Qur'an 114 Surah</button>
+<button onclick="ksGo('renderZakat')"><span>🌙</span>Kalkulator Zakat</button>
+<button onclick="ksGo('renderQiraah')"><span>🎧</span>Murotal Qira'ah Sab'ah</button>
+<button onclick="ksGo('renderTajwid')"><span>📖</span>Ilmu Tajwid</button>
+</div>
+<h2 class="sec">Katalog Kitab</h2>
+<p class="ks-note" id="ks-note">Memuat katalog kitab…</p>
+<div class="ks-skel"><div></div><div></div><div></div><div></div></div>
+</main>
+<nav>
+<button class="on" onclick="ksGo('renderHome')"><span class="ic">▦</span>Kitab</button>
+<button onclick="ksGo('renderSearch')"><span class="ic">⌕</span>Cari</button>
+<button onclick="ksGo('renderNotes')"><span class="ic">✎</span>Catatan</button>
+<button onclick="ksGo('renderMore')"><span class="ic">☰</span>Lainnya</button>
+</nav>
+</div>
+<div id="ks-toast"></div>
 <link rel="stylesheet" href="app/app-20270102a.css">
-<div id="app"></div>
 <script type="application/json" id="kitab-tambahan">[]</script>
 <script type="application/json" id="bank-kasus">{"kasus":[]}</script>
 <script type="application/json" id="kitab-bang-mahdi">[]</script>
@@ -26,8 +112,19 @@
 <script type="application/json" id="kitab-nahwu200">[]</script>
 <script id="kitab-maksud-awal" type="application/json">{}</script>
 <script>
-setTimeout(function(){if(!window.__ksReady){var s=document.getElementById('ks-sub');
- if(s)s.innerHTML='Masih memuat… periksa sinyal internet, lalu <a href="" onclick="location.reload();return false" style="color:#D9B44A;font-weight:700">ketuk untuk coba lagi</a>';}},15000);
+window.__ksQueue=[];
+(function(){var h=new Date().getHours();
+var s=h<4?'Selamat malam':h<10?'Selamat pagi':h<15?'Selamat siang':h<19?'Selamat sore':'Selamat malam';
+var el=document.getElementById('ks-sapa');if(el)el.textContent=s;})();
+function ksToast(msg){var t=document.getElementById('ks-toast');if(!t)return;
+ t.textContent=msg;t.style.display='block';
+ clearTimeout(window.__ksToastT);window.__ksToastT=setTimeout(function(){t.style.display='none';},2600);}
+function ksGo(fn){if(window.__ksReady&&typeof window[fn]==='function'){window[fn]();window.scrollTo(0,0);return;}
+ window.__ksQueue=[fn];ksToast('Memuat fitur, sebentar…');}
+setTimeout(function(){if(!window.__ksReady){var n=document.getElementById('ks-note');
+ if(n)n.innerHTML='Sinyal sedang lambat, katalog masih dimuat. <a href="" onclick="location.reload();return false" style="color:#0B5D46;font-weight:700">Ketuk untuk coba lagi</a>';}},25000);
+if('serviceWorker' in navigator&&location.protocol==='https:'){
+ window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}
 </script>
-<script src="app/app-20270102a.js" defer></script>
+<script src="app/app-20270102b.js" defer onerror="if(!window.__ksRetry){window.__ksRetry=1;var s=document.createElement('script');s.src='app/app-20270102b.js?r=1';document.head.appendChild(s);}else{ksToast('Gagal memuat, periksa sinyal lalu buka lagi');}"></script>
 </body></html>
