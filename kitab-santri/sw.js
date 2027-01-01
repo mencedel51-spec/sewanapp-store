@@ -1,10 +1,10 @@
 /* KITAB SANTRI service worker: pembukaan berikutnya langsung dari cache HP,
    tidak mengunduh ulang JS/CSS/data. Naikkan versi cache ini setiap app berubah. */
-var CACHE = 'kitab-santri-20270102c';
+var CACHE = 'kitab-santri-20270102d';
 var INTI = [
   './',
   'app/app-20270102b.css',
-  'app/app-20270102c.js',
+  'app/app-20270102d.js',
   'data/katalog-20270102c.json'
 ];
 
