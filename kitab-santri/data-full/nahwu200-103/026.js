@@ -1,0 +1,1 @@
+window.__MAHDI_CHAPTER__=[{"a": "تَمَّ بِحَمْدِ اللهِ", "t": "Selesai dengan pujian kepada Allah."}, {"a": "خلاصة الباب", "t": "Maksudnya: Matan Al-Ajurumiyyah selesai di sini; sesudahnya dalam kitab ini menyusul Nazham Milhah al-I'rab."}]
