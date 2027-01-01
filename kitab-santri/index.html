@@ -6460,7 +6460,7 @@ var _ksLoad=document.getElementById('ks-loading');if(_ksLoad)_ksLoad.remove();
 window.__ksDataCache={};
 window.__ksLoadData=function(name){
  if(window.__ksDataCache[name])return window.__ksDataCache[name];
- window.__ksDataCache[name]=fetch('data/'+name+(name==='kitab-nahwu200'?'-20270102a.json':'-20270101c.json'),{cache:'force-cache'})
+ window.__ksDataCache[name]=fetch('data/'+name+(name==='kitab-nahwu200'?'-20270102b.json':'-20270101c.json'),{cache:'force-cache'})
   .then(function(r){if(!r.ok)throw new Error(r.status);return r.text();})
   .then(function(txt){var el=document.getElementById(name);if(el)el.textContent=txt;return txt;})
   .catch(function(err){delete window.__ksDataCache[name];throw err;});
