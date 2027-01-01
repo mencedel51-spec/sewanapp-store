@@ -928,6 +928,12 @@ button{transition:transform .18s ease,filter .18s ease}button:active{transform:s
 .nahwu-refs{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);font-size:13px;line-height:1.55}
 .nahwu-refs ul{margin:2px 0 6px;padding-left:18px}
 .nahwu-refs li{margin:1px 0}
+.seg button.seg-n.on{background:#0B5D46!important;color:#fff!important}
+.seg button.seg-s.on{background:#E7C65A!important;color:#241A05!important}
+#nahwu-input{scroll-margin-bottom:190px}
+main{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))!important}
+#ks-theme{width:44px!important;height:44px!important;font-size:18px!important;bottom:calc(92px + env(safe-area-inset-bottom,0px))!important;opacity:.92}
+body.ks-hide-fab #ks-theme{display:none!important}
 </style></head><body>
 <div id="ks-loading" style="position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#0B3D2E;color:#F3E9C8;font-family:system-ui,sans-serif;text-align:center;z-index:99999"><div style="font-size:28px;font-weight:800;letter-spacing:2px">KITAB SANTRI</div><div style="font-size:14px;opacity:.85">Memuat kitab…</div></div>
 <style>#app{visibility:hidden}</style>
@@ -1169,7 +1175,7 @@ function nav(){const on=v=>view===v?'on':'';
  <button class="${['search','qa'].includes(view)?'on':''}" onclick="renderSearch()"><span class="ic">⌕</span>Cari</button>
  <button class="${on('notes')}" onclick="renderNotes()"><span class="ic">✎</span>Catatan</button>
  <button class="${['more','bm','last','history','class','cert','compare','store','stats','quiz','quizplay','quizresult','nahwu','kasus','unduhan','tanya','mantiq','prayer','hijri','qibla','tasbih','doa','ramadan'].includes(view)?'on':''}" onclick="renderMore()"><span class="ic">☰</span>Lainnya</button></nav>`}
-function header(){return `<header><div class="logo"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 13c-3.2-2.6-7.4-3.8-12-3.6v25c4.6-.2 8.8 1 12 3.6 3.2-2.6 7.4-3.8 12-3.6v-25c-4.6-.2-8.8 1-12 3.6z" fill="#F7EFD2"/><path d="M24 13v25" stroke="#0B5D46" stroke-width="2.4"/><path d="M16 17.5c2-.1 3.9.3 5.6 1.2M16 23c2-.1 3.9.3 5.6 1.2M32 17.5c-2-.1-3.9.3-5.6 1.2M32 23c-2-.1-3.9.3-5.6 1.2" stroke="#0B5D46" stroke-width="1.7" fill="none" stroke-linecap="round"/><path d="M24 2.5l1.5 3.4 3.7.4-2.8 2.5.8 3.6L24 10.6l-3.2 1.8.8-3.6-2.8-2.5 3.7-.4z" fill="#D9B44A"/></svg></div><div>
+function header(){if(typeof view!=='undefined'&&view!=='nahwu')document.body.classList.remove('ks-hide-fab');return `<header><div class="logo"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 13c-3.2-2.6-7.4-3.8-12-3.6v25c4.6-.2 8.8 1 12 3.6 3.2-2.6 7.4-3.8 12-3.6v-25c-4.6-.2-8.8 1-12 3.6z" fill="#F7EFD2"/><path d="M24 13v25" stroke="#0B5D46" stroke-width="2.4"/><path d="M16 17.5c2-.1 3.9.3 5.6 1.2M16 23c2-.1 3.9.3 5.6 1.2M32 17.5c-2-.1-3.9.3-5.6 1.2M32 23c-2-.1-3.9.3-5.6 1.2" stroke="#0B5D46" stroke-width="1.7" fill="none" stroke-linecap="round"/><path d="M24 2.5l1.5 3.4 3.7.4-2.8 2.5.8 3.6L24 10.6l-3.2 1.8.8-3.6-2.8-2.5 3.7-.4z" fill="#D9B44A"/></svg></div><div>
  <h1>KITAB <span>SANTRI</span></h1>
  <div class="sub">Kitab klasik Arab & terjemahan Indonesia.</div></div></header>`}
 function scheduleBanner(){const s=LS.get('mahdi_schedule',null);if(!s||!s.time)return;
@@ -3306,7 +3312,7 @@ function renderTanya(){view='tanya';applyTheme();loadKasus();
 // sering punya lebih dari satu kemungkinan i'rab, jadi tiap kata diberi
 // tingkat keyakinan (pasti / kuat / perkiraan) dan catatan alasannya.
 let nahwuInput='',nahwuResult=null,nahwuFreeSel=null;
-const NS_JAR={'من':'dari','إلى':'ke / menuju','عن':'dari / tentang','على':'di atas','في':'di dalam','رب':'betapa banyak','مذ':'sejak','منذ':'sejak','حتى':'hingga','خلا':'selain','عدا':'selain','حاشا':'selain','كي':'agar'};
+const NS_JAR={'من':'dari','إلى':'ke / menuju','عن':'dari / tentang','على':'di atas','في':'di dalam','مذ':'sejak','منذ':'sejak','حتى':'hingga','خلا':'selain','عدا':'selain','حاشا':'selain','كي':'agar'};
 const NS_INNA={'إن':'sesungguhnya','أن':'bahwa','كأن':'seolah-olah','لكن':'tetapi','ليت':'semoga / andai','لعل':'mudah-mudahan'};
 const NS_KANA={'كان':'adalah / dahulu','أصبح':'menjadi (pagi)','أمسى':'menjadi (sore)','أضحى':'menjadi (dhuha)','ظل':'tetap (siang)','بات':'bermalam / menjadi','صار':'menjadi','ليس':'bukan','زال':'masih / hilang','دام':'selama / tetap','برح':'masih / pergi','فتئ':'masih','انفك':'masih'};
 const NS_KADA={'كاد':'hampir','أوشك':'hampir','عسى':'semoga','حرى':'patut','اخلولق':'hampir'};
@@ -3318,11 +3324,11 @@ const NS_DHAMIR={'هو':'dia (lk)','هي':'dia (pr)','هما':'mereka berdua','�
 const NS_ISYARAH={'هذا':'ini (lk)','هذه':'ini (pr)','هذان':'dua ini (lk)','هاتان':'dua ini (pr)','هؤلاء':'mereka ini','ذلك':'itu (lk)','تلك':'itu (pr)','أولئك':'mereka itu','هنا':'di sini','هناك':'di sana','هنالك':'di sana'};
 const NS_MAUSHUL={'الذي':'yang (lk)','التي':'yang (pr)','اللذان':'yang berdua (lk)','اللتان':'yang berdua (pr)','الذين':'yang (lk jamak)','اللاتي':'yang (pr jamak)','اللائي':'yang (pr jamak)'};
 const NS_ZHARF={'اليوم':'hari ini','غدا':'besok','أمس':'kemarin','الآن':'sekarang','فوق':'di atas','تحت':'di bawah','أمام':'di depan','خلف':'di belakang','وراء':'di belakang','عند':'di sisi / pada','لدى':'di sisi','بين':'di antara','قبل':'sebelum','بعد':'sesudah','يمين':'kanan','شمال':'kiri','صباحا':'pagi hari','مساء':'sore hari','ليلا':'malam hari','نهارا':'siang hari','دائما':'selalu','أبدا':'selama-lamanya','جدا':'sangat','أيضا':'juga','فقط':'saja','مع':'bersama','دون':'selain / di bawah','لدن':'dari sisi','حول':'di sekitar','نحو':'ke arah / kira-kira','ذات':'pemilik / yang mempunyai'};
-const NS_ADJ=new Set('كبير صغير جديد قديم جميل كريم نافع صالح حسن قوي ضعيف سريع بطيء سهل صعب قريب بعيد طويل قصير كثير قليل نظيف حار بارد سعيد حزين غني فقير عالم جاهل مؤمن كافر مسلم عادل ظالم صادق كاذب أمين شجاع كسلان مجتهد نشيط مسرع ضاحك باكي واقف جالس نائم يقظان عطشان جوعان شبعان غضبان فرحان حكيم عليم رحيم غفور شكور صبور كذاب علامة فهامة أحمر أبيض أسود أخضر أزرق أصفر أعرج أعمى أصم أبكم أفضل أكبر أصغر أحسن أجمل أعلم أكرم أول آخر ظاهر باطن حي ميت صحيح سقيم ثقيل خفيف واسع ضيق عريض رفيع وضيع شريف خسيس لطيف عنيف رقيق غليظ حلو مر لذيذ طيب خبيث حلال حرام واجب جائز ممنوع معروف منكر مشهور مجهول حاضر غائب قائم قاعد راكع ساجد خاشع متواضع متكبر بخيل جواد حليم سفيه رشيد ضال مهتدي تقي فاسق بر فاجر'.split(' '));
+const NS_ADJ=new Set('كبير صغير جديد قديم جميل كريم نافع صالح حسن قوي ضعيف سريع بطيء سهل صعب قريب بعيد طويل قصير كثير قليل نظيف حار بارد سعيد حزين غني فقير عالم جاهل مؤمن كافر مسلم عادل ظالم صادق كاذب أمين شجاع كسلان مجتهد نشيط مسرع ضاحك باكي واقف جالس نائم يقظان عطشان جوعان شبعان غضبان فرحان حكيم عليم رحيم غفور شكور صبور كذاب علامة فهامة أحمر أبيض أسود أخضر أزرق أصفر أعرج أعمى أصم أبكم أفضل أكبر أصغر أحسن أجمل أعلم أكرم أول آخر ظاهر باطن حي ميت صحيح سقيم ثقيل خفيف واسع ضيق عريض رفيع وضيع شريف خسيس لطيف عنيف رقيق غليظ حلو مر لذيذ طيب خبيث حلال حرام واجب جائز ممنوع معروف منكر مشهور مجهول حاضر غائب قائم قاعد راكع ساجد خاشع متواضع متكبر بخيل جواد حليم سفيه رشيد ضال مهتدي تقي فاسق بر فاجر ناجح راسب فائز خاسر قادم ذاهب راجع خارج داخل صاعد نازل كاتب قارئ حافظ فاهم عارف شاهد صافي راض باق ماض آت واف خاف راج داع ساع ماش جار عال غال رخيص ثمين عظيم حقير جليل ذليل عزيز مهين أمين خائن وفي غادر رحمن منان حنان ديان قهار جبار متكبر مهيمن قدوس سلام مومن'.split(' '));
 const NS_NOUN={'العلم':'ilmu','الكلام':'perkataan / kalam','الكلم':'kata-kata','الكتاب':'kitab / buku','الطالب':'siswa','المعلم':'guru','المدرسة':'sekolah','المسجد':'masjid','البيت':'rumah','الرجل':'laki-laki','المرأة':'perempuan','الولد':'anak laki-laki','البنت':'anak perempuan','النور':'cahaya','الحق':'kebenaran','الباطل':'kebatilan','الدنيا':'dunia','الآخرة':'akhirat','الله':'Allah','الرب':'Tuhan','النبي':'nabi','الرسول':'rasul','الصلاة':'shalat','الزكاة':'zakat','الصوم':'puasa','الحج':'haji','الإيمان':'iman','الإسلام':'Islam','القرآن':'Al-Qur\'an','الحديث':'hadits','السنة':'sunnah','الفقه':'fikih','النحو':'nahwu','الصرف':'sharaf','الدرس':'pelajaran','القلم':'pena','الباب':'pintu','القلب':'hati','الروح':'ruh','النفس':'jiwa','المال':'harta','الوقت':'waktu','اليوم':'hari','الليل':'malam','النهار':'siang','الشمس':'matahari','القمر':'bulan','الأرض':'bumi','السماء':'langit','الماء':'air','النار':'api','الجنة':'surga','الإنسان':'manusia','الشيطان':'setan','الملك':'raja / malaikat','العبد':'hamba','الأخ':'saudara','الأخت':'saudari','الأب':'ayah','الأم':'ibu','الابن':'anak laki-laki','الصاحب':'teman','الصديق':'teman','العدو':'musuh','العمل':'amal / pekerjaan','القول':'perkataan','الفعل':'perbuatan','الاسم':'nama','الحرف':'huruf','الجملة':'kalimat','الكلمة':'kata','اللغة':'bahasa','العربية':'bahasa Arab','السلام':'keselamatan / salam','الرحمة':'rahmat','البركة':'berkah','الخير':'kebaikan','الشر':'keburukan','الصدق':'kejujuran','الكذب':'kedustaan','الصبر':'kesabaran','الشكر':'syukur','التقوى':'takwa','الهدى':'petunjuk','الضلال':'kesesatan','الجهل':'kebodohan','الحكمة':'hikmah','العدل':'keadilan','الظلم':'kezaliman','الحب':'cinta','الخوف':'rasa takut','الرجاء':'harapan','الدعاء':'doa','الذكر':'dzikir','الشيخ':'syaikh / guru','الأستاذ':'guru / ustadz','الإمام':'imam','المؤمن':'orang beriman','الكافر':'orang kafir','المسلم':'orang muslim','العالم':'orang alim / alam','الجاهل':'orang bodoh','الفقير':'orang fakir','الغني':'orang kaya','الجو':'cuaca / udara','الصدر':'dada','الوجه':'wajah','اليد':'tangan','العين':'mata','الأذن':'telinga','اللسان':'lisan','الرأس':'kepala','الطعام':'makanan','الشراب':'minuman','الثوب':'pakaian','السيارة':'mobil','الطريق':'jalan','السوق':'pasar','المدينة':'kota','القرية':'desa','البلد':'negeri','الناس':'manusia','القوم':'kaum','الأهل':'keluarga / ahli','الولد':'anak','المال':'harta','الدين':'agama','الشريعة':'syariat','العقيدة':'akidah','الأخلاق':'akhlak','الأدب':'adab','التاريخ':'sejarah','الحساب':'hitungan','العدد':'bilangan','الأول':'yang pertama','الآخر':'yang akhir / yang lain'};
-const NS_VERB=new Set('كتب قرأ ذهب جاء قال كان خرج دخل جلس قام نام أكل شرب لعب عمل علم عرف فهم حفظ درس سمع نظر رأى أخذ أعطى جعل وضع رفع خفض فتح أغلق بدأ انتهى وصل رجع سافر حضر غاب نجح فشل ربح خسر صلى صام زكى حج دعا ذكر شكر صبر تاب آمن كفر أسلم أحب كره خاف رجا طلب وجد فقد ترك باع اشترى لبس غسل طبخ شرب ضرب قتل نصر هزم سأل أجاب تكلم سكت ضحك بكى ابتسم غضب فرح حزن تعب استراح اجتهد كسل نشط أسرع أبطأ وقف مشى جرى سبح طار سقط نهض صعد نزل عبر دخل خرج اقترب ابتعد التقى اجتمع افترق تعلم علم درس فسر شرح ترجم ألف صنف نسخ طبع نشر قرأ كتب رسم خطط حسب عد وزن قاس باع اشترى رهن أجر استأجر دفع قبض أنفق تصدق وهب أهدى زار استقبل ودع سلم صافح عانق قبل احترم أكرم أهان مدح ذم شتم لعن سب قذف اتهم برأ حكم قضى عدل ظلم أنصف سامح عفا غفر رحم عاقب جازى كافأ شجع حذر أنذر بشر وعد أوفى أخلف صدق كذب أقسم حلف شهد اعترف أنكر ادعى زعم ظن حسب خال رأى علم وجد اتخذ جعل صير رد ترك أبقى أرسل بعث استقبل أخذ أتى جاء ذهب مضى أقبل أدبر ولى تولى تولى استغفر استعان استعاذ استمع انتظر احتاج استطاع استحق استعمل استخرج استقبل استدبر استكبر استغنى استفتح استنصر انكسر انفتح انطلق انصرف اجتمع افتتح اتصل اتفق اختلف اشترك اعتمد اعتقد اعترف انتقل انتشر انتصر انهزم تعاون تشاور تنافس تقابل تجالس تحادث تكلم تعلم تقدم تأخر تحرك توقف تذكر نسي تنبه غفل انتبه استيقظ نام استراح استحم توضأ اغتسل تيمم أذن أقام صلى ركع سجد تشهد سلم دعا استغفر تاب أناب خضع خشع تواضع تكبر افتخر اعتز ذل عز قوي ضعف صح مرض شفي مات حيي بعث حشر نشر حسب جوزي دخل خرج خلد نعم عذب'.split(' '));
+const NS_VERB=new Set('كتب قرأ ذهب جاء قال كان خرج دخل جلس قام نام أكل شرب لعب عمل علم عرف فهم حفظ درس سمع نظر رأى أخذ أعطى جعل وضع رفع خفض فتح أغلق بدأ انتهى وصل رجع سافر حضر غاب نجح فشل ربح خسر صلى صام زكى حج دعا ذكر شكر صبر تاب آمن كفر أسلم أحب كره خاف رجا طلب وجد فقد ترك باع اشترى لبس غسل طبخ شرب ضرب قتل نصر هزم سأل أجاب تكلم سكت ضحك بكى ابتسم غضب فرح حزن تعب استراح اجتهد كسل نشط أسرع أبطأ وقف مشى جرى سبح طار سقط نهض صعد نزل عبر دخل خرج اقترب ابتعد التقى اجتمع افترق تعلم علم درس فسر شرح ترجم ألف صنف نسخ طبع نشر قرأ كتب رسم خطط حسب عد وزن قاس باع اشترى رهن أجر استأجر دفع قبض أنفق تصدق وهب أهدى زار استقبل ودع سلم صافح عانق قبل احترم أكرم أهان مدح ذم شتم لعن سب قذف اتهم برأ حكم قضى عدل ظلم أنصف سامح عفا غفر رحم عاقب جازى كافأ شجع حذر أنذر بشر وعد أوفى أخلف صدق كذب أقسم حلف شهد اعترف أنكر ادعى زعم ظن حسب خال رأى علم وجد اتخذ جعل صير رد ترك أبقى أرسل بعث استقبل أخذ أتى جاء ذهب مضى أقبل أدبر ولى تولى تولى استغفر استعان استعاذ استمع انتظر احتاج استطاع استحق استعمل استخرج استقبل استدبر استكبر استغنى استفتح استنصر انكسر انفتح انطلق انصرف اجتمع افتتح اتصل اتفق اختلف اشترك اعتمد اعتقد اعترف انتقل انتشر انتصر انهزم تعاون تشاور تنافس تقابل تجالس تحادث تكلم تعلم تقدم تأخر تحرك توقف تذكر نسي تنبه غفل انتبه استيقظ نام استراح استحم توضأ اغتسل تيمم أذن أقام صلى ركع سجد تشهد سلم دعا استغفر تاب أناب خضع خشع تواضع تكبر افتخر اعتز ذل عز قوي ضعف صح مرض شفي مات حيي بعث حشر نشر حسب جوزي دخل خرج خلد نعم عذب قل دل جد سهر نام قام جلس خرج دخل رجع وصل بدأ ختم شرع جعل أخذ ترك وجد طلب رزق نصر خذل هدى أضل أحيا أمات بعث حشر جمع فرق قرب بعد ظهر بطن علا سفل كبر صغر عظم حقر جل ذل عز هان لان قسا رق غلظ صفا كدر طاب خبث حل حرم وجب جاز منع عرف نكر شهر حضر غاب قام قعد ركع سجد خشع تواضع تكبر بخل جاد حلم رشد ضل اهتدى فسق فجر بر اتقى بارك جازى جزى آتى أتى هدى زاد شاء يشاء ولد يلد يجز كن اعمل اهد زد آت سبح حمد كبر هلل استغفر أستغفر أحب نعبد نستعين نشرح يشرح تنصروا تنالوا تنفقوا آمنوا عملوا'.split(' '));
 const NS_MAMNU=new Set('أحمد عمر عثمان إبراهيم إسماعيل يوسف يعقوب أيوب إسحاق مساجد مدارس مصابيح مفاتيح صحراء حمراء بيضاء سوداء خضراء زرقاء صفراء عطشان غضبان كسلان سكران شبعان جوعان ريّان أفضل أكبر أصغر أحسن أجمل أعلم أكرم أعرج أعمى أصم أبكم فاطمة مريم زينب خديجة عائشة حفصة مكة يثرب بغداد دمشق مصر'.split(' '));
-const NS_MUDHAF_PRONE=new Set('كتاب باب علم أهل صاحب كل بعض غير قبل بعد عند لدى بين أمام خلف وراء فوق تحت يمين شمال ابن أبو أم ذو ذات نفس عين جميع كلا كلتا مثل نحو دون حول لدى لدن مع ضد بدل عوض أول آخر أي كم صاحب أخو حمو فو اسم فعل حرف باب فصل قسم نوع شكل لون حجم قدر عدد'.split(' '));
+const NS_MUDHAF_PRONE=new Set('رب خير شر مالك صراط كتاب باب علم أهل صاحب كل بعض غير قبل بعد عند لدى بين أمام خلف وراء فوق تحت يمين شمال ابن أبو أم ذو ذات نفس عين جميع كلا كلتا مثل نحو دون حول لدى لدن مع ضد بدل عوض أول آخر أي كم صاحب أخو حمو فو اسم فعل حرف باب فصل قسم نوع شكل لون حجم قدر عدد'.split(' '));
 function nsNorm(s){return String(s||'').replace(/[ً-ٰٟـ]/g,'').replace(/ى/g,'ي').trim();}
 function nsNormDict(d){const o={};for(const k in d)o[nsNorm(k)]=d[k];return o;}
 const NS_JAR_N=nsNormDict(NS_JAR),NS_INNA_N=nsNormDict(NS_INNA),NS_KANA_N=nsNormDict(NS_KANA),NS_KADA_N=nsNormDict(NS_KADA),NS_JAZM_N=nsNormDict(NS_JAZM),NS_NASHB_N=nsNormDict(NS_NASHB),NS_ATHF_N=nsNormDict(NS_ATHF),NS_DHAMIR_N=nsNormDict(NS_DHAMIR),NS_ISYARAH_N=nsNormDict(NS_ISYARAH),NS_MAUSHUL_N=nsNormDict(NS_MAUSHUL),NS_ZHARF_N=nsNormDict(NS_ZHARF),NS_NOUN_N=nsNormDict(NS_NOUN);
@@ -3344,20 +3350,23 @@ function nsFinalCase(raw){
 function nsHasTanwin(raw){return /[ًٌٍ]/.test(raw);}
 function nsStripPronoun(norm){
  // dhamir muttashil di akhir isim/fi'il; jaga kata utuh yang memang berakhiran sama
- const keep=new Set(['الله','وجه','فقه','نبيه','شبه','كره','وجهي','الهي']);
+ const keep=new Set(['الله','وجه','فقه','نبيه','شبه','كره','وجهي','الهي','الليالي','المعاني','الأماني','القوافي','الأهالي']);
  if(keep.has(norm)||norm.length<3)return{stem:norm,pron:null};
  const prons=[['هما','keduanya'],['هم','mereka (lk)'],['هن','mereka (pr)'],['ها','dia (pr) / -nya'],['كم','kalian (lk)'],['كن','kalian (pr)'],['نا','kami / kita'],['ني','aku (objek)'],['ه','dia / -nya'],['ك','kamu'],['ي','aku / -ku']];
  for(const[p,arti]of prons){
   if(norm.endsWith(p)&&norm.length-p.length>=2){
    const stem=norm.slice(0,-p.length);
    if(p==='ي'&&(/^[يتن]/.test(stem)&&stem.length>=4))continue;
-   if(p==='ي'&&!/(^ال|ة$)/.test(stem)&&stem.length<3)continue;
+    if(p==='ي'&&!/(^ال|ة$)/.test(stem)&&stem.length<3&&!['أخ','أب','يد','دم','فم','رب'].includes(stem))continue;
    if(p==='ه'&&stem.endsWith('ل'))continue;
    return{stem,pron:{form:p,arti}};
   }}
  return{stem:norm,pron:null};}
+const NS_ROOT_OVERRIDE={'محمد':'ح-م-د','مكة':'م-ك-ك','رب':'ر-ب-ب','أخ':'أ-خ-و','اب':'أ-ب-و','أب':'أ-ب-و','حال':'ح-و-ل','صافي':'ص-ف-و','باكي':'ب-ك-ي','مسرع':'س-ر-ع','الله':'أ-ل-ه','اسم':'س-م-و','ابن':'ب-ن-ي','يد':'ي-د-ي','دم':'د-م-ي','فم':'ف-و-ه','ماء':'م-و-ه','سماء':'س-م-و','دعاء':'د-ع-و','بناء':'ب-ن-ي','شفاء':'ش-ف-ي','دواء':'د-و-ي','هواء':'ه-و-ي','نور':'ن-و-ر','باب':'ب-و-ب','دار':'د-و-ر','نار':'ن-و-ر','مال':'م-و-ل','قال':'ق-و-ل','كان':'ك-و-ن','جاء':'ج-ي-ء','شاء':'ش-ي-ء','باع':'ب-ي-ع','نام':'ن-و-م','قام':'ق-و-م','صام':'ص-و-م','خاف':'خ-و-ف','زاد':'ز-ي-د','عاد':'ع-و-د','سار':'س-ي-ر','طار':'ط-ي-ر','مات':'م-و-ت','حيي':'ح-ي-ي','رأى':'ر-أ-ي','دعا':'د-ع-و','رمى':'ر-م-ي','مشى':'م-ش-ي','جرى':'ج-ر-ي','بكى':'ب-ك-ي','رضي':'ر-ض-ي','نسي':'ن-س-ي','لقي':'ل-ق-ي','بقي':'ب-ق-ي','خشي':'خ-ش-ي','إكرام':'ك-ر-م','اكرام':'ك-ر-م','غدا':'غ-د-و','صلاة':'ص-ل-و','أخا':'أ-خ-و','أبا':'أ-ب-و','دل':'د-ل-ل','قل':'ق-و-ل','جد':'ج-د-د','نيات':'ن-و-ي','نية':'ن-و-ي','أعمال':'ع-م-ل','علماء':'ع-ل-م','أنبياء':'ن-ب-أ','غفور':'غ-ف-ر','شكور':'ش-ك-ر','صبور':'ص-ب-ر','رحمن':'ر-ح-م','إنسان':'أ-ن-س','شيطان':'ش-ط-ن','قرآن':'ق-ر-أ','إيمان':'أ-م-ن','إحسان':'ح-س-ن','إسلام':'س-ل-م','أستاذ':'أ-س-ت-ذ','تلميذ':'ت-ل-م-ذ','يلد':'و-ل-د','يجز':'ج-ز-ي','يكن':'ك-و-ن','اتق':'و-ق-ي','أيها':'أ-ي-ه','أحب':'ح-ب-ب','زدني':'ز-ي-د','آتنا':'أ-ت-ي','اهدنا':'ه-د-ي','نستعين':'ع-و-ن','استعان':'ع-و-ن','بارك':'ب-ر-ك','جزا':'ج-ز-ي','وجد':'و-ج-د','حسب':'ح-س-ب'};
 function nsRootGuess(stem,kind){
  let s=stem.replace(/^ال/,'');
+ if(kind!=='fiil'&&/ا$/.test(s)&&s.length>=4)s=s.slice(0,-1);
+ const _ov=NS_ROOT_OVERRIDE[s]||NS_ROOT_OVERRIDE[stem];if(_ov)return _ov;
  if(kind==='fiil'){s=s.replace(/(تما|تم|تن|نا|وا|تا|ت)$/,'');if(/^[يتن]/.test(s)&&s.length>=4)s=s.slice(1);if(/^ا(.)ت(.{2})$/.test(s))s=s.replace(/^ا(.)ت(.{2})$/,'$1$2');}
  const subs=[[/^است/,''],[/^ان(?=.{3,})/,''],[/^ا(?=.{3,})/,''],[/^(.)ت/,'$1'],[/^ت(?=.{3,})/,''],[/^م(?=.{3,})/,''],[/^ي(?=.{3,})/,''],[/^ت(?=.{3,})/,''],[/^ن(?=.{3,})/,''],[/^أ(?=.{3,})/,'']];
  // pola isim musytaq
@@ -3383,17 +3392,20 @@ function nsRootGuess(stem,kind){
  else if(m=s.match(/^(.{3})ة$/))s=m[1];
  else if(m=s.match(/^(.{3})ات$/))s=m[1];
  else if(m=s.match(/^(.{3})(ون|ين|ان)$/))s=m[1];
+ else if(kind==='fiil'&&/^أ.{3}$/.test(s))s=s.slice(1);
  else if(kind==='fiil'&&s.length>=5){for(const[r,v]of subs){if(r.test(s)){s=s.replace(r,v);break;}}}
  if(/ا$/.test(s)&&s.length>=4)s=s.slice(0,-1);
- s=s.replace(/(.)\1/,'$1').replace(/ؤ/g,'أ').replace(/ئ/g,'أ');
+ if(s.length>3)s=s.replace(/(.)\1/,'$1');s=s.replace(/ؤ/g,'أ').replace(/ئ/g,'أ');
  if(s.length>=3&&s.length<=4&&/^[ء-ي]+$/.test(s))return s.split('').join('-');
  return null;}
-function nsPattern(stem,kind,raw){
+function nsPattern(stem,kind,raw,verbForm){
  let s=stem.replace(/^ال/,'');
+ if(kind!=='fiil'&&/ا$/.test(s)&&s.length>=4)s=s.slice(0,-1);
  if(kind==='fiil'&&/^[يتن]/.test(s)&&s.length>=4)s=s.slice(1);
+ if(kind==='fiil'&&verbForm==='mudhari'&&/^أ/.test(s)&&s.length>=4)s=s.slice(1);
  if(kind==='fiil')s=s.replace(/(تما|تم|تن|نا|وا|تا|ت)$/,'');
- if(kind==='fiil'){
-  if(/^ست.{3}$/.test(s))return'bab istif\'al (استفعل)';
+ if(kind==='fiil'){s=s.replace(/^[أإآ]/,'ا');
+   if(/^ست.{3}$/.test(s))return'bab istif\'al (استفعل)';
   if(/^ن.{3}$/.test(s))return'bab infi\'al (انفعل)';
   if(/^.ت.{2}$/.test(s))return'bab ifti\'al (افتعل)';
   if(/^ت.{3}$/.test(s))return'bab tafa\'\'ul (تفعّل)';}
@@ -3407,10 +3419,19 @@ function nsPattern(stem,kind,raw){
   if(/^ا/.test(s)&&s.length>=4)return'bab if\'al (أفعل)';
   if(/^.{1}ا.{2}$/.test(s))return'bab faa\'ala (فاعل)';
   if(/ّ/.test(raw))return'bab taf\'il (فعّل)';
-  if(s.length===3)return'tsulatsi mujarrad (فعل)';
+   if(s.length<=3)return'tsulatsi mujarrad (فعل)';
   if(s.length===4)return'ruba\'i mujarrad (فعلل)';
   return'tsulatsi mazid';}
- if(/^م.{2}و.$/.test(s))return'isim maf\'ul · wazan مفعول';
+  if(/ات$/.test(s)&&s.length>=5)return'jamak mu\'annats salim';
+  if(/^.{2}و.$/.test(s))return'shighat mubalaghah · wazan فعول';
+ if(/(ون|ين)$/.test(s)&&s.length>=5){const b=s.slice(0,-2);
+   if(/ِين/.test(raw))return'jamak mudzakkar salim';
+   if(/َيْن/.test(raw))return'mutsanna (dual)';
+   if(['عالم','مسلم','مؤمن','كافر','صالح','متق','منافق','مشرك','محسن','مخلص','مذنب','ظالم','عادل','صادق','كاذب','خاشع','راكع','ساجد','قائم','صائم','قانت','صابر','معلم','مدرس','مهندس','مؤمن','مسافر','حاضر','غائب'].includes(b))return'jamak mudzakkar salim';
+   if(/ون$/.test(s))return'jamak mudzakkar salim';
+   return'mutsanna (dual)';}
+ if(/ان$/.test(s)&&s.length>=5&&!/^(عطشان|غضبان|كسلان|سكران|شبعان|جوعان|فرحان|يقظان|إنسان|شيطان|سلطان|قرآن|بيان|لسان|زمان|مكان|أمان|إيمان|إحسان|برهان|عنوان|ديوان|ميزان|رحمن|سبحان)$/.test(s))return'mutsanna (dual)';
+  if(/^م.{2}و.$/.test(s))return'isim maf\'ul · wazan مفعول';
  if(/^.{1}ا.{2}$/.test(s))return'isim fa\'il · wazan فاعل';
  if(/^.{2}ي.$/.test(s))return'sifat musyabbahah · wazan فعيل';
  if(/^.{2}ا.$/.test(s))return'wazan فعال';
@@ -3427,9 +3448,6 @@ function nsPattern(stem,kind,raw){
  if(/^ا.ت.{2}$/.test(s))return'masdar · wazan افتعال';
  if(/^.{3}ان$/.test(s))return'wazan فعلان';
  if(/ة$/.test(s))return'isim mu\'annats (ta marbuthah)';
- if(/ات$/.test(s))return'jamak mu\'annats salim';
- if(/(ون|ين)$/.test(s)&&s.length>=5)return'jamak mudzakkar salim';
- if(/ان$/.test(s)&&s.length>=5)return'mutsanna (dual)';
  return'isim';}
 function nsMorph(rawOrig){
  const raw=String(rawOrig).replace(/^[«"“”'(\[]+|[»"“”')\].,;:!?؟،؛:]+$/g,'');
@@ -3437,6 +3455,24 @@ function nsMorph(rawOrig){
  const t={raw,norm,kind:'isim',sub:'',arti:'',definite:false,tanwin:nsHasTanwin(raw),final:nsFinalCase(raw),
   prefixes:[],pron:null,verbForm:null,faIlAttached:null,passive:false,sharaf:'',root:null,notes:[],conf:'perkiraan'};
  if(!norm){t.kind='kosong';return t;}
+ if(norm==='ألم'||norm==='الم'){t.kind='harf';t.sub='hamzah istifham + lam jazm';t.arti='bukankah';t.conf='pasti';t.sharaf='Harf · mabni';t.expectJazm=true;return t;}
+ if(norm==='لفي'){t.kind='harf';t.sub='lam muzahlaqah + harf jar fi';t.arti='sungguh di dalam';t.conf='kuat';t.sharaf='Harf · mabni';t.expectJar=true;return t;}
+ if(['عليهم','عليه','عليها','عليك','فيه','فيها','فيهم','به','بها','بهم','له','لها','لهم','لك','لي','منهم','منه','منها','عنهم','عنه','إليه','إليها','إليهم','إليك','فيك','فينا','بكم','لكم','منكم','عنكم','إليكم','عليكم','فيكم'].includes(norm)){
+  t.kind='isim';t.sub='jar-majrur (harf jar + dhamir)';t.arti='kepadanya / padanya';t.conf='kuat';t.jarPron=true;
+  t.sharaf='Harf jar + dhamir muttashil · mabni';t.notes.push('Gabungan harf jar dan dhamir; mahalnya jar.');return t;}
+ // kata khusus: إنما kaffah-makfufah, fi'il madh/dzamm, بسم
+ if(['إنما','أنما','كأنما','لكنما','ليتما','لعلما','انما'].includes(norm)){
+  t.kind='harf';t.sub='Harf kaffah makfufah (inna + ma)';t.arti='sesungguhnya hanya';t.conf='pasti';
+  t.sharaf='Harf · mabni';t.notes.push('Ma di sini kaffah: menahan inna dari menashabkan, jadi isim sesudahnya mubtada\' marfu\'.');return t;}
+ if(['نعم','بئس','حبذا','ساء'].includes(norm)){
+  t.kind='fiil';t.verbForm='madhi';t.sub='fi\'il madhi jamid (madh/dzamm)';t.madhDzamm=true;
+  t.arti=norm==='نعم'||norm==='حبذا'?'sebaik-baik':'seburuk-buruk';t.conf='pasti';
+  t.sharaf='Fi\'il madhi jamid · mabni';t.root=nsRootGuess(norm,'fiil');return t;}
+ if(norm==='بسم'){
+  t.kind='isim';t.sub='isim majrur (bi + ism)';t.arti='dengan nama';t.conf='pasti';t.stem='اسم';t.stem0='بسم';
+  t.prefixes=[{form:'ب',role:'harf jar (dengan)',kind:'jar'}];t.definite=false;
+  t.sharaf='Isim · akar perkiraan س-م-و';t.root='س-م-و';
+  t.notes.push('Bism = bi (harf jar) + ism (mudhaf), alif ism gugur dalam tulisan basmalah.');return t;}
  // kata tugas utuh lebih dulu
  const dicts=[[{'هل':'apakah','ماذا':'apa','لماذا':'mengapa','كيف':'bagaimana','كم':'berapa','أين':'di mana'},'harf','harf/isim istifham'],[NS_JAR_N,'harf','harf jar'],[NS_INNA_N,'harf','harf nasikh (inna dan saudaranya)'],[NS_JAZM_N,'harf','harf jazm'],[NS_NASHB_N,'harf','harf nashb'],[NS_ATHF_N,'harf','harf \'athf'],[NS_DHAMIR_N,'dhamir','dhamir munfashil'],[NS_ISYARAH_N,'isyarah','isim isyarah'],[NS_MAUSHUL_N,'maushul','isim maushul']];
  const exactKana=NS_KANA_N[norm]!==undefined||NS_KADA_N[norm]!==undefined;
@@ -3455,9 +3491,9 @@ function nsMorph(rawOrig){
  let rest=norm,guard=0;
  while(rest.length>=3&&guard++<3){
   const c=rest[0],r=rest.slice(1);
-  if((c==='و'||c==='ف')&&(r.startsWith('ال')||nsSetHas(NS_VERB_N,r)||/^[يتنأ]/.test(r)||nsGet(NS_NOUN_N,r)||nsGet(NS_DHAMIR_N,r))){
+   if((c==='و'||c==='ف')&&(r.startsWith('ال')||nsSetHas(NS_VERB_N,r)||/^[يتنأ]/.test(r)||nsGet(NS_NOUN_N,r)||nsGet(NS_DHAMIR_N,r)||['لم','لا','نعم','بئس','إن','أن','ما','من','قد','سوف','إلا'].includes(r))){
    t.prefixes.push({form:c,role:c==='و'?'harf \'athf (dan)':'harf \'athf (lalu/maka)',kind:'athf'});rest=r;continue;}
-  if(c==='س'&&/^[يتن]/.test(r)&&r.length>=4){
+  if(c==='س'&&/^[يتن]/.test(r)&&r.length>=3){
    t.prefixes.push({form:'س',role:'harf istiqbal (akan)',kind:'istiqbal'});rest=r;continue;}
   if((c==='ب'||c==='ك'||c==='ل')&&(r.startsWith('ال')||nsGet(NS_NOUN_N,r)||nsGet(NS_DHAMIR_N,r)||(c==='ل'&&r.startsWith('ل')))){
    t.prefixes.push({form:c,role:'harf jar ('+({'ب':'dengan/di','ك':'seperti','ل':'untuk/milik'}[c])+')',kind:'jar'});
@@ -3466,39 +3502,59 @@ function nsMorph(rawOrig){
    t.prefixes.push({form:'ل',role:'lam ta\'lil (agar/untuk)',kind:'nashb'});rest=r;continue;}
   break;}
  t.stem0=rest;
+ if(t.prefixes.length&&['لم','لا','نعم','بئس','إن','أن','ما','من','قد','إلا','حتي'].includes(rest)){
+  t.kind='harf';t.sub=rest==='لم'?'harf jazm':rest==='نعم'||rest==='بئس'?'fi\'il madh/dzamm':'harf';
+  if(rest==='نعم'||rest==='بئس'){t.kind='fiil';t.verbForm='madhi';t.madhDzamm=true;t.sub='fi\'il madhi jamid (madh/dzamm)';}
+  t.norm=rest;t.conf='kuat';t.sharaf='Harf · mabni';t.stem=rest;t.definite=false;
+  t.notes.push('Diawali harf \'athf yang menempel.');return t;}
  if(rest.startsWith('ال')&&rest.length>3)t.definite=true;
- const sp=nsStripPronoun(rest);
+ let sp=nsStripPronoun(rest);
+ if(nsSetHas(NS_VERB_N,rest))sp={stem:rest,pron:null};
+ if(sp.pron&&sp.pron.form==='ي'&&/^[يتنأ]/.test(sp.stem)&&sp.stem.length>=3)sp={stem:rest,pron:null};
  let stem=sp.stem;t.pron=sp.pron;
  if(t.pron)t.definite=true;
  t.stem=stem;
  const bare=stem.replace(/^ال/,'');
  t.arti=nsGet(NS_NOUN_N,stem)||nsGet(NS_NOUN_N,'ال'+bare)||nsGet(NS_NOUN_N,bare)||({'رب':'Tuhan','ابن':'anak','اخ':'saudara','ام':'ibu','اب':'ayah','صاحب':'teman','اهل':'keluarga'}[bare])||(nsSetHas(NS_ADJ_N,bare)?'sifat: '+bare:'')||'';
  if(nsGet(NS_ZHARF_N,stem)||nsGet(NS_ZHARF_N,bare)){t.kind='zharf';t.sub='zharf';t.arti=nsGet(NS_ZHARF_N,stem)||nsGet(NS_ZHARF_N,bare);t.conf='kuat';}
+ if(['كنت','كانوا','كانت','كنتم','كنتن','كنا','يكون','تكون','أكون','نكون','يكن','تكن','أكن','ليست','ليسوا','أصبحت','أمسى','صارت','صاروا'].includes(bare)){
+  t.kind='fiil';t.sub='fi\'il naqis nasikh (kana dan saudaranya)';t.verbForm=/^[يتنأ]/.test(bare)?'mudhari':'madhi';
+  t.faIlAttached=/ت$/.test(bare)?'ت':null;t.arti='adalah / dahulu';t.conf='kuat';}
  // fi'il kana/kada
  if(nsGet(NS_KANA_N,bare)||nsGet(NS_KANA_N,stem)){t.kind='fiil';t.sub='fi\'il naqis nasikh (kana dan saudaranya)';t.verbForm='madhi';t.arti=nsGet(NS_KANA_N,bare)||nsGet(NS_KANA_N,stem);t.conf='kuat';}
  else if(nsGet(NS_KADA_N,bare)){t.kind='fiil';t.sub='fi\'il muqarabah (kada dan saudaranya)';t.verbForm='madhi';t.arti=nsGet(NS_KADA_N,bare);t.conf='kuat';}
  // deteksi fi'il
  const nounGuard=new Set('يوم يد يمين يسار تمر تفاح ناس نور نار نهر بحر باب دار مال حال قال'.split(' '));
- let isVerb=false;
+  const bareAdj=bare.replace(/ا$/,'');
+  const amrSet=new Set('كن اعمل اعملوا اهد زد آت اكتب اقرأ اذهب اجلس قل خذ كل اشرب اسمع انظر اعلم اتق اصبر اشكر ادع صل صم قم نم سر قف احفظ افهم اعمل اترك احذر الزم اجتهد'.split(' '));
+  let isVerb=false;
+  if(!t.definite&&amrSet.has(bare)){isVerb=true;t.verbForm='amr';}
  if(t.kind!=='fiil'&&t.kind!=='zharf'){
-  if(nsSetHas(NS_VERB_N,bare)||nsSetHas(NS_VERB_N,stem))isVerb=true;
+   if(nsSetHas(NS_VERB_N,bare)||nsSetHas(NS_VERB_N,stem))isVerb=true;
+   if(t.pron&&/^[يتنأ]/.test(stem)&&stem.length>=4&&!nsSetHas(NS_ADJ_N,stem)){isVerb=true;t.definite=false;}
+   if(t.pron&&(nsSetHas(NS_VERB_N,stem)||['جزا','هدا','دعا','رما','مشا'].includes(stem))){isVerb=true;t.definite=false;} // يرحمنا، يكتبه: fi'il + dhamir maf'ul
   // mudhari': awalan ي/ت/أ/ن, bukan isim ber-al/tanwin
-  if(!t.definite&&!t.tanwin&&/^[يتنأ]/.test(bare)&&bare.length>=4&&!nounGuard.has(bare)&&!nsSetHas(NS_ADJ_N,bare)){
+  if(!t.definite&&!t.tanwin&&/^[يتنأ]/.test(bare)&&bare.length>=4&&!nounGuard.has(bare)&&!nsSetHas(NS_ADJ_N,bare)&&!nsSetHas(NS_ADJ_N,bareAdj)&&!/^.ا.{2}$/.test(bareAdj)){
    // pola يستفعل ينفعل يفتعل يتفعل يتفاعل يفاعل يفعل
    if(/^[يتنأ](ست|ن|ت|ا)?/.test(bare))isVerb=true;}
   // madhi dengan dhamir fa'il menempel: كتبت كتبنا كتبوا كتبتم كتبتن كتبن
   const madhiSuf=bare.match(/^(.{3,})(تما|تم|تن|نا|وا|تا|ت|ن)$/);
-  if(!t.definite&&!t.tanwin&&madhiSuf&&bare.length>=4&&!/ة$/.test(bare)&&!/(ون|ين)$/.test(bare)){
+   if(!t.definite&&!t.tanwin&&madhiSuf&&bare.length>=4&&!/ة$/.test(bare)&&!/(ون|ين|ان)$/.test(bare)&&!nsSetHas(NS_ADJ_N,bareAdj)){
    const core=madhiSuf[1];
    if(nsSetHas(NS_VERB_N,core)||core.length>=3){isVerb=true;t.faIlAttached=madhiSuf[2];}}
   // pola mazid khas fi'il
   if(!t.definite&&!t.tanwin&&/^(است|ان|ا.ت|ت.ا)/.test(bare)&&bare.length>=5&&!/^(استغفار|انكسار|اجتماع|اتفاق|اختلاف|اعتقاد|انتقال|انتصار|تعاون|تشاور|تقابل|تحادث|تقدم|تأخر|تحرك|توقف|تذكر)$/.test(bare))isVerb=true;
-  if(t.definite||t.tanwin)isVerb=false;
-  if(nsSetHas(NS_ADJ_N,bare))isVerb=false;
+   if(t.definite||t.tanwin)isVerb=false;
+   if((nsSetHas(NS_ADJ_N,bare)||nsSetHas(NS_ADJ_N,bareAdj))&&!nsSetHas(NS_VERB_N,bare))isVerb=false;
+   if(/(ان|ين|ون)$/.test(bare)&&bare.length>=5&&!nsSetHas(NS_VERB_N,bare))isVerb=false;
  }
  if(isVerb){
   t.kind='fiil';
-  if(/^[يتنأ]/.test(bare)&&bare.length>=4&&!t.faIlAttached&&!/^(است|ان|ا.ت|ت.ا)/.test(bare.slice(1))){
+   if(/^[يتنأ]/.test(bare)&&/(وا|ون|ين)$/.test(bare))t.verbForm='mudhari';
+   else if(/^أُ/.test(raw)||['يلد','يكن','يجز','ير','يقل','تكن','أكن'].includes(bare))t.verbForm='mudhari';
+   else if(t.verbForm==='amr'){}
+   else if(/^أ/.test(bare)&&bare.length===4&&nsSetHas(NS_VERB_N,bare.slice(1))&&!nsSetHas(NS_VERB_N,bare))t.verbForm='mudhari';
+   else if(/^[يتنأ]/.test(bare)&&bare.length>=4&&!t.faIlAttached&&!/^(است|ان|ا.ت|ت.ا)/.test(bare.slice(1))){
    // bedakan mudhari' vs madhi berawalan hamzah (أكل، أخذ)
    if(/^[يتن]/.test(bare)||/^أ(ست|ن|ت)/.test(bare)||bare.length>=5&&/^أ/.test(bare)&&!nsSetHas(NS_VERB_N,bare))t.verbForm='mudhari';
    else t.verbForm='madhi';
@@ -3515,9 +3571,13 @@ function nsMorph(rawOrig){
   else if(t.definite)t.sub='isim ma\'rifah';
   else t.sub='isim nakirah';
  }
- t.root=nsRootGuess(stem,t.kind);
- let pat=nsPattern(stem,t.kind,raw);
- if(['معلم','مؤمن','مسلم','مجتهد','محسن','مخلص','مشرك','منافق','مذنب','مطيع'].includes(bare))pat='isim fa\'il · wazan مفعّل/مفعِل';
+  if(/^(أبو|أخو|حمو|فو|ذو)$/.test(bare))t.asmaKhamsah='marfu';
+  else if(/^(أبا|أخا|حما|فا|ذا)$/.test(bare)&&t.pron)t.asmaKhamsah='manshub';
+  else if(/^(أبي|أخي|حمي|في|ذي)$/.test(bare)&&t.pron&&t.pron.form!=='ي')t.asmaKhamsah='majrur';
+  t.root=nsRootGuess(stem,t.kind);
+ let pat=nsPattern(stem,t.kind,raw,t.verbForm);
+  const _patOv={'محمد':'isim maf\'ul · wazan مفعّل','معلم':'isim fa\'il · wazan مفعّل','مؤمن':'isim fa\'il · wazan مفعل','مسلم':'isim fa\'il · wazan مفعل','مجتهد':'isim fa\'il · wazan مفتعل','محسن':'isim fa\'il · wazan مفعل','مخلص':'isim fa\'il · wazan مفعل','مشرك':'isim fa\'il · wazan مفعل','منافق':'isim fa\'il · wazan مفاعل','مذنب':'isim fa\'il · wazan مفعل','مطيع':'isim fa\'il · wazan مفعل','مسرع':'isim fa\'il · wazan مفعل','مكرم':'isim fa\'il · wazan مفعل','مستغفر':'isim fa\'il · wazan مستفعل','رب':'isim · wazan فعل'};
+  if(_patOv[bare.replace(/ا$/,'')])pat=_patOv[bare.replace(/ا$/,'')];
  if(['مسجد','مكتب','مجلس','منزل','مطبخ','مدرسة','مكتبة','مستشفى'].includes(bare))pat='isim makan · wazan مفعل/مفعلة';
  t.sharaf=(t.kind==='fiil'?'Fi\'il '+t.verbForm+' · ':'')+pat+(t.root?' · akar perkiraan '+t.root:'');
  if(t.pron)t.notes.push('Akhiran -'+t.pron.form+' adalah dhamir muttashil ('+t.pron.arti+').');
@@ -3526,18 +3586,21 @@ function nsMorph(rawOrig){
  if(t.tanwin)t.notes.push('Bertanwin: tanda isim nakirah.');
  return t;}
 function nsTanda(t,cs){
+ if(t.kind==='fiil'&&/^[يت]/.test(t.stem||t.norm)&&/(ون|ين|ان)$/.test(t.stem||t.norm)&&(t.stem||t.norm).length>=6)return cs==='marfu'?'tsubut nun (af\'al khamsah)':'hadzf nun (af\'al khamsah)';
+ if(t.kind==='fiil'&&/وا$/.test(t.stem||t.norm))return'hadzf nun (af\'al khamsah)';
  if(t.kind==='fiil'&&/[يوا]$/.test(t.stem||t.norm))return'dhammah muqaddarah (fi\'il mu\'tal akhir)';
  // tanda i'rab menurut bentuk akhir kata
  const s=t.stem||t.norm,bare=s.replace(/^ال/,'');
  if(t.kind==='dhamir'||t.kind==='isyarah'||t.kind==='maushul')return'mabni, mahalnya '+(cs||'');
  if(/(ون)$/.test(bare)&&bare.length>=5)return cs==='marfu'?'waw (jamak mudzakkar salim)':'ya (jamak mudzakkar salim)';
  if(/(ين)$/.test(bare)&&bare.length>=5)return'ya (mutsanna/jamak mudzakkar salim)';
- if(/(ان)$/.test(bare)&&bare.length>=5&&!/^(عطشان|غضبان|كسلان|سكران|شبعان|جوعان|فرحان|يقظان)$/.test(bare))return cs==='marfu'?'alif (mutsanna)':'ya (mutsanna)';
- if(/ات$/.test(bare))return cs==='marfu'?'dhammah (jamak mu\'annats salim)':'kasrah (jamak mu\'annats salim)';
- if(/^(أبو|أخو|حمو|فو|ذو)/.test(bare)&&t.pron)return cs==='marfu'?'waw (asma\'ul khamsah)':cs==='manshub'?'alif (asma\'ul khamsah)':'ya (asma\'ul khamsah)';
+  if(/(ان)$/.test(bare)&&bare.length>=5&&!/^(عطشان|غضبان|كسلان|سكران|شبعان|جوعان|فرحان|يقظان|إنسان|شيطان|سلطان|قرآن|بيان|لسان|زمان|مكان|أمان|إيمان|إحسان|برهان|عنوان|ديوان|ميزان|رحمن|سبحان)$/.test(bare))return cs==='marfu'?'alif (mutsanna)':'ya (mutsanna)';
+  if(/ات$/.test(bare)&&bare.length>=5)return cs==='marfu'?'dhammah (jamak mu\'annats salim)':'kasrah (jamak mu\'annats salim)';
+  if(t.asmaKhamsah)return cs==='marfu'?'waw (asma\'ul khamsah)':cs==='manshub'?'alif (asma\'ul khamsah)':'ya (asma\'ul khamsah)';
+  if(t.pron&&t.pron.form==='ي'&&t.kind==='isim')return'harakat muqaddarah (mudhaf kepada ya mutakallim)';
  if(nsSetHas(NS_MAMNU_N,bare)&&!t.definite&&!t.pron)return cs==='marfu'?'dhammah (mamnu\' minash-sharf)':'fathah (mamnu\' minash-sharf)';
  if(/ى$/.test(bare))return'dhammah/fathah/kasrah muqaddarah (isim maqshur)';
- if(/ي$/.test(bare)&&bare.length>=4&&!t.pron)return'harakat muqaddarah (isim manqush)';
+  if(/ي$/.test(bare)&&bare.length>=4&&!t.pron)return cs==='manshub'?'fathah (isim manqush)':'harakat muqaddarah (isim manqush)';
  return{marfu:'dhammah',manshub:'fathah',majrur:'kasrah',majzum:'sukun'}[cs]||'';}
 function nsRoleLabel(t,role,cs){
  if(!cs)return role;
@@ -3546,6 +3609,41 @@ function nsAnalyze(input){
  const rawTokens=String(input||'').trim().split(/\s+/).filter(Boolean);
  if(!rawTokens.length)return null;
  const toks=rawTokens.map(nsMorph);
+ // konstruksi khusus yang sering di kitab, dikenali sebelum kaidah umum
+ const _b=t=>(t.stem||t.norm||'').replace(/^ال/,'');const bareVerb=t=>(t.stem||t.norm||'');
+ if(toks.length>=3&&toks[0].norm==='ما'&&/^أ.{3}$/.test(_b(toks[1]))&&nsSetHas(NS_ADJ_N,_b(toks[1]))&&toks[2].definite){
+  toks[0].kind='isim';toks[0].sub='isim istifham ta\'ajjub (ma at-ta\'ajjubiyyah)';toks[0].arti='betapa';
+  toks[1].kind='fiil';toks[1].verbForm='madhi';toks[1].sub='fi\'il madhi ta\'ajjub';toks[1].taajjub=true;
+  toks[1].sharaf='Fi\'il madhi ta\'ajjub · wazan أفعل';}
+ if(toks.length>=3&&['طلب','علم','صبر','شكر','ذكر','حفظ','فهم','عمل','كلام','سلام','جهاد','حج','صوم','زكاة'].includes(_b(toks[0]))&&toks[0].kind==='fiil'&&toks[1].definite&&toks[1].kind==='isim'&&toks[2].kind==='isim'&&!toks[2].definite){
+  toks[0].kind='isim';toks[0].sub='masdar (mudhaf)';toks[0].verbForm=null;
+  toks[0].sharaf='Masdar · akar perkiraan '+(toks[0].root||'');
+  toks[0].notes.push('Di sini dibaca masdar sebagai mubtada\' mudhaf (seperti hadits thalabul \'ilmi faridhah); tanpa harakat bacaan fi\'il juga mungkin, konteks menentukan.');}
+ if(toks.length>=2&&['من','ما','مهما','متي','أينما','كيفما','حيثما'].includes(toks[0].norm)&&toks[1].kind==='fiil'&&!toks[1].taajjub&&!toks.some(t=>t.norm==='إلا'||t.norm==='الا')&&(toks[0].norm!=='ما'||toks[1].verbForm==='mudhari'||toks.slice(2).some(t=>t.kind==='fiil'))){
+  toks[0].kind='isim';toks[0].sub='isim syarth';toks[0].syarth=true;toks[0].arti='siapa/apa saja yang';
+  toks[0].sharaf='Isim syarth · mabni';toks[1].syarthVerb=true;
+  const jw=toks.slice(2).find(t=>t.kind==='fiil');if(jw)jw.jawabSyarth=true;}
+ if(toks.length>=3&&toks[0].kind==='fiil'&&/^أ.{3}$/.test(_b(toks[0]))&&toks[1].definite&&toks[2].root&&toks[0].root&&toks[2].root===toks[0].root){
+  toks[0].verbForm='amr';toks[0].sub='fi\'il amr';
+  toks[0].notes.push('Dibaca fi\'il amr karena sesudahnya maf\'ul bih dan maf\'ul muthlaq seakar.');}
+ if(toks[0]&&toks[0].norm==='حسبنا'&&toks[1]&&toks[1].definite){
+  toks[0].kind='isim';toks[0].sub='isim (mudhaf)';toks[0].verbForm=null;toks[0].definite=true;toks[0].sharaf='Isim · mudhaf · akar perkiraan ح-س-ب';}
+ if(toks.length===3&&toks[0].norm==='ما'&&toks[1].kind==='fiil'&&toks[1].verbForm==='madhi'&&toks[2].definite){
+  toks[0].kind='maushul';toks[0].sub='isim maushul';toks[0].arti='apa yang';toks[0].sharaf='Isim maushul · mabni';}
+ if(toks[0]&&toks[0].norm==='كل'&&toks[1]&&toks[1].final&&toks[1].final.cs==='majrur'){
+  toks[0].kind='isim';toks[0].sub='isim (mudhaf)';toks[0].verbForm=null;toks[0].sharaf='Isim · mudhaf';}
+ toks.forEach((t,i)=>{
+  if(['اهدنا','زدني','آتنا','اهدني','اغفر','ارحمنا','انصرنا'].includes(t.norm)){t.kind='fiil';
+   t.verbForm='amr';t.sub='fi\'il amr';t.faIlAttached=null;t.sharaf='Fi\'il amr · akar perkiraan '+(t.root||'');}
+  if(['ربنا','ربي','رب'].includes(t.norm)&&toks[i+1]&&toks[i+1].kind==='fiil')t.munadaMudhaf=true;
+  if(/^إيا/.test(t.norm)||/^ايا/.test(t.norm))t.dhamirNashb=true;
+  if(t.kind==='fiil'&&/ت$/.test(t.norm)&&toks[i+1]&&toks[i+1].kind==='isim'&&/ات$/.test((toks[i+1].stem||''))){
+   t.faIlAttached=null;t.taTanits=true;t.notes.push('Ta di akhir fi\'il adalah ta\' ta\'nits sakinah; fa\'ilnya isim sesudahnya.');}
+ });
+ toks.forEach((t,i)=>{ // ما sesudah isim + fi'il = isim maushul (خير الكلام ما قل ودل)
+  if(t.norm==='ما'&&i>0&&toks[i-1].kind==='isim'&&toks[i+1]&&toks[i+1].kind==='fiil'){
+   t.kind='maushul';t.sub='isim maushul';t.arti='yang / apa yang';t.sharaf='Isim maushul · mabni';
+   const v=toks[i+1];if(v.verbForm==='amr'){v.verbForm='madhi';v.sub='fi\'il madhi';v.sharaf='Fi\'il madhi · tsulatsi mujarrad (فعل) · akar perkiraan '+(v.root||'');}}});
  // gabungan ما زال / ما دام / لا الناهية / إن الشرطية dari konteks
  let expect=null; // {type:'jar'|'ismInna'|'khabarInna'|'ismKana'|'khabarKana'|'verbJazm'|'verbNashb'|'munada'|'mustatsna'|'fail'|'naibFail'}
  let verbSeen=false,subjectDone=false,objectDone=false,mubtadaIdx=-1,khabarDone=false,clauseComplete=false;
@@ -3557,14 +3655,30 @@ function nsAnalyze(input){
   const hasJar=t.prefixes.some(p=>p.kind==='jar');
   const hasNashb=t.prefixes.some(p=>p.kind==='nashb');
   // --- awalan jar menempel: kata ini ism majrur ---
-  if(hasJar&&(t.kind==='isim'||t.kind==='zharf'||t.kind==='dhamir')){
+   if(i===0&&hasAthf&&t.definite&&t.final&&t.final.cs==='majrur'){
+    setRole(t,'Ism majrur (waw qasam)','majrur','kuat','Waw di awal adalah waw qasam (harf jar untuk sumpah), menjarkan isim sesudahnya.');
+    prevNoun=t;prevRole='majrur';prevCase='majrur';return;}
+   if(hasJar&&(t.kind==='isim'||t.kind==='zharf'||t.kind==='dhamir')){
    setRole(t,'Ism majrur','majrur','kuat','Dijarkan oleh harf jar yang menempel di awalnya.');
-   if(mubtadaIdx>=0&&!khabarDone&&i===mubtadaIdx+1){t.notes.push('Jar-majrur ini berkedudukan khabar mubtada\', mahalnya marfu\'.');khabarDone=true;clauseComplete=true;}
+    if(mubtadaIdx>=0&&!khabarDone&&i<=mubtadaIdx+1){t.notes.push('Jar-majrur ini berkedudukan khabar mubtada\', mahalnya marfu\'.');khabarDone=true;clauseComplete=true;}
+    else if(i<=1&&mubtadaIdx<0&&next&&next.kind==='isim'&&!next.definite){t.notes.push('Jar-majrur di awal berkedudukan khabar muqaddam; isim nakirah sesudahnya mubtada\' muakhkhar.');expect={type:'mubtadaMuakhkhar'};prevNoun=t;prevRole='majrur';prevCase='majrur';return;}
    prevNoun=t;prevRole='majrur';prevCase='majrur';expect=null;return;}
-  if(hasNashb&&t.kind==='fiil'){setRole(t,'Fi\'il mudhari\'','manshub','kuat','Dinashabkan lam ta\'lil.');verbSeen=true;lastVerb=t;expect={type:t.passive?'naibFail':'fail'};return;}
+   if(hasNashb&&(t.kind==='fiil'||/^[يتنأ]/.test(t.stem||''))){
+    t.kind='fiil';t.verbForm='mudhari';
+    setRole(t,'Fi\'il mudhari\'','manshub','kuat','Dinashabkan lam ta\'lil (an mudhmarah); fa\'ilnya dhamir mustathir.');
+    t.sharaf='Fi\'il mudhari\' · akar perkiraan '+(t.root||'');verbSeen=true;lastVerb=t;subjectDone=true;expect={type:'object'};return;}
   // --- kata tugas ---
   if(t.kind==='harf'){
-   if(nsGet(NS_JAR_N,t.norm)!==undefined&&t.norm!=='حتى'&&t.norm!=='كي'){setRole(t,'Harf jar',null,'pasti','Menjarkan isim sesudahnya.');expect={type:'jar'};return;}
+   if(t.norm==='أن'&&next&&next.kind==='fiil'){setRole(t,'Harf nashb (an mashdariyyah)',null,'kuat','Menashabkan fi\'il mudhari\'; an + fi\'il ditakwil masdar.');expect={type:'verbNashb'};return;}
+   if(t.norm==='إن'&&next&&next.kind==='fiil'){setRole(t,'Harf syarth dan jazm',null,'kuat','In syarthiyyah menjazmkan fi\'il syarth dan jawabnya.');expect={type:'verbJazm'};return;}
+   if((t.norm==='ما'||t.norm==='لا')&&next&&next.kind==='fiil'&&next.verbForm==='madhi'){setRole(t,'Harf nafi',null,'kuat','Menafikan fi\'il madhi, tidak mengubah i\'rab.');return;}
+   if(['كيف','أين','متي','أني'].includes(t.norm)&&next&&next.kind!=='fiil'){
+    setRole(t,'Khabar muqaddam (isim istifham)','marfu','kuat','Kata tanya berkedudukan khabar muqaddam, mahalnya marfu\'; isim sesudahnya mubtada\' muakhkhar.');
+    t.nahwu='Khabar muqaddam · mabni, mahalnya marfu';t.sharaf='Isim istifham · mabni';expect={type:'mubtadaMuakhkhar'};return;}
+   if(['ما','ماذا','من'].includes(t.norm)&&i===0&&next&&(next.kind==='isim'||next.kind==='isyarah'||next.kind==='dhamir')){
+    setRole(t,'Mubtada\' (isim istifham)','marfu','kuat','Isim istifham di awal berkedudukan mubtada\', mahalnya marfu\'.');
+    t.nahwu='Mubtada\' (isim istifham) · mabni, mahalnya marfu';t.sharaf='Isim istifham · mabni';mubtadaIdx=i;sentenceType='Jumlah ismiyyah (istifham)';expect={type:'khabarIstifham'};return;}
+   if(nsGet(NS_JAR_N,t.norm)!==undefined&&t.norm!=='حتي'&&t.norm!=='كي'){setRole(t,'Harf jar',null,'pasti','Menjarkan isim sesudahnya.');expect={type:'jar'};return;}
    if(nsGet(NS_INNA_N,t.norm)!==undefined||((t.norm==='ان'||t.norm==='أن')&&next&&next.kind!=='fiil')){setRole(t,'Harf nasikh',null,'pasti','Menashabkan mubtada\' menjadi ism-nya dan merafa\'kan khabar.');expect={type:'ismInna'};return;}
    if(t.norm==='لم'||t.norm==='لما'){setRole(t,'Harf jazm dan nafi',null,'pasti','Menjazmkan fi\'il mudhari\' sesudahnya.');expect={type:'verbJazm'};return;}
    if(t.norm==='لن'){setRole(t,'Harf nashb dan nafi',null,'pasti','Menashabkan fi\'il mudhari\' sesudahnya.');expect={type:'verbNashb'};return;}
@@ -3573,39 +3687,73 @@ function nsAnalyze(input){
    if(t.norm==='لا'&&next&&next.kind==='fiil'&&next.verbForm==='mudhari'){setRole(t,'La nahiyah (larangan)',null,'kuat','Menjazmkan fi\'il mudhari\' sesudahnya.');expect={type:'verbJazm'};return;}
    if(t.norm==='يا'){nidaSeen=true;setRole(t,'Harf nida',null,'pasti','Memanggil munada sesudahnya.');expect={type:'munada'};return;}
    if(t.norm==='إلا'||t.norm==='الا'){setRole(t,'Harf istitsna',null,'pasti','Mengecualikan mustatsna sesudahnya.');expect={type:'mustatsna'};return;}
+   if(t.expectJazm){setRole(t,'Hamzah istifham + lam jazm',null,'pasti','Lam menjazmkan fi\'il mudhari\' sesudahnya.');expect={type:'verbJazm'};return;}
+   if(t.expectJar){setRole(t,'Lam muzahlaqah + harf jar',null,'kuat','Lam taukid muzahlaqah, lalu fi menjarkan isim sesudahnya.');expect={type:'jar'};return;}
+   if(t.norm==='حتي'&&next&&next.kind==='fiil'){setRole(t,'Harf nashb (hatta)',null,'kuat','Hatta menashabkan fi\'il mudhari\' sesudahnya (an mudhmarah).');expect={type:'verbNashb'};return;}
+   if(t.norm==='لا'&&next&&(next.kind==='isim'||next.kind==='zharf')&&!next.definite){
+    setRole(t,'La nafiyah lil-jins',null,'kuat','La nafiyah lil-jins menashabkan ism-nya; khabarnya sering mahdzuf (mawjud).');
+    expect={type:'ismLa'};return;}
    if(t.norm==='هل'){setRole(t,'Harf istifham',null,'pasti','Kata tanya ya/tidak, tidak mengubah i\'rab.');return;}
    if(nsGet(NS_ATHF_N,t.norm)!==undefined&&i>0){setRole(t,'Harf \'athf',null,'kuat','Menghubungkan ma\'thuf sesudahnya dengan yang sebelumnya.');expect={type:'athf'};return;}
    setRole(t,t.sub||'Harf',null,t.conf);return;}
   // --- fi'il ---
   if(t.kind==='fiil'){
    const isKana=/kana/.test(t.sub),isKada=/kada/.test(t.sub);
-   if(expect&&expect.type==='verbJazm'){setRole(t,'Fi\'il mudhari\'','majzum','kuat','Majzum karena harf jazm sebelumnya; tanda jazmnya sukun (atau membuang huruf \'illat/nun).');}
+    if(expect&&expect.type==='verbJazm'&&t.verbForm==='madhi'){setRole(t,'Fi\'il syarth',null,'kuat','Fi\'il syarth madhi: mabni, mahalnya jazm.');}
+    else if(expect&&expect.type==='verbJazm'){setRole(t,'Fi\'il mudhari\'','majzum','kuat','Majzum karena harf jazm sebelumnya; tanda jazmnya sukun (atau membuang huruf \'illat/nun).');if(t.verbForm!=='mudhari'){t.verbForm='mudhari';t.sharaf='Fi\'il mudhari\' · akar perkiraan '+(t.root||'');}}
    else if(expect&&expect.type==='verbNashb'){setRole(t,'Fi\'il mudhari\'','manshub','kuat','Manshub karena harf nashb sebelumnya.');}
+   else if(t.taajjub){setRole(t,'Fi\'il madhi ta\'ajjub',null,'kuat','Shighah ta\'ajjub af\'ala; fa\'ilnya dhamir mustathir huwa kembali kepada ma.');}
+   else if(t.syarthVerb){setRole(t,'Fi\'il syarth',null,'kuat','Fi\'il syarth; bila madhi, mabni dan mahalnya jazm.');}
+   else if(t.jawabSyarth){setRole(t,'Jawab syarth',null,'kuat','Jawab syarth; bila madhi, mabni dan mahalnya jazm.');}
+   else if(t.madhDzamm){setRole(t,'Fi\'il madhi jamid (madh/dzamm)',null,'pasti','Fi\'il jamid untuk pujian/celaan; isim marfu\' sesudahnya fa\'ilnya.');}
    else if(t.verbForm==='madhi'){setRole(t,isKana?'Fi\'il naqis nasikh':isKada?'Fi\'il muqarabah':'Fi\'il madhi',null,'kuat','Fi\'il madhi mabni \'ala al-fath (bila tidak bersambung dhamir rafa\').');}
    else if(t.verbForm==='amr'){setRole(t,'Fi\'il amr',null,'kuat','Fi\'il amr mabni \'ala as-sukun; fa\'ilnya dhamir mustathir anta.');}
    else{setRole(t,'Fi\'il mudhari\'','marfu','kuat','Marfu\' selama tidak didahului \'amil nashb atau jazm.');}
    if(hasAthf)t.notes.push('Diawali harf \'athf: ma\'thuf pada fi\'il sebelumnya.');
    if(mubtadaIdx>=0&&!khabarDone&&i>mubtadaIdx){t.notes.push('Jumlah fi\'liyyah ini berkedudukan khabar mubtada\', mahalnya marfu\'.');khabarDone=true;}
-   if(nidaSeen&&!subjectDone&&t.verbForm==='madhi'){t.verbForm='amr';t.role='Fi\'il amr';t.nahwu='Fi\'il amr';t.notes.push('Sesudah panggilan (nida), fi\'il ini dibaca perintah; fa\'ilnya dhamir mustathir anta.');}
+   if(nidaSeen&&i<=2&&!subjectDone&&t.verbForm==='madhi'){t.verbForm='amr';t.role='Fi\'il amr';t.nahwu='Fi\'il amr';t.sub='fi\'il amr';t.sharaf='Fi\'il amr · bab if\'al (أفعل) · akar perkiraan '+(t.root||'');t.notes.push('Sesudah panggilan (nida), fi\'il ini dibaca perintah; fa\'ilnya dhamir mustathir anta.');}
    verbSeen=true;lastVerb=t;
+   if(t.syarthVerb||t.jawabSyarth||t.madhDzamm){subjectDone=false;objectDone=false;}
+   if(t.madhDzamm)t.sharaf='Fi\'il madhi jamid · mabni';
    if(isKana)expect={type:'ismKana'};
    else if(isKada)expect={type:'ismKada'};
    else if(t.verbForm==='amr'){subjectDone=true;expect={type:'object'};}
    else if(t.faIlAttached){t.notes.push('Akhiran -'+t.faIlAttached+' adalah dhamir fa\'il yang menempel; fa\'ilnya sudah ada.');subjectDone=true;expect={type:'object'};}
    else if(t.verbForm==='amr'){subjectDone=true;expect={type:'object'};}
-   else if(mubtadaIdx>=0&&khabarDone){t.notes.push('Fa\'ilnya dhamir mustathir yang kembali kepada mubtada\'.');subjectDone=true;expect={type:'object'};}
+    else if(prev&&prev.kind==='maushul'){expect={type:'fail'};}
+    else if(mubtadaIdx>=0&&khabarDone&&!t.madhDzamm){t.notes.push('Fa\'ilnya dhamir mustathir yang kembali kepada mubtada\'.');subjectDone=true;expect={type:'object'};}
+   else if(t.verbForm==='mudhari'&&/^[أن]/.test(bareVerb(t))){t.notes.push('Fa\'ilnya dhamir mustathir '+(bareVerb(t)[0]==='أ'?'ana (saya)':'nahnu (kami)')+'.');subjectDone=true;expect={type:'object'};}
    else expect={type:t.passive?'naibFail':'fail'};
    if(!sentenceType)sentenceType=(mubtadaIdx>=0?'Jumlah ismiyyah (khabarnya jumlah fi\'liyyah)':'Jumlah fi\'liyyah');
    return;}
   // --- isim / dhamir / isyarah / maushul / zharf ---
   const bare=(t.stem||t.norm).replace(/^ال/,'');
-  const bareAdj=bare.replace(/ا$/,'');const isAdj=nsSetHas(NS_ADJ_N,bare)||nsSetHas(NS_ADJ_N,bareAdj)||/^(م.{2}و.|.{1}ا.{2}|.{2}ي.|م.{3}ا?)$/.test(bare)&&nsSetHas(NS_ADJ_N,bareAdj);
+  const bareAdj=bare.replace(/ا$/,'');  const isAdj=nsSetHas(NS_ADJ_N,bare)||nsSetHas(NS_ADJ_N,bareAdj)||/^(مست.{3}|مفتعل|منفعل|متفعل)$/.test(bareAdj)||/^(م.{2}و.|.{1}ا.{2}|.{2}ي.|م.{3}ا?)$/.test(bare)&&nsSetHas(NS_ADJ_N,bareAdj);
   // idhafah: kata sebelumnya mudhaf-prone, nakirah tanpa tanwin, kata ini ma'rifah
-  const prevIsMudhaf=prevNoun&&prev===prevNoun&&!prevNoun.tanwin&&!prevNoun.definite&&
+  if(expect&&(expect.type==='verbJazm'||expect.type==='verbNashb')&&/^[يتنأ]/.test(bare)){
+   t.kind='fiil';t.verbForm='mudhari';t.sub='fi\'il mudhari';
+   setRole(t,'Fi\'il mudhari\'',expect.type==='verbJazm'?'majzum':'manshub','kuat','Fi\'il mudhari\' sesudah \'amil '+(expect.type==='verbJazm'?'jazm':'nashb')+'.');
+   t.sharaf='Fi\'il mudhari\' · akar perkiraan '+(t.root||'');verbSeen=true;lastVerb=t;
+   subjectDone=/^[أن]/.test(bare);expect=subjectDone?{type:'object'}:{type:'fail'};return;}
+  if(t.jarPron){
+   setRole(t,'Jar-majrur (harf jar + dhamir)','majrur','kuat','Harf jar + dhamir muttashil, mahalnya jar.');
+   t.nahwu='Jar-majrur · mahalnya jar';prevNoun=t;prevRole='majrur';prevCase='majrur';return;}
+  if(t.munadaMudhaf){
+   setRole(t,'Munada mudhaf','manshub','kuat','Munada mudhaf hukumnya manshub; harf nida-nya mahdzuf (ya).');
+   prevNoun=t;prevRole='munada';prevCase='manshub';return;}
+  if(t.dhamirNashb){
+   setRole(t,'Maf\'ul bih muqaddam','manshub','kuat','Dhamir nashb munfashil berkedudukan maf\'ul bih yang didahulukan.');
+   t.nahwu='Maf\'ul bih muqaddam · mabni, mahalnya manshub';objectDone=true;prevNoun=t;prevRole='maful';prevCase='manshub';return;}
+  if(expect&&expect.type==='ismLa'){
+   setRole(t,'Ism la nafiyah lil-jins','manshub','kuat','Ism la nafiyah lil-jins; bila mufrad mabni \'ala al-fath, mahalnya nashb. Khabarnya mahdzuf.');
+   prevNoun=t;prevRole='ismLa';prevCase='manshub';expect=null;return;}
+  if(prevRole==='ismLa'&&expect&&expect.type==='mustatsna'){}
+  const prevIsMudhaf=prevNoun&&prev===prevNoun&&!prevNoun.tanwin&&!prevNoun.definite&&!['dhamir','isyarah','maushul'].includes(prevNoun.kind)&&
     (nsSetHas(NS_MUDHAF_N,(prevNoun.stem||'').replace(/^ال/,''))||(t.definite&&prevRole!=='naat'&&prevNoun.kind!=='zharf'));
   if(expect&&expect.type==='jar'){
    setRole(t,t.kind==='dhamir'?'Dhamir, mahalnya jar':'Ism majrur','majrur','kuat','Majrur karena harf jar sebelumnya.');
-   if(mubtadaIdx>=0&&!khabarDone){t.notes.push('Jar-majrur berkedudukan khabar mubtada\', mahalnya marfu\'.');khabarDone=true;clauseComplete=true;}
+    if(mubtadaIdx>=0&&!khabarDone){t.notes.push('Jar-majrur berkedudukan khabar mubtada\', mahalnya marfu\'.');khabarDone=true;clauseComplete=true;}
+    else if(i<=1&&mubtadaIdx<0&&next&&next.kind==='isim'&&!next.definite){t.notes.push('Jar-majrur di awal berkedudukan khabar muqaddam; isim nakirah sesudahnya mubtada\' muakhkhar.');prevNoun=t;prevRole='majrur';prevCase='majrur';expect={type:'mubtadaMuakhkhar'};return;}
    prevNoun=t;prevRole='majrur';prevCase='majrur';expect=null;return;}
   if(expect&&expect.type==='athf'){
    const cs=prevCase||'marfu';
@@ -3614,27 +3762,63 @@ function nsAnalyze(input){
   if(hasAthf&&prevNoun&&prevRole!==''){
    setRole(t,'Ma\'thuf',prevCase||'marfu','kuat','Diawali harf \'athf, mengikuti i\'rab kata sebelumnya.');
    prevNoun=t;prevRole='athf';return;}
-  if(expect&&expect.type==='munada'){
+   if(expect&&expect.type==='mubtadaMuakhkhar'){
+    setRole(t,'Mubtada\' muakhkhar','marfu','kuat','Mubtada\' yang diakhirkan; khabarnya mendahului (syibh jumlah / kata tanya).');
+    mubtadaIdx=i;khabarDone=true;clauseComplete=true;prevNoun=t;prevRole='mubtada';prevCase='marfu';expect=null;return;}
+   if(expect&&expect.type==='khabarIstifham'){
+    setRole(t,'Khabar','marfu','kuat','Khabar bagi isim istifham yang berkedudukan mubtada\'.');
+    khabarDone=true;clauseComplete=true;prevNoun=t;prevRole='khabar';prevCase='marfu';expect=null;return;}
+   if(expect&&expect.type==='makhshush'){
+    setRole(t,'Mubtada\' muakhkhar (makhshush bil-madh/dzamm)','marfu','kuat','Isim yang dikhususkan pujian/celaan; berkedudukan mubtada\' muakhkhar, khabarnya jumlah ni\'ma/bi\'sa.');
+    khabarDone=true;clauseComplete=true;prevNoun=t;prevRole='mubtada';prevCase='marfu';expect=null;return;}
+   if(t.syarth){
+    setRole(t,'Isim syarth (mubtada\')','marfu','kuat','Isim syarth mabni, mahalnya marfu\' sebagai mubtada\'; khabarnya jumlah syarth.');
+    t.nahwu='Isim syarth · mabni, mahalnya marfu (mubtada\')';mubtadaIdx=i;prevNoun=t;prevRole='mubtada';prevCase='marfu';return;}
+   if(prevRole==='munada'&&(t.kind==='maushul'||t.kind==='isyarah')){
+    setRole(t,'Na\'at munada','manshub','kuat','Na\'at bagi munada, mahalnya nashb.');
+    t.nahwu='Na\'at munada · mabni, mahalnya manshub';prevNoun=t;prevRole='naat';prevCase='manshub';return;}
+   if(expect&&expect.type==='munada'){
    const mudhafNext=next&&(next.definite||next.pron);
    setRole(t,'Munada',mudhafNext?'manshub':null,'kuat',mudhafNext?'Munada mudhaf hukumnya manshub.':'Munada mufrad \'alam/nakirah maqshudah mabni \'ala adh-dhamm, mahalnya nashb.');
    prevNoun=t;prevRole='munada';prevCase='manshub';expect=null;return;}
-  if(expect&&expect.type==='mustatsna'){
-   setRole(t,'Mustatsna','manshub','kuat','Mustatsna sesudah illa dalam kalam tam mutsbat hukumnya manshub.');
+   if(expect&&expect.type==='mustatsna'){
+    if(prevRole==='ismLa'||toks.some(x=>x.role==='Ism la nafiyah lil-jins')){
+     setRole(t,'Badal (mustatsna)','marfu','kuat','Sesudah la nafiyah lil-jins dan illa, isim ini badal dari mahall ism la yang marfu\' (atau mustatsna manshub menurut sebagian i\'rab).');
+     prevNoun=t;prevRole='badal';prevCase='marfu';expect=null;return;}
+    if(verbSeen&&!subjectDone){ // istitsna mufarragh: ما جاء إلا محمد
+     setRole(t,'Fa\'il','marfu','kuat','Istitsna mufarragh (kalam nafi, mustatsna minhu tidak disebut): isim sesudah illa mengikuti kedudukan kosongnya, di sini fa\'il marfu\'.');
+     subjectDone=true;prevNoun=t;prevRole='fail';prevCase='marfu';expect={type:'object'};return;}
+    if(verbSeen&&subjectDone&&!objectDone){
+     setRole(t,'Maf\'ul bih','manshub','kuat','Istitsna mufarragh: isim sesudah illa berkedudukan maf\'ul bih.');
+     objectDone=true;prevNoun=t;prevRole='maful';prevCase='manshub';expect=null;return;}
+    setRole(t,'Mustatsna','manshub','kuat','Mustatsna sesudah illa dalam kalam tam mutsbat hukumnya manshub.');
    prevNoun=t;prevRole='mustatsna';prevCase='manshub';expect=null;return;}
-  if(expect&&(expect.type==='ismInna'||expect.type==='ismKana'||expect.type==='ismKada')){
+   if(t.kind==='zharf'&&expect&&(expect.type==='ismInna'||expect.type==='khabarInna')){
+    const muqaddam=expect.type==='ismInna';
+    setRole(t,muqaddam?'Khabar inna muqaddam (syibh jumlah)':'Khabar inna (syibh jumlah)','manshub','kuat','Zharf + mudhaf ilaih berkedudukan khabar inna, mahalnya marfu\'.');
+    prevNoun=t;prevRole='khabar';prevCase='marfu';khabarDone=!muqaddam;clauseComplete=!muqaddam;
+    expect=muqaddam?{type:'ismInnaMuakhkhar'}:null;return;}
+   if(expect&&(expect.type==='ismInna'||expect.type==='ismKana'||expect.type==='ismKada')){
    const role=expect.type==='ismInna'?'Ism inna':expect.type==='ismKana'?'Ism kana':'Ism kada';
    const cs=expect.type==='ismInna'?'manshub':'marfu';
    setRole(t,role,cs,'kuat',role+' hukumnya '+cs+'.');
    prevNoun=t;prevRole=role;prevCase=cs;
    expect={type:expect.type==='ismInna'?'khabarInna':expect.type==='ismKana'?'khabarKana':'khabarKada'};return;}
-  if(expect&&(expect.type==='khabarInna'||expect.type==='khabarKana'||expect.type==='khabarKada')){
+   if(t.kind==='zharf'&&expect&&(expect.type==='ismInna'||expect.type==='khabarInna')){
+    const muqaddam=expect.type==='ismInna';
+    setRole(t,muqaddam?'Khabar inna muqaddam (syibh jumlah)':'Khabar inna (syibh jumlah)','manshub','kuat','Zharf + mudhaf ilaih berkedudukan khabar inna, mahalnya marfu\'.');
+    prevNoun=t;prevRole='khabar';prevCase='marfu';khabarDone=!muqaddam;clauseComplete=!muqaddam;
+    expect=muqaddam?{type:'ismInnaMuakhkhar'}:null;return;}
+   if(expect&&(expect.type==='khabarInna'||expect.type==='khabarKana'||expect.type==='khabarKada')){
    if(prevIsMudhaf&&prevRole.startsWith('Ism')){/* kata ini mudhaf ilaih, khabar menyusul */}
    else{
     const role=expect.type==='khabarInna'?'Khabar inna':expect.type==='khabarKana'?'Khabar kana':'Khabar kada';
     const cs=expect.type==='khabarInna'?'marfu':'manshub';
     setRole(t,role,cs,'kuat',role+' hukumnya '+cs+'.');
     prevNoun=t;prevRole='khabar';prevCase=cs;khabarDone=true;clauseComplete=true;expect=null;return;}}
-  if(prevIsMudhaf&&(t.definite||t.pron||(t.final&&t.final.cs==='majrur'))){
+   const _prevBare=prevNoun?(prevNoun.stem||'').replace(/^ال/,''):'';
+   const _strongMudhaf=['أبو','أخو','ذو','ابن','صاحب','أهل','كل','بعض','غير','قبل','بعد','عند','بين','لدي','مع','اسم','رب','خير','شر','أول','آخر','نفس','عين','جميع','مثل','نحو','دون','حول','ضد','بدل','أي'].includes(_prevBare);
+   if(prevIsMudhaf&&(t.definite||t.pron||(t.final&&t.final.cs==='majrur')||t.kind==='maushul'||(_strongMudhaf&&(!isAdj||(t.final&&t.final.cs==='majrur'))))){
    setRole(t,'Mudhaf ilaih','majrur','kuat','Mudhaf ilaih selalu majrur; kata sebelumnya adalah mudhaf (tanpa tanwin/al-).');
    if(prevNoun)prevNoun.notes.push('Berkedudukan mudhaf bagi kata sesudahnya.');
    prevNoun=t;prevRole='mudhafIilaih';prevCase='majrur';
@@ -3642,14 +3826,48 @@ function nsAnalyze(input){
    return;}
   if(t.kind==='zharf'){
    if(mubtadaIdx>=0&&!khabarDone){setRole(t,'Zharf, berkedudukan khabar','manshub','kuat','Zharf manshub, dan jumlahnya berkedudukan khabar mubtada\'.');khabarDone=true;clauseComplete=true;}
-   else setRole(t,'Zharf zaman/makan','manshub','kuat','Zharf hukumnya manshub (atau mabni pada sebagian kata).');
+    else if(i===0&&next&&next.kind==='isim'&&!next.definite){setRole(t,'Zharf, berkedudukan khabar muqaddam','manshub','kuat','Zharf di awal berkedudukan khabar muqaddam; isim nakirah sesudahnya mubtada\' muakhkhar.');prevNoun=t;prevRole='zharf';prevCase='manshub';expect={type:'mubtadaMuakhkhar'};return;}
+    else setRole(t,'Zharf zaman/makan','manshub','kuat','Zharf hukumnya manshub (atau mabni pada sebagian kata).');
    prevNoun=t;prevRole='zharf';prevCase='manshub';return;}
   if(expect&&(expect.type==='fail'||expect.type==='naibFail')){
    const role=expect.type==='naibFail'?'Na\'ib fa\'il':'Fa\'il';
    setRole(t,role,'marfu','kuat',role+' hukumnya marfu\'.');
+    if(lastVerb&&lastVerb.madhDzamm){subjectDone=true;prevNoun=t;prevRole='fail';prevCase='marfu';expect={type:'makhshush'};return;}
+    const _lazim=['جاء','ذهب','خرج','دخل','جلس','قام','نام','سافر','حضر','رجع','وصل','نجح','مات','ضحك','بكى','وقف','مشى','جرى','سقط','صعد','نزل','عاد','ظهر','كبر','صغر'].includes((lastVerb.stem||'').replace(/^ال/,''));
+    if(lastVerb&&!_lazim&&!next&&!lastVerb.final&&lastVerb.verbForm==='madhi'&&!toks.some(x=>x.final)){
+     t.conf='perkiraan';t.notes.push('Tanpa harakat pada fi\'il, bacaan pasif juga mungkin: bila fi\'ilnya mabni majhul (kutiba), kata ini na\'ib fa\'il.');}
    subjectDone=true;prevNoun=t;prevRole='fail';prevCase='marfu';expect={type:'object'};return;}
-  // awal kalimat isim -> mubtada'
-  if(i===0||(mubtadaIdx<0&&!verbSeen&&!subjectDone)){
+   if(lastVerb&&['قل','قال','يقول'].includes((lastVerb.stem||''))&&(t.kind==='dhamir'||t.kind==='isyarah')&&mubtadaIdx<0){
+    setRole(t,'Mubtada\' (jumlah maqul qaul)','marfu','kuat','Jumlah sesudah qala berkedudukan maf\'ul bih (maqul qaul); kata ini mubtada\' di dalam jumlah itu.');
+    t.nahwu='Mubtada\' (maqul qaul) · mabni, mahalnya marfu';mubtadaIdx=i;prevNoun=t;prevRole='mubtada';prevCase='marfu';return;}
+   if(t.kind==='zharf'&&expect&&(expect.type==='ismInna'||expect.type==='khabarInna')){
+    const muqaddam=expect.type==='ismInna';
+    setRole(t,muqaddam?'Khabar inna muqaddam (syibh jumlah)':'Khabar inna (syibh jumlah)','manshub','kuat','Zharf + mudhaf ilaih berkedudukan khabar inna, mahalnya marfu\'.');
+    prevNoun=t;prevRole='khabar';prevCase='marfu';khabarDone=!muqaddam;clauseComplete=!muqaddam;
+    expect=muqaddam?{type:'ismInnaMuakhkhar'}:null;return;}
+   if(expect&&expect.type==='ismInnaMuakhkhar'){
+    setRole(t,'Ism inna muakhkhar','manshub','kuat','Ism inna yang diakhirkan sesudah khabar syibh jumlah.');
+    prevNoun=t;prevRole='Ism inna';prevCase='manshub';khabarDone=true;clauseComplete=true;expect=null;return;}
+   if(i===0&&t.final&&t.final.cs==='majrur'&&t.definite){
+    setRole(t,'Na\'at / badal','majrur','perkiraan','Kata berharakat kasrah di awal potongan kalimat: na\'at/badal majrur mengikuti kata sebelumnya yang tidak ikut tertulis.');
+    prevNoun=t;prevRole='naat';prevCase='majrur';return;}
+   if(i===0&&t.norm==='سبحان'){
+    setRole(t,'Maf\'ul muthlaq','manshub','kuat','Subhana: masdar manshub sebagai maf\'ul muthlaq (fi\'ilnya mahdzuf: usabbihu), berkedudukan mudhaf.');
+    prevNoun=t;prevRole='maful';prevCase='manshub';return;}
+   if(i===0&&t.final&&t.final.cs==='manshub'&&next&&(next.kind==='maushul'||next.definite)){
+    setRole(t,'Badal / maf\'ul bih','manshub','perkiraan','Kata manshub di awal potongan: badal/maful dari kata sebelumnya yang tidak ikut tertulis; kata sesudahnya mudhaf ilaih.');
+    prevNoun=t;prevRole='maful';prevCase='manshub';return;}
+   if(prevNoun&&isAdj&&t.definite===prevNoun.definite&&['majrur','mudhafIilaih'].includes(prevRole)){
+    setRole(t,'Na\'at',prevCase||'majrur','kuat','Na\'at mengikuti man\'utnya yang majrur.');
+    prevNoun=t;prevRole='naat';return;}
+   if(prevNoun&&prevRole==='majrur'&&['رب'].includes(bare)&&next&&next.definite){
+    setRole(t,'Na\'at','majrur','kuat','Na\'at (mudhaf) mengikuti isim majrur sebelumnya; kata sesudahnya mudhaf ilaih.');
+    prevNoun=t;prevRole='naat';prevCase='majrur';return;}
+   if(prevNoun&&prevRole==='khabar'&&isAdj&&!t.definite&&prevNoun.sub==='isim sifat'){
+    setRole(t,'Khabar kedua','marfu','perkiraan','Sifat kedua sesudah khabar: khabar tsani (atau na\'at bagi khabar, tergantung makna).');
+    prevNoun=t;prevRole='khabar';prevCase='marfu';return;}
+   // awal kalimat isim -> mubtada'
+  if(i===0||(mubtadaIdx<0&&!verbSeen&&!subjectDone&&!prevNoun)){
    setRole(t,'Mubtada\'','marfu','kuat','Isim di awal jumlah ismiyyah adalah mubtada\', hukumnya marfu\'.');
    mubtadaIdx=i;sentenceType='Jumlah ismiyyah';prevNoun=t;prevRole='mubtada';prevCase='marfu';return;}
   // sesudah mubtada' menunggu khabar
@@ -3657,7 +3875,10 @@ function nsAnalyze(input){
    if(isAdj&&t.definite&&next){setRole(t,'Na\'at','marfu','perkiraan','Sifat ma\'rifah mengikuti mubtada\'; khabarnya kata sesudahnya.');prevNoun=t;prevRole='naat';prevCase='marfu';return;}
    setRole(t,'Khabar','marfu','kuat','Khabar menyempurnakan makna mubtada\', hukumnya marfu\'.');
    khabarDone=true;clauseComplete=true;prevNoun=t;prevRole='khabar';prevCase='marfu';return;}
-  // sesudah fa'il + fi'il: na'at / hal / maf'ul bih
+   if(khabarDone&&mubtadaIdx>=0&&t.final&&t.final.cs==='marfu'&&prevRole==='khabar'){
+    setRole(t,'Khabar kedua','marfu','perkiraan','Kata marfu\' kedua sesudah khabar: khabar tsani (atau badal/na\'at, tergantung makna).');
+    prevNoun=t;prevRole='khabar';prevCase='marfu';return;}
+   // sesudah fa'il + fi'il: na'at / hal / maf'ul bih
   if(verbSeen&&subjectDone&&!objectDone){
    if(isAdj&&prevNoun&&t.definite===prevNoun.definite&&prevRole==='fail'){
     setRole(t,'Na\'at','marfu','perkiraan','Sifat mengikuti man\'utnya (fa\'il) dalam i\'rab dan ma\'rifah/nakirahnya.');
@@ -3886,7 +4107,7 @@ function nahwuWordHtml(ex,i,w,j){
  ${nahwuShowN?`<span class="lbl lbl-n">Nahwu: ${esc(w[2])}</span>`:''}
  ${nahwuShowS?`<span class="lbl lbl-s">Sharaf: ${esc(w[3])}</span>`:''}
  <span class="arw">${esc(w[0])}</span><span class="arti">${esc(w[1])}</span></button>`;}
-function renderNahwu(keep){view='nahwu';applyTheme();
+function renderNahwu(keep){view='nahwu';applyTheme();document.body.classList.add('ks-hide-fab');
  const cats=['Semua',...new Set(NAHWU_EX.map(e=>e.cat))];
  const list=NAHWU_EX.map((e,i)=>[e,i]).filter(([e])=>nahwuCat==='Semua'||e.cat===nahwuCat);
  const cards=list.map(([e,i])=>{
@@ -3902,8 +4123,8 @@ function renderNahwu(keep){view='nahwu';applyTheme();
  <h2 style="color:var(--clay-d)">Nahwu Sharaf</h2>
  <p class="small">Analisis kata per kata di atas teks Arab untuk yang belajar kitab kuning: label <b style="color:#0B5D46">hijau</b> adalah nahwu (kedudukan dan i'rab), label <b style="color:#8a6d1a">kuning</b> adalah sharaf (jenis kata dan wazan). Ketuk kata Arab untuk penjelasan lengkapnya. Setiap jawaban disertai rujukan bab dari berbagai kitab nahwu dan sharaf.</p>
  <div class="seg">
-  <button class="${nahwuShowN?'on':''}" onclick="nahwuShowN=!nahwuShowN;renderNahwu(true)">${nahwuShowN?'✓ ':''}Nahwu</button>
-  <button class="${nahwuShowS?'on':''}" onclick="nahwuShowS=!nahwuShowS;renderNahwu(true)">${nahwuShowS?'✓ ':''}Sharaf</button>
+  <button class="seg-n ${nahwuShowN?'on':''}" onclick="nahwuShowN=!nahwuShowN;renderNahwu(true)">${nahwuShowN?'✓ ':''}Nahwu (hijau)</button>
+  <button class="seg-s ${nahwuShowS?'on':''}" onclick="nahwuShowS=!nahwuShowS;renderNahwu(true)">${nahwuShowS?'✓ ':''}Sharaf (kuning)</button>
  </div>
  ${nahwuFreeHtml()}
  <h3 style="color:var(--clay-d);margin:14px 0 4px">Contoh Terverifikasi</h3>
@@ -5015,7 +5236,7 @@ nav{background:#062e2b!important}nav button{color:#cfe8dd!important}nav button.o
 </style>
 <script id="kitab-santri-v2-js">
 const KS_VERSION_CODE=59,KS_VERSION_NAME='1.18.37';
-function header(){return `<header><div class="logo"><svg width="46" height="46" viewBox="0 0 48 48"><path d="M24 13c-3.2-2.6-7.4-3.8-12-3.6v25c4.6-.2 8.8 1 12 3.6 3.2-2.6 7.4-3.8 12-3.6v-25c-4.6-.2-8.8 1-12 3.6z" fill="#F7EFD2"/><path d="M24 13v25" stroke="#0B5D46" stroke-width="2.4"/></svg><div><h1>KITAB <span>SANTRI</span></h1><div class="sub">Belajar • Mengaji • Mengamalkan</div></div>
+function header(){try{if(typeof view!=='undefined'&&view!=='nahwu')document.body.classList.remove('ks-hide-fab');}catch(e){}return `<header><div class="logo"><svg width="46" height="46" viewBox="0 0 48 48"><path d="M24 13c-3.2-2.6-7.4-3.8-12-3.6v25c4.6-.2 8.8 1 12 3.6 3.2-2.6 7.4-3.8 12-3.6v-25c-4.6-.2-8.8 1-12 3.6z" fill="#F7EFD2"/><path d="M24 13v25" stroke="#0B5D46" stroke-width="2.4"/></svg><div><h1>KITAB <span>SANTRI</span></h1><div class="sub">Belajar • Mengaji • Mengamalkan</div></div>
 <div class="hicons"><button aria-label="Mode gelap terang" onclick="theme=theme==='dark'?'light':'dark';LS.set('mahdi_theme',theme);applyTheme();renderHome()">☾</button>
 <button aria-label="Cek update" onclick="cekUpdate(true)">🔔<span class="dot"></span></button></div></div></header>`}
 function goPerpustakaan(){renderHome();const b=document.getElementById('nav-perpustakaan');if(b){document.querySelectorAll('nav button').forEach(x=>x.classList.remove('on'));b.classList.add('on');}setTimeout(()=>{const e=document.getElementById('katalog');if(e)e.scrollIntoView({behavior:'smooth',block:'start'});const b2=document.getElementById('nav-perpustakaan');if(b2){document.querySelectorAll('nav button').forEach(x=>x.classList.remove('on'));b2.classList.add('on');}},80);}
