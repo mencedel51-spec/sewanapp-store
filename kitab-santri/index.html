@@ -925,6 +925,9 @@ button{transition:transform .18s ease,filter .18s ease}button:active{transform:s
 .nahwu-detail .arw{font-family:Amiri,serif;font-size:26px}
 .nahwu-detail{background:var(--note);border:1px solid var(--note-line);border-left:4px solid var(--gold);border-radius:10px;padding:11px 13px;margin:8px 0 2px;font-size:14px;line-height:1.6}
 .nahwu-detail .arw{font-family:Amiri,serif;font-size:26px}
+.nahwu-refs{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);font-size:13px;line-height:1.55}
+.nahwu-refs ul{margin:2px 0 6px;padding-left:18px}
+.nahwu-refs li{margin:1px 0}
 </style></head><body>
 <div id="ks-loading" style="position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#0B3D2E;color:#F3E9C8;font-family:system-ui,sans-serif;text-align:center;z-index:99999"><div style="font-size:28px;font-weight:800;letter-spacing:2px">KITAB SANTRI</div><div style="font-size:14px;opacity:.85">Memuat kitab…</div></div>
 <style>#app{visibility:hidden}</style>
@@ -3703,6 +3706,95 @@ function nsAnalyze(input){
  const vocalized=toks.some(t=>t.final);
  return{tokens:toks,type:sentenceType||(verbSeen?'Jumlah fi\'liyyah':'Jumlah ismiyyah'),single,vocalized,
   pattern:toks.map(t=>t.role||t.sub||t.kind).join(' ← ')};}
+
+// ===== Rujukan kitab nahwu & sharaf untuk tiap jawaban =====
+// Rujukan menunjuk bab pembahasan kaidahnya; nomor halaman berbeda menurut
+// cetakan, jadi sengaja tidak ditulis agar tidak mengarang.
+const rAj=b=>"Al-Ajurrumiyyah (Ibnu Ajurrum) · "+b;
+const rAq=b=>"Syarh Ibnu 'Aqil 'ala Alfiyyah Ibnu Malik · "+b;
+const rJa=b=>"Jami' ad-Durus al-'Arabiyyah (Musthafa al-Ghalayini) · "+b;
+const rQa=b=>"Qathr an-Nada wa Ball ash-Shada (Ibnu Hisyam) · "+b;
+const rWa=b=>"An-Nahwu al-Wadhih (Ali al-Jarim & Musthafa Amin) · "+b;
+const rMu=b=>"Mughni al-Labib (Ibnu Hisyam) · "+b;
+const rAm=b=>"Al-Amtsilah at-Tashrifiyyah (Muhammad Ma'shum bin Ali) · "+b;
+const rSy=b=>"Syadza al-'Arf fi Fann ash-Sharf (Ahmad al-Hamlawi) · "+b;
+const NS_REF_NAHWU=[
+ [/na'ib fa'il/i,[rAj("Bab Na'ib al-Fa'il"),rAq("Bab Na'ib al-Fa'il"),rJa("Na'ib al-Fa'il")]],
+ [/ism inna|khabar inna|harf nasikh/i,[rAj("Bab al-'Awamil ad-Dakhilah 'ala al-Mubtada' wa al-Khabar (Inna wa Akhawatuha)"),rAq("Bab Inna wa Akhawatuha"),rQa("Inna wa Akhawatuha")]],
+ [/ism kana|khabar kana|fi'il naqis/i,[rAj("Bab al-'Awamil ad-Dakhilah 'ala al-Mubtada' wa al-Khabar (Kana wa Akhawatuha)"),rAq("Bab Kana wa Akhawatuha"),rJa("Kana wa Akhawatuha")]],
+ [/ism kada|khabar kada|muqarabah/i,[rAq("Bab Af'al al-Muqarabah"),rJa("Af'al al-Muqarabah"),rQa("Af'al al-Muqarabah")]],
+ [/mubtada|khabar/i,[rAj("Bab al-Mubtada' wa al-Khabar"),rAq("Bab al-Ibtida'"),rJa("al-Mubtada' wa al-Khabar")]],
+ [/maf'ul muthlaq/i,[rAj("Bab al-Mashdar"),rAq("Bab al-Maf'ul al-Muthlaq"),rJa("al-Maf'ul al-Muthlaq")]],
+ [/tamyiz/i,[rAj("Bab at-Tamyiz"),rAq("Bab at-Tamyiz"),rJa("at-Tamyiz")]],
+ [/maf'ul bih/i,[rAj("Bab al-Maf'ul bih"),rAq("Bab Ta'addi al-Fi'l wa Luzumuh"),rWa("al-Maf'ul bih")]],
+ [/fa'il/i,[rAj("Bab al-Fa'il"),rAq("Bab al-Fa'il"),rWa("al-Fa'il")]],
+ [/mudhaf ilaih/i,[rAj("Bab Makhfudhat al-Asma' (al-Idhafah)"),rAq("Bab al-Idhafah"),rJa("al-Idhafah")]],
+ [/ism majrur|harf jar|mahalnya jar/i,[rAj("Bab Makhfudhat al-Asma'"),rAq("Bab Huruf al-Jarr"),rJa("Huruf al-Jarr")]],
+ [/^hal| hal |hal \//i,[rAj("Bab al-Hal"),rAq("Bab al-Hal"),rWa("al-Hal")]],
+ [/na'at/i,[rAj("Bab an-Na't"),rAq("Bab an-Na't"),rJa("an-Na't")]],
+ [/ma'thuf|harf 'athf/i,[rAj("Bab al-'Athf"),rAq("Bab 'Athf an-Nasaq"),rJa("al-'Athf")]],
+ [/munada|harf nida/i,[rAj("Bab al-Munada"),rAq("Bab an-Nida'"),rJa("al-Munada")]],
+ [/mustatsna|harf istitsna/i,[rAj("Bab al-Istitsna'"),rAq("Bab al-Istitsna'"),rQa("al-Istitsna'")]],
+ [/zharf/i,[rAj("Bab Zharf az-Zaman wa Zharf al-Makan"),rAq("Bab al-Maf'ul fih"),rJa("al-Maf'ul fih (az-Zharf)")]],
+ [/harf syarth/i,[rAq("Bab 'Awamil al-Jazm"),rJa("Adawat asy-Syarth"),rQa("al-Jawazim")]],
+ [/la nahiyah|harf jazm|majzum/i,[rAj("Bab al-Af'al"),rAq("Bab 'Awamil al-Jazm"),rJa("Jawazim al-Mudhari'")]],
+ [/harf nashb|fi'il mudhari'.*manshub/i,[rAj("Bab al-Af'al"),rAq("Bab I'rab al-Fi'l"),rJa("Nawashib al-Mudhari'")]],
+ [/harf istifham/i,[rMu("Harf al-Istifham"),rJa("Adawat al-Istifham"),rWa("Adawat al-Istifham")]],
+ [/fi'il madhi|fi'il amr|fi'il mudhari'/i,[rAj("Bab al-Af'al"),rAq("Bab al-Mu'rab wa al-Mabni"),rJa("Aqsam al-Fi'l")]],
+ [/dhamir/i,[rAq("Bab an-Nakirah wa al-Ma'rifah (adh-Dhamir)"),rJa("adh-Dhamir"),rWa("adh-Dhamir")]],
+ [/harf/i,[rAj("Bab al-Kalam"),rAq("Bab al-Mu'rab wa al-Mabni"),rJa("al-Harf")]],
+ [/isim/i,[rAj("Bab al-Kalam"),rAq("Bab al-Mu'rab wa al-Mabni"),rJa("al-Ism wa 'Alamatuh")]]
+];
+const NS_REF_SHARAF=[
+ [/isim fa'il/i,[rAm("Bab Ism al-Fa'il"),rSy("Ism al-Fa'il"),rAq("Bab Abniyat Asma' al-Fa'ilin wa al-Maf'ulin")]],
+ [/isim maf'ul/i,[rAm("Bab Ism al-Maf'ul"),rSy("Ism al-Maf'ul"),rAq("Bab Abniyat Asma' al-Fa'ilin wa al-Maf'ulin")]],
+ [/sifat musyabbahah/i,[rAm("Bab ash-Shifah al-Musyabbahah"),rSy("ash-Shifah al-Musyabbahah"),rAq("Bab ash-Shifah al-Musyabbahah")]],
+ [/mubalaghah/i,[rAm("Bab Shighah al-Mubalaghah"),rSy("Shighah al-Mubalaghah"),rAq("Bab Abniyat Asma' al-Fa'ilin")]],
+ [/isim makan|isim alat/i,[rAm("Bab Ism az-Zaman wa al-Makan"),rSy("Ism az-Zaman wa al-Makan wa Ism al-Alah"),rJa("Ism az-Zaman wa al-Makan")]],
+ [/masdar/i,[rAm("Bab al-Mashdar"),rSy("al-Mashdar"),rAq("Bab Abniyat al-Mashadir")]],
+ [/bab istif'al/i,[rAm("Bab Istaf'ala"),rSy("Abwab al-Fi'l ats-Tsulatsi al-Mazid"),rJa("Abwab al-Fi'l")]],
+ [/bab infi'al/i,[rAm("Bab Infa'ala"),rSy("Abwab al-Fi'l ats-Tsulatsi al-Mazid"),rJa("Abwab al-Fi'l")]],
+ [/bab ifti'al/i,[rAm("Bab Ifta'ala"),rSy("Abwab al-Fi'l ats-Tsulatsi al-Mazid"),rJa("Abwab al-Fi'l")]],
+ [/bab tafaa'ul/i,[rAm("Bab Tafaa'ala"),rSy("Abwab al-Fi'l ats-Tsulatsi al-Mazid"),rJa("Abwab al-Fi'l")]],
+ [/bab tafa''ul/i,[rAm("Bab Tafa''ala"),rSy("Abwab al-Fi'l ats-Tsulatsi al-Mazid"),rJa("Abwab al-Fi'l")]],
+ [/bab faa'ala/i,[rAm("Bab Faa'ala"),rSy("Abwab al-Fi'l ats-Tsulatsi al-Mazid"),rJa("Abwab al-Fi'l")]],
+ [/bab taf'il/i,[rAm("Bab Fa''ala"),rSy("Abwab al-Fi'l ats-Tsulatsi al-Mazid"),rJa("Abwab al-Fi'l")]],
+ [/bab if'al/i,[rAm("Bab Af'ala"),rSy("Abwab al-Fi'l ats-Tsulatsi al-Mazid"),rJa("Abwab al-Fi'l")]],
+ [/tsulatsi mazid/i,[rAm("Bab ats-Tsulatsi al-Mazid"),rSy("Abwab al-Fi'l ats-Tsulatsi al-Mazid"),rJa("al-Mujarrad wa al-Mazid")]],
+ [/tsulatsi mujarrad/i,[rAm("Bab ats-Tsulatsi al-Mujarrad"),rSy("Abwab al-Fi'l ats-Tsulatsi al-Mujarrad"),rJa("al-Mujarrad wa al-Mazid")]],
+ [/ruba'i/i,[rAm("Bab ar-Ruba'i"),rSy("al-Fi'l ar-Ruba'i"),rJa("Abwab al-Fi'l")]],
+ [/jamak mudzakkar|jamak mu'annats/i,[rSy("al-Jam' as-Salim"),rAq("Bab al-Mu'rab wa al-Mabni"),rJa("al-Jam'")]],
+ [/mutsanna/i,[rSy("al-Mutsanna"),rAq("Bab al-Mu'rab wa al-Mabni"),rJa("al-Mutsanna")]],
+ [/mu'annats/i,[rSy("al-Mudzakkar wa al-Mu'annats"),rJa("al-Mu'annats"),rWa("al-Mudzakkar wa al-Mu'annats")]],
+ [/fi'il madhi/i,[rAm("Bab al-Fi'l al-Madhi"),rSy("Aqsam al-Fi'l"),rAj("Bab al-Af'al")]],
+ [/fi'il mudhari'/i,[rAm("Bab al-Fi'l al-Mudhari'"),rSy("Aqsam al-Fi'l"),rAj("Bab al-Af'al")]],
+ [/fi'il amr/i,[rAm("Bab al-Fi'l al-Amr"),rSy("Aqsam al-Fi'l"),rAj("Bab al-Af'al")]],
+ [/harf/i,[rAj("Bab al-Kalam"),rAq("Bab al-Mu'rab wa al-Mabni"),rJa("al-Harf")]],
+ [/wazan/i,[rAm("Bab al-Wazn"),rSy("al-Mizan ash-Sharfi"),rAq("Bab at-Tashrif")]]
+];
+function nsRefsFor(text,table,fallback){
+ const t=String(text||'');
+ for(const [re,refs] of table)if(re.test(t))return refs.slice();
+ return fallback.slice();}
+function nsNahwuRefs(nahwuText){
+ const refs=nsRefsFor(nahwuText,NS_REF_NAHWU,[rAj("Bab al-I'rab"),rAq("Bab al-Mu'rab wa al-Mabni"),rJa("al-I'rab wa al-Bina'")]);
+ const t=String(nahwuText||'');
+ if(/mamnu' minash-sharf/i.test(t))refs.push(rAq("Bab al-Mamnu' min ash-Sharf"));
+ if(/asma'ul khamsah/i.test(t))refs.push(rAj("Bab Ma'rifat 'Alamat al-I'rab"),rAq("Bab al-Asma' as-Sittah"));
+ if(/jamak mudzakkar salim|jamak mu'annats salim|mutsanna/i.test(t))refs.push(rAj("Bab Ma'rifat 'Alamat al-I'rab"));
+ if(/maqshur|manqush|muqaddarah/i.test(t))refs.push(rAq("Bab al-Maqshur wa al-Mamdud"),rJa("al-I'rab at-Taqdiri"));
+ return [...new Set(refs)];}
+function nsSharafRefs(sharafText){
+ return [...new Set(nsRefsFor(sharafText,NS_REF_SHARAF,[rAm("Bab at-Tashrif"),rSy("al-Mizan ash-Sharfi"),rAq("Bab at-Tashrif")]))];}
+function nsRefListHtml(title,refs){
+ return `<b>${esc(title)}</b><ul>${refs.map(r=>`<li>${esc(r)}</li>`).join('')}</ul>`;}
+function nsWordRefsHtml(nahwuText,sharafText){
+ return `<div class="nahwu-refs">${nsRefListHtml("Rujukan nahwu:",nsNahwuRefs(nahwuText))}${nsRefListHtml("Rujukan sharaf:",nsSharafRefs(sharafText))}</div>`;}
+function nsAnswerRefsHtml(pairs){
+ const seen=new Set(),all=[];
+ pairs.forEach(([n,sh])=>{nsNahwuRefs(n).concat(nsSharafRefs(sh)).forEach(r=>{if(!seen.has(r)){seen.add(r);all.push(r);}});});
+ if(!all.length)return'';
+ return `<details class="nahwu-refs"><summary style="cursor:pointer;font-weight:800">Rujukan jawaban ini — ${all.length} rujukan dari berbagai kitab nahwu &amp; sharaf (ketuk untuk membuka)</summary><ul>${all.map(r=>`<li>${esc(r)}</li>`).join('')}</ul><span class="meta">Rujukan menunjuk bab pembahasan kaidahnya; nomor halaman berbeda menurut cetakan kitab. Ketuk kata untuk rujukan khusus kata itu.</span></details>`;}
 function nahwuAnalyzeNow(){
  const el=document.getElementById('nahwu-input');
  nahwuInput=el?el.value:nahwuInput;
@@ -3711,7 +3803,7 @@ function nahwuExampleFree(s){nahwuInput=s;nahwuResult=nsAnalyze(s);nahwuFreeSel=
 function nahwuFreeHtml(){
  const ex=['الكلام','العلم نافع','يكتب الطالب الدرس','إن العلم نور','كان الجو صافيا','لم يكتب الطالب الدرس','كتاب الطالب جديد','ذهب الطالب إلى المدرسة','استغفر المؤمن ربه'];
  let h=`<div class="panel"><h3 style="margin:0 0 4px;color:var(--clay-d)">Bedah Kalimat Arabmu Sendiri</h3>
- <p class="small" style="margin:0 0 8px">Ketik atau tempel kalimat Arab apa pun (boleh tanpa harakat), lalu ketuk <b>Analisis</b>. Aplikasi membedah nahwu dan sharaf tiap kata. Contoh satu kata: <span dir="rtl" style="font-family:Amiri,serif;font-size:18px">الكلام</span> — i'rabnya apa?</p>
+ <p class="small" style="margin:0 0 8px">Ketik atau tempel kalimat Arab apa pun (boleh tanpa harakat), lalu ketuk <b>Analisis</b>. Aplikasi membedah nahwu dan sharaf tiap kata, lengkap dengan rujukan babnya dari berbagai kitab nahwu dan sharaf. Contoh satu kata: <span dir="rtl" style="font-family:Amiri,serif;font-size:18px">الكلام</span> — i'rabnya apa?</p>
  <textarea id="nahwu-input" dir="rtl" rows="2" placeholder="اكتب جملة عربية هنا…" style="width:100%;box-sizing:border-box;font-family:Amiri,serif;font-size:24px;line-height:1.8;padding:10px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)" oninput="nahwuInput=this.value">${esc(nahwuInput)}</textarea>
  <button class="btn" onclick="nahwuAnalyzeNow()">Analisis Nahwu Sharaf</button>
  <div class="chips" style="margin-top:8px">${ex.map(s=>`<button class="chip" dir="rtl" style="font-family:Amiri,serif;font-size:17px" onclick="nahwuExampleFree('${s}')">${s}</button>`).join('')}</div>`;
@@ -3722,13 +3814,14 @@ function nahwuFreeHtml(){
    ${nahwuShowN?`<span class="lbl lbl-n">Nahwu: ${esc(t.nahwu||t.role||'')}</span>`:''}
    ${nahwuShowS?`<span class="lbl lbl-s">Sharaf: ${esc(t.sharaf||'')}</span>`:''}
    <span class="arw">${esc(t.raw)}</span><span class="arti">${esc(t.arti||t.sub||'')} · ${esc(t.conf)}</span></button>`).join('')}</div>`;
-  if(r.single)h+=`<div class="nahwu-detail">${esc(r.single)}</div>`;
+  if(r.single)h+=`<div class="nahwu-detail">${esc(r.single)}${r.tokens[0]?nsWordRefsHtml(r.tokens[0].nahwu||r.tokens[0].role||'',(r.tokens[0].sharaf||'')+' '+(r.tokens[0].sub||'')):''}</div>`;
   if(nahwuFreeSel!==null&&r.tokens[nahwuFreeSel]){
    const t=r.tokens[nahwuFreeSel];
    h+=`<div class="nahwu-detail"><span class="arw">${esc(t.raw)}</span> <b>${esc(t.arti||'')}</b><br>
    <b>Nahwu:</b> ${esc(t.nahwu||'')}<br><b>Sharaf:</b> ${esc(t.sharaf||'')}<br>
-   <b>Jenis:</b> ${esc(t.sub||t.kind)} · <b>Keyakinan:</b> ${esc(t.conf)}${t.notes.length?'<br>'+t.notes.map(esc).join('<br>'):''}</div>`;}
+   <b>Jenis:</b> ${esc(t.sub||t.kind)} · <b>Keyakinan:</b> ${esc(t.conf)}${t.notes.length?'<br>'+t.notes.map(esc).join('<br>'):''}${nsWordRefsHtml(t.nahwu||t.role||'',(t.sharaf||'')+' '+(t.sub||''))}</div>`;}
   else h+=`<p class="small">Ketuk kata Arab untuk penjelasan lengkapnya. Kamu juga bisa mengetik kalimat Arabmu sendiri di kotak bawah ini.</p>`;
+  h+=nsAnswerRefsHtml(r.tokens.map(t=>[t.nahwu||t.role||'',(t.sharaf||'')+' '+(t.sub||'')]));
   h+=`<p class="small" style="opacity:.85">Catatan jujur: ini analisis kaidah otomatis di HP, bukan pengganti guru/syarah. Kalimat kitab kuning tanpa harakat sering punya lebih dari satu kemungkinan i'rab; kata bertanda <b>perkiraan</b> perlu dicocokkan dengan makna dan konteksnya.</p>`;
  }
  return h+'</div>';}
@@ -3802,11 +3895,12 @@ function renderNahwu(keep){view='nahwu';applyTheme();
   <div class="nahwu-sentence">${e.w.map((w,j)=>nahwuWordHtml(e,i,w,j)).join('')}</div>
   <p class="small" style="margin:4px 0 0">Artinya: ${esc(e.tr)} <span class="meta">· ketuk kata untuk penjelasan lengkap</span></p>
   ${sel?`<div class="nahwu-detail"><span class="arw">${esc(sel[0])}</span> <b>${esc(sel[1])}</b><br>
-   <b>Nahwu:</b> ${esc(sel[2])}<br><b>Sharaf:</b> ${esc(sel[3])}<br>${esc(sel[4])}</div>`:''}
+   <b>Nahwu:</b> ${esc(sel[2])}<br><b>Sharaf:</b> ${esc(sel[3])}<br>${esc(sel[4])}${nsWordRefsHtml(sel[2],sel[3])}</div>`:''}
+   ${nsAnswerRefsHtml(e.w.map(w=>[w[2],w[3]]))}
   </div>`}).join('');
  app.innerHTML=header()+`<main><button class="back" onclick="renderHome()">← Perpustakaan</button>
  <h2 style="color:var(--clay-d)">Nahwu Sharaf</h2>
- <p class="small">Analisis kata per kata di atas teks Arab untuk yang belajar kitab kuning: label <b style="color:#0B5D46">hijau</b> adalah nahwu (kedudukan dan i'rab), label <b style="color:#8a6d1a">kuning</b> adalah sharaf (jenis kata dan wazan). Ketuk kata Arab untuk penjelasan lengkapnya.</p>
+ <p class="small">Analisis kata per kata di atas teks Arab untuk yang belajar kitab kuning: label <b style="color:#0B5D46">hijau</b> adalah nahwu (kedudukan dan i'rab), label <b style="color:#8a6d1a">kuning</b> adalah sharaf (jenis kata dan wazan). Ketuk kata Arab untuk penjelasan lengkapnya. Setiap jawaban disertai rujukan bab dari berbagai kitab nahwu dan sharaf.</p>
  <div class="seg">
   <button class="${nahwuShowN?'on':''}" onclick="nahwuShowN=!nahwuShowN;renderNahwu(true)">${nahwuShowN?'✓ ':''}Nahwu</button>
   <button class="${nahwuShowS?'on':''}" onclick="nahwuShowS=!nahwuShowS;renderNahwu(true)">${nahwuShowS?'✓ ':''}Sharaf</button>
